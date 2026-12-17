@@ -130,13 +130,13 @@ def nest_svg(cover, href, svg_text):
 
 
 def cover_still():
-    """The cover as one picture, with the mark nested in it, for cover.png, social previews and the pitch's PDF."""
+    """The cover as one picture, with the chihuahua nested in it, for cover.png, social previews and the pitch's PDF."""
     cover = (BOOK / "images" / "cover.svg").read_text(encoding="utf-8")
-    return nest_svg(cover, "mark.svg", (BOOK / "images" / "mark.svg").read_text(encoding="utf-8"))
+    return nest_svg(cover, "chihuahua.svg", (BOOK / "images" / "chihuahua.svg").read_text(encoding="utf-8"))
 
 
 def cover_live():
-    """The website's cover. Surly's plays a film behind its title; Snippy's placeholder is the still."""
+    """The website's cover. Surly's plays a film behind its title; Snippy's has no film yet, so it is the still."""
     return cover_still()
 
 
@@ -609,6 +609,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     DIST.mkdir(exist_ok=True)
     shutil.copy(BOOK / "images" / "mark.svg", OUT / "mark.svg")
+    shutil.copy(BOOK / "images" / "chihuahua.svg", OUT / "chihuahua.svg")
     for name in FILM_FILES:   # none yet; see FILM_FILES
         shutil.copy(BOOK / "images" / name, OUT / name)
     (OUT / "cover.svg").write_text(cover_still(), encoding="utf-8")
@@ -665,6 +666,7 @@ def main():
     shutil.copy(OUT / "cover.svg", DIST / "cover.svg")
     shutil.copy(OUT / "cover-live.svg", DIST / "cover-live.svg")
     shutil.copy(OUT / "mark.svg", DIST / "mark.svg")
+    shutil.copy(OUT / "chihuahua.svg", DIST / "chihuahua.svg")
     md = f"""# {ident['title']}: {ident['subtitle']}
 
 *Preview, {today}. {ident['author']}. {ident['publisher']}.*
