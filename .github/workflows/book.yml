@@ -1,0 +1,47 @@
+name: Book
+on:
+  push:
+    branches: [master]
+    paths: ["Book/**", ".github/workflows/book.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read      # verify_results.py reads the verify runs' artifacts (ADR-0016)
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }   # the source commit each record names
+      - uses: actions/configure-pages@v6
+        with:
+          enablement: true
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: npm install -g asciidoctor && npm install playwright && npx playwright install --with-deps chromium
+      - run: pip install pyyaml pygments segno
+      - run: python3 Book/build/lint.py
+      - name: Bring in the latest verify results for these pins (ADR-0016)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Book/build/verify_results.py --into-tree
+      - run: python3 Book/build/build.py
+      - run: python3 Book/build/site.py
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: Book/out/site, include-hidden-files: true }   # keeps .nojekyll
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

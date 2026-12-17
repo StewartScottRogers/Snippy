@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Working with CSV
+
+`snip csv`, after csvkit: tabular filtering, conversion and transformation.

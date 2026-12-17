@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}: {{subtitle}}</title>
+<meta name="description" content="{{pitch_one_line}}">
+<meta name="author" content="{{author}}">
+<meta name="keywords" content="{{keywords}}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{site_url}}">
+<meta property="og:site_name" content="{{title}}">
+<meta property="og:type" content="book">
+<meta property="og:title" content="{{title}}: {{subtitle}}">
+<meta property="og:description" content="{{pitch_one_line}}">
+<meta property="og:url" content="{{site_url}}">
+<meta property="og:image" content="{{site_url}}cover.png">
+<meta property="og:image:alt" content="The cover of {{title}}: {{subtitle}}">
+<meta property="og:locale" content="en_US">
+<meta property="book:author" content="{{author}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{title}}: {{subtitle}}">
+<meta name="twitter:description" content="{{pitch_one_line}}">
+<meta name="twitter:image" content="{{site_url}}cover.png">
+<script type="application/ld+json">{{cover_jsonld}}</script>
+<script src="snippy.js" defer></script>
+<link rel="icon" href="mark.svg">
+<!-- Copyright (c) {{year}} {{author}}. Prose CC BY-ND 4.0; example code Apache 2.0. -->
+<link rel="stylesheet" href="snippy.css">
+<link rel="alternate" type="text/markdown" title="Snippy for AI agents (llms.txt)" href="{{site_url}}llms.txt">
+<link rel="alternate" type="application/json" title="Index of every recipe" href="{{site_url}}index.json">
+<link rel="describedby" type="application/schema+json" title="The JSON Schema of a recipe" href="{{site_url}}schema/recipe.schema.json">
+<link rel="sitemap" type="application/xml" href="{{site_url}}sitemap.xml">
+</head>
+<body>
+<header class="hero">
+  <div>
+    <span class="preview">Preview · {{date}}</span>
+    <h1>{{title}}</h1>
+    <p class="tagline">{{tagline}}</p>
+    <p class="headline">{{headline}}</p>
+    <p class="sub">{{subtitle}}</p>
+    <p class="pitch">{{pitch}}</p>
+    <p class="cta"><a href="contents.html">See what is planned</a> <a class="alt" href="{{snip}}">The Snip program</a> <a class="alt" href="https://www.nuget.org/packages?q=Snippy.&amp;includeComputedFrameworks=true&amp;prerel=true">The packages (coming)</a> <a class="alt" href="{{repo}}">The source</a> <a class="alt" href="{{site_url}}llms.txt">For AI agents</a></p>
+  </div>
+  <a class="cover" href="cover.svg" title="The cover (a placeholder)">
+    <img class="cover-live" src="cover-live.svg" alt="The placeholder cover: the title Snippy, The Snip Cookbook, and a pair of open scissors on sand" width="1200" height="1600">
+    <img class="cover-still" src="cover.svg" alt="The placeholder cover: the title Snippy, The Snip Cookbook, and a pair of open scissors on sand" width="1200" height="1600">
+  </a>
+</header>
+
+<section id="soon">
+  <h2>Coming soon</h2>
+  <p>This site is up before the book. The recipes are written, run and checked one command at a time, as each package they need is released on nuget.org. Until then every part and chapter below is <strong>planned</strong>: the list of what the book will cover, not a claim that it works yet.</p>
+  <p>The program itself is being built in the open: <a href="{{snip}}">github.com/StewartScottRogers/Snip</a>.</p>
+</section>
+
+<section>
+  <h2>What it is</h2>
+  <p><a href="{{snip}}">Snip</a> is one cross-platform C# console for local files and data, built on the .NET base class library. It brings together ports of ten well-known open-source utilities behind one command, <code>snip</code>, each in its own library:</p>
+  <table class="audience">
+    <thead><tr><th scope="col">Command</th><th scope="col">Follows</th><th scope="col">Package</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>snip find</code></th><td>fd: file discovery, filters, ignore rules</td><td><code>Snippy.Fd</code></td></tr>
+      <tr><th scope="row"><code>snip list</code></th><td>eza: rich listings, trees, Git status</td><td><code>Snippy.Eza</code></td></tr>
+      <tr><th scope="row"><code>snip search</code></th><td>ripgrep: recursive content search</td><td><code>Snippy.Ripgrep</code></td></tr>
+      <tr><th scope="row"><code>snip view</code></th><td>bat: syntax-aware viewing and paging</td><td><code>Snippy.Bat</code></td></tr>
+      <tr><th scope="row"><code>snip fuzzy</code></th><td>fzf: fuzzy scoring and selection</td><td><code>Snippy.Fzf</code></td></tr>
+      <tr><th scope="row"><code>snip duplicates</code></th><td>duff: duplicate files, verified by content</td><td><code>Snippy.Duff</code></td></tr>
+      <tr><th scope="row"><code>snip disk</code></th><td>gdu: disk usage analysis</td><td><code>Snippy.Gdu</code></td></tr>
+      <tr><th scope="row"><code>snip csv</code></th><td>csvkit: tabular filtering and conversion</td><td><code>Snippy.Csvkit</code></td></tr>
+      <tr><th scope="row"><code>snip json</code></th><td>jq: JSON queries and transformations</td><td><code>Snippy.Jq</code></td></tr>
+      <tr><th scope="row"><code>snip data</code></th><td>Miller: field-oriented record transformations</td><td><code>Snippy.Miller</code></td></tr>
+    </tbody>
+  </table>
+  <p>Snippy is the sibling of <a href="{{surly}}">Surly</a>, the Surl and Curl cookbook: the same method, for the files on your disk instead of the network.</p>
+</section>
+
+<section id="readers">
+  <h2>One recipe, three readers</h2>
+  <p>Each recipe will be documentation, a test and an AI&#8217;s source at once.</p>
+  <div class="flow">
+    <div class="lane"><h3>People</h3><ol><li>a problem</li><li>the recipe</li><li>why it works</li></ol></div>
+    <div class="lane"><h3>AI agents</h3><ol><li>a key, command, option or exit code</li><li><a href="{{site_url}}llms.txt">llms.txt</a> or <a href="{{site_url}}index.json">index.json</a></li><li>one recipe, as Markdown or JSON</li></ol></div>
+    <div class="lane"><h3>Tests</h3><ol><li>the recipe&#8217;s specification</li><li>a <code>snip</code> command over its fixture files, run</li><li>the observed result</li></ol></div>
+  </div>
+  <div class="arrows" aria-hidden="true"><span>&#9660;</span><span>&#9660;</span><span>&#9660;</span></div>
+  <div class="joint">One recipe: the text, its executable specification, and the result printed beside each claim</div>
+  <div class="cols">
+    <div class="card"><h3>Recipes that run</h3><p>A recipe is an executable specification. Every claim the text makes is a test case run against the released packages, and the book prints the result beside the claim.</p></div>
+    <div class="card"><h3>Three ways in</h3><p>Each task as a <code>snip</code> command, as a C# program on <code>Snippy.Snip.Api</code>, or as an AI agent driving the <code>snip-mcp</code> host.</p></div>
+  </div>
+</section>
+
+<section id="agents">
+  <h2>For agents</h2>
+  <p>Every recipe will be published as data as well as prose, so an agent can find one, run it and check the result without reading a page meant for people. The map and the indexes already answer; they list no recipes yet.</p>
+<pre class="endpoints">GET {{site_url}}llms.txt                      the map: what Snippy is and where things are
+GET {{site_url}}index-small.json              every recipe's key, title, commands, surface and status: read this first
+GET {{site_url}}index.jsonl                   one line per recipe
+GET {{site_url}}recipes/&lt;key&gt;.json            one recipe to run
+GET {{site_url}}recipes/&lt;key&gt;.md              the same recipe to read
+GET {{site_url}}schema/recipe.schema.json     the JSON Schema of both</pre>
+</section>
+
+<section id="status">
+  <h2>The book today</h2>
+  {{status_html}}
+</section>
+
+<section id="inside">
+  <h2>Inside</h2>
+  <p>Five parts, from finding files to driving Snip from an agent. Every chapter is planned; <a href="contents.html">the contents</a> lists them.</p>
+  {{parts_html}}
+</section>
+
+<section>
+  <h2>How it is written</h2>
+  <p>Written and checked with AI agents following a published method: every recipe passes three checks (shape, truth, review), and the author decides what is published. Every decision and its reasons are in the repository.</p>
+</section>
+
+<section>
+  <h2>The author</h2>
+  <div class="author">
+    <img src="mark.svg" alt="">
+    <div>
+      <p><strong>{{author}}</strong>, Principal Software Engineer, thirty years on the Microsoft stack. Author of <a href="{{snip}}">Snip</a>, and of Curl and Surl for <a href="{{surly}}">Surly</a>, all built with the AI-assisted process he designed. <a href="https://github.com/StewartScottRogers">github.com/StewartScottRogers</a></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>{{copyright}} The text is under <a href="https://creativecommons.org/licenses/by-nd/4.0/">Creative Commons Attribution-NoDerivatives 4.0</a>; the example code under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Snip is open source under its own licence. Published by {{publisher}}. This page is a preview of edition {{edition}}; the book is not yet released and has no release date. To follow it, watch the <a href="{{repo}}">source repository</a>.</p>
+</footer>
+</body>
+</html>

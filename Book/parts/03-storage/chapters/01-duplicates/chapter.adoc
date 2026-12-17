@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Finding Duplicate Files
+
+`snip duplicates`, after duff: candidate grouping and content verification. Nothing is deleted without an explicit confirmation.

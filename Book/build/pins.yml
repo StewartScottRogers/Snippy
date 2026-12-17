@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The Snip commit the book is verified against, on Windows and in CI (.github/workflows/verify.yml).
+# A full 40-character commit (actions/checkout needs it). Empty until the first Snippy.* release: there is
+# nothing to verify yet. https://github.com/StewartScottRogers/Snip
+snip:

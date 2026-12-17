@@ -1,0 +1,14 @@
+# Snippy - The Snip Cookbook
+
+> Recipes for snip, one C# console for finding, searching and transforming files and data. No recipe is written yet: the book's structure and website exist before the packages. Do not read the whole book: read the index, then one recipe.
+
+- The packages every recipe will use, on nuget.org (snip as the .NET tool Snippy.Snip, the C# library Snippy.Snip.Api, the MCP host Snippy.Snip.Mcp, one library per ported utility): https://www.nuget.org/packages?q=Snippy.&includeComputedFrameworks=true&prerel=true . None is published yet; build/packages.yml pins them as they are.
+- How this book is written and maintained: AI.md
+- Index of every recipe, with key, problem, commands, options, exit codes, status: generated/index.json
+- One recipe's source: parts/<part>/chapters/<chapter>/recipes/<key>/recipe.adoc (the key is stable; the path may move)
+- Rendered book: out/snippy.html
+- The published book, for an agent with only a web address: https://snippy.ohreallymedia.com/llms.txt
+- The ten commands, with the utility each follows and its library: references/protocols.yml (the appendix The Commands)
+- Off-site sources by citation key: references/bibliography.adoc
+- The program: https://github.com/StewartScottRogers/Snip (open source, MIT); ../Snip/ is a placeholder
+- Licence: LICENSE.txt (prose, CC BY-ND 4.0), LICENSE-CODE.txt (example code, Apache 2.0)

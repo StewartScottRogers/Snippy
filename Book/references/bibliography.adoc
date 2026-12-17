@@ -1,0 +1,19 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../LICENSE.txt.
+[bibliography]
+== References
+
+Every off-site source the recipes lean on, under a stable key. A recipe cites the key; the address lives only here. Where the licence allows, a copy is kept in `archive/` beside this file.
+
+* [[[snip-readme]]] Snip README. https://github.com/StewartScottRogers/Snip
+* [[[surly]]] _Surly: The Surl and Curl Cookbook_, Stewart Rogers, Oh Really Media. https://surly.ohreallymedia.com/
+* [[[fd]]] _fd_, a simple, fast and user-friendly alternative to find. https://github.com/sharkdp/fd
+* [[[eza]]] _eza_, a modern replacement for ls. https://github.com/eza-community/eza
+* [[[ripgrep]]] _ripgrep_, recursive regex search. https://github.com/BurntSushi/ripgrep
+* [[[bat]]] _bat_, a cat clone with syntax highlighting. https://github.com/sharkdp/bat
+* [[[fzf]]] _fzf_, a command-line fuzzy finder. https://github.com/junegunn/fzf
+* [[[duff]]] _duff_, a duplicate file finder. https://github.com/elmindreda/duff
+* [[[gdu]]] _gdu_, a disk usage analyzer. https://github.com/dundee/gdu
+* [[[csvkit]]] _csvkit_, a suite of utilities for working with CSV. https://github.com/wireservice/csvkit
+* [[[jq]]] _jq_, a command-line JSON processor. https://github.com/jqlang/jq
+* [[[miller]]] _Miller_, like awk, sed, cut, join and sort for name-indexed data. https://github.com/johnkerl/miller
+* [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/

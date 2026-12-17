@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Snip for AI Agents
+
+Machine-readable results, capability discovery and the `snip-mcp` host.

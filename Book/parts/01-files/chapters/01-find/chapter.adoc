@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Finding Files
+
+`snip find`, after fd: file discovery with filters and ignore rules.

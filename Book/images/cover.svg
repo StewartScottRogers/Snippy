@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600" role="img" aria-label="Placeholder cover of Snippy: The Snip Cookbook">
+  <!-- Copyright (c) 2026 Stewart Rogers. All rights reserved. A placeholder cover until the real one is designed. -->
+  <rect width="1200" height="1600" fill="#F3E6D0"/>
+  <rect x="36" y="36" width="1128" height="504" fill="#1C1A17"/>
+  <rect x="36" y="534" width="1128" height="6" fill="#2E8B8B"/>
+  <rect x="0" y="1572" width="1200" height="28" fill="#1C1A17"/>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#F3E6D0">
+    <text x="90" y="300" font-size="280" font-weight="800" letter-spacing="-10">Snippy</text>
+    <text x="96" y="410" font-size="54" font-weight="500">The Snip Cookbook</text>
+    <text x="96" y="468" font-size="34" fill="#D9C7A8">Finding, searching and shaping files and data, from one command</text>
+  </g>
+  <image href="mark.svg" x="400" y="640" width="400" height="400"/>
+  <text x="600" y="1130" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" fill="#6B5E4D" text-anchor="middle">Placeholder cover</text>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif" fill="#1C1A17">
+    <text x="96" y="1380" font-size="54" font-weight="700">Stewart Rogers</text>
+    <text x="96" y="1430" font-size="30" fill="#6B5E4D">Recipes that run, verified against the program they describe</text>
+  </g>
+  <text x="1104" y="1500" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1C1A17" text-anchor="end">Oh Really Media</text>
+</svg>

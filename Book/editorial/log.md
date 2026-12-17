@@ -1,0 +1,8 @@
+# Editorial log
+
+One line per decision by the author, newest last. This is the record of human authorship (Surly's ADR-0003, carried over): what was proposed, what the author decided, and why. Only the author's own decisions go here.
+
+| Date | Recipe or item | Decision | Author's notes |
+|---|---|---|---|
+| 2026-12-16 | Names: Snippy (book, domain), Snip (console, `Snip.slnx`), `Snippy.<Upstream>` (libraries) | Accepted | Mirrors Surly, Surl and Curl |
+| 2026-12-17 | Repository scaffold copied from Surly, no recipes; public; placeholder cover; `Snip/` placeholder pointing at the Snip repository | Accepted | The website goes up before the packages (ADR-0002) |

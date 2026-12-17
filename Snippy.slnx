@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="CLAUDE.md" />
+    <File Path="LICENSE.md" />
+    <File Path="NuGet Snippy.url" />
+    <File Path="README.md" />
+    <File Path="Snippy - The Snip Cookbook.url" />
+  </Folder>
+  <Project Path=".github/GitHub.shproj" Id="eb20ab89-3b24-4bc7-9ac8-9b09e5b5ed82" />
+  <Project Path="Book/Book.shproj" Id="5010f596-5666-40f8-a23e-c3332226aa16" />
+  <Project Path="Documentation/Documentation.shproj" Id="4bf2306e-6f84-4fee-aba3-3531b5e72f79" />
+  <Project Path="Factory/Factory.shproj" Id="9e495d0e-6a21-4f7e-8843-4f9e3f0c2c0d" />
+  <Project Path="Snip/Snip.shproj" Id="a7c3e5d1-2b4f-4e8a-9c6d-1f0e3b5a7d92" />
+</Solution>

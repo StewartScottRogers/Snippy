@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../LICENSE.txt.
+[preface]
+== Preface
+
+Every recipe in this book will be one task done with `snip`: a command, the files it works on, and what it prints. Snip is one open-source console, written in C# on .NET 10, that brings together ports of ten well-known utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller. Its source is at https://github.com/StewartScottRogers/Snip.
+
+NOTE: This preview is published before the recipes. Each part and chapter below is planned. Recipes are written, run and checked as each package they need is released on nuget.org.
+
+=== Who This Book Is For
+
+Anyone who works with files and data on the command line and wants one tool that behaves the same on Windows, Linux and macOS: the person writing a build script, the test suite that needs to find, compare or reshape files, the agent that needs a result it can parse.
+
+=== How This Book Is Organised
+
+Five parts, by what you are doing: finding and listing files; searching and inspecting what is in them; finding duplicates and where the space went; working with CSV, JSON and other records; and combining commands, including from an AI agent. Open at any recipe; each will stand alone.
+
+=== Conventions Used in This Book
+
+`Constant width` marks commands, options, filenames and anything typed or printed. A line beginning `snip` is a command to run; the block after it is what the command prints. Every recipe records the version of Snip it was verified against.
+
+=== Getting the Program
+
+Everything the recipes run will be downloadable from nuget.org; nothing will need building. One search will find every package: https://www.nuget.org/packages?q=Snippy.&includeComputedFrameworks=true&prerel=true[the Snippy packages on nuget.org].
+
+[cols="2,3",options="header"]
+|===
+| Package | What it is
+| `Snippy.Snip` | The `snip` program, a .NET tool
+| `Snippy.Snip.Api` | Runs `snip` commands inside your own C# program
+| `Snippy.Snip.Mcp` | The `snip-mcp` Model Context Protocol (MCP) host, for AI agents
+| `Snippy.Fd`, `Snippy.Eza`, `Snippy.Ripgrep`, `Snippy.Bat`, `Snippy.Fzf`, `Snippy.Duff`, `Snippy.Gdu`, `Snippy.Csvkit`, `Snippy.Jq`, `Snippy.Miller` | One library per ported utility
+|===
+
+None is released yet. When `Snippy.Snip` is, this section will give the exact install command at the version the recipes were verified with.
+
+=== Using Code Examples
+
+The example code in this book is under the Apache License 2.0: use it, modify it, port it to any language, and keep the copyright notice. The text is under Creative Commons Attribution-NoDerivatives 4.0: read it, share it unchanged, learn from it, and credit the author. See `LICENSE.txt` and `LICENSE-CODE.txt` beside this book's source.
+
+=== For Machines
+
+Do not read this book. Read `generated/index.json`, which lists every recipe with its key, its one-sentence problem, its commands, its options and its exit codes, then read the one recipe you need. `llms.txt` at the book root maps everything else. No recipe is written yet.

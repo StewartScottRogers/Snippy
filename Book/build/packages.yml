@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See ../LICENSE-CODE.txt.
+# The one place the book pins package versions (Surly's ADR-0008 item 6, carried over). Every #:package
+# line in a recipe's C# program names its package at exactly the version here, so a reader can copy the
+# program and run it; lint checks it. Change a version with build/pin.py, which rewrites this file and
+# every #:package line in one go, then re-run verify.
+# null: the package is not published yet, and its recipes stay draft. Nothing is published yet:
+# the packages are built in https://github.com/StewartScottRogers/Snip.
+# Not a #:package: the snip program, a .NET tool on nuget.org (dotnet tool install -g Snippy.Snip; command snip).
+Snippy.Snip: null
+# Runs Snip commands in-process, for C# recipes.
+Snippy.Snip.Api: null
+# Not a #:package: the MCP host an agent recipe starts (dnx Snippy.Snip.Mcp@<version>; command snip-mcp).
+Snippy.Snip.Mcp: null
+# One library per ported utility.
+Snippy.Fd: null
+Snippy.Eza: null
+Snippy.Ripgrep: null
+Snippy.Bat: null
+Snippy.Fzf: null
+Snippy.Duff: null
+Snippy.Gdu: null
+Snippy.Csvkit: null
+Snippy.Jq: null
+Snippy.Miller: null
+ModelContextProtocol.Core: "2.4.0"
+# Not a #:package: the MSTest SDK a unit-test recipe names on its #:sdk line (#:sdk MSTest.Sdk@<version>).
+MSTest.Sdk: "4.5.3"

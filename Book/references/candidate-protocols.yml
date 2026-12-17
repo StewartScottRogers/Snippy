@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
+# Commands to Come (Surly's ADR-0024, carried over): utilities Snip and the book do not have yet, to pick
+# from when adding new ones. Same format as Surly's file: name, schemes, kind, for, standard, what, why,
+# scores {use, stand-in, open, ease}, status (candidate | rejected), researched. Empty until the first round.
+candidates: []

@@ -1,0 +1,25 @@
+out/
+generated/
+.generated/
+
+# Keys and certificates a recipe's setup: makes when a reader runs run.sh; never committed.
+parts/**/recipes/**/*.key
+parts/**/recipes/**/*.pem
+parts/**/recipes/**/*.p12
+parts/**/recipes/**/*.crt
+parts/**/recipes/**/*_key
+parts/**/recipes/**/*_key.pub
+parts/**/recipes/**/*.keytab
+parts/**/recipes/**/fingerprint.txt
+
+# Leftovers of running a recipe by hand from Book/ itself; never committed.
+/*.key
+/*.pem
+/pid*
+/note.txt
+/out.txt
+/surl.out
+/Rogers/
+
+# The pitch is built by site.py in CI; not committed until there is something to pitch.
+dist/

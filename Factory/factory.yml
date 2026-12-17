@@ -1,0 +1,10 @@
+# The runner's configuration. The agent is any command that reads a brief from
+# stdin, works in the repository, and exits 0 when it believes the task is done.
+agent: "claude -p --permission-mode bypassPermissions"   # replace with any agent runtime
+# reviewer: "<command>"   # optional: a different agent for the review lane; default the agent above
+lanes: 2
+hours: 4
+gates_timeout_minutes: 30
+tries: 2                      # a task that fails this many times is parked
+boards:                       # the program boards that program tasks are filed on (ADR-0011)
+  Snip: ../Snip   # the Snip repository's own board, beside this one (Z:\repos\Snip)

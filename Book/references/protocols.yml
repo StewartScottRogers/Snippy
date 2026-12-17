@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
+# Every Snip command the recipes use, in the order the "The Commands" appendix numbers them. The build
+# scripts inherited this file from Surly, where each entry was a network protocol; in Snippy each entry is
+# one `snip` subcommand. schemes: the subcommand's name (a recipe's protocols: names it); standard: the
+# upstream utility it follows; cites: the bibliography keys. build.py makes the appendix from this file,
+# with each command's recipe count. Every command is planned until its Snippy.* package is on nuget.org.
+protocols:
+  - name: find (file discovery)
+    schemes: [find]
+    standard: after fd (sharkdp/fd); library Snippy.Fd
+    summary: Finds files and folders by name, type, size and time, honouring ignore files.
+    cites: [fd]
+  - name: list (directory listing)
+    schemes: [list]
+    standard: after eza (eza-community/eza), reimplemented independently; library Snippy.Eza
+    summary: Lists directories with metadata, sorting, trees and Git status.
+    cites: [eza]
+  - name: search (content search)
+    schemes: [search]
+    standard: after ripgrep (BurntSushi/ripgrep); library Snippy.Ripgrep
+    summary: Searches file contents recursively, with match context and ignore handling.
+    cites: [ripgrep]
+  - name: view (file inspection)
+    schemes: [view]
+    standard: after bat (sharkdp/bat); library Snippy.Bat
+    summary: Shows a file with syntax highlighting, line numbers and paging, safely.
+    cites: [bat]
+  - name: fuzzy (fuzzy selection)
+    schemes: [fuzzy]
+    standard: after fzf (junegunn/fzf); library Snippy.Fzf
+    summary: Scores and ranks lines against a fuzzy query, interactively or headless.
+    cites: [fzf]
+  - name: duplicates (duplicate files)
+    schemes: [duplicates]
+    standard: after duff (elmindreda/duff); library Snippy.Duff
+    summary: Groups candidate duplicate files and verifies them by content. Never deletes without confirmation.
+    cites: [duff]
+  - name: disk (disk usage)
+    schemes: [disk]
+    standard: after gdu (dundee/gdu); library Snippy.Gdu
+    summary: Analyses and reports where storage goes, folder by folder.
+    cites: [gdu]
+  - name: csv (tabular data)
+    schemes: [csv]
+    standard: after csvkit (wireservice/csvkit); library Snippy.Csvkit
+    summary: Filters, converts and transforms comma-separated values.
+    cites: [csvkit]
+  - name: json (JSON queries)
+    schemes: [json]
+    standard: after jq (jqlang/jq); library Snippy.Jq
+    summary: Queries and transforms JSON with a jq-style expression language, a staged subset at first.
+    cites: [jq]
+  - name: data (record transformations)
+    schemes: [data]
+    standard: after Miller (johnkerl/miller); library Snippy.Miller
+    summary: Field-oriented transformations of records in CSV, TSV and JSON, a staged subset at first.
+    cites: [miller]

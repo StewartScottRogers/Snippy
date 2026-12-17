@@ -1,0 +1,23 @@
+Snippy - The Snip Cookbook
+Copyright (c) 2026 Stewart Rogers.
+
+PROSE. The text, recipes, front matter and images of this book are licensed
+under the Creative Commons Attribution-NoDerivatives 4.0 International
+licence (CC BY-ND 4.0): https://creativecommons.org/licenses/by-nd/4.0/
+You may read, copy and share this book unchanged, in any medium, and learn
+anything you like from it, provided you credit Stewart Rogers and this book.
+You may not publish an altered version. The author retains copyright and may
+license the book on other terms.
+
+EXAMPLE CODE. Every file written for a recipe to run is licensed under the
+Apache License, Version 2.0; see LICENSE-CODE.txt. You may use, modify and
+port it, in any language, keeping the copyright notice. Derived work, by a
+person or by a machine, is welcome.
+
+THE MARK. The Gila monster drawing (images/mark.svg) and the cover
+(images/cover.svg) are the book's and the imprint's marks, copyright
+Stewart Rogers, all rights reserved; they are not covered by the Creative
+Commons licence above.
+
+The Snip program the recipes run is open source under the MIT licence, in
+https://github.com/StewartScottRogers/Snip.

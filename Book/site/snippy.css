@@ -1,0 +1,198 @@
+/* Copyright (c) 2026 Stewart Rogers. The one place the site's look is defined: the cover
+   (template.html) and every book page (page.html) link this file. Colours are tokens;
+   dark mode redefines them. */
+:root { --ink:#1C1A17; --sand:#F3E6D0; --paper:#FBF7F0; --accent:#E8752A; --muted:#6B5E4D; --rule:#D9CBB4;
+        --ok:#2F7D4F; --warn:#B4541A; --sans:"Helvetica Neue", Helvetica, Arial, sans-serif;
+        --mono: ui-monospace, Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink:#F3E6D0; --sand:#1C1A17; --paper:#262320; --muted:#B8A98F; --rule:#3E382F; --ok:#7CC49A; --warn:#F0A066; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--sand); color:var(--ink); font: 18px/1.55 Georgia, "Times New Roman", serif; }
+a { color: inherit; }
+header, section, footer, main, nav.bar > div { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+code, kbd { font: 0.92em var(--mono); }
+
+/* The cover */
+.hero { display:grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items:center; padding: 56px 20px 32px; }
+.hero img { width:100%; height:auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+/* The cover's title panel is a window: the film of the source growing loops behind it (build/film.py).
+   The panel is 1128 by 504 of the cover's 1200 by 1600, 36 in from the top, left and right; the still cover stands in for print. */
+.hero .cover { position:relative; display:block; box-shadow: 0 20px 60px rgba(0,0,0,.25); background:#1C1A17; }
+.hero .cover img { position:relative; display:block; box-shadow:none; }
+.hero .cover-film { position:absolute; left:3%; top:2.25%; width:94%; height:31.5%; object-fit:cover; display:block; }
+.hero .cover .cover-still { display:none; }
+/* On a wide screen the cover stands on the left; on a phone the words come first. */
+@media (min-width: 761px) { .hero .cover { order:-1; } }
+h1 { font: 800 clamp(56px, 9vw, 112px)/0.95 var(--sans); letter-spacing:-0.04em; margin:0 0 12px; }
+.sub { font: 500 clamp(20px,2.6vw,28px)/1.2 var(--sans); margin:0 0 20px; }
+.preview { display:inline-block; border:2px solid var(--accent); color:var(--accent); font: 700 13px/1 var(--sans);
+           letter-spacing:.12em; text-transform:uppercase; padding: 6px 10px; margin-bottom: 18px; }
+.pitch { font-size: 21px; }
+.cta a { display:inline-block; background:var(--ink); color:var(--sand); text-decoration:none; font: 700 16px/1 var(--sans);
+         padding:14px 20px; border-radius:6px; margin: 0 8px 8px 0; }
+.cta a.alt { background:transparent; color:var(--ink); border:2px solid var(--ink); }
+h2 { font: 700 clamp(28px,3.4vw,40px)/1.15 var(--sans); letter-spacing:-0.02em; margin: 56px 0 16px; }
+.cols { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+.card { background:var(--paper); border-top: 4px solid var(--accent); padding: 20px 22px; }
+.card h3 { margin:0 0 8px; font: 700 20px/1.2 var(--sans); }
+.tagline { font: 700 clamp(24px,3.2vw,34px)/1.15 var(--sans); letter-spacing:-0.01em; margin:0 0 10px; }
+.headline { font: 700 16px/1.3 var(--sans); color: var(--accent); margin:0 0 18px; }
+.hero .sub { font-size: clamp(17px,2vw,21px); color: var(--muted); }
+
+/* One recipe, three readers: three lanes that meet in one recipe */
+.flow { display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.lane { background:var(--paper); border-top: 4px solid var(--accent); padding: 16px 20px 18px; }
+.lane h3 { margin:0 0 10px; font: 700 20px/1.2 var(--sans); }
+.lane ol { list-style:none; margin:0; padding:0; font: 16px/1.4 var(--sans); }
+.lane li { padding: 6px 0; }
+.lane li + li::before { content:"\2193"; display:block; color:var(--accent); font-weight:700; padding-bottom:6px; }
+.arrows { display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align:center; color:var(--accent);
+          font-size:18px; line-height:1; margin: 10px 0; }
+.joint { background:var(--ink); color:var(--sand); padding: 16px 20px; font: 700 18px/1.35 var(--sans); text-align:center; }
+
+/* Who the corpus is for */
+pre.endpoints { background:var(--paper); border:1px solid var(--rule); padding: 12px 14px; overflow:auto; font: 14px/1.5 var(--mono); }
+table.audience { width:100%; border-collapse:collapse; margin-top: 24px; font: 16px/1.45 var(--sans); background:var(--paper); }
+table.audience th, table.audience td { text-align:left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align:top; }
+table.audience thead th { font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-size:13px; }
+table.audience tbody th { font-weight:700; white-space:nowrap; }
+
+.author { display:grid; grid-template-columns: auto 1fr; gap: 24px; align-items:center; }
+.author img { width: 180px; }
+
+/* Live status on the cover: numbers from the build, not from prose */
+.stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 8px 0 12px; }
+.stat { background:var(--paper); border-top: 4px solid var(--accent); padding: 14px 16px; }
+.stat b { display:block; font: 800 40px/1 var(--sans); letter-spacing:-0.02em; }
+.stat span { font: 600 14px/1.3 var(--sans); color: var(--muted); }
+.asof { font: 14px/1.4 var(--sans); color: var(--muted); }
+
+/* The parts of the book, on the cover and on the contents page */
+.parts { list-style:none; padding:0; margin: 0; display:grid; gap: 12px; }
+.parts > li { background:var(--paper); border-left: 4px solid var(--accent); padding: 14px 18px; }
+.parts a.part { font: 700 21px/1.25 var(--sans); text-decoration:none; }
+.parts .meta { font: 14px/1.4 var(--sans); color:var(--muted); }
+
+/* The bar at the top of every book page */
+nav.bar { background: #1C1A17; color: #F3E6D0; }   /* fixed: the bar is dark in both modes */
+nav.bar > div { display:flex; align-items:center; gap: 22px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+nav.bar a { color: #F3E6D0; text-decoration:none; font: 600 15px/1 var(--sans); }
+nav.bar a.home { display:flex; align-items:center; gap:10px; font: 800 20px/1 var(--sans); letter-spacing:-0.02em; margin-right:auto; }
+nav.bar a.home img { width: 30px; height: 30px; }
+nav.bar a:hover, nav.bar a[aria-current] { color: var(--accent); }
+@media (prefers-color-scheme: dark) { nav.bar { background: #0F0E0C; } }
+
+.crumbs { font: 14px/1.4 var(--sans); color: var(--muted); margin: 20px 0 0; }
+.crumbs a { color: var(--muted); }
+.prevnext { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 40px 0 0; }
+.prevnext a { display:block; background:var(--paper); border:1px solid var(--rule); padding: 12px 16px; text-decoration:none; }
+.prevnext a span { display:block; font: 600 13px/1.3 var(--sans); color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+.prevnext a b { font: 700 17px/1.3 var(--sans); }
+.prevnext .next { text-align:right; grid-column: 2; }
+
+/* The API reference */
+.api dt { margin-top: 14px; overflow-wrap: anywhere; }
+.api dd { margin: 2px 0 0 20px; }
+.api dd p { margin: 4px 0; }
+.api .meta { font: 14px/1.4 var(--sans); color: var(--muted); }
+.types { overflow-wrap: anywhere; }
+
+/* Contents page */
+.contents h2 { margin-top: 44px; }
+.contents h3 { font: 700 21px/1.25 var(--sans); margin: 26px 0 8px; }
+.contents ol { margin: 0; padding-left: 0; list-style: none; }
+.contents li { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.contents li a { font: 700 18px/1.3 var(--sans); }
+.contents li p { margin: 4px 0 0; font-size: 16px; color: var(--muted); }
+.badge { display:inline-block; font: 700 11px/1 var(--sans); letter-spacing:.08em; text-transform:uppercase;
+         padding: 3px 6px; border:1px solid var(--rule); color:var(--muted); margin-left: 6px; vertical-align: 2px; }
+.badge.verified { border-color: var(--ok); color: var(--ok); }
+.badge.partial { border-color: var(--warn); color: var(--warn); border-style: dashed; }
+.badge.broken { border-color: var(--warn); color: var(--warn); }
+
+/* Book text: every book page (article.book), as Asciidoctor writes it.
+   Not .content: Asciidoctor uses that class inside its own blocks. */
+.book { background:var(--paper); padding: 8px 32px 28px; border: 1px solid var(--rule); margin-top: 16px; }
+.book h2 { font-size: 30px; margin: 20px 0 8px; }
+.book h1 { font-size: clamp(36px, 5vw, 56px); margin: 24px 0 12px; }
+.book h3 { font: 700 20px/1.2 var(--sans); margin: 22px 0 6px; color: var(--accent); }
+.book h4 { font: 700 18px/1.2 var(--sans); margin: 20px 0 6px; color: var(--accent); }
+.book pre { background:var(--sand); padding: 12px 14px; overflow:auto; font: 15px/1.45 var(--mono); }
+.book code { font: 0.95em var(--mono); }
+.book pre code { font-size: inherit; }
+/* Code colours (build/highlight.py, Pygments' short classes). Colour plus weight or slant, so a
+   reader who cannot tell the colours apart still sees keywords bold and comments in italics. */
+:root { --code-keyword:#9A3F0C; --code-string:#2F6B45; --code-type:#1F5A73; --code-number:#6E3F8A;
+        --code-comment:#6B5E4D; --code-name:#5A3A1A; }
+@media (prefers-color-scheme: dark) {
+  :root { --code-keyword:#F0A066; --code-string:#8CCFA6; --code-type:#86C6E0; --code-number:#CFA8E6;
+          --code-comment:#A8997F; --code-name:#E8C9A0; }
+}
+.book pre [class^="k"] { color:var(--code-keyword); font-weight:600; }
+.book pre .kc, .book pre [class^="m"] { color:var(--code-number); font-weight:normal; }
+.book pre .kt, .book pre .nc, .book pre .nn, .book pre .ne { color:var(--code-type); font-weight:normal; }
+.book pre [class^="s"] { color:var(--code-string); }
+.book pre [class^="c"] { color:var(--code-comment); font-style:italic; }
+.book pre .cp { font-style:normal; }
+.book pre .nf, .book pre .nb, .book pre .bp { color:var(--code-name); }
+.book pre .nv, .book pre .na, .book pre .nt { color:var(--code-type); }
+.book pre .err { color:inherit; background:none; }
+.listingblock .title, .tableblock caption, .tableblock .title { font: 600 14px/1.3 var(--sans); color: var(--muted); text-align:left; margin: 14px 0 4px; }
+.book table { border-collapse: collapse; width:100%; font-size: 16px; }
+.book td, .book th { border:1px solid var(--rule); padding: 8px; vertical-align: top; text-align:left; }
+.book th { font: 700 14px/1.3 var(--sans); background: var(--sand); }
+.book .admonitionblock { border-left: 4px solid var(--accent); padding: 4px 12px; margin: 14px 0; }
+.book .admonitionblock td.icon { display:none; }
+.book .admonitionblock td { border: none; }
+.book .verified { color: var(--ok); font: 600 15px/1.4 var(--sans); }
+.book kbd { border: 1px solid var(--rule); border-bottom-width: 2px; padding: 0 4px; border-radius: 3px; background: var(--sand); }
+.book ul, .book ol { padding-left: 1.4em; }
+.book .bibliography li, .book #_references + .sectionbody li { font-size: 16px; }
+.book #toc { display:none; }   /* the site's own contents page and bar replace Asciidoctor's */
+
+footer { padding: 48px 20px 64px; color: var(--muted); font-size: 15px; border-top: 1px solid var(--rule); margin-top: 64px; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding-top: 32px; } .author { grid-template-columns: 1fr; }
+  .flow, .arrows { grid-template-columns: 1fr; } .arrows span + span { display:none; } table.audience tbody th { white-space:normal; }
+  .book { padding: 4px 16px 20px; } .prevnext { grid-template-columns: 1fr; } .prevnext .next { grid-column: 1; }
+}
+@media print {
+  body { background: white; color: black; } .hero img, .hero .cover { box-shadow:none; } .hero .cover .cover-film, .hero .cover .cover-live { display:none; } .hero .cover .cover-still { display:block; } .cta, nav.bar, .prevnext { display:none; }
+  .book { border: none; padding: 0; }
+}
+
+/* Folded sections: the whole book, the contents and a recipe's claims and references.
+   Plain <details>: they open on a click with or without the script, and print unfolded. */
+details.fold { margin: 10px 0; }
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "\25B8"; color: var(--accent); font: 700 16px/1 var(--sans); transition: transform .15s; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary h2, details.fold > summary h3 { margin: 0; display: inline; }
+details.part > summary h2 { font-size: clamp(24px, 3vw, 32px); }
+details.part { border-left: 4px solid var(--accent); padding: 6px 0 6px 16px; margin: 18px 0; }
+details.chapter { margin-left: 4px; }
+details.chapter > summary h3 { font: 700 20px/1.25 var(--sans); color: var(--ink); }
+details.recipe { border-top: 1px solid var(--rule); padding: 8px 0; }
+details.recipe > summary { font: 700 17px/1.35 var(--sans); }
+details.recipe > summary .problem { display:block; font: 400 15px/1.4 Georgia, serif; color: var(--muted); }
+details.recipe[open] > summary .problem { display: none; }
+details.claims > summary, details.refs > summary { font: 700 18px/1.3 var(--sans); color: var(--accent); margin-top: 18px; }
+.count { font: 600 14px/1 var(--sans); color: var(--muted); }
+.foldbar { display:flex; gap: 10px; flex-wrap: wrap; align-items:center; margin: 10px 0 4px; }
+.foldbar button { font: 600 14px/1 var(--sans); background: transparent; color: var(--ink); border: 1px solid var(--rule);
+                  padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+.foldbar button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Search: a box in the bar on every page; results on the contents page */
+nav.bar form.search input { font: 15px/1 var(--sans); padding: 8px 10px; border-radius: 6px; border: 1px solid #3E382F;
+                            background: #262320; color: #F3E6D0; width: 200px; }
+#search { width: 100%; font: 18px/1.3 var(--sans); padding: 12px 14px; border: 2px solid var(--rule); border-radius: 8px;
+          background: var(--paper); color: var(--ink); margin: 8px 0 4px; }
+#search:focus { outline: none; border-color: var(--accent); }
+#search-count { font: 14px/1.3 var(--sans); color: var(--muted); }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { nav.bar form.search input { width: 140px; } }
+@media print { .foldbar, nav.bar form.search { display: none; } details.fold > summary::before { content: none; } }
+.vfilter { width:100%; max-width:640px; font:16px var(--sans); padding:8px 12px; margin:8px 0 16px; border:1px solid var(--rule); border-radius:6px; }
