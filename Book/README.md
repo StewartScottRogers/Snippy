@@ -14,7 +14,7 @@ A cookbook in the Problem / Solution / Discussion form. Every recipe will show o
 | `parts/<part>/chapters/<chapter>/recipes/<key>/` | One folder per recipe: `recipe.yml` (the executable specification), `recipe.adoc` (the prose), generated `run.sh` and `run.ps1`, `verified.yml`, fixtures |
 | `references/` | The bibliography by citation key, the ten commands (`protocols.yml`, ADR-0003), and the API reference data |
 | `templates/` | Copy a template to start a recipe (still Surly-shaped until the first recipe; ADR-0004) |
-| `images/` | The placeholder mark (`mark.svg`), the cover (`cover.svg`) and its chihuahua (`chihuahua.svg`); all rights reserved |
+| `images/` | The chihuahua (`chihuahua.svg`), its head as the mark and site icon (`mark.svg`), and the cover (`cover.svg`); all rights reserved |
 | `site/` | The landing page template; `build/site.py` builds it into `out/site/` |
 | `build/` | `lint.py`, `verify.py`, `build.py`, `site.py` and the setup steps |
 | `REVIEW.md` | The rubric an AI reviewer applies to every recipe |

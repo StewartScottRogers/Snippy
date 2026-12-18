@@ -1,10 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Snippy's placeholder mark: a pair of open scissors">
-  <!-- Copyright (c) 2026 Stewart Rogers. All rights reserved. A placeholder mark until the real one is drawn. -->
-  <g fill="none" stroke="#1C1A17" stroke-width="12" stroke-linecap="round">
-    <circle cx="58" cy="146" r="26"/>
-    <circle cx="142" cy="146" r="26"/>
-    <path d="M76 126 L150 30"/>
-    <path d="M124 126 L50 30" stroke="#2E8B8B"/>
-  </g>
-  <circle cx="100" cy="94" r="7" fill="#E8752A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 14 296 296" width="200" height="200" role="img" aria-label="Snippy's mark: the chihuahua's head, scowling">
+  <!-- Copyright (c) 2026 Stewart Rogers. The mark of the Snippy cookbook and the Oh Really Media imprint. All rights reserved. -->
+  <!-- The head of images/chihuahua.svg, cropped square for the site icon; the paths are the drawing's own. -->
+  <!-- ears -->
+  <path d="M204 176 L144 34 C190 58 242 108 260 136 Z" fill="#1C1A17"/>
+  <path d="M296 126 L356 22 C374 76 378 128 364 174 Z" fill="#1C1A17"/>
+  <path d="M214 164 L168 72 C198 94 228 120 242 138 Z" fill="#E8752A"/>
+  <path d="M310 132 L350 64 C358 98 360 128 352 158 Z" fill="#E8752A"/>
+  <!-- neck -->
+  <path d="M262 250 C292 226 350 230 368 262 L384 344 C344 356 292 334 272 302 Z" fill="#1C1A17"/>
+  <!-- head -->
+  <path d="M200 236 C196 160 250 112 310 120 C372 128 396 190 376 246 C362 290 318 312 268 308 C240 306 220 304 200 304 C176 304 146 300 136 286 C128 272 140 258 160 252 C178 246 190 244 200 236 Z" fill="#1C1A17"/>
+  <!-- collar -->
+  <path d="M344 234 C364 262 374 300 370 334" fill="none" stroke="#2E8B8B" stroke-width="16" stroke-linecap="round"/>
+  <!-- brow and eye -->
+  <path d="M206 194 C232 182 262 172 294 172" stroke="#E8752A" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <ellipse cx="252" cy="216" rx="30" ry="24" fill="#F3E6D0"/>
+  <circle cx="240" cy="218" r="12" fill="#1C1A17"/>
+  <!-- nose -->
+  <ellipse cx="138" cy="270" rx="11" ry="8" fill="#E8752A"/>
+  <!-- snarl -->
+  <path d="M142 288 C168 294 200 294 230 288" fill="none" stroke="#F3E6D0" stroke-width="7" stroke-linecap="round"/>
+  <path d="M150 290 l6 16 l6 -16 Z M172 292 l5 11 l5 -11 Z M190 292 l5 11 l5 -11 Z M208 290 l6 16 l6 -16 Z" fill="#F3E6D0"/>
 </svg>
