@@ -10,4 +10,4 @@ recipes:
   - find
   task: You want a list of the files under a folder that were modified in the last 24 hours, to see what a build, a script or a day of editing touched.
   batch: part-1
-  status: drafted
+  status: accepted
