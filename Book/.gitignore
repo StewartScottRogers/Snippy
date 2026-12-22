@@ -2,6 +2,9 @@ out/
 generated/
 .generated/
 
+# What verify.py found on this machine; CI keeps its own as an artifact (ADR-0012, ADR-0016).
+parts/**/recipes/*/verified.yml
+
 # Keys and certificates a recipe's setup: makes when a reader runs run.sh; never committed.
 parts/**/recipes/**/*.key
 parts/**/recipes/**/*.pem
