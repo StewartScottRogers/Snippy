@@ -7,8 +7,9 @@ three cannot disagree.
 
 Schema 1 cases are shell lines (run:). Schema 2 (ADR-0008) adds program:, a C#
 file-based app beside recipe.yml run with `dotnet run`. An mcp recipe's cases are
-programs too, on the official MCP SDK (ADR-0008 item 7, amended 2026-11-19)."""
-import json, re, sys
+programs too, on the official MCP SDK (ADR-0008 item 7, amended 2026-11-19).
+Schema 3 (Snippy ADR-0005) adds fixture-times:, a modification time for a fixture file."""
+import datetime, json, re, sys
 from pathlib import Path
 import yaml
 
@@ -24,13 +25,13 @@ PS_DIR = "$surlyDir"
 PLACEHOLDER = re.compile(r"\{\{([a-z0-9-]+)\}\}")
 REQUIRED = ["schema", "key", "title", "protocols", "tier", "cases"]
 TIERS = ["files", "contents", "storage", "data", "composition"]   # a part folder names its tier (01-files -> files)
-SCHEMAS = [1, 2]
+SCHEMAS = [1, 2, 3]
 SURFACES = ["console", "csharp", "mcp"]
 CASE_KINDS = ["run", "program", "mcp"]
 PACKAGE_LINE = re.compile(r"^#:package\s+([A-Za-z0-9_.-]+)(?:@(\S+))?\s*$", re.M)
 PROJECT_LINE = re.compile(r"^#:project\s+(\S+)", re.M)
 PACKAGES_FILE = Path(__file__).resolve().parent / "packages.yml"
-MCP_HOSTS = {"surl": "surl-mcp", "curl": "curl-mcp"}      # the two MCP hosts an mcp recipe's programs start
+MCP_HOSTS = {"snip": "snip-mcp"}      # the MCP host an mcp recipe's programs start
 
 
 def recipes(only=None):
@@ -96,6 +97,16 @@ def load_spec(recipe_dir):
             sys.exit(f"{where}: {field} must be a list of command lines")
         if lines and spec["schema"] < 2:
             sys.exit(f"{where}: {field} needs schema: 2")
+    times = spec.get("fixture-times") or {}
+    if times and spec["schema"] < 3:
+        sys.exit(f"{where}: fixture-times needs schema: 3")
+    for path, when in times.items():
+        if path not in (spec.get("fixtures") or {}):
+            sys.exit(f"{where}: fixture-times names {path}, which is not under fixtures")
+        try:
+            datetime.datetime.strptime(str(when), TIME_FORMAT)
+        except ValueError:
+            sys.exit(f"{where}: fixture-times: {path}: write the local time as \"YYYY-MM-DD HH:MM\", not {when!r}")
     for c in spec["cases"]:
         if "platforms" in c:
             bad = [p for p in c["platforms"] if p not in ("windows", "linux", "macos")] if isinstance(c["platforms"], list) else [c["platforms"]]
@@ -109,6 +120,16 @@ def load_spec(recipe_dir):
             c["restart"] = names
     spec["verified"] = load_verified(recipe_dir)
     return spec
+
+
+TIME_FORMAT = "%Y-%m-%d %H:%M"
+
+
+def fixture_times(spec):
+    """{path: datetime} for the fixtures given a modification time of their own (local time); any other
+    fixture is as new as the run that writes it."""
+    return {path: datetime.datetime.strptime(str(when), TIME_FORMAT)
+            for path, when in (spec.get("fixture-times") or {}).items()}
 
 
 def load_verified(recipe_dir):
@@ -186,8 +207,8 @@ def quote(arg):
 
 
 def mcp_hosts(spec):
-    """The MCP hosts a recipe uses: both, for an mcp recipe, whose C# programs start them by
-    name (surl-mcp, curl-mcp) from PATH."""
+    """The MCP hosts a recipe uses: snip-mcp, for an mcp recipe, whose C# programs start it by
+    name from PATH."""
     return sorted(MCP_HOSTS.values()) if spec.get("surface") == "mcp" else []
 
 
@@ -238,12 +259,7 @@ def pinned_packages():
 
 
 def version_label(tool, version):
-    """How one recorded tool version reads in the book. verify.py records the version a program prints
-    for --version. The book verifies the .NET Curl port, a drop-in replacement that prints the curl release
-    it follows ('curl 8.23.0 ...'), so a bare 'curl 8.23.0' would read as the original curl, written in C.
-    verified.yml and the JSON for agents keep the raw value; only the text for readers names the port."""
-    if tool == "curl":
-        return f"Curl (the .NET port of curl {version})"
+    """How one recorded tool version reads in the book: 'snip 0.1.0-preview.2'."""
     return f"{tool} {version}"
 
 
@@ -254,7 +270,7 @@ def protocols_and_features(entries):
 
 
 def versions_text(v):
-    """'surl 1.0, Curl (the .NET port of curl 8.23.0), dotnet 11.0.100, Surl.Api 0.1.0' from a verified.yml record."""
+    """'snip 0.1.0-preview.2, dotnet 10.0.100' from a verified.yml record."""
     return ", ".join(version_label(k, ver) for k, ver in (v.get("versions") or {}).items())
 
 

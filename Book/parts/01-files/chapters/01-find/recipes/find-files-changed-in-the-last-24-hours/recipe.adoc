@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-changed-in-the-last-24-hours]]
+=== Finding Files Changed in the Last 24 Hours
+
+==== Problem
+
+You want a list of the files under a folder that were modified in the last 24 hours, to see what a build, a script or a day of editing touched.
+
+==== Solution
+
+Give `snip find` the window with `--changed-within`, and ask for files only with `--type f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first argument that is not an option is a pattern for the file name, and the second is the folder to search. The pattern `.` matches every name, so here the time alone decides (<<fd>>).
+
+`--changed-within 24h` keeps what was modified less than 24 hours before now. `1d` gives the same list. A date works too: `--changed-within 2026-02-01` lists what changed since then.
+
+The test is the modification time stored with the file, not when the file arrived. `budget.txt` was created moments before the search and is still left out, because `touch` gave it an older time. A file copied or unpacked with its old time kept is left out the same way.
+
+`--type f` keeps files and drops folders. Without it `drafts` is listed as well: a folder has a modification time of its own, and making `outline.txt` inside it set that to now, although the file itself is old.
+
+Two kinds of recent file are missing from the answer. `notes.bak` is excluded by the `.ignore` file, and `--no-ignore` brings it back. `.ignore` itself starts with a dot, so it counts as hidden, and `--hidden` shows it.
+
+`--changed-before 24h` asks the opposite question, and lists what has not been touched for at least a day.
+
+Finding nothing is not an error: `snip` prints nothing and exits 0, so a script must test the output, not the exit code. A window it cannot read, such as `yesterday`, or a folder that does not exist exits 1 with the reason on standard error. The message is labelled `fd`, after the utility `snip find` follows.
+
+Paths are printed with the platform{apos}s own separator: `project/notes.txt` on Linux and macOS, `project\notes.txt` on Windows.
+
+This is the wrong tool for asking what changed since a commit. A checkout sets modification times of its own, so ask Git instead, with `git status` or `git diff`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<snip-readme>> for the other `snip` commands.
+* <<fd>>, the utility whose options and results `snip find` follows.

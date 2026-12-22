@@ -6,3 +6,5 @@ One line per decision by the author, newest last. This is the record of human au
 |---|---|---|---|
 | 2026-12-16 | Names: Snippy (book, domain), Snip (console, `Snip.slnx`), `Snippy.<Upstream>` (libraries) | Accepted | Mirrors Surly, Surl and Curl |
 | 2026-12-17 | Repository scaffold copied from Surly, no recipes; public; placeholder cover; `Snip/` placeholder pointing at the Snip repository | Accepted | The website goes up before the packages (ADR-0002) |
+| 2026-12-22 | Cover: "Recipes that run, verified against the program they describe" replaced, since it was not true yet | Asked for by the author; wording proposed | "In the works: every recipe will be run before it counts" |
+| 2026-12-22 | `find-files-changed-in-the-last-24-hours`, the first recipe, with `fixture-times` (ADR-0005) | Proposed; awaits the author | Self-review only; Windows 10 of 10 |

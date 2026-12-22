@@ -224,7 +224,7 @@ def search_text(r):
     """What the contents page's search looks in besides the item's own text (its title and Problem,
     which snippy.js reads from the page): key, surface, protocols, options, types, tools."""
     words = [r["key"], r["surface"], " ".join(r["protocols"]),
-             " ".join(r.get("surl-options", [])), " ".join(r.get("curl-options", [])),
+             " ".join(r.get("snip-options", [])),
              " ".join(r.get("api-types", [])), " ".join(r.get("mcp-tools", []))]
     return html.escape(" ".join(words).lower(), quote=True)
 
@@ -419,7 +419,7 @@ def status_and_parts(index, titles):
     entries = yaml.safe_load((BOOK / "references" / "protocols.yml").read_text(encoding="utf-8"))["protocols"]
     wire, features = protocols_and_features(entries)
     surfaces = {s: sum(1 for r in index if r["surface"] == s) for s in ("console", "csharp", "mcp")}
-    tiles = [(total, "recipes"), (claims, "checked claims"), (len(wire), "commands planned"),
+    tiles = [(total, "recipes"), (claims, "checked claims"), (len(wire), "commands covered or planned"),
              (len(book_parts()), "parts"), (surfaces["console"], "on the console"), (surfaces["csharp"], "in C#"),
              (surfaces["mcp"], "from an agent (MCP)")]
     status = '<div class="stats">' + "".join(f'<div class="stat"><b>{n}</b><span>{label}</span></div>'
@@ -430,7 +430,7 @@ def status_and_parts(index, titles):
     for n, (part, chapter_folders) in enumerate(book_parts().items(), 1):
         title, about = titles.get(part, (part, ""))
         in_part = [r for r in index if r["part"] == part]
-        meta = (f"{len(in_part)} recipes in {len(chapter_folders)} chapters" if in_part
+        meta = (f"{plural(len(in_part), 'recipe')} so far, {plural(len(chapter_folders), 'chapter')}" if in_part
                 else f"planned: {plural(len(chapter_folders), 'chapter')}, no recipes yet")
         parts.append(f'<li><a class="part" href="contents.html#part-{n}">Part {n}. {html.escape(title)}</a>'
                      f'<div class="meta">{meta}</div><p>{inline(about)}</p></li>')
@@ -623,7 +623,7 @@ def main():
     index = json.loads((BOOK / "generated" / "index.json").read_text(encoding="utf-8"))["recipes"]
     total, verified = len(index), sum(1 for r in index if r.get("status") == "verified")
     # Counted from the verify results this build has, as the status sentence is (machine.status_sentence).
-    headline = (f"{total:,} executable recipes · {verified:,} of them verified" if total else
+    headline = (f"In the works: {plural(total, 'executable recipe')} so far · {verified:,} verified" if total else
                 "Coming soon: the recipes are written as the Snippy packages reach nuget.org")
     titles = part_and_chapter_titles()
     status_html, parts_html = status_and_parts(index, titles)
@@ -688,7 +688,7 @@ The same recipe is documentation, a test and an AI's source.
 [Snip]({SNIP}) is one cross-platform C# console, built on the .NET base class library, that brings together ports of ten open-source utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller. Each recipe shows one task done with `snip`, as a command, as a C# program, or as an AI agent driving the `snip-mcp` host. Snippy is the sibling of [Surly]({SURLY}): the same method, for local files and data instead of the network.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against the released packages, and the book prints the result beside the claim.
-- **Planned, not yet written.** The recipes are written as each `Snippy.*` package reaches nuget.org.
+- **In the works.** Recipes are written one command at a time, against the `Snippy.*` packages on nuget.org.
 
 ## How it is written
 

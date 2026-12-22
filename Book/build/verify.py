@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See ../LICENSE-CODE.txt.
-"""Run every recipe's cases against the surl, curl and dotnet on PATH (or
-SURLY_SURL, SURLY_CURL and SURLY_DOTNET) and write verified.yml beside each recipe.
+"""Run every recipe's cases against the snip and dotnet on PATH (or
+SNIPPY_SNIP and SNIPPY_DOTNET) and write verified.yml beside each recipe.
 
-For each recipe: make a temporary working directory, write the fixtures,
+For each recipe: make a temporary working directory, write the fixtures (and the
+modification times fixture-times gives them, ADR-0005),
 allocate a free port, start the servers and wait until each is ready, run every
 case and compare exit code, stdout, stderr and files with its expectations, stop
 the servers, and record the result. A recipe passes only if every case passes.
@@ -12,18 +13,17 @@ A program: case (schema 2, ADR-0008) is a C# file-based app in the recipe folder
 It is built once with `dotnet build <file>.cs`, then each case runs it with
 `dotnet run --no-build <file>.cs -- <args>` in the working directory, so its
 output is the program's alone. Packages come from the configured NuGet feeds;
-SURLY_NUGET_SOURCE adds one folder or feed (for packages not yet published).
+SNIPPY_NUGET_SOURCE adds one folder or feed (for packages not yet published).
 
 An mcp recipe's cases are C# programs on the official MCP SDK (ADR-0008 item 7,
-amended 2026-11-19) that start surl-mcp and curl-mcp by name. verify finds the
-hosts on PATH or through SURLY_SURL_MCP and SURLY_CURL_MCP, puts shims for them
-first on PATH for those programs, and records the version each host reports in
-the MCP handshake.
+amended 2026-11-19) that start snip-mcp by name. verify finds the host on PATH or
+through SNIPPY_SNIP_MCP, puts a shim for it first on PATH for those programs, and
+records the version it reports in the MCP handshake.
 
 Only the tools a recipe uses are needed, and only their versions are recorded.
 
 Usage:  python3 build/verify.py [-j N] [key ...]   (all recipes when no key is given;
-        -j N or SURLY_JOBS=N runs N recipes side by side)
+        -j N or SNIPPY_JOBS=N runs N recipes side by side)
         python3 build/verify.py --program-tasks <Curl> <Surl> [key ...]   (runs no cases: files a
         task on the program's board for each broken recipe Factory/Faults.yml judges its fault,
         and records it in Factory/Program-Tasks.yml; see program_tasks.py, ADR-0011 and ADR-0012)
@@ -33,7 +33,7 @@ Then run build.py so the book shows the new status.
 import collections, datetime, os, platform, random, re, shlex, shutil, socket, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 import yaml
-from recipes import (PORT_NAMES, recipes, substitute, book_values, dir_url_path, posix_values, windows_values, programs,
+from recipes import (PORT_NAMES, fixture_times, recipes, substitute, book_values, dir_url_path, posix_values, windows_values, programs,
                      program_packages, mcp_hosts, MCP_HOSTS)
 from mcp import Host, McpError
 
@@ -42,7 +42,7 @@ PLATFORM = {"Windows": "windows", "Linux": "linux", "Darwin": "macos"}.get(platf
 
 
 def binary(name):
-    variable = "SURLY_" + name.upper().replace("-", "_")
+    variable = "SNIPPY_" + name.upper().replace("-", "_")
     path = os.environ.get(variable) or shutil.which(name)
     if not path:
         sys.exit(f"{name} not found: put it on PATH or set {variable}")
@@ -50,11 +50,11 @@ def binary(name):
 
 
 def tools(spec):
-    """The programs a recipe needs: surl or curl at the head of a server or run line, dotnet for a program."""
+    """The programs a recipe needs: snip at the head of a run or setup line, dotnet for a program."""
     heads = [s["command"].split()[0] for s in (spec.get("servers") or {}).values()]
     heads += [c.split()[0] for c in (spec.get("setup") or []) + (spec.get("seed") or [])]
     heads += [c["run"].split()[0] for c in spec["cases"] if "run" in c]
-    needed = {h for h in heads if h in ("surl", "curl")}
+    needed = {h for h in heads if h == "snip"}
     if programs(spec):
         needed.add("dotnet")
     if mcp_hosts(spec):
@@ -66,10 +66,10 @@ host_shims, host_versions_seen, BINS = {}, {}, {}
 
 
 def hosts_on_path(bins):
-    """A folder with surl-mcp and curl-mcp shims that run the pinned hosts, so a recipe's C#
+    """A folder with a snip-mcp shim that runs the pinned host, so a recipe's C#
     program can start them by name, as a reader's would from PATH. Made once per run."""
     if "dir" not in host_shims:
-        folder = Path(tempfile.mkdtemp(prefix="surly-mcp-hosts-"))
+        folder = Path(tempfile.mkdtemp(prefix="snippy-mcp-hosts-"))
         for name in MCP_HOSTS.values():
             if name in bins:
                 if WINDOWS:
@@ -83,12 +83,11 @@ def hosts_on_path(bins):
 
 
 def host_version(name, bins):
-    """The version an MCP host reports in the initialize handshake (curl-mcp has no --version)."""
+    """The version an MCP host reports in the initialize handshake."""
     if name not in host_versions_seen:
-        root = Path(tempfile.mkdtemp(prefix="surly-mcp-version-"))
+        root = Path(tempfile.mkdtemp(prefix="snippy-mcp-version-"))
         try:
-            host = Host([bins[name]] + (["--root", str(root)] if name == "surl-mcp" else []), cwd=root,
-                        env=None if name == "surl-mcp" else dict(os.environ, CURL_MCP_ROOT=str(root)))
+            host = Host([bins[name]], cwd=root)
             host_versions_seen[name] = host.version
             host.close()
         except McpError as e:
@@ -99,6 +98,12 @@ def host_version(name, bins):
 
 
 def version(path):
+    """A program's version. snip installed as the .NET tool Snippy.Snip prints its version without the
+    preview suffix ("snip 0.1.0" from 0.1.0-preview.2), so the package version comes from the tool
+    folder's own store, beside the program; any other build is recorded as it reports itself."""
+    installed = sorted(p.name for p in (Path(path).parent / ".store" / "snippy.snip").glob("*") if p.is_dir())
+    if Path(path).stem == "snip" and len(installed) == 1:
+        return installed[0]
     out = subprocess.run([path, "--version"], capture_output=True, text=True).stdout
     m = re.match(r"\S+\s+(\S+)", out)
     return m.group(1) if m else out.strip().split("\n")[0]
@@ -153,10 +158,15 @@ def write_fixtures(root, fixtures):
         p.write_text(content, encoding="utf-8", newline="")   # exactly as written: no CRLF on Windows
 
 
+def set_fixture_times(root, times):
+    """Give the fixtures named in fixture-times their modification times (local time)."""
+    for rel, when in times.items():
+        os.utime(root / rel, (when.timestamp(), when.timestamp()))
+
+
 def plain_sh():
     """The sh that leaves PATH alone. Git for Windows' bin/sh.exe is a wrapper that puts its own
-    mingw64/bin (and that curl) first on PATH, so a recipe's script would run upstream curl, not the
-    pinned one; its usr/bin/sh.exe is the plain MSYS shell. Elsewhere, sh as found."""
+    mingw64/bin first on PATH, ahead of the pinned program; its usr/bin/sh.exe is the plain MSYS shell. Elsewhere, sh as found."""
     found = shutil.which("sh")
     if WINDOWS and found:
         here = Path(found).resolve().parent
@@ -167,9 +177,9 @@ def plain_sh():
 
 
 def put_pinned_first(bins):
-    """Every case, server, setup line and script finds the pinned surl and curl by name first, and
+    """Every case, server, setup line and script finds the pinned snip by name first, and
     on Windows the MSYS tools (cat, grep, sed) that a recipe's script uses."""
-    first = [str(Path(bins[name]).parent) for name in ("surl", "curl") if name in bins]
+    first = [str(Path(bins[name]).parent) for name in ("snip",) if name in bins]
     sh = plain_sh()
     if WINDOWS and sh:
         first.append(str(Path(sh).parent))
@@ -180,7 +190,7 @@ def put_pinned_first(bins):
 
 
 def resolve(cmd, bins):
-    """Replace a leading surl/curl with the pinned binary, and a leading sh with plain_sh()."""
+    """Replace a leading snip with the pinned binary, and a leading sh with plain_sh()."""
     exe, _, rest = cmd.partition(" ")
     if exe in bins:
         return f'"{bins[exe]}" {rest}'
@@ -192,7 +202,7 @@ def resolve(cmd, bins):
 def build_program(path, root, bins):
     """Build a C# file-based app once; returns None, or why it would not build."""
     cmd = [bins["dotnet"], "build", str(path), "--nologo", "-v", "q"]
-    source = os.environ.get("SURLY_NUGET_SOURCE")
+    source = os.environ.get("SNIPPY_NUGET_SOURCE")
     if source:
         cmd.append(f"--property:RestoreAdditionalProjectSources={source}")
     try:
@@ -203,10 +213,6 @@ def build_program(path, root, bins):
         tail = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()][-5:]
         return f"dotnet build {path.name} failed: " + " | ".join(tail)
     return None
-
-
-# The MCP client: McpBridge.cs (the official C# SDK) unless SURLY_MCP_CLIENT=python asks for
-# the original standard-library client.
 
 
 STUCK_MAX = 4000         # characters of where a program was waiting, in the log
@@ -311,7 +317,7 @@ def run_case(case, recipe, root, values, bins, built, program_env=None):
     if r.returncode != exp.get("exit", 0):
         problems.append(f"exit {r.returncode}, expected {exp.get('exit', 0)}")
         if r.stderr.strip():
-            # Why it ended so: the first lines, where .NET names the exception and curl its error.
+            # Why it ended so: the first lines, where .NET names the exception and snip its error.
             problems.append("stderr began: " + " | ".join(r.stderr.strip().splitlines()[:3])[:500])
     if "stdout" in exp and r.stdout != exp["stdout"]:
         problems.append(f"stdout {r.stdout!r}, expected {exp['stdout']!r}")
@@ -326,29 +332,6 @@ def run_case(case, recipe, root, values, bins, built, program_env=None):
         elif content is not None and p.read_text(encoding="utf-8") != content:
             problems.append(f"file {rel} is {p.read_text(encoding='utf-8')!r}, expected {content!r}")
     return (not problems), "; ".join(problems), r.stdout
-
-
-def listener_count(command):
-    """How many "Listening on" lines a surl command line prints: one per listen URL and per --proxy
-    URL. A --control URL prints "Control endpoint listening on", and a --user-ldap URL is a directory
-    surl queries; neither counts (build.py's listen_lines says the same)."""
-    try:
-        args = shlex.split(command)
-    except ValueError:
-        return 0
-    count, skip = 0, False
-    for i, arg in enumerate(args[1:], 1):
-        if skip:
-            skip = False
-            continue
-        name, eq, _ = arg.partition("=")
-        if name in ("--control", "--proxy", "--user-ldap"):
-            skip = not eq
-            count += name == "--proxy"
-            continue
-        if re.fullmatch(r"[a-z][a-z0-9+.-]*://\S+", arg):
-            count += 1
-    return count
 
 
 def start_server(name, server, root, values, ports, bins):
@@ -369,17 +352,6 @@ def start_server(name, server, root, values, ports, bins):
         state = "still running" if p.poll() is None else f"exited {p.returncode}"
         printed = "; it printed: " + " | ".join(said) if said else "; it printed nothing"
         return p, f"server {name} never listened on {', '.join(map(str, missed))} ({state}{printed})"
-    # A UDP listener (TFTP, DNS, CoAP, QUIC) cannot be probed from outside, and a surl run as a .NET
-    # tool takes longer to start than a native one: wait for surl's own "Listening on" lines, one per
-    # listen URL on its command line, before the first case (up to 10 s). A command that is not surl,
-    # or prints none, falls back to the short pause.
-    expected = listener_count(substitute(server["command"], values)) if server["command"].split()[0] == "surl" else 0
-    end = time.time() + 10
-    while expected and time.time() < end and p.poll() is None:
-        log.seek(0)
-        if log.read().count(b"Listening on ") >= expected:
-            break
-        time.sleep(0.1)
     time.sleep(0.2)
     return p, None
 
@@ -395,13 +367,14 @@ def run_lines(lines, what, root, values, bins):
 
 
 def verify_recipe(recipe, spec, bins):
-    root = Path(tempfile.mkdtemp(prefix=f"surly-{spec['key']}-"))
+    root = Path(tempfile.mkdtemp(prefix=f"snippy-{spec['key']}-"))
     ports = {name: free_port() for name in PORT_NAMES}
     values = windows_values(ports, root) if WINDOWS else posix_values(ports, root)
     write_fixtures(root, spec.get("fixtures"))
+    set_fixture_times(root, fixture_times(spec))
     servers = spec.get("servers") or {}
     procs, results, failures, built, observed = {}, {}, [], {}, {}
-    # An mcp recipe's programs find surl-mcp and curl-mcp on PATH, as a reader's would.
+    # An mcp recipe's programs find snip-mcp on PATH, as a reader's would.
     program_env = None
     if mcp_hosts(spec):
         program_env = dict(os.environ, PATH=str(hosts_on_path(bins)) + os.pathsep + os.environ.get("PATH", ""))
@@ -462,7 +435,7 @@ def verify_recipe(recipe, spec, bins):
 
 def recipe_versions(recipe, spec, tool_versions):
     """Every version this recipe ran against: its tools and MCP hosts, then each package its programs name."""
-    found = {t: tool_versions[t] for t in ("surl", "curl", "dotnet") if t in tools(spec)}
+    found = {t: tool_versions[t] for t in ("snip", "dotnet") if t in tools(spec)}
     found.update({name: host_version(name, BINS) for name in mcp_hosts(spec)})
     for program in programs(spec):
         for name, ver in program_packages(recipe / program).items():
@@ -529,7 +502,7 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description="Run every case of the named recipes (all when none is named).")
     parser.add_argument("keys", nargs="*", help="recipe keys")
-    parser.add_argument("-j", "--jobs", type=int, default=int(os.environ.get("SURLY_JOBS", "1")),
+    parser.add_argument("-j", "--jobs", type=int, default=int(os.environ.get("SNIPPY_JOBS", "1")),
                         help="recipes to run side by side")
     parser.add_argument("-q", "--quiet", action="store_true",
                         help="print only broken recipes (each failure cut to 300 characters) and a one-line total")

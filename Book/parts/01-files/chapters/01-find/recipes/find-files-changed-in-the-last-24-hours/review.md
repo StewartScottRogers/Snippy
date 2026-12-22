@@ -1,0 +1,13 @@
+<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
+# Review: find-files-changed-in-the-last-24-hours
+
+Verdict: drafted
+
+Checked by the AI that wrote it, against `REVIEW.md`; a separate reviewer run and the author's decision are still to come. Verified on Windows against Snippy.Snip 0.1.0-preview.2 from nuget.org on 2026-12-22: 10 of 10 cases pass. Linux and macOS run in CI.
+
+## Findings
+
+1. Fitness (3): the pattern `.` is needed only because the folder to search comes after it. The Discussion says what it does.
+2. Truth (4): two sentences have no case. That `1d` equals `24h` is claimed only for this folder. That a checkout sets modification times of its own is about Git, not `snip`.
+3. Program: error messages from `snip find` are labelled `[fd error]` and point at `fd --help`, and `snip find --help` is not ported yet. The Discussion says why the name appears.
+4. Reader (13): the Discussion sends a reader who wants changes since a commit to Git.

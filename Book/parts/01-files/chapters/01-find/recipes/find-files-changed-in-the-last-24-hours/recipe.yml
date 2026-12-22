@@ -1,0 +1,96 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-files-changed-in-the-last-24-hours
+title: Finding Files Changed in the Last 24 Hours
+protocols: [find]
+tier: files
+snip-options: [--changed-within, --type, --changed-before, --hidden, --no-ignore]
+exit-codes: [0, 1]
+references: [fd, snip-readme]
+
+fixtures:
+  project/notes.txt: "notes from today\n"
+  project/notes.bak: "a backup of the notes\n"
+  project/budget.txt: "the January budget\n"
+  project/drafts/outline.txt: "an old outline\n"
+  project/.ignore: "*.bak\n"
+
+fixture-times:             # every other file is as new as the run
+  project/budget.txt: "2026-01-15 12:00"
+  project/drafts/outline.txt: "2026-01-15 12:00"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: With --changed-within 24h and --type f, only the files modified in the last 24 hours are listed.
+    run: snip find --changed-within 24h --type f . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]notes\.txt\n\Z'
+
+  - id: folders-count-without-type
+    claim: Without --type f, a folder whose own modification time is in the window is listed too, even when the file in it is old.
+    run: snip find --changed-within 24h . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]drafts[\\/]\nproject[\\/]notes\.txt\n\Z'
+
+  - id: one-day-is-24-hours
+    claim: The window can be written 1d, with the same result as 24h here.
+    run: snip find --changed-within 1d --type f . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]notes\.txt\n\Z'
+
+  - id: since-a-date
+    claim: The window can start at a date.
+    run: snip find --changed-within 2026-02-01 --type f . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]notes\.txt\n\Z'
+
+  - id: changed-before-is-the-rest
+    claim: --changed-before 24h lists the files last modified more than 24 hours ago.
+    run: snip find --changed-before 24h --type f . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]budget\.txt\nproject[\\/]drafts[\\/]outline\.txt\n\Z'
+
+  - id: ignored-files-need-no-ignore
+    claim: A recent file that .ignore excludes is listed only with --no-ignore.
+    run: snip find --changed-within 24h --type f --no-ignore . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]notes\.bak\nproject[\\/]notes\.txt\n\Z'
+
+  - id: hidden-files-need-hidden
+    claim: A recent file whose name starts with a dot is listed only with --hidden.
+    run: snip find --changed-within 24h --type f --hidden . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.ignore\nproject[\\/]notes\.txt\n\Z'
+
+  - id: no-match-is-success
+    claim: When nothing in the window matches the name pattern, snip prints nothing and exits 0.
+    run: snip find --changed-within 24h --type f outline project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-bad-window-fails
+    claim: A window that is neither a duration nor a date stops the search with exit 1.
+    run: snip find --changed-within yesterday --type f . project
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'yesterday' is not a valid date or duration"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist stops the search with exit 1.
+    run: snip find --changed-within 24h --type f . missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory'

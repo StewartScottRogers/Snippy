@@ -1,8 +1,8 @@
 # Snippy - The Snip Cookbook
 
-> Recipes for snip, one C# console for finding, searching and transforming files and data. No recipe is written yet: the book's structure and website exist before the packages. Do not read the whole book: read the index, then one recipe.
+> Recipes for snip, one C# console for finding, searching and transforming files and data. In the works: the first recipe is written, and the other chapters are planned. Do not read the whole book: read the index, then one recipe.
 
-- The packages every recipe will use, on nuget.org (snip as the .NET tool Snippy.Snip, the C# library Snippy.Snip.Api, the MCP host Snippy.Snip.Mcp, one library per ported utility): https://www.nuget.org/packages?q=Snippy.&includeComputedFrameworks=true&prerel=true . None is published yet; build/packages.yml pins them as they are.
+- The packages every recipe will use, on nuget.org (snip as the .NET tool Snippy.Snip, the C# library Snippy.Snip.Api, the MCP host Snippy.Snip.Mcp, one library per ported utility): https://www.nuget.org/packages?q=Snippy.&includeComputedFrameworks=true&prerel=true . The first three are published as previews; build/packages.yml pins them.
 - How this book is written and maintained: AI.md
 - Index of every recipe, with key, problem, commands, options, exit codes, status: generated/index.json
 - One recipe's source: parts/<part>/chapters/<chapter>/recipes/<key>/recipe.adoc (the key is stable; the path may move)

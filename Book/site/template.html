@@ -41,7 +41,7 @@
     <p class="headline">{{headline}}</p>
     <p class="sub">{{subtitle}}</p>
     <p class="pitch">{{pitch}}</p>
-    <p class="cta"><a href="contents.html">See what is planned</a> <a class="alt" href="{{snip}}">The Snip program</a> <a class="alt" href="https://www.nuget.org/packages?q=Snippy.&amp;includeComputedFrameworks=true&amp;prerel=true">The packages (coming)</a> <a class="alt" href="{{repo}}">The source</a> <a class="alt" href="{{site_url}}llms.txt">For AI agents</a></p>
+    <p class="cta"><a href="contents.html">See the contents</a> <a class="alt" href="{{snip}}">The Snip program</a> <a class="alt" href="https://www.nuget.org/packages?q=Snippy.&amp;includeComputedFrameworks=true&amp;prerel=true">The packages</a> <a class="alt" href="{{repo}}">The source</a> <a class="alt" href="{{site_url}}llms.txt">For AI agents</a></p>
   </div>
   <a class="cover" href="cover.svg" title="The cover">
     <img class="cover-live" src="cover-live.svg" alt="The cover: the title Snippy, The Snip Cookbook, and a scowling black chihuahua yapping on sand" width="1200" height="1600">
@@ -50,8 +50,8 @@
 </header>
 
 <section id="soon">
-  <h2>Coming soon</h2>
-  <p>This site is up before the book. The recipes are written, run and checked one command at a time, as each package they need is released on nuget.org. Until then every part and chapter below is <strong>planned</strong>: the list of what the book will cover, not a claim that it works yet.</p>
+  <h2>In the works</h2>
+  <p>The recipes are written, run and checked one command at a time, against the preview packages on nuget.org. A chapter with no recipe yet is <strong>planned</strong>: it says what the book will cover, not that it works yet.</p>
   <p>The program itself is being built in the open: <a href="{{snip}}">github.com/StewartScottRogers/Snip</a>.</p>
 </section>
 
@@ -94,7 +94,7 @@
 
 <section id="agents">
   <h2>For agents</h2>
-  <p>Every recipe will be published as data as well as prose, so an agent can find one, run it and check the result without reading a page meant for people. The map and the indexes already answer; they list no recipes yet.</p>
+  <p>Every recipe is published as data as well as prose, so an agent can find one, run it and check the result without reading a page meant for people.</p>
 <pre class="endpoints">GET {{site_url}}llms.txt                      the map: what Snippy is and where things are
 GET {{site_url}}index-small.json              every recipe's key, title, commands, surface and status: read this first
 GET {{site_url}}index.jsonl                   one line per recipe
@@ -110,7 +110,7 @@ GET {{site_url}}schema/recipe.schema.json     the JSON Schema of both</pre>
 
 <section id="inside">
   <h2>Inside</h2>
-  <p>Five parts, from finding files to driving Snip from an agent. Every chapter is planned; <a href="contents.html">the contents</a> lists them.</p>
+  <p>Five parts, from finding files to driving Snip from an agent. <a href="contents.html">The contents</a> shows which chapters have recipes and which are planned.</p>
   {{parts_html}}
 </section>
 

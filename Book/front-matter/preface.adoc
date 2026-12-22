@@ -2,9 +2,9 @@
 [preface]
 == Preface
 
-Every recipe in this book will be one task done with `snip`: a command, the files it works on, and what it prints. Snip is one open-source console, written in C# on .NET 10, that brings together ports of ten well-known utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller. Its source is at https://github.com/StewartScottRogers/Snip.
+Every recipe in this book is one task done with `snip`: a command, the files it works on, and what it prints. Snip is one open-source console, written in C# on .NET 10, that brings together ports of ten well-known utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller. Its source is at https://github.com/StewartScottRogers/Snip.
 
-NOTE: This preview is published before the recipes. Each part and chapter below is planned. Recipes are written, run and checked as each package they need is released on nuget.org.
+NOTE: This book is in the works. Recipes are written, run and checked one command at a time, and a chapter with no recipe is planned.
 
 === Who This Book Is For
 
@@ -20,7 +20,7 @@ Five parts, by what you are doing: finding and listing files; searching and insp
 
 === Getting the Program
 
-Everything the recipes run will be downloadable from nuget.org; nothing will need building. One search will find every package: https://www.nuget.org/packages?q=Snippy.&includeComputedFrameworks=true&prerel=true[the Snippy packages on nuget.org].
+Everything the recipes run is downloadable from nuget.org; nothing needs building. One search finds every package: https://www.nuget.org/packages?q=Snippy.&includeComputedFrameworks=true&prerel=true[the Snippy packages on nuget.org].
 
 [cols="2,3",options="header"]
 |===
@@ -31,7 +31,12 @@ Everything the recipes run will be downloadable from nuget.org; nothing will nee
 | `Snippy.Fd`, `Snippy.Eza`, `Snippy.Ripgrep`, `Snippy.Bat`, `Snippy.Fzf`, `Snippy.Duff`, `Snippy.Gdu`, `Snippy.Csvkit`, `Snippy.Jq`, `Snippy.Miller` | One library per ported utility
 |===
 
-None is released yet. When `Snippy.Snip` is, this section will give the exact install command at the version the recipes were verified with.
+The first three are released as previews; the libraries are not released yet. With the .NET 10 SDK installed, this installs `snip` at the version the recipes are pinned to:
+
+[source,shell,subs="attributes+"]
+----
+dotnet tool install --global Snippy.Snip --version {snippy-snip-version}
+----
 
 === Using Code Examples
 
@@ -39,4 +44,4 @@ The example code in this book is under the Apache License 2.0: use it, modify it
 
 === For Machines
 
-Do not read this book. Read `generated/index.json`, which lists every recipe with its key, its one-sentence problem, its commands, its options and its exit codes, then read the one recipe you need. `llms.txt` at the book root maps everything else. No recipe is written yet.
+Do not read this book. Read `generated/index.json`, which lists every recipe with its key, its one-sentence problem, its commands, its options and its exit codes, then read the one recipe you need. `llms.txt` at the book root maps everything else.

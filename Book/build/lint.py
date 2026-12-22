@@ -37,7 +37,7 @@ def bare_includes(text):
 def lint_surface(recipe, spec):
     """One recipe, one surface (ADR-0008 item 1). A console recipe's solution is a run: line;
     a csharp recipe's and an mcp recipe's is a C# program: (an mcp recipe's program drives
-    surl-mcp and curl-mcp with the official MCP SDK). A run: case may sit beside either."""
+    snip-mcp with the official MCP SDK). A run: case may sit beside either."""
     rel = f"{recipe.relative_to(BOOK).as_posix()}/recipe.yml"
     kind = {"console": "run", "csharp": "program", "mcp": "program"}[spec["surface"]]
     found = []
@@ -55,8 +55,8 @@ def lint_surface(recipe, spec):
 
 
 def lint_programs(recipe, spec, pins):
-    """C# programs (ADR-0008): copyright, packages pinned as the book pins them, no
-    project references, and Libcurl only in the advanced tier."""
+    """C# programs (ADR-0008): copyright, packages pinned as the book pins them, and
+    no project references."""
     found = []
     for prog in programs(spec):
         path = recipe / prog
@@ -72,8 +72,6 @@ def lint_programs(recipe, spec, pins):
                 found.append(f"{rel}: package {name} has no pinned version yet")
             elif version != str(pins[name]):
                 found.append(f"{rel}: #:package {name}@{version or '(no version)'} must be {name}@{pins[name]}; run build/pin.py")
-            if name == "Surly.Libcurl" and spec["tier"] != "advanced":
-                found.append(f"{rel}: Libcurl recipes belong in the advanced tier, not {spec['tier']}")
     return found
 
 
@@ -163,7 +161,7 @@ def main():
         else:
             findings.append(f"{rel}: Problem paragraph not found")
         disc = text[text.find("==== Discussion"):text.find("==== See Also")]
-        for opt in spec.get("surl-options", []) + spec.get("curl-options", []):
+        for opt in spec.get("snip-options", []):
             if f"`{opt}" not in disc:
                 findings.append(f"{rel}: option {opt} is used but never explained in the Discussion")
         for api_type in spec.get("api-types", []):
@@ -184,10 +182,10 @@ def main():
                 findings.append(f"{rel}: reference '{ref}' is listed but never cited")
         # The Solution starts its servers with &, and Ctrl+C does not reach a background job.
         if re.search(r"\bStop [^.\n]*with kbd:\[Ctrl\+C\]", text):
-            findings.append(f"{rel}: the Solution runs surl in the background, where Ctrl+C does not stop it; "
+            findings.append(f"{rel}: the Solution runs a server in the background, where Ctrl+C does not stop it; "
                             "write `kill %1` (one %N for each server)")
-        # `surl`'s renders as a broken code span (backtick then apostrophe starts a curly quote);
-        # write `surl`{apos}s instead.
+        # `snip`'s renders as a broken code span (backtick then apostrophe starts a curly quote);
+        # write `snip`{apos}s instead.
         if re.search(r"`[^`\n]+`'s\b", text):
             findings.append(f"{rel}: a code span followed by 's renders broken; write `name`{{apos}}s")
         for xref in re.findall(r"<<([a-z0-9-]+)>>", text):

@@ -22,7 +22,7 @@ import yaml
 
 from recipes import BOOK, BOOK_PORT, PORT_NAMES, load_spec, without_asciidoc_marks
 
-RECORD_VERSION = "1.3"
+RECORD_VERSION = "2.0"      # 2.0: options holds snip only, and fixtureTimes is new (ADR-0005)
 SCHEMA_PATH = "schema/recipe.schema.json"
 SMALL_INDEX_PATH = "index-small.json"
 LOOPBACK = {"127.0.0.1", "localhost", "::1", "[::1]", "0.0.0.0", "[::]"}
@@ -30,20 +30,13 @@ NAMESPACE_HOSTS = {"www.w3.org", "etherx.jabber.org", "jabber.org", "schemas.xml
                    "schemas.microsoft.com", "json-schema.org"}
 RESERVED = re.compile(r"(\.(test|invalid|example|localhost)$)|(^|\.)example\.(com|net|org)$|^(192\.0\.2|198\.51\.100|203\.0\.113)\.")
 URL_HOST = re.compile(r"\b[a-z][a-z0-9+.-]*://(?:[^@/\s\"']*@)?(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+)")
-# Options that carry a test account's name, password, key or token (the book's accounts are made up).
-CREDENTIAL_OPTIONS = {"-u", "--user", "--proxy-user", "--oauth2-bearer", "--tlsuser", "--tlspassword", "--aws-sigv4",
-                      "--login-options", "--pass", "--key", "--cert", "--user-file", "--auth", "--authorized-keys",
-                      "--srp-verifiers", "--mailbox-file", "--anyauth", "--basic", "--digest", "--ntlm", "--negotiate",
-                      "--proxy-digest", "--expand-oauth2-bearer", "--control-token-file"}
-# Options that turn a check off or allow what is refused by default.
-RELAXING_OPTIONS = {"-k", "--insecure", "--proxy-insecure", "--doh-insecure", "--ssl-no-revoke",
-                    "--allow-plaintext-auth", "--allow-weak-ssh-algorithms", "--s3-plaintext", "--az-plaintext",
-                    "--allow-anonymous", "--allow-zone-transfer", "--allow-uploads", "--serve-dot-files",
-                    "--follow-symlinks", "--self-signed", "--throwaway-hostkey"}
-# curl options that write a file into the working folder.
-WRITING_OPTIONS = {"-o", "-O", "--output-dir", "-D", "--etag-save", "-c", "--create-dirs", "--remote-name-all",
-                   "--ftp-create-dirs", "--log-file", "--trace", "--trace-ascii"}
-LIFECYCLE = ("Run in a new, empty working folder: write the fixtures, run setup (each line must exit 0), start "
+# snip never touches the network and has no accounts, so no option carries a credential or relaxes a check.
+CREDENTIAL_OPTIONS = set()
+RELAXING_OPTIONS = set()
+# snip options that run another command, which may write files.
+WRITING_OPTIONS = {"-x", "--exec", "-X", "--exec-batch"}
+LIFECYCLE = ("Run in a new, empty working folder: write the fixtures, give each file in fixtureTimes that "
+             "modification time (local time), run setup (each line must exit 0), start "
              "every server in the background and wait until it is ready, run seed (each line must exit 0), then "
              "run the cases in order, each within its timeout, and compare exit code, stdout, stderr and files "
              "with expect. A case with restart stops and starts those servers first; a case whose platforms do "
@@ -84,7 +77,7 @@ def side_effects(spec, recipe_dir):
         commands.append(c.get("run") or " ".join(map(str, c.get("args") or [])))
     sources = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(recipe_dir.glob("*.cs")))
     text = "\n".join(commands) + "\n" + sources
-    options = set(spec.get("curl-options") or []) | set(spec.get("surl-options") or [])
+    options = set(spec.get("snip-options") or [])
     for c in commands:
         options |= set(tokens(c))
     named = {h.lower().rstrip(".") for h in URL_HOST.findall(text)}
@@ -94,8 +87,7 @@ def side_effects(spec, recipe_dir):
     hosts = sorted(named - set(reserved))
     redirected = bool(options & {"--resolve", "--connect-to", "-x", "--proxy", "--socks4", "--doh-url", "--dns-servers"})
     redirected = redirected or bool(re.search(r"\b(ConnectTo|Resolve|Proxy)\s*=|\"--(connect-to|resolve)\"", sources))
-    listener = bool(spec.get("servers")) or "SurlServer" in sources or any(
-        t.startswith("surl") for t in spec.get("mcp-tools") or [])
+    listener = bool(spec.get("servers"))
     writes = bool(spec.get("fixtures")) or any("files" in c["expect"] for c in spec["cases"]) or bool(
         options & WRITING_OPTIONS)
     credentials = sorted(options & CREDENTIAL_OPTIONS)
@@ -113,7 +105,7 @@ def side_effects(spec, recipe_dir):
         "writesFiles": writes,
         "usesTestCredentials": credentials,
         "relaxesSecurity": relaxes,
-        "injectsFaults": "--fault" in options or "--random-seed" in options or "Fault" in sources,
+        "injectsFaults": False,
         "needsDotnet": spec.get("surface") != "console" or any("program" in c for c in spec["cases"]),
         "derived": "Worked out by the build from the recipe's commands, listed options and C# programs; not "
                    "checked by hand. hostsNamed lists every host name in a URL that is not loopback, an XML "
@@ -161,9 +153,7 @@ def recipe_record(r, entry, spec, recipe_dir, related, effects, build):
     """entry: the recipe's index entry, its addresses and derived curl value already set.
     effects: side_effects() of the recipe."""
     servers = [{"name": n, "command": s["command"], "background": True,
-                "readyWhen": ("every {{port}} placeholder in the command accepts a TCP connection"
-                              + (", and surl has printed one \"Listening on\" line per listen URL (up to 10 s)"
-                                 if s["command"].split()[0] == "surl" else ""))
+                "readyWhen": "every {{port}} placeholder in the command accepts a TCP connection"
                 if s.get("ready", "port") == "port" else "no check; wait briefly after starting it"}
                for n, s in (spec.get("servers") or {}).items()]
     programs = sorted({c["program"] for c in spec["cases"] if "program" in c})
@@ -173,7 +163,7 @@ def recipe_record(r, entry, spec, recipe_dir, related, effects, build):
         "key": r["key"], "title": r["title"], "status": r.get("status", "draft"), "problem": r["problem"],
         "protocols": r["protocols"], "tier": r["tier"], "surface": r["surface"],
         "part": r["part"], "chapter": r["chapter"],
-        "options": {"surl": spec.get("surl-options") or [], "curl": spec.get("curl-options") or []},
+        "options": {"snip": spec.get("snip-options") or []},
         "exitCodes": spec.get("exit-codes") or [], "apiTypes": spec.get("api-types") or [],
         "mcpTools": spec.get("mcp-tools") or [], "references": spec.get("references") or [],
         "related": related,
@@ -188,6 +178,7 @@ def recipe_record(r, entry, spec, recipe_dir, related, effects, build):
         "placeholders": {n: f"a free TCP port (the book shows {int(BOOK_PORT) + i})" for i, n in enumerate(PORT_NAMES)}
         | {"null": "/dev/null, or NUL on Windows"},
         "fixtures": spec.get("fixtures") or {},
+        "fixtureTimes": {k: str(v) for k, v in (spec.get("fixture-times") or {}).items()},
         "setup": spec.get("setup") or [],
         "servers": servers,
         "seed": spec.get("seed") or [],
@@ -225,8 +216,8 @@ def schema(site):
                            "restart": s("Servers to stop and start again before this case.", **strs),
                            "fixtures": s("Files written before this case: path to content.", type="object"),
                            "expect": expect}}
-    entry_props = {k: {} for k in ("key", "title", "problem", "protocols", "tier", "surface", "surl-options",
-                                   "curl-options", "api-types", "programs", "exit-codes", "references", "claims",
+    entry_props = {k: {} for k in ("key", "title", "problem", "protocols", "tier", "surface", "snip-options",
+                                   "api-types", "programs", "exit-codes", "references", "claims",
                                    "status", "verified", "part", "chapter", "mcp-tools", "markdown", "html",
                                    "source", "spec", "json")}
     scope = {"enum": ["loopback-only", "names-other-hosts-redirected", "names-other-hosts"]}
@@ -272,6 +263,7 @@ def schema(site):
             "lifecycle": s("How to run the recipe from this record, step by step.", type="string"),
             "placeholders": s("What each {{name}} in a command stands for.", type="object"),
             "fixtures": s("Files to write in the working folder before anything runs: relative path to content.", type="object"),
+            "fixtureTimes": s("Modification times to give those files, local time, YYYY-MM-DD HH:MM; a file not named here is as new as the run.", type="object"),
             "setup": s("Shell lines run before the servers start (certificates, keys); each must exit 0.", **strs),
             "servers": s("Long-running listeners, started in the background before the cases and stopped after.", type="array",
                          items={"type": "object", "required": ["name", "command", "background", "readyWhen"],

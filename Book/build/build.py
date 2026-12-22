@@ -10,7 +10,7 @@ and run.ps1 (the solution, runnable by a reader on either platform). A recipe
 whose solution is a C# program (schema 2, ADR-0008) shows the program's source
 before the commands, and its run scripts call `dotnet run`. A recipe whose
 solution is MCP calls shows each call, what it saves and what it must answer,
-and gets mcp.json (a client configuration for both hosts) in place of the run
+and gets mcp.json (a client configuration for snip-mcp) in place of the run
 scripts. Then it
 writes generated/ at the book root (identity, spine, index.json, by-protocol)
 and renders out/snippy.html and out/recipes/<key>.html with Asciidoctor.
@@ -25,7 +25,7 @@ import json, re, shlex, shutil, subprocess, sys
 from pathlib import Path
 import yaml
 from recipes import (BOOK, without_asciidoc_marks, PS_DIR, recipes, book_values, server_commands, solution_servers, setup_commands, seed_commands, solution_case, case_command,
-                     programs, versions_text, mcp_hosts, protocols_and_features)
+                     programs, versions_text, mcp_hosts, fixture_times, protocols_and_features)
 
 GEN, OUT = BOOK / "generated", BOOK / "out"
 
@@ -35,23 +35,19 @@ def shell_block(lines, lang="shell"):
 
 
 def mcp_config(spec):
-    """mcp.json: both hosts as an MCP client starts them, each confined by an environment
-    variable (never a path argument, which cmd.exe breaks on a space). Each must be an absolute folder."""
+    """mcp.json: snip-mcp as an MCP client starts it."""
     # A host build/packages.yml pins at a version is started from nuget.org, as a reader would
     # (ADR-0010): dnx <package>@<version> --yes. One not published there yet is a command on PATH.
     pins = yaml.safe_load((Path(__file__).resolve().parent / "packages.yml").read_text(encoding="utf-8")) or {}
 
-    def host(command, package, root_var):
+    def host(command, package):
         version = pins.get(package)
-        start = ({"command": "dnx", "args": [f"{package}@{version}", "--yes"]} if version not in (None, "*")
-                 else {"command": command})
-        return {**start, "env": {root_var: "/absolute/path/to/this/folder"}}
+        return ({"command": "dnx", "args": [f"{package}@{version}", "--yes"]} if version not in (None, "*")
+                else {"command": command})
 
     servers = {}
-    if "surl-mcp" in mcp_hosts(spec):
-        servers["surl"] = host("surl-mcp", "Surly.Surl.Mcp", "SURL_MCP_ROOT")
-    if "curl-mcp" in mcp_hosts(spec):
-        servers["curl"] = host("curl-mcp", "Surly.Curl.Mcp", "CURL_MCP_ROOT")
+    if "snip-mcp" in mcp_hosts(spec):
+        servers["snip"] = host("snip-mcp", "Snippy.Snip.Mcp")
     return json.dumps({"mcpServers": servers}, indent=2) + "\n"
 
 
@@ -73,36 +69,6 @@ def printable(text):
     """Output fit for a page: a tab as it is, any other control character as its \\x code."""
     return "".join(ch if ch in "\n\t" or ord(ch) >= 32 and ord(ch) != 127 else f"\\x{ord(ch):02x}"
                    for ch in text.replace("\r\n", "\n"))
-
-
-URL = re.compile(r"[a-z][a-z0-9+.-]*://\S+")
-
-
-def listen_lines(args):
-    """What one surl command line prints as it starts, as measured on Surl v0.1.10: a Listening
-    line per listen URL in order, then one per --proxy URL, then "Control endpoint listening on"
-    for --control (its URL with a trailing slash). --user-ldap's URL is a directory surl queries,
-    not one it listens on."""
-    listen, proxy, control = [], [], []
-    skip = False
-    for i, arg in enumerate(args):
-        if skip:
-            skip = False
-            continue
-        name, eq, value = arg.partition("=")
-        if name in ("--control", "--proxy", "--user-ldap"):
-            if not eq:
-                value = args[i + 1] if i + 1 < len(args) else ""
-                skip = True
-            if name == "--control" and URL.fullmatch(value):
-                control.append(value if re.search(r"://[^/]+/", value) else value + "/")
-            elif name == "--proxy" and URL.fullmatch(value):
-                proxy.append(value)
-            continue
-        if URL.fullmatch(arg):
-            listen.append(arg)
-    return ([f"Listening on {u}" for u in listen + proxy]
-            + [f"Control endpoint listening on {u}" for u in control])
 
 
 def source_block(recipe, program):
@@ -196,6 +162,17 @@ def fixture_lines_sh(files, shown=()):
     return lines
 
 
+def time_lines_sh(times):
+    """Shell lines that give a fixture the modification time fixture-times names (touch -t is POSIX)."""
+    return [f"touch -t {when:%Y%m%d%H%M} {shlex.quote(path)}" for path, when in times.items()]
+
+
+def time_lines_ps(times):
+    """The same for run.ps1. -Force finds a file whose name starts with a dot on Linux and macOS."""
+    return [f"(Get-Item -Force -LiteralPath '{path.replace(chr(39), chr(39) * 2)}').LastWriteTime = [datetime]'{when:%Y-%m-%dT%H:%M:00}'"
+            for path, when in times.items()]
+
+
 def ps_string(text):
     """A PowerShell double-quoted string holding text exactly, line ends included, whatever the
     line endings of the .ps1 file that holds it."""
@@ -254,11 +231,9 @@ def write_recipe_files(recipe, spec):
     files = fixture_files(spec)
     adoc = (recipe / "recipe.adoc").read_text(encoding="utf-8")
     shown = {n for n in files if f"include::{n}[" in adoc}
-    cmds = fixture_lines_sh(files, shown) + setup + [s + " &" for s in servers] + seed + [sol_cmd]
-    # surl prints one Listening line per listen URL on its command line, in order.
-    # A listen URL is a whole argument; a URL inside an option's value (--fault "...;listener=...") is not.
-    listening = [line for cmd in servers for line in listen_lines(shlex.split(cmd))]
-    printed = listening + expected_lines(sol, observed.get(sol["id"]))
+    times = fixture_times(spec)
+    cmds = fixture_lines_sh(files, shown) + time_lines_sh(times) + setup + [s + " &" for s in servers] + seed + [sol_cmd]
+    printed = expected_lines(sol, observed.get(sol["id"]))
     status_note = ""
     if v.get("status") == "verified":
         status_note = (f"\n[.verified]\n_Verified against {versions_text(v)} on "
@@ -273,14 +248,10 @@ def write_recipe_files(recipe, spec):
         status_note = ("\nNOTE: Draft: this build has no verify result for the recipe as it stands. "
                        "It is new, or changed since the last verify run against the pinned releases.\n")
     program = source_block(recipe, sol["program"]) + "\n" if "program" in sol else ""
-    who = "a second `surl`" if speaker(sol) == "`surl`" else speaker(sol)
+    who = speaker(sol)
     quiet = not any(expected_lines(sol))
-    if servers:
-        said = (f"`surl` prints that it is listening; {who} prints nothing and exits {sol['expect'].get('exit', 0)}:"
-                if quiet else f"`surl` prints that it is listening, then {who} prints what it got:")
-    else:
-        said = (f"{who[0].upper()}{who[1:]} prints nothing and exits {sol['expect'].get('exit', 0)}." if quiet
-                else f"{who[0].upper()}{who[1:]} prints:")
+    said = (f"{who[0].upper()}{who[1:]} prints nothing and exits {sol['expect'].get('exit', 0)}." if quiet
+            else f"{who[0].upper()}{who[1:]} prints:")
     (gen / "solution.adoc").write_text(
         "// Generated by build.py from recipe.yml. Do not edit.\n" + program + shell_block(cmds)
         + f"\n{said}\n\n" + (shell_block(printed, "text") if printed else "") + status_note, encoding="utf-8")
@@ -327,7 +298,7 @@ def write_recipe_files(recipe, spec):
 
     # run.sh and run.ps1: the solution, for a reader to run.
     head = f"# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.\n# Generated by build.py from recipe.yml for recipe {spec['key']}. Do not edit.\n"
-    sh = ["#!/usr/bin/env sh", head.rstrip(), "set -e", 'cd "$(dirname "$0")"'] + fixture_lines_sh(files) + setup
+    sh = ["#!/usr/bin/env sh", head.rstrip(), "set -e", 'cd "$(dirname "$0")"'] + fixture_lines_sh(files) + time_lines_sh(times) + setup
     for s in servers:
         sh.append(s + " &")
     # A solution that is meant to fail must not end the script before the server is stopped.
@@ -340,27 +311,23 @@ def write_recipe_files(recipe, spec):
     # {{dir}} (ADR-0025): the script's folder as a file:// URL path, computed where the script runs.
     uses_dir = "{{dir}}" in (recipe / "recipe.yml").read_text(encoding="utf-8")
     ps_dir = ["$surlyDir = '/' + ((Get-Location).Path.Replace([char]92, [char]47).Replace(' ', '%20'))"] if uses_dir else []
-    ps = [head.rstrip(), "Set-Location $PSScriptRoot"] + ps_dir + fixture_lines_ps(files) + [
+    ps = [head.rstrip(), "Set-Location $PSScriptRoot"] + ps_dir + fixture_lines_ps(files) + time_lines_ps(times) + [
         "cmd /c '" + c.replace("'", "''") + "'" for c in setup_commands(spec, ps_values)]
     for i, s in enumerate(servers):
         exe, *args = s.replace("{{null}}", "NUL").split()
         ps.append(f"$server{i} = Start-Process {exe} -ArgumentList {', '.join(repr(a) for a in args)} -PassThru -NoNewWindow")
     ps_cmd = case_command(sol, ps_values)
-    if ps_cmd.startswith("curl "):
-        ps_cmd = "curl.exe " + ps_cmd[len("curl "):]
-    ps += [c.replace("curl ", "curl.exe ", 1) if c.startswith("curl ") else c
-           for c in seed_commands(spec, ps_values)] if not servers else []
+    ps += seed_commands(spec, ps_values) if not servers else []
     if servers:
         ps.append("Start-Sleep 1")
-        ps += [c.replace("curl ", "curl.exe ", 1) if c.startswith("curl ") else c
-               for c in seed_commands(spec, ps_values)]
+        ps += seed_commands(spec, ps_values)
         ps.append("try { " + ps_cmd + " } finally { "
                   + "; ".join(f"Stop-Process $server{i}" for i in range(len(servers))) + " }")
     else:
         ps.append(ps_cmd)
     (recipe / "run.ps1").write_text("\n".join(ps) + "\n", encoding="utf-8")
     if spec["surface"] == "mcp":
-        # mcp.json: the two hosts, for a reader's own MCP client; run.sh runs the C# agent.
+        # mcp.json: the host, for a reader's own MCP client; run.sh runs the C# agent.
         (recipe / "mcp.json").write_text(mcp_config(spec), encoding="utf-8")
 
 
@@ -413,7 +380,7 @@ def protocols_appendix(by_proto):
     return ("[appendix]\n[[_the_protocols]]\n== The Commands\n\n"
             f"The {len(wire)} `snip` commands, each with the open-source utility it follows, its library, and its "
             "sources in the bibliography. Each has a section of its own below, with the recipes that use it. "
-            "Every command is planned until its package is on nuget.org.\n\n"
+            "A command with no recipe yet is planned.\n\n"
             "[cols=\"1,4,4,6,3,1\",options=\"header\"]\n|===\n| No. | Command | Follows | Summary | Sources | Recipes\n"
             + "\n".join(rows) + "\n|===\n"
             # Each section carries the protocol's own number, as the table does, so AsciiDoc's
@@ -555,7 +522,7 @@ def main():
         index.append({
             "key": spec["key"], "title": spec["title"], "problem": problem_sentence(recipe),
             "protocols": spec["protocols"], "tier": spec["tier"], "surface": spec["surface"],
-            "surl-options": spec.get("surl-options", []), "curl-options": spec.get("curl-options", []),
+            "snip-options": spec.get("snip-options", []),
             "api-types": spec.get("api-types", []),
             "programs": [f"{recipe.relative_to(BOOK).as_posix()}/{p}" for p in programs(spec)],
             "exit-codes": spec.get("exit-codes", []), "references": spec.get("references", []),

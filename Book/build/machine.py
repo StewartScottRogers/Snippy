@@ -279,7 +279,7 @@ def recipe_markdown(r, body, ctx):
     effect_words += ["relaxes: " + ", ".join(effects["relaxesSecurity"])] if effects["relaxesSecurity"] else []
     effect_words += ["injects faults"] if effects["injectsFaults"] else []
     effect_words += ["needs dotnet"] if effects["needsDotnet"] else []
-    options = "; ".join(f"{tool} {' '.join(opts)}" for tool in ("surl", "curl")
+    options = "; ".join(f"{tool} {' '.join(opts)}" for tool in ("snip",)
                         if (opts := spec.get(f"{tool}-options") or []))
     if v.get("partial"):
         status_line += "; " + "; ".join(v["partial"])
@@ -406,16 +406,12 @@ def status_sentence(index):
     if not total:
         return "No recipe is written yet: they are written and verified as each Snippy package reaches nuget.org."
     if not verified and not partial and not broken:
-        return f"This build has no verify results, so all {total} recipes show as drafts."
+        return f"This build has no verify results, so its {plural(total, 'recipe')} {'shows as a draft' if total == 1 else 'show as drafts'}."
     runs = [r["verified"] for r in index if r.get("status") in ("verified", "partial", "broken") and r.get("verified")]
     latest = max(runs, key=lambda v: (len(v.get("platforms", [])), v.get("date", "")))
     recorded = latest.get("versions", {})
-    port = pinned_packages().get("Snippy.Snip")
-    labels = [version_label("surl", recorded["surl"])] if "surl" in recorded else []
-    if "curl" in recorded:  # the pinned port by its own version, then the curl release it reports
-        labels.append(f"Curl {port} (the .NET port of curl {recorded['curl']})" if port else version_label("curl", recorded["curl"]))
-    versions = " and ".join(labels)
-    said = (f"{verified} of {total} recipes are verified: every claim passed against the pinned releases"
+    versions = version_label("snip", recorded["snip"]) if "snip" in recorded else ""
+    said = (f"{verified} of {plural(total, 'recipe')} {'is' if verified == 1 else 'are'} verified: every claim passed against the pinned releases"
             + (f", {versions}," if versions else "") + f" on {', '.join(latest.get('platforms', []))}, {latest.get('date')}.")
     if partial:
         said += (f" {plural(partial, 'recipe')} passed every claim but {'is' if partial == 1 else 'are'} not counted: "
@@ -446,56 +442,17 @@ def recipe_line(r, urls):
 FIRST_PROGRAM_KEY = None   # Surly built getting-started.md from its first C# recipe; Snippy has none yet
 
 
-# Curl BL-6739: on Windows the Surly.Curl .NET tool installs curl.cmd, so cmd.exe parses the arguments again.
-# CMD_SHIM_SEEN_IN is the newest version seen to do it. A re-pin past it fails the build until someone installs
-# the new version and either moves CMD_SHIM_SEEN_IN up or, once curl.cmd is gone, names CMD_SHIM_FIXED_IN.
-CMD_SHIM_SEEN_IN = "0.4.0-preview.22"
-CMD_SHIM_FIXED_IN = "0.4.0-preview.23"
-
-
-def windows_curl_warning(version):
-    """The Windows section of getting-started.md for the pinned Surly.Curl version."""
-    if CMD_SHIM_FIXED_IN:
-        return f"""## Windows: the `curl` tool
-
-- Surly.Curl versions before {CMD_SHIM_FIXED_IN} installed a batch file, `curl.cmd`: cmd.exe parsed the arguments again, so text after `&` in a URL could run as a command. Use {CMD_SHIM_FIXED_IN} or later."""
-    if version != CMD_SHIM_SEEN_IN:
-        raise SystemExit(f"getting-started.md: Surly.Curl is pinned at {version}, but the Windows curl.cmd fault "
-                         f"(Curl BL-6739) was last seen in {CMD_SHIM_SEEN_IN}. Install the new version with `dotnet "
-                         "tool install --tool-path` on Windows, then set CMD_SHIM_SEEN_IN or CMD_SHIM_FIXED_IN "
-                         "in Book/build/machine.py.")
-    return f"""## Windows: do not use the installed `curl` tool with untrusted or special arguments
-
-Affected: Surly.Curl {version}. `dotnet tool install` puts a batch file, `curl.cmd`, on PATH, and cmd.exe parses its arguments again. Called from PowerShell or from a program, even with the argument quoted there:
-
-- text after `&` in a URL runs as a command
-- `%NAME%` is replaced by the environment variable NAME
-- `^` is dropped
-
-Safe choices:
-
-- `curl.exe` from the `curl-win-x64.zip` or `curl-win-arm64.zip` archive of https://github.com/StewartScottRogers/Curl/releases/tag/v{version}; run it by its full path, because Windows has its own `curl.exe`
-- `curl-mcp` (below): arguments arrive as a list, with no command line to parse
-
-Git Bash does not find `curl.cmd` by the name `curl`: after the install, `curl` there is still Git's own curl, with no message. Check with `curl --version`: `x86_64-w64-mingw32` in the first line is Git's curl. Windows' own `curl.exe` prints a first line like this project's, so confirm with `curl --extended-help`: only this project's `curl` accepts it."""
-
-
-def mcp_host_configuration(pins):
-    """The host configuration that starts curl-mcp. `dotnet dnx`, not `dnx`: on Windows dnx is a batch file,
-    which a host that starts programs without a shell cannot run."""
-    server = {"command": "dotnet", "args": ["dnx", f"Surly.Curl.Mcp@{pins['Surly.Curl.Mcp']}", "--yes"],
-              "env": {"CURL_MCP_ROOT": "/absolute/path/to/an/existing/folder"}}
-    return json.dumps({"mcpServers": {"curl": server}}, indent=2)
-
-
 def getting_started_markdown(site, index):
     """getting-started.md: what to install. Surly's version builds a C# project from its first verified C#
-    recipe; Snippy has no package on nuget.org yet, so this says what is coming and where it is built."""
+    recipe; Snippy has none yet, so this names the pinned packages and how to install the console."""
     pins = pinned_packages()
     published = {name: v for name, v in pins.items() if v and name.startswith("Snippy.")}
     if published:
         lines = "\n".join(f"- `{name}` {v}" for name, v in published.items())
-        packages = f"Published and pinned by the book:\n\n{lines}"
+        packages = f"Published on nuget.org, at the versions the book pins:\n\n{lines}"
+        if "Snippy.Snip" in published:
+            packages += ("\n\nInstall the console; its command is `snip`:\n\n```\ndotnet tool install --global Snippy.Snip "
+                         f"--version {published['Snippy.Snip']}\n```")
     else:
         packages = ("No Snippy package is on nuget.org yet. When `Snippy.Snip` is released, install the console with "
                     "`dotnet tool install --global Snippy.Snip --version <the version the book pins>`; its command is `snip`.")
@@ -512,7 +469,7 @@ def getting_started_markdown(site, index):
 
 {packages}
 
-The packages, once published: `Snippy.Snip` (the `snip` .NET tool), `Snippy.Snip.Api` (run snip commands in your
+All the packages, published or planned: `Snippy.Snip` (the `snip` .NET tool), `Snippy.Snip.Api` (run snip commands in your
 own process), `Snippy.Snip.Mcp` (the `snip-mcp` host for AI agents), and one library per ported utility:
 `Snippy.Fd`, `Snippy.Eza`, `Snippy.Ripgrep`, `Snippy.Bat`, `Snippy.Fzf`, `Snippy.Duff`, `Snippy.Gdu`,
 `Snippy.Csvkit`, `Snippy.Jq`, `Snippy.Miller`.
@@ -625,9 +582,8 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
             f"Miller. Each recipe will show one task as a `snip` command, as a C# program, or as an AI agent driving "
             f"`snip-mcp`. Every claim a recipe makes is a test, and the recipe shows the command that checks it "
             f"and the result.",
-            "Status: coming soon. The site is published before the book: no recipe is written yet. Recipes are "
-            "written and verified as each Snippy.* package reaches nuget.org. The parts and chapters below are "
-            "planned. The program is built at https://github.com/StewartScottRogers/Snip.",
+            f"Status: in the works. {status} The chapters below marked planned have no recipe yet. The program is "
+            "built at https://github.com/StewartScottRogers/Snip.",
             "## For agents",
             "\n".join([
                 f"- `GET {site}llms.txt`: this map",
@@ -643,12 +599,13 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
                 f"- This build: source commit {build['sourceCommit'] or 'unknown'} of {repo}."]),
             "## Start here",
             "\n".join([
-                f"- [Small index of every recipe]({site}{SMALL_INDEX_PATH}): JSON, {small}, {total} recipes",
+                f"- [Small index of every recipe]({site}{SMALL_INDEX_PATH}): JSON, {small}, {plural(total, 'recipe')}",
                 f"- [Getting started]({site}getting-started.md): what to install, and which packages are coming",
                 f"- [API reference]({site}api/index.md): the C# libraries, once published",
                 f"- [Snip]({values['snip']}): the program the recipes run, and its source",
-                "- [The packages on nuget.org](https://www.nuget.org/packages?q=Snippy.&prerel=true): none "
-                "published yet"]),
+                "- [The packages on nuget.org](https://www.nuget.org/packages?q=Snippy.&prerel=true): "
+                + (", ".join(f"{n} {v}" for n, v in pinned_packages().items() if v and n.startswith("Snippy."))
+                   or "none published yet")]),
             ]
     for part, chapter_folders in book_parts().items():
         in_part = [r for r in index if r["part"] == part]

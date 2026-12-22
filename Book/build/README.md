@@ -13,13 +13,13 @@ Portable Document Format and EPUB need the Ruby renderers (`gem install asciidoc
 
 ```
 python3 build/lint.py     # shape: sections, anchors, copyright, options explained, references resolve
-python3 build/verify.py   # truth: runs every case against surl and curl, writes verified.yml per recipe
+python3 build/verify.py   # truth: runs every case against the pinned snip, writes verified.yml per recipe
 python3 build/build.py    # the book
 python3 build/film.py     # the Gource film of Surly, Curl and Surl growing, and its cuts, into images/ (Gource and ffmpeg; xvfb-run without a display); the book workflow renders it on every publish
 python3 build/site.py     # the website into out/site/: cover, a searchable folded contents, one page per recipe (claims and references folded), the whole book folded by part, chapter and recipe, all in site/snippy.css and snippy.js; the path for AI agents (machine.py: llms.txt, a Markdown list per chapter and per protocol, every recipe as Markdown, index.json, sitemap.xml; ADR-0014); the pitch into dist/ (cover PNG and PDF need Node with playwright, skipped without it)
 ```
 
-`verify.py` finds `surl`, `curl`, `dotnet`, `surl-mcp` and `curl-mcp` on PATH, or takes `SURLY_SURL`, `SURLY_CURL`, `SURLY_DOTNET`, `SURLY_SURL_MCP` and `SURLY_CURL_MCP`; it needs only the ones the selected recipes use, and records only their versions. It accepts recipe keys to run a subset. For a case whose output is checked with `stdout-matches`, it keeps what was printed under `observed` in `verified.yml`, and the book shows that as the result (ADR-0030). A recipe stays `draft` until it has been verified against released binaries and packages; the book says so under each Solution.
+`python3 build/fetch_pins.py --out DIR` installs the pinned `snip` from nuget.org into `DIR`; then `. DIR/env.sh`. `verify.py` finds `snip`, `dotnet` and `snip-mcp` on PATH, or takes `SNIPPY_SNIP`, `SNIPPY_DOTNET` and `SNIPPY_SNIP_MCP`; it needs only the ones the selected recipes use, and records only their versions. It accepts recipe keys to run a subset. For a case whose output is checked with `stdout-matches`, it keeps what was printed under `observed` in `verified.yml`, and the book shows that as the result (ADR-0030). A recipe stays `draft` until it has been verified against released binaries and packages; the book says so under each Solution.
 
 `verify_results.py` brings CI's results into a build (ADR-0016): it finds the latest verify run made from the same `pins.yml` and `packages.yml`, downloads its artifacts, merges the three platforms, and writes `verified.yml` (with `--into-tree`) only into recipes whose inputs are unchanged since that run. `book.yml` runs it before `build.py`, so the website shows what was verified and marks the rest as drafts. Without `--into-tree` it reports and writes nothing. A recipe that passed only on a retry, or that a platform has not run, gets the status `partial`, not `verified` (ADR-0030). It needs `gh` with a token that can read Actions. Artifacts are kept 90 days, so a pin set with no verify run for 90 days falls back to drafts: run `gh workflow run verify.yml` to renew them.
 
@@ -35,6 +35,8 @@ The website's small index for agents, `index-small.json` (ADR-0032), is written 
 
 `seed:` (schema 2) is a list of command lines run after every server is ready and before the first case: it puts mail, files or messages into the running servers, so even the Solution starts from a known store. Like `setup:`, each must exit 0, none is a claim, and the book prints them in the Solution between the server and the solution's own command.
 
+`fixture-times:` (schema 3, ADR-0005) gives a file under `fixtures:` a modification time, local time, `"YYYY-MM-DD HH:MM"`; any other fixture is as new as the run. The book and `run.sh` show it as `touch -t`.
+
 `platforms:` on a case (`[windows]`, `[linux, macos]`) says where its claim holds; elsewhere verify reports the case as skipped, not failed, and the claims table says "(Windows only)". Use it only for behaviour that belongs to the platform (WinLDAP, SSPI logins), with the reason in the claim.
 
 `restart:` on a case (schema 2) names one or more servers under `servers:`; verify stops each and starts it again, same command and same ports, before that case runs, so what a server keeps across a restart is a claim with a case. The claims table says "after restarting `main`".
@@ -48,7 +50,7 @@ A `program:` case is a C# file-based app beside `recipe.yml`. verify builds it o
 ```
 python3 build/pin.py Surl.Api 1.0.0     # pin a package for the whole book: packages.yml and every #:package line
 python3 build/api_extract.py            # after re-pinning a C# library: its public API into references/api.json, for the site's API reference (ADR-0029); lint fails until it is run
-SURLY_NUGET_SOURCE=/path/to/feed python3 build/verify.py <key>   # add a local folder or feed, for packages not yet published
+SNIPPY_NUGET_SOURCE=/path/to/feed python3 build/verify.py <key>   # add a local folder or feed, for packages not yet published
 ```
 
 `build/packages.yml` is the one place package versions are pinned. Every `#:package` line must name its package at that version (lint checks it), so a reader can copy a program and run it as printed. `#:project` is refused: the book tests what a reader can install. NuGet caches a package by version, so after repacking the same version into a local feed, delete it from `~/.nuget/packages/` before verifying again.

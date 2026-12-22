@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See ../LICENSE-CODE.txt.
-"""The smallest Model Context Protocol (MCP) client verify needs: start surl-mcp or
-curl-mcp, do the initialize handshake, and read the version the host reports (curl-mcp
-has no --version). Recipes themselves drive the hosts from C# on the official MCP SDK
+"""The smallest Model Context Protocol (MCP) client verify needs: start snip-mcp,
+do the initialize handshake, and read the version the host reports. Recipes themselves drive the hosts from C# on the official MCP SDK
 (ADR-0008 item 7, amended 2026-11-19). Standard library only."""
 import json, queue, subprocess, threading
 
@@ -22,7 +21,7 @@ class Host:
         threading.Thread(target=self._read, args=(self.proc.stdout, self.lines.put), daemon=True).start()
         threading.Thread(target=self._read, args=(self.proc.stderr, self._keep_error), daemon=True).start()
         reply = self.request("initialize", {"protocolVersion": PROTOCOL_VERSION, "capabilities": {},
-                                            "clientInfo": {"name": "surly-verify", "version": "1"}})
+                                            "clientInfo": {"name": "snippy-verify", "version": "1"}})
         info = reply.get("serverInfo", {})
         self.name, self.version = info.get("name", "?"), info.get("version", "?")
         self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})

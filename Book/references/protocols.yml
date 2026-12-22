@@ -3,7 +3,7 @@
 # scripts inherited this file from Surly, where each entry was a network protocol; in Snippy each entry is
 # one `snip` subcommand. schemes: the subcommand's name (a recipe's protocols: names it); standard: the
 # upstream utility it follows; cites: the bibliography keys. build.py makes the appendix from this file,
-# with each command's recipe count. Every command is planned until its Snippy.* package is on nuget.org.
+# with each command's recipe count. A command with no recipe is planned.
 protocols:
   - name: find (file discovery)
     schemes: [find]

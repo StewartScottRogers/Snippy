@@ -3,14 +3,14 @@
 # line in a recipe's C# program names its package at exactly the version here, so a reader can copy the
 # program and run it; lint checks it. Change a version with build/pin.py, which rewrites this file and
 # every #:package line in one go, then re-run verify.
-# null: the package is not published yet, and its recipes stay draft. Nothing is published yet:
-# the packages are built in https://github.com/StewartScottRogers/Snip.
+# null: the package is not published yet, and its recipes stay draft. The packages are
+# built in https://github.com/StewartScottRogers/Snip.
 # Not a #:package: the snip program, a .NET tool on nuget.org (dotnet tool install -g Snippy.Snip; command snip).
-Snippy.Snip: null
+Snippy.Snip: "0.1.0-preview.2"
 # Runs Snip commands in-process, for C# recipes.
-Snippy.Snip.Api: null
+Snippy.Snip.Api: "0.1.0-preview.2"
 # Not a #:package: the MCP host an agent recipe starts (dnx Snippy.Snip.Mcp@<version>; command snip-mcp).
-Snippy.Snip.Mcp: null
+Snippy.Snip.Mcp: "0.1.0-preview.2"
 # One library per ported utility.
 Snippy.Fd: null
 Snippy.Eza: null

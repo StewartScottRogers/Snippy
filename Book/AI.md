@@ -6,13 +6,13 @@ Read this before touching anything under `Book/`. It is the whole method; the de
 
 You are writing and maintaining *Snippy*, a cookbook in which every recipe shows one task done with `snip`, the console from https://github.com/StewartScottRogers/Snip. The author, Stewart Rogers, writes no line himself except the foreword; he directs and decides. You propose, run, judge and revise. Every recipe is three things at once: an explanation a person can follow, an integration test of Snip, and a machine-checkable claim.
 
-**Where the book stands (ADR-0002, ADR-0004):** no recipe is written yet, and no `Snippy.*` package is on nuget.org. The method below is Surly's, carried over (ADR-0001). Where it still names `surl`, `curl`, protocols or Surly's tiers, read `snip`, commands and the five parts of ADR-0003. The verify scripts and the templates are adapted to `snip` with the first recipe; ADR-0004 lists them.
+**Where the book stands (ADR-0005):** the first console recipe is written, against `Snippy.Snip` 0.1.0-preview.2. The method below is Surly's, carried over (ADR-0001). Where it still names `surl`, `curl`, protocols or Surly's tiers, read `snip`, commands and the five parts of ADR-0003. The console path is adapted to `snip`; ADR-0005 lists what is not: the C# and MCP templates, `tools.py` and filing program tasks.
 
 ## Where things are
 
 - `llms.txt` maps the book. `generated/index.json` (after a build) lists every recipe with its metadata; read it before reading any recipe.
 - A recipe is a folder under `parts/<tier>/chapters/<chapter>/recipes/<key>/` holding `recipe.yml` (the executable specification: the recipe), `recipe.adoc` (the prose, which includes generated blocks), `verified.yml` (written by verify, never by hand), and fixtures.
-- `templates/recipe-template/` is the starting point for a console recipe (`surl` and `curl`); `templates/recipe-template-csharp/` for a recipe whose subject is `Surl.Api`, `Curl.Api` or `Libcurl`, run as a C# file-based app; `templates/recipe-template-mcp/` for one whose subject is `surl-mcp` or `curl-mcp`, as a C# program on the official MCP SDK (ADR-0008, item 7 as amended). `REVIEW.md` is the rubric. `references/bibliography.adoc` holds every off-site source by citation key. `editorial/log.md` is the author's decisions.
+- `templates/recipe-template/` is the starting point for a console recipe (`snip`); `templates/recipe-template-csharp/` for a recipe whose subject is `Surl.Api`, `Curl.Api` or `Libcurl`, run as a C# file-based app; `templates/recipe-template-mcp/` for one whose subject is `surl-mcp` or `curl-mcp`, as a C# program on the official MCP SDK (ADR-0008, item 7 as amended). `REVIEW.md` is the rubric. `references/bibliography.adoc` holds every off-site source by citation key. `editorial/log.md` is the author's decisions.
 
 ## To add a recipe
 
@@ -52,4 +52,4 @@ A recipe is `verified` only when every claim passed the first time on Linux, mac
 
 ## The schema
 
-`recipe.yml` is `schema: 1`, defined by `build/recipes.py` and ADR-0005. If a recipe needs something the schema cannot say (a compiled program as the client, an interactive session, a server-log assertion), do not improvise in the prose: add it to the schema with a decision record and a schema version, in `build/recipes.py` first so lint, verify and build stay in step.
+`recipe.yml` is `schema: 1` to `3`, defined by `build/recipes.py` and Surly's ADR-0005; Snippy's ADR-0005 adds `fixture-times:` in schema 3, for a file with an old modification time. If a recipe needs something the schema cannot say (a compiled program as the client, an interactive session, a server-log assertion), do not improvise in the prose: add it to the schema with a decision record and a schema version, in `build/recipes.py` first so lint, verify and build stay in step.

@@ -1,3 +1,13 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 # The book's plan: one row per recipe, written or planned. See build/plan.py.
-recipes: []
+recipes:
+- key: find-files-changed-in-the-last-24-hours
+  title: Finding Files Changed in the Last 24 Hours
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: You want a list of the files under a folder that were modified in the last 24 hours, to see what a build, a script or a day of editing touched.
+  batch: part-1
+  status: drafted

@@ -7,21 +7,21 @@
 ### The Snip Cookbook: finding, searching and shaping files and data, from one command
 
 [![Read the book](https://img.shields.io/badge/the_book-snippy.ohreallymedia.com-2E8B8B?style=for-the-badge)](https://snippy.ohreallymedia.com/)
-[![Status](https://img.shields.io/badge/status-coming_soon-6B5E4D?style=for-the-badge)](https://snippy.ohreallymedia.com/contents.html)
+[![Status](https://img.shields.io/badge/status-in_the_works-6B5E4D?style=for-the-badge)](https://snippy.ohreallymedia.com/contents.html)
 
 [![Platforms](https://img.shields.io/badge/runs_on-Linux_·_macOS_·_Windows-1C1A17)](https://github.com/StewartScottRogers/Snip)
 [![Commands](https://img.shields.io/badge/commands-10_planned-1C1A17)](https://snippy.ohreallymedia.com/contents.html#protocols)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
-[![NuGet](https://img.shields.io/badge/nuget-Snippy.*_(coming)-004880)](https://www.nuget.org/packages?q=Snippy.&prerel=true)
+[![NuGet](https://img.shields.io/badge/nuget-Snippy.*_(preview)-004880)](https://www.nuget.org/packages?q=Snippy.&prerel=true)
 [![For AI agents](https://img.shields.io/badge/for_AI_agents-llms.txt-6B5E4D)](https://snippy.ohreallymedia.com/llms.txt)
 
 </div>
 
 ---
 
-## Coming soon
+## In the works
 
-The website is up before the book. **No recipe is written yet.** Recipes are written, run and checked one command at a time, as each `Snippy.*` package they need is released on nuget.org. Until then every part and chapter is planned.
+Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. The first is [finding files changed in the last 24 hours](Book/parts/01-files/chapters/01-find/recipes/find-files-changed-in-the-last-24-hours/recipe.adoc), with `snip find`. Every other chapter is planned.
 
 The program is being built in the open at **[StewartScottRogers/Snip](https://github.com/StewartScottRogers/Snip)**.
 
