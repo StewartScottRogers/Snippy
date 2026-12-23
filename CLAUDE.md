@@ -9,5 +9,6 @@ Monorepo for *Snippy: The Snip Cookbook*, the sibling of Surly. `Book/` and `Fac
 - What still speaks of surl and curl and is not adapted yet: the end of ADR-0005.
 - The project brief and technical requirements: `Documentation/Planning/Briefs/`.
 - Names: "Snip" for software, code and commands; "Snippy" for the book, the site and the package prefix (`Snippy.Snip`, `Snippy.Fd`, ...).
+- Portability: any computer may be retired without notice, and a fresh clone on another must be enough to carry on. Keep rules, decisions, handoffs and tooling in this repository, never only in an assistant's local memory or a machine's settings. Do not depend on one machine's paths, drives or environment variables; script or document every prerequisite. Push work before stopping. Never commit secrets: document which are needed and where to get them.
 - Licensing is per folder: `LICENSE.md`.
 - Commits end with the attribution lines the session provides; the author's name is Stewart Rogers.
