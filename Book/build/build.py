@@ -304,7 +304,7 @@ def write_recipe_files(recipe, spec):
     # A solution that is meant to fail must not end the script before the server is stopped.
     fails = "expect" in sol and sol["expect"].get("exit", 0) != 0
     sh += (["sleep 1"] if servers else []) + seed + [sol_cmd + (" || true" if fails else "")] + (["kill $(jobs -p)"] if servers else [])
-    (recipe / "run.sh").write_text("\n".join(sh) + "\n", encoding="utf-8")
+    (recipe / "run.sh").write_text("\n".join(sh) + "\n", encoding="utf-8", newline="\n")
     (recipe / "run.sh").chmod(0o755)
     # Setup lines run through cmd, so a redirect writes bytes, not Windows PowerShell 5.1's UTF-16.
     ps_values = {**values, "null": "NUL", "dir": PS_DIR}
@@ -325,10 +325,10 @@ def write_recipe_files(recipe, spec):
                   + "; ".join(f"Stop-Process $server{i}" for i in range(len(servers))) + " }")
     else:
         ps.append(ps_cmd)
-    (recipe / "run.ps1").write_text("\n".join(ps) + "\n", encoding="utf-8")
+    (recipe / "run.ps1").write_text("\n".join(ps) + "\n", encoding="utf-8", newline="\n")
     if spec["surface"] == "mcp":
         # mcp.json: the host, for a reader's own MCP client; run.sh runs the C# agent.
-        (recipe / "mcp.json").write_text(mcp_config(spec), encoding="utf-8")
+        (recipe / "mcp.json").write_text(mcp_config(spec), encoding="utf-8", newline="\n")
 
 
 def problem_sentence(recipe):

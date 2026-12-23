@@ -64,13 +64,17 @@ def log(path, lane, message):
         f.write(f"- {datetime.datetime.now():%Y-%m-%d %H:%M} lane-{lane}: {message}\n")
 
 
+# Policy, Book/AI.md and the briefs all say python3, which may not exist where the agent runs.
+PYTHON_NOTE = f'Where a document says `python3`, run "{sys.executable}".'
+
+
 def brief(task_path, role):
     policy = "\n\n".join((FACTORY / "Policy" / n).read_text(encoding="utf-8")
                          for n in ("Defaults.md", "Gates.md", "Lanes.md", "Done.md"))
     return (f"You are a {role} lane of the Snippy book factory. Read Book/AI.md, then the policy below, "
             f"then the task. Do the task. Never ask a question: take the written default, record it in the "
             f"task's Log, and if it is a question for the author append it to Factory/Decisions-Inbox.md. "
-            f"Give a long command (a whole-book verify takes about an hour) a time limit that fits it. "
+            f"Give a long command (a whole-book verify takes about an hour) a time limit that fits it. {PYTHON_NOTE} "
             f"When done, tick each Acceptance box you met, append your Log entry to the task file and exit 0.\n\n"
             f"TASK FILE: {task_path.relative_to(ROOT) if task_path.is_relative_to(ROOT) else task_path}\n\n{task_path.read_text(encoding='utf-8')}\n\n"
             f"POLICY:\n\n{policy}\n")
@@ -79,8 +83,12 @@ def brief(task_path, role):
 # ---- gates: each takes the run's context and returns "" or why it failed ----
 
 def command(cmd):
+    """A gate that runs a command. `python3` means the Python running the factory: Windows often has no
+    working python3, and another Python may lack the packages."""
+    line = re.sub(r"^python3 ", lambda m: f'"{sys.executable}" ', cmd)
+
     def gate(ctx):
-        r = subprocess.run(cmd, shell=True, cwd=ROOT, **TEXT,
+        r = subprocess.run(line, shell=True, cwd=ROOT, **TEXT,
                            timeout=ctx["cfg"]["gates_timeout_minutes"] * 60)
         return f"{cmd} exited {r.returncode}\n{(r.stdout + r.stderr)[-2000:]}" if r.returncode else ""
     gate.__name__ = cmd
@@ -151,7 +159,7 @@ def review_brief(recipe):
     return (f"You are a reviewer lane of the Snippy book factory, a fresh run that has not seen the author's. "
             f"Read Book/AI.md, then review the recipe in {rel} against the rubric below: read recipe.yml, "
             f"recipe.adoc and verified.yml, and run `python3 Book/build/verify.py {recipe.name}` if you need to "
-            f"(in Bash, after `source` of the newest `.rel/p*/env.sh`, which puts the pinned programs on the path). "
+            f"(in Bash, after `source` of the newest `.rel/p*/env.sh`, which puts the pinned programs on the path). {PYTHON_NOTE} "
             f"Write {rel}/review.md, replacing any earlier one: the line "
             f"`<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->`, `# Review: {recipe.name}`, "
             f"a line `Verdict: accept`, `Verdict: accept with fixes` or `Verdict: send back`, a line saying what "
