@@ -67,6 +67,7 @@
 ###############################################################################
 *.cmd text eol=crlf
 *.bat text eol=crlf
+*.sh text eol=lf
 
 # Recipe fixtures are byte-exact: their sizes and contents are claims. Never convert line endings.
 Book/parts/**/recipes/** text eol=lf

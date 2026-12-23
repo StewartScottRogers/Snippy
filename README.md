@@ -72,6 +72,8 @@ The book is written and kept current by a **factory**: an unattended production 
 | [`Documentation/`](Documentation/) | Decision records and the project brief |
 | [`Snip/`](Snip/README.md) | Placeholder. The program lives in [StewartScottRogers/Snip](https://github.com/StewartScottRogers/Snip) |
 
+To work on it from a new computer, follow [`Documentation/New-Computer.md`](Documentation/New-Computer.md).
+
 The book will verify against the releases pinned in [`Book/build/packages.yml`](Book/build/packages.yml), not against `Snip/`.
 
 ## Licence
