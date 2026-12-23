@@ -39,7 +39,7 @@ This file holds the engineering constraints, architecture, command contracts, ac
 ## 2. Proposed architecture
 
 ```text
-Snip.slnx                       (repository: Z:\repos\Snip, github.com/StewartScottRogers/Snip)
+Snip.slnx                       (repository: https://github.com/StewartScottRogers/Snip)
   Hosts/Snip/Snip.Console         console; package Snippy.Snip, command `snip`
   Hosts/Api/Snip.Api              package Snippy.Snip.Api (+ Snip.Api.UnitLibrary)
   Hosts/Mcp/Snip.Mcp              package Snippy.Snip.Mcp, command `snip-mcp` (+ Protocol and tools libraries)

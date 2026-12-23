@@ -17,6 +17,8 @@ The unattended production line that writes and maintains the book (ADR-0006). It
 | `plan_reviews.py` | The planner's review queue: a `review` task for each recipe with no independent review yet; safe to run again |
 | `factory.yml` | The agent command, lane count, shift length |
 
+Program tasks are filed on the Snip repository's own board, which `factory.yml` expects at `../Snip`. On a new computer, clone https://github.com/StewartScottRogers/Snip into the same parent folder as this repository, or change `boards` in `factory.yml`.
+
 ## Run a shift
 
 ```
