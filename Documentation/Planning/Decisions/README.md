@@ -17,3 +17,8 @@ Architecture decision records for the Snippy repository. One file per decision, 
 ## Open
 
 From the project brief (`../Briefs/DownloadSnippyProjectBrief.md`, section 9): trademark check, the `Snippy.*` NuGet prefix, the first vertical slice and its command, and how recipes are planned (Surly's triplets or not).
+
+Left from publishing the first recipe (2026-12-22):
+
+- Put `macos-latest` back in `.github/workflows/verify.yml` when GitHub has Apple silicon runners available. It is the build most Mac users run, and until then macOS is verified on Intel only.
+- For Snip, not filed on its board: `snip find --help` is not ported; its errors are labelled `[fd error]` and point at `fd --help`; its `DOWNLOAD.md` and `README.md` understate what is ported. Seen in 0.1.0-preview.2.
