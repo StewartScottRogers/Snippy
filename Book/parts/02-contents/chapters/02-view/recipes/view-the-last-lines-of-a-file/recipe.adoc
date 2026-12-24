@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `--line-range` chooses the lines to print. A minus counts from the end, so `-3:` means from the third line before the end to the end.
 
-The equals sign matters. With a space instead, `snip` takes `-3` for an option, and exits 2. The short form `-r` needs it too. The quotation marks are for PowerShell, which can read the colon as syntax of its own.
+The equals sign matters. With a space instead, `snip` takes `-3` for an option, and exits 2. The short form needs it too: `-r=-3:`.
 
 If the file has fewer lines than you ask for, you get all of it.
 

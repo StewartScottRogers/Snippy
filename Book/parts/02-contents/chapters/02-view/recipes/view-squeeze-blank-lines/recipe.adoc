@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 Only empty lines count. The two lines between `third` and `fourth` hold spaces, so both are kept. If a file does not get shorter, look for such lines with `-A`, as in <<view-invisible-characters>>.
 
-`--squeeze-limit` sets how many blank lines may stay in a row. With 0 there are none left. It works only together with `-s`; alone it does nothing.
+`--squeeze-limit` sets how many blank lines may stay in a row. With 0 no empty line is left. It works only together with `-s`; alone it does nothing.
 
 With `-n` the lines keep the numbers they have in the file, so a jump in the numbers shows where lines were left out.
 

@@ -17,15 +17,15 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`-A` replaces each character you cannot see with one you can. A space is `·`, a line feed is `␊`, and a tab is an arrow such as `├──┤`.
+`-A` replaces each character you cannot see with one you can. A space is `·`, a line feed is `␊`, and a tab is a bar such as `├──┤`.
 
 Here the output shows three faults that the file itself hides. Line 3 starts with a tab and line 5 with four spaces. Line 5 also ends in two spaces. Line 4 ends in `␍␊`, a carriage return and a line feed, which is how Windows ends a line, while the others end in a line feed alone.
 
-Without `-A` the characters are printed as they are, and lines 3 and 5 look alike.
+Without `-A` the characters are printed as they are. Lines 3 and 5 are both indented, and nothing says which of them has the tab.
 
 Add `-n` for line numbers and `-r` for the lines you want.
 
-`--nonprintable-notation caret` uses the older signs `+^J+` for a line feed and `+^M+` for a carriage return, for a screen that cannot show the others.
+A Windows console often shows `?` in place of marks such as `␊` and `␍`, because its code page does not have them. The command `chcp 65001` changes the code page. Or add `--nonprintable-notation caret`, which uses older signs: `+^J+` for a line feed and `+^M+` for a carriage return.
 
 Characters that pass for something else are given away too. A no-break space is shown as its code, `+\u{a0}+`, and the escape character that starts a colour code as `␛`.
 

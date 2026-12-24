@@ -64,6 +64,18 @@ cases:
       exit: 0
       stdout: "src\\app\\config.yml\nconfig\\a.txt\nconfig\\old\\readme.txt\nsrc\\config\\loader\\main.cs\ndocs\\my-config.md\n"
 
+  - id: a-slash-does-not-split-backslashes
+    claim: On Windows, -d "/" leaves a path with backslashes in one piece, so a folder matches too.
+    platforms: [windows]
+    fixtures:
+      two-paths.txt: |
+        src\config\main.cs
+        lib\main.cs
+    run: snip view two-paths.txt | snip fuzzy -d "/" -n -1 -f config
+    expect:
+      exit: 0
+      stdout: "src\\config\\main.cs\n"
+
   - id: from-snip-find
     claim: The paths can come from snip find.
     fixtures:

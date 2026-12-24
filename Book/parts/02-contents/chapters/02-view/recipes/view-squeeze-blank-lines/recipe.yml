@@ -36,7 +36,7 @@ cases:
       stdout: "\n\nfirst\n\n\nsecond\n\nthird\n  \n  \nfourth\n"
 
   - id: none-at-all
-    claim: With --squeeze-limit 0, blank lines are removed altogether.
+    claim: With --squeeze-limit 0, empty lines are removed altogether, and lines that hold spaces stay.
     run: snip view -s --squeeze-limit 0 draft.txt
     expect:
       exit: 0

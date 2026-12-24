@@ -26,14 +26,14 @@ cases:
   - id: solution
     role: solution
     claim: The last three lines are printed, in the order of the file.
-    run: snip view "--line-range=-3:" server.txt
+    run: 'snip view --line-range=-3: server.txt'
     expect:
       exit: 0
       stdout: "09:20 upload received\n09:21 upload stored\n09:30 server stopped\n"
 
   - id: short-form
     claim: The short form is -r, with the equals sign as well.
-    run: snip view "-r=-3:" server.txt
+    run: 'snip view -r=-3: server.txt'
     expect:
       exit: 0
       stdout: "09:20 upload received\n09:21 upload stored\n09:30 server stopped\n"
@@ -48,42 +48,42 @@ cases:
 
   - id: more-than-there-are
     claim: Asking for more lines than the file has prints the whole file.
-    run: snip view "--line-range=-10:" worker.txt
+    run: 'snip view --line-range=-10: worker.txt'
     expect:
       exit: 0
       stdout: "08:00 worker started\n08:10 queue empty\n08:15 worker stopped\n"
 
   - id: numbers-of-the-file
     claim: With -n the lines keep their numbers in the file.
-    run: snip view -n "--line-range=-3:" server.txt
+    run: 'snip view -n --line-range=-3: server.txt'
     expect:
       exit: 0
       stdout: "   4 09:20 upload received\n   5 09:21 upload stored\n   6 09:30 server stopped\n"
 
   - id: two-files
     claim: With two files, the last lines of each are printed.
-    run: snip view "--line-range=-1:" server.txt worker.txt
+    run: 'snip view --line-range=-1: server.txt worker.txt'
     expect:
       exit: 0
       stdout: "09:30 server stopped\n08:15 worker stopped\n"
 
   - id: from-a-pipe
     claim: With no file, the last lines of standard input are printed.
-    run: snip view server.txt | snip view "--line-range=-2:"
+    run: 'snip view server.txt | snip view --line-range=-2:'
     expect:
       exit: 0
       stdout: "09:21 upload stored\n09:30 server stopped\n"
 
   - id: first-and-last
     claim: A second range adds the first line.
-    run: snip view "--line-range=1" "--line-range=-1:" server.txt
+    run: 'snip view --line-range=1 --line-range=-1: server.txt'
     expect:
       exit: 0
       stdout: "09:00 server started\n09:30 server stopped\n"
 
   - id: a-missing-file-fails
     claim: A file that does not exist exits 1.
-    run: snip view "--line-range=-3:" missing.txt
+    run: 'snip view --line-range=-3: missing.txt'
     expect:
       exit: 1
       stdout: ""

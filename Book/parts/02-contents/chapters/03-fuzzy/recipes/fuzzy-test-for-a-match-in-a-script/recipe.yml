@@ -66,6 +66,14 @@ cases:
       exit: 0
       stdout: "web-01\nweb-012\n"
 
+  - id: both-commands-can-run
+    claim: When the command after && fails, the one after || runs as well.
+    run: snip view hosts.txt | snip fuzzy -e -f "'web-01'" > found.txt && snip view missing.txt || snip view unknown.txt
+    expect:
+      exit: 0
+      stdout: "not on the list\n"
+      stderr-contains: "'missing.txt': "
+
   - id: a-missing-list-looks-like-no-match
     claim: When the list does not exist, the exit code is 1 as well, with a message on standard error.
     run: snip view missing.txt | snip fuzzy -e -f web-01

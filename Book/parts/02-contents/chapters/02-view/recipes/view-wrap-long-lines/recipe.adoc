@@ -21,11 +21,11 @@ include::.generated/solution.adoc[]
 
 `--wrap character` cuts every long line at exactly the width, in the middle of a word if it falls there. It suits text without spaces.
 
-`--terminal-width` is the width to fit, 20 here. `--decorations always` is needed when the output goes to a pipe or a file: without it nothing is wrapped.
+`--terminal-width` is the width to fit, 20 here. `--decorations always` is needed at a terminal as well as in a pipe: without it `snip view` wraps nothing.
 
 `--style plain` leaves out the frame, the file name and the numbers. With `--style numbers` instead, the numbers use up part of the width. The rest of a wrapped line then has no number, so you can tell it from a new line.
 
-Nothing here shortens a line and drops the rest. `-S`, whose long name is `--chop-long-lines`, does not do it: it prints the lines whole, as `--wrap never` does, and leaves the cutting to a program that shows them.
+`--wrap never` leaves the lines whole. So does `-S`, in spite of its long name, `--chop-long-lines`: it does not drop the end of a line.
 
 The breaks are real line breaks once you save the output, so do not do this to data or code. For a table with too many columns, see <<csv-keep-some-columns-of-a-file>>.
 

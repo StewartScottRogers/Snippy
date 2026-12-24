@@ -26,14 +26,14 @@ cases:
       stdout: "File: notes/monday.txt\ncall the bank\n\nFile: notes/tuesday.txt\nsend the invoice\nbook the train\n"
 
   - id: without-the-options
-    claim: Without the options, piped output is the contents one after the other, with no names.
+    claim: Without the options, the contents come one after the other, with no names.
     run: snip view notes/monday.txt notes/tuesday.txt
     expect:
       exit: 0
       stdout: "call the bank\nsend the invoice\nbook the train\n"
 
-  - id: decorations-are-off-in-a-pipe
-    claim: With --style header alone, piped output has no names.
+  - id: the-style-is-not-enough
+    claim: With --style header but not --decorations always, there are no names.
     run: snip view --style header notes/monday.txt notes/tuesday.txt
     expect:
       exit: 0

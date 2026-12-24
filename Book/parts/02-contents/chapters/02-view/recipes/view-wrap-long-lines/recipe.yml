@@ -32,7 +32,7 @@ cases:
       stdout: "The quick bro\nwn fox jumps \nover the lazy\n dog\nshort\nhttps://examp\nle.com/a/long\n/address\n"
 
   - id: decorations-are-needed
-    claim: Without --decorations always, piped output is not wrapped.
+    claim: Without --decorations always, nothing is wrapped.
     run: snip view --terminal-width 20 --wrap word long-lines.txt
     expect:
       exit: 0

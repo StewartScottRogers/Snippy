@@ -64,11 +64,27 @@ cases:
       stdout: "deploy api production ok\n"
 
   - id: at-the-start
-    claim: A caret matches a term at the start of the line only.
-    run: snip view jobs.txt | snip fuzzy -e -f "^backup db"
+    claim: A caret matches a term at the start of the line only, so ^web does not find a web further on.
+    run: snip view jobs.txt | snip fuzzy -e -f "^web | ^test"
     expect:
       exit: 0
-      stdout: "backup db staging ok\nbackup db production ok\n"
+      stdout: "test web production ok\n"
+
+  - id: single-quotes-in-sh
+    claim: In a Unix shell, single quotes around the query give the same result as double ones.
+    platforms: [linux, macos]
+    run: snip view jobs.txt | snip fuzzy -e -f 'deploy | backup production !failed'
+    expect:
+      exit: 0
+      stdout: "backup db production ok\ndeploy api production ok\n"
+
+  - id: single-quotes-in-cmd
+    claim: In cmd.exe single quotes become part of the query, and !production no longer excludes anything.
+    platforms: [windows]
+    run: snip view jobs.txt | snip fuzzy -e -f '!production'
+    expect:
+      exit: 1
+      stdout: ""
 
   - id: a-capital-is-exact
     claim: A term with a capital letter matches only in the case typed, so excluding Failed excludes nothing here.

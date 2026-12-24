@@ -36,7 +36,7 @@ cases:
       stdout: "INFO·disk·check·started␊\nERROR·disk·full␊\nINFO·stopped␊\n"
 
   - id: decorations-are-needed
-    claim: Without --decorations always, piped output keeps its codes although --strip-ansi always is given.
+    claim: Without --decorations always, the output keeps its codes although --strip-ansi always is given.
     run: snip view --strip-ansi always saved.txt | snip view -A -r 2
     expect:
       exit: 0
@@ -74,7 +74,7 @@ cases:
       exit: 0
       stdout: "INFO disk check started\nERROR disk full\nINFO stopped\n"
 
-  - id: a-value-is-needed
+  - id: an-unknown-value-fails
     claim: A value other than auto, always or never exits 2.
     run: snip view --strip-ansi yes saved.txt
     expect:

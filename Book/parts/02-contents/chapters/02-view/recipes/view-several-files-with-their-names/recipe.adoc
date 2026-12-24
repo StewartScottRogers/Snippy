@@ -19,13 +19,13 @@ include::.generated/solution.adoc[]
 
 `--style header` puts the name of each file above its contents. A blank line comes before the next name.
 
-`--decorations always` is there because names, numbers and frames are left out when the output goes to a pipe or a file. Without it the contents run together. In a terminal you may see decorations without asking.
+`--decorations always` is there because `snip view` leaves out names, numbers and frames unless you ask, even when a style names them. Without it the contents run together. bat shows them at a terminal without being asked (<<bat>>); `snip view` does not do that yet.
 
 A style can be a list. `header,numbers` numbers the lines, from 1 in each file. `header,rule` draws a line between files, and `--terminal-width` sets its length.
 
 An empty file is listed too, marked `<EMPTY>`, so you know that it was read.
 
-A wildcard such as `notes/*day.txt` works where the shell expands it, as on Linux and macOS. In `cmd.exe` on Windows it does not, and the command exits 1. For a whole folder on any system, let `snip find` collect the files and hand them over with `-X`; see <<find-and-run-one-command-on-all-files>>.
+A wildcard such as `notes/*day.txt` works where the shell expands it, as on Linux and macOS. On Windows neither `cmd.exe` nor PowerShell expands it, and the command exits 1. For a whole folder on any system, let `snip find` collect the files and hand them over with `-X`; see <<find-and-run-one-command-on-all-files>>.
 
 A file that is missing does not stop the others. It gets a message on standard error, and the exit code is 1 at the end.
 

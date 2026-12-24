@@ -55,11 +55,28 @@ cases:
       stdout: "09:10 restart of the server\n09:20 start\n"
 
   - id: with-exact-words
-    claim: The option works with -e and several terms.
-    run: snip view events.txt | snip fuzzy +s -e -f "server start"
+    claim: With -e as well, a line that only holds the letters far apart, such as status report, is left out.
+    fixtures:
+      loose.txt: |
+        09:00 server start
+        09:12 status report
+        09:20 start
+    run: snip view loose.txt | snip fuzzy +s -e -f start
     expect:
       exit: 0
-      stdout: "09:00 server start\n09:05 disk start slow on server\n09:10 restart of the server\n"
+      stdout: "09:00 server start\n09:20 start\n"
+
+  - id: without-exact-words
+    claim: Without -e, the poor match stands between the good ones.
+    fixtures:
+      loose.txt: |
+        09:00 server start
+        09:12 status report
+        09:20 start
+    run: snip view loose.txt | snip fuzzy +s -f start
+    expect:
+      exit: 0
+      stdout: "09:00 server start\n09:12 status report\n09:20 start\n"
 
   - id: no-match
     claim: When no line matches, nothing is printed and the exit code is 1.

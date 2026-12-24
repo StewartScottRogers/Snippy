@@ -23,9 +23,9 @@ A space means that both sides must match. A bar joins only the two terms beside 
 
 An exclamation mark before a term drops the lines that contain it. Give each term to exclude its own mark. A query may hold nothing but such terms.
 
-The exclamation mark is why the quotation marks matter. At their prompt, bash and zsh take it for a command from your history, even between double quotes. Single quotes stop that. A script does not have the problem. `cmd.exe` on Windows knows only the double ones.
+The exclamation mark is why the quotation marks matter. At their prompt, bash and zsh take it for a command from your history, even between double quotes. Single quotes stop that. A script does not have the problem. PowerShell takes either kind. `cmd.exe` on Windows knows only the double ones, and makes single quotes part of the query.
 
-`-e` makes the terms exact, so that `deploy` is looked for as typed and not as letters spread over the line. A caret, as in `+^backup+`, matches at the start of a line only.
+`-e` makes the terms exact, so that `deploy` is looked for as typed and not as letters spread over the line. A caret matches at the start of a line only: `+^web | ^test+` finds the line that starts with `test`, and none that has `web` further on.
 
 Small letters match capitals as well, but a term with a capital keeps to the case you typed: `!Failed` excludes nothing here.
 

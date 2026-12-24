@@ -11,17 +11,17 @@ A saved log is littered with terminal colour codes and you want the plain text.
 
 ==== Solution
 
-Strip the codes with `--strip-ansi always`, and add the two options that make it work in a pipe:
+Strip the codes with `--strip-ansi always`, and add the two options it needs to work:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-A terminal takes its colours from short codes inside the text, each one started by an escape character. They are named ANSI codes, after the American National Standards Institute. A program that writes them to a file leaves them there. `-A` alone shows them, with `␛` for the escape character.
+A terminal takes its colours from short codes inside the text, each one started by an escape character. They are named ANSI codes, after the American National Standards Institute. A program that writes them to a file leaves them there. `-A` alone shows them, with `␛` for the escape character. If your screen shows `?` instead, see <<view-invisible-characters>>.
 
 `--strip-ansi always` removes them. Codes that do other things, such as set the title of the window, are removed as well.
 
-`--decorations always` is needed when the output goes to a pipe or a file. Without it the text is passed on as it is, codes and all, and no message says so.
+`--decorations always` is needed at a terminal as well as in a pipe. Without it the text is passed on as it is, codes and all, and no message says so.
 
 `--style plain` then keeps the decorations themselves out: no names, numbers or frame. A long line stays in one piece.
 

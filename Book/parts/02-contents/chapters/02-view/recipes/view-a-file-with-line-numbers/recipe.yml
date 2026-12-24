@@ -53,7 +53,7 @@ cases:
       stdout: "   1 [server]\n   2 host = local\n   3 \n   4 port = 80\n"
 
   - id: without-n
-    claim: Without -n, output sent to a pipe or a file has no numbers.
+    claim: Without -n the lines have no numbers.
     run: snip view settings.txt
     expect:
       exit: 0

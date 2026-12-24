@@ -27,7 +27,7 @@ With several files, the numbers start again at 1 for each one.
 
 With no file, `snip view` numbers whatever arrives on standard input.
 
-Without `-n`, output that goes to a pipe or a file is the plain text. In a terminal you may see more. `--decorations always` asks for the full dress anywhere: a frame, the name of the file, and the numbers in a column of their own. `--terminal-width` sets how wide the frame is.
+Without `-n` you get the plain text, at a terminal too. bat adds a frame and numbers there by itself (<<bat>>); `snip view` does not do that yet. `--decorations always` asks for them: a frame, the name of the file, and the numbers in a column of their own. `--terminal-width` sets how wide the frame is.
 
 The numbers become part of the text when you save or copy the output, so do not save it over a file you still need. A file that does not exist exits 1.
 

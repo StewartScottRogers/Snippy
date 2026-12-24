@@ -43,15 +43,28 @@ cases:
       stdout: ""
 
   - id: a-capital-is-exact
-    claim: With capitals in the query, only capitals match.
-    run: snip view names.txt | snip fuzzy -f RM
+    claim: With one capital in the query, every letter matches only in the case typed.
+    run: snip view names.txt | snip fuzzy -f Rm
     expect:
       exit: 0
-      stdout: "ReadModel.cs\nREADME.md\n"
+      stdout: "README.md\n"
+
+  - id: what-ranks-higher
+    claim: Letters at the start of a word rank first, then letters that stand together, then letters far apart.
+    fixtures:
+      equal-length.txt: |
+        swim gap
+        roadmaps
+        roadMaps
+        mapmaker
+    run: snip view equal-length.txt | snip fuzzy -f map
+    expect:
+      exit: 0
+      stdout: "mapmaker\nroadMaps\nroadmaps\nswim gap\n"
 
   - id: any-case
-    claim: With -i, a query with capitals matches small letters too.
-    run: snip view names.txt | snip fuzzy -i -f RM
+    claim: With -i, a query with a capital matches in either case.
+    run: snip view names.txt | snip fuzzy -i -f Rm
     expect:
       exit: 0
       stdout: "ReadModel.cs\nREADME.md\nroadmap.md\nrandom.txt\nzebra.md\nrender-image.cs\n"

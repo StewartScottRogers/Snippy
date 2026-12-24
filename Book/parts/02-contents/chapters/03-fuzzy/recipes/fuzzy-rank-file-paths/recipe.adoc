@@ -23,11 +23,11 @@ Without it the lines are ranked as any other text. Equal matches are ordered by 
 
 The quality of the match still comes before its place. A match at the start of a name beats one in the middle, and here `docs/my-config.md` is last although `config` is in the file's name.
 
-If folders should not count at all, search only the last part of each path: `-d "/"` splits at the slashes, and `-n -1` takes the last piece. That needs paths written with `/`.
+If folders should not count at all, search only the last part of each path: `-d "/"` splits at the slashes, and `-n -1` takes the last piece.
 
 A second term narrows the list. One may match a folder and the other the file.
 
-On Windows, `snip find` prints paths with a backslash. `--scheme path` ranks those in the same way there.
+On Windows, `snip find` prints paths with a backslash. `--scheme path` ranks those in the same way there. `-d "/"` does not split them, so the folders count again.
 
 The exit code is 1 when no path matches, and 2 for a scheme that does not exist. `snip fuzzy` works on a list sent to it, with `-f`; the interactive screen of fzf is not there yet. The other commands are listed in <<snip-readme>>.
 
