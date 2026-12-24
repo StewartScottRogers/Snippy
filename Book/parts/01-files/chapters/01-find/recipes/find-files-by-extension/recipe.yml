@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-files-by-extension
+title: Finding Files by Extension
+protocols: [find]
+tier: files
+snip-options: [--extension, -e]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  project/README.md: "# Project\n"
+  project/docs/guide.md: "A guide.\n"
+  project/docs/md: "No extension.\n"
+  project/src/app.cs: "// app\n"
+  project/src/Legacy.CS: "// legacy\n"
+  project/src/app.csproj: "<Project />\n"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: Files with either extension are listed, Legacy.CS included, and app.csproj and the file named md are not.
+    run: snip find --extension cs --extension md . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]README\.md\nproject[\\/]docs[\\/]guide\.md\nproject[\\/]src[\\/]Legacy\.CS\nproject[\\/]src[\\/]app\.cs\n\Z'
+
+  - id: the-short-form
+    claim: "-e is the short form of --extension."
+    run: snip find -e cs . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]src[\\/]Legacy\.CS\nproject[\\/]src[\\/]app\.cs\n\Z'
+
+  - id: a-leading-dot-is-allowed
+    claim: The extension may be written with its dot, with the same result.
+    run: snip find -e .cs . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]src[\\/]Legacy\.CS\nproject[\\/]src[\\/]app\.cs\n\Z'
+
+  - id: with-a-name
+    claim: A pattern in place of the dot must match the name as well.
+    run: snip find -e cs app project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]src[\\/]app\.cs\n\Z'
+
+  - id: a-comma-list-finds-nothing
+    claim: A comma does not separate extensions; cs,md is taken as one extension and matches nothing.
+    run: snip find -e cs,md . project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-pattern-comes-first
+    claim: Without the dot, project is taken as the name pattern and nothing matches.
+    run: snip find -e cs project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: no-match-is-success
+    claim: When no file has the extension, snip prints nothing and exits 0.
+    run: snip find -e py . project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist stops the search with exit 1.
+    run: snip find -e cs . missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory'

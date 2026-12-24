@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-empty-files-and-folders
+title: Finding Empty Files and Folders
+protocols: [find]
+tier: files
+snip-options: [--type, --hidden]
+exit-codes: [0, 2]
+references: [fd]
+
+fixtures:
+  project/notes.txt: ""
+  project/plan.txt: "a plan\n"
+  project/blank-line.txt: "\n"
+  project/kept/.keep: ""
+
+setup:
+  - mkdir "project/incoming"
+  - mkdir "project/old"
+  - mkdir "project/old/2024"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: The file with nothing in it and the two folders with nothing in them are listed.
+    run: snip find --type empty . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]incoming[\\/]\nproject[\\/]notes\.txt\nproject[\\/]old[\\/]2024[\\/]\n\Z'
+
+  - id: files-only
+    claim: With --type f as well, only the empty file is listed.
+    run: snip find --type empty --type f . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]notes\.txt\n\Z'
+
+  - id: folders-only
+    claim: With --type d as well, only the empty folders are listed.
+    run: snip find --type empty --type d . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]incoming[\\/]\nproject[\\/]old[\\/]2024[\\/]\n\Z'
+
+  - id: hidden-empty-files
+    claim: An empty file whose name starts with a dot is listed only with --hidden.
+    run: snip find --type empty --hidden --type f . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]kept[\\/]\.keep\nproject[\\/]notes\.txt\n\Z'
+
+  - id: with-a-name
+    claim: A pattern in place of the dot must match the name as well.
+    run: snip find --type empty 2024 project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]old[\\/]2024[\\/]\n\Z'
+
+  - id: no-match-is-success
+    claim: When nothing that matches is empty, snip prints nothing and exits 0.
+    run: snip find --type empty plan project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: an-unknown-type-fails
+    claim: A type that snip does not know exits 2, and the message lists the types there are.
+    run: snip find --type nothing . project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'nothing' for '--type <filetype>'"

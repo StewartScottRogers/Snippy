@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-and-run-a-command-on-each-file]]
+=== Running a Command on Each File Found
+
+==== Problem
+
+You want to run a command once for every file a search finds.
+
+==== Solution
+
+Write the search first, then `-x` and the command:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The search finds two CSV (comma-separated values) files, and `snip csv csvcut -n`, which lists the column names of one file, runs for each (<<fd>>). `--extension csv` picks the files, and the dot matches every name.
+
+The path is added at the end of the command. To put it elsewhere, write `"{}"` in its place. `"{.}"` is the path without its extension, which leads from `sales.csv` to `sales.md`. Keep the quotes: PowerShell gives bare braces a meaning of its own.
+
+Everything after `-x` belongs to the command, so the pattern and the folder go before it. Written after it, `data` is handed to `csvcut`, which refuses it.
+
+A `";"` ends the command, and a second `-x` may follow. Here `snip list -1` prints the path above each set of names.
+
+Several runs may go on at once, so do not rely on the order of the output. `-j 1` runs them one at a time, in the order of the search.
+
+If one run fails, the others still go ahead, and `snip` exits 1. It also exits 1 when the program does not exist. When no file is found, nothing runs and the exit code is 0.
+
+Test a command that changes or deletes files by running the search alone first, without `-x`.
+
+Use `-X` for a command that wants all the files together: see <<find-and-run-one-command-on-all-files>>. `csvcut` takes one file, and refuses two.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-one-command-on-all-files>> for a single run with every file.
+* <<csv-list-the-column-names>> for more on `csvcut -n`.
+* <<fd>>, the utility whose options and results `snip find` follows.

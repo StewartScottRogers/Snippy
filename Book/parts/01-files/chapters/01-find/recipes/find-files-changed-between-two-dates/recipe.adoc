@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-changed-between-two-dates]]
+=== Finding Files Changed Between Two Dates
+
+==== Problem
+
+You want the files modified in a given period, such as one month.
+
+==== Solution
+
+Give the start with `--changed-within` and the end with `--changed-before`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A file must pass both tests (<<fd>>). `--changed-within` with a date means "since that date", despite its name, and alone it lists everything up to now. `--changed-before` alone lists everything older than its date.
+
+For the end, give the first day you do not want. The month of March is `2026-03-01` to `2026-04-01`.
+
+`--type f` keeps files and drops folders, and `--extension csv` keeps one kind of file. The dot is a pattern that matches every name.
+
+A date can carry a time of day, as in `"2026-03-10 08:00"`. The quotes keep the two parts together.
+
+Either end can also be a length of time before now. `--changed-before 1d` leaves out the last 24 hours.
+
+Write dates as year, month and day, with two digits for the last two. `2026-3-1` exits 1, and so does 30 February.
+
+If you swap the two dates, no file can match. There is no warning: the output is empty and the exit code is 0.
+
+The test is the modification time stored with the file. For what changed in a Git repository in a period, `git log` is the better source. For a period that ends now, see <<find-files-changed-in-the-last-24-hours>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-changed-in-the-last-24-hours>> for a period that ends now.
+* <<find-files-not-changed-for-a-year>> for old files.
+* <<fd>>, the utility whose options and results `snip find` follows.

@@ -54,7 +54,7 @@ recipes:
   - find
   task: You want every file with one of a few extensions, such as all the C# and Markdown files in a project.
   batch: find
-  status: planned
+  status: drafted
 - key: find-files-by-part-of-the-name
   title: Finding Files by Part of the Name
   part: 01-files
@@ -64,7 +64,7 @@ recipes:
   - find
   task: You remember part of a file's name and want to see every file that contains it.
   batch: find
-  status: planned
+  status: drafted
 - key: find-files-with-a-glob
   title: Finding Files with a Glob Pattern
   part: 01-files
@@ -74,7 +74,7 @@ recipes:
   - find
   task: You think in wildcards such as *.log and want to search with one instead of a regular expression.
   batch: find
-  status: planned
+  status: drafted
 - key: find-hidden-files
   title: Finding Hidden Files
   part: 01-files
@@ -84,7 +84,7 @@ recipes:
   - find
   task: You are looking for a configuration file whose name starts with a dot, and an ordinary search does not show it.
   batch: find
-  status: planned
+  status: drafted
 - key: find-files-that-git-ignores
   title: Finding Files That Git Ignores
   part: 01-files
@@ -94,7 +94,7 @@ recipes:
   - find
   task: A file you know exists is missing from the results because an ignore file excludes it.
   batch: find
-  status: planned
+  status: drafted
 - key: find-empty-files-and-folders
   title: Finding Empty Files and Folders
   part: 01-files
@@ -104,7 +104,7 @@ recipes:
   - find
   task: You want to list the empty files and folders a tool or a clean-up left behind.
   batch: find
-  status: planned
+  status: drafted
 - key: find-folders-only
   title: Finding Folders by Name
   part: 01-files
@@ -114,7 +114,7 @@ recipes:
   - find
   task: You want the folders with a given name, such as every bin folder, and none of the files.
   batch: find
-  status: planned
+  status: drafted
 - key: find-without-going-too-deep
   title: Limiting How Deep a Search Goes
   part: 01-files
@@ -124,7 +124,7 @@ recipes:
   - find
   task: You want matches near the top of a folder tree without wading through everything below.
   batch: find
-  status: planned
+  status: drafted
 - key: find-files-not-changed-for-a-year
   title: Finding Files Not Changed for a Year
   part: 01-files
@@ -134,7 +134,7 @@ recipes:
   - find
   task: You want to list old files that nobody has modified for a year, as candidates for an archive.
   batch: find
-  status: planned
+  status: drafted
 - key: find-files-changed-between-two-dates
   title: Finding Files Changed Between Two Dates
   part: 01-files
@@ -144,7 +144,7 @@ recipes:
   - find
   task: You want the files modified in a given period, such as one month.
   batch: find
-  status: planned
+  status: drafted
 - key: find-full-paths-for-another-program
   title: Printing Full Paths
   part: 01-files
@@ -154,7 +154,7 @@ recipes:
   - find
   task: You want absolute paths, so that a program started in another folder can use them.
   batch: find
-  status: planned
+  status: drafted
 - key: find-and-run-a-command-on-each-file
   title: Running a Command on Each File Found
   part: 01-files
@@ -164,7 +164,7 @@ recipes:
   - find
   task: You want to run a command once for every file a search finds.
   batch: find
-  status: planned
+  status: drafted
 - key: find-and-run-one-command-on-all-files
   title: Passing All Found Files to One Command
   part: 01-files
@@ -174,7 +174,7 @@ recipes:
   - find
   task: You want to hand every file a search finds to a single run of a command.
   batch: find
-  status: planned
+  status: drafted
 - key: list-files-one-per-line
   title: Listing Files One per Line
   part: 01-files
@@ -184,7 +184,7 @@ recipes:
   - list
   task: You want a plain list of the names in a folder, one to a line, for a script or a note.
   batch: list
-  status: planned
+  status: drafted
 - key: list-the-largest-files-first
   title: Listing the Largest Files First
   part: 01-files
@@ -194,7 +194,7 @@ recipes:
   - list
   task: You want to see which files in a folder are biggest.
   batch: list
-  status: planned
+  status: drafted
 - key: list-the-newest-files-first
   title: Listing the Newest Files First
   part: 01-files
@@ -204,7 +204,7 @@ recipes:
   - list
   task: You want the most recently modified files at the top of the listing.
   batch: list
-  status: planned
+  status: drafted
 - key: list-a-folder-as-a-tree
   title: Showing a Folder as a Tree
   part: 01-files
@@ -214,7 +214,7 @@ recipes:
   - list
   task: You want to see how a folder is laid out, two or three levels deep.
   batch: list
-  status: planned
+  status: drafted
 - key: list-hidden-files-too
   title: Listing Hidden Files Too
   part: 01-files
@@ -224,7 +224,7 @@ recipes:
   - list
   task: You want a folder's hidden files in the listing along with the rest.
   batch: list
-  status: planned
+  status: drafted
 - key: list-folders-before-files
   title: Listing Folders Before Files
   part: 01-files
@@ -234,7 +234,7 @@ recipes:
   - list
   task: You want the folders grouped together ahead of the files.
   batch: list
-  status: planned
+  status: drafted
 - key: list-without-some-files
   title: Leaving Files out of a Listing
   part: 01-files
@@ -244,7 +244,7 @@ recipes:
   - list
   task: You want a listing without the files you do not care about, such as logs and temporary files.
   batch: list
-  status: planned
+  status: drafted
 - key: list-exact-sizes-and-dates
   title: Showing Exact Sizes and Dates
   part: 01-files
@@ -254,7 +254,7 @@ recipes:
   - list
   task: You want each file's size in bytes and its date in a form that sorts and compares.
   batch: list
-  status: planned
+  status: drafted
 - key: view-some-lines-of-a-file
   title: Showing Some Lines of a File
   part: 02-contents
@@ -264,7 +264,7 @@ recipes:
   - view
   task: You want lines 20 to 40 of a long file and nothing else.
   batch: view
-  status: planned
+  status: drafted
 - key: view-the-last-lines-of-a-file
   title: Showing the Last Lines of a File
   part: 02-contents
@@ -274,7 +274,7 @@ recipes:
   - view
   task: You want the end of a log file, where the latest entries are.
   batch: view
-  status: planned
+  status: drafted
 - key: view-a-file-with-line-numbers
   title: Showing a File with Line Numbers
   part: 02-contents
@@ -284,7 +284,7 @@ recipes:
   - view
   task: You want to point someone at a line, so you need the lines numbered.
   batch: view
-  status: planned
+  status: drafted
 - key: view-invisible-characters
   title: Showing Tabs and Other Invisible Characters
   part: 02-contents
@@ -294,7 +294,7 @@ recipes:
   - view
   task: A file looks right and does not work, and you suspect tabs, trailing spaces or line endings.
   batch: view
-  status: planned
+  status: drafted
 - key: view-several-files-with-their-names
   title: Showing Several Files with Their Names
   part: 02-contents
@@ -304,7 +304,7 @@ recipes:
   - view
   task: You want to read several short files in one go and know where each one starts.
   batch: view
-  status: planned
+  status: drafted
 - key: view-squeeze-blank-lines
   title: Squeezing Runs of Blank Lines
   part: 02-contents
@@ -314,7 +314,7 @@ recipes:
   - view
   task: A file is full of blank lines and you want at most one in a row.
   batch: view
-  status: planned
+  status: drafted
 - key: view-remove-colour-codes-from-a-log
   title: Removing Colour Codes from a Log
   part: 02-contents
@@ -324,7 +324,7 @@ recipes:
   - view
   task: A saved log is littered with terminal colour codes and you want the plain text.
   batch: view
-  status: planned
+  status: drafted
 - key: view-wrap-long-lines
   title: Wrapping or Cutting Long Lines
   part: 02-contents
@@ -334,7 +334,7 @@ recipes:
   - view
   task: A file has very long lines and you want them to fit a given width.
   batch: view
-  status: planned
+  status: drafted
 - key: fuzzy-find-a-line-from-a-few-letters
   title: Finding a Line from a Few Letters
   part: 02-contents
@@ -344,7 +344,7 @@ recipes:
   - fuzzy
   task: You remember a few letters of a name, in order, and want the best matches from a list.
   batch: fuzzy
-  status: planned
+  status: drafted
 - key: fuzzy-match-exact-words
   title: Matching Exact Words
   part: 02-contents
@@ -354,7 +354,7 @@ recipes:
   - fuzzy
   task: Fuzzy matching finds too much, and you want only the lines that contain the words as typed.
   batch: fuzzy
-  status: planned
+  status: drafted
 - key: fuzzy-combine-and-exclude-terms
   title: Combining and Excluding Search Terms
   part: 02-contents
@@ -364,7 +364,7 @@ recipes:
   - fuzzy
   task: You want lines that match several terms at once, or one of two, and not a third.
   batch: fuzzy
-  status: planned
+  status: drafted
 - key: fuzzy-search-one-column
   title: Searching One Column Only
   part: 02-contents
@@ -374,7 +374,7 @@ recipes:
   - fuzzy
   task: You want to match against one field of each line and ignore the others.
   batch: fuzzy
-  status: planned
+  status: drafted
 - key: fuzzy-rank-file-paths
   title: Ranking File Paths
   part: 02-contents
@@ -384,7 +384,7 @@ recipes:
   - fuzzy
   task: You are matching paths and want a hit in the file's name to count for more than one in a folder's.
   batch: fuzzy
-  status: planned
+  status: drafted
 - key: fuzzy-keep-the-original-order
   title: Keeping Matches in Their Original Order
   part: 02-contents
@@ -394,7 +394,7 @@ recipes:
   - fuzzy
   task: You want the matching lines in the order they came, not best first.
   batch: fuzzy
-  status: planned
+  status: drafted
 - key: fuzzy-test-for-a-match-in-a-script
   title: Testing for a Match in a Script
   part: 02-contents
@@ -404,7 +404,7 @@ recipes:
   - fuzzy
   task: A script must take one path when a list holds a match and another when it does not.
   batch: fuzzy
-  status: planned
+  status: drafted
 - key: duplicates-list-only-the-extra-copies
   title: Listing Only the Extra Copies
   part: 03-storage
@@ -414,7 +414,7 @@ recipes:
   - duplicates
   task: You want one file of each set left out, and the names of all the others.
   batch: duplicates
-  status: planned
+  status: drafted
 - key: duplicates-compare-two-files
   title: Checking Whether Two Files Are Identical
   part: 03-storage
@@ -424,7 +424,7 @@ recipes:
   - duplicates
   task: You have two files and want to know whether their contents are the same.
   batch: duplicates
-  status: planned
+  status: drafted
 - key: duplicates-check-files-from-a-list
   title: Checking a List of Files for Duplicates
   part: 03-storage
@@ -434,7 +434,7 @@ recipes:
   - duplicates
   task: You have a list of file names from another command and want to look for duplicates among those only.
   batch: duplicates
-  status: planned
+  status: drafted
 - key: duplicates-compare-byte-by-byte
   title: Comparing Files Byte by Byte
   part: 03-storage
@@ -444,7 +444,7 @@ recipes:
   - duplicates
   task: You are about to delete something and want certainty that two files match, not a matching digest.
   batch: duplicates
-  status: planned
+  status: drafted
 - key: duplicates-handle-names-with-spaces
   title: Handling Names with Spaces and Newlines
   part: 03-storage
@@ -454,7 +454,7 @@ recipes:
   - duplicates
   task: Your file names contain spaces or stranger characters and must reach the next program whole.
   batch: duplicates
-  status: planned
+  status: drafted
 - key: duplicates-print-a-heading-a-script-can-read
   title: Printing Headings a Script Can Read
   part: 03-storage
@@ -464,7 +464,7 @@ recipes:
   - duplicates
   task: You want each group of duplicates introduced by a line your own script can split.
   batch: duplicates
-  status: planned
+  status: drafted
 - key: disk-see-what-fills-a-folder
   title: Seeing What Fills a Folder
   part: 03-storage
@@ -474,7 +474,7 @@ recipes:
   - disk
   task: A folder is large and you want to know which of the things in it take the space.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-list-the-largest-files
   title: Listing the Largest Files Under a Folder
   part: 03-storage
@@ -484,7 +484,7 @@ recipes:
   - disk
   task: You want the ten largest files anywhere under a folder.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-get-the-total-size-of-a-folder
   title: Getting the Total Size of a Folder
   part: 03-storage
@@ -494,7 +494,7 @@ recipes:
   - disk
   task: 'You want one number: how much a folder holds.'
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-get-sizes-in-exact-bytes
   title: Getting Sizes in Exact Bytes
   part: 03-storage
@@ -504,7 +504,7 @@ recipes:
   - disk
   task: A script needs sizes as plain numbers, not as rounded amounts with units.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-leave-folders-out-of-the-count
   title: Leaving Folders out of the Count
   part: 03-storage
@@ -514,7 +514,7 @@ recipes:
   - disk
   task: You want to measure a project without its build output or its dependencies.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-measure-one-kind-of-file
   title: Measuring One Kind of File
   part: 03-storage
@@ -524,7 +524,7 @@ recipes:
   - disk
   task: You want to know how much space the images, or the logs, take on their own.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-count-the-files-in-each-folder
   title: Counting the Files in Each Folder
   part: 03-storage
@@ -534,7 +534,7 @@ recipes:
   - disk
   task: You want to know which folder holds the most files, whatever their size.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-find-space-taken-by-old-files
   title: Finding Space Taken by Old Files
   part: 03-storage
@@ -544,7 +544,7 @@ recipes:
   - disk
   task: You want to know how much space is taken by files nobody has touched lately.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-save-a-scan-and-read-it-later
   title: Saving a Scan and Reading It Later
   part: 03-storage
@@ -554,7 +554,7 @@ recipes:
   - disk
   task: Scanning takes a while, and you want to keep the result and look at it again.
   batch: disk
-  status: planned
+  status: drafted
 - key: disk-list-every-folder-to-a-depth
   title: Listing Sizes to a Given Depth
   part: 03-storage
@@ -564,7 +564,7 @@ recipes:
   - disk
   task: You want the size of each folder two levels down, not only the first.
   batch: disk
-  status: planned
+  status: drafted
 - key: csv-list-the-column-names
   title: Listing the Column Names of a CSV File
   part: 04-data
@@ -574,7 +574,7 @@ recipes:
   - csv
   task: You have a CSV (comma-separated values) file you have not seen before and want to know its columns.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-keep-rows-that-match-a-value
   title: Keeping Rows That Match a Value
   part: 04-data
@@ -584,7 +584,7 @@ recipes:
   - csv
   task: You want only the rows of a CSV (comma-separated values) file where one column holds a given value.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-keep-rows-that-match-a-pattern
   title: Keeping Rows That Match a Pattern
   part: 04-data
@@ -594,7 +594,7 @@ recipes:
   - csv
   task: You want the rows of a CSV (comma-separated values) file where a column matches a regular expression.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-sort-by-a-column
   title: Sorting a CSV File by a Column
   part: 04-data
@@ -604,7 +604,7 @@ recipes:
   - csv
   task: You want a CSV (comma-separated values) file in order of one of its columns, numbers as numbers.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-show-as-a-table
   title: Showing a CSV File as a Table
   part: 04-data
@@ -614,7 +614,7 @@ recipes:
   - csv
   task: You want to read a CSV (comma-separated values) file on the screen with its columns lined up.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-convert-to-json
   title: Converting CSV to JSON
   part: 04-data
@@ -624,7 +624,7 @@ recipes:
   - csv
   task: A program wants JSON (JavaScript Object Notation) and you have a CSV (comma-separated values) file.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-convert-json-to-csv
   title: Converting JSON to CSV
   part: 04-data
@@ -634,7 +634,7 @@ recipes:
   - csv
   task: You have a JSON (JavaScript Object Notation) list of records and want a CSV (comma-separated values) file for a spreadsheet.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-join-two-files
   title: Joining Two CSV Files on a Column
   part: 04-data
@@ -644,7 +644,7 @@ recipes:
   - csv
   task: Two CSV (comma-separated values) files share a column, and you want their rows side by side.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-stack-files-with-the-same-columns
   title: Stacking CSV Files with the Same Columns
   part: 04-data
@@ -654,7 +654,7 @@ recipes:
   - csv
   task: You have one CSV (comma-separated values) file for each month and want a single file.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-summarise-the-columns
   title: Summarising the Columns of a CSV File
   part: 04-data
@@ -664,7 +664,7 @@ recipes:
   - csv
   task: You want the smallest, largest and average values of the columns in a CSV (comma-separated values) file.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-find-broken-rows
   title: Finding Broken Rows in a CSV File
   part: 04-data
@@ -674,7 +674,7 @@ recipes:
   - csv
   task: A CSV (comma-separated values) file will not load, and you suspect rows with too many or too few values.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-change-the-delimiter
   title: Changing the Delimiter of a CSV File
   part: 04-data
@@ -684,7 +684,7 @@ recipes:
   - csv
   task: You have a file separated by semicolons and need one separated by commas, or tabs.
   batch: csv
-  status: planned
+  status: drafted
 - key: csv-convert-a-fixed-width-file
   title: Converting a Fixed-Width File to CSV
   part: 04-data
@@ -694,7 +694,7 @@ recipes:
   - csv
   task: An old system gives you a text file whose columns are lined up with spaces, and you want CSV (comma-separated values).
   batch: csv
-  status: planned
+  status: drafted
 - key: json-pretty-print-a-file
   title: Pretty-Printing a JSON File
   part: 04-data
@@ -704,7 +704,7 @@ recipes:
   - json
   task: You have JSON (JavaScript Object Notation) on one long line and want to read it.
   batch: json
-  status: planned
+  status: drafted
 - key: json-put-a-file-on-one-line
   title: Putting a JSON File on One Line
   part: 04-data
@@ -714,7 +714,7 @@ recipes:
   - json
   task: You want a JSON (JavaScript Object Notation) document without its line breaks, for a log or a command.
   batch: json
-  status: planned
+  status: drafted
 - key: json-check-that-a-file-is-valid
   title: Checking That a File Is Valid JSON
   part: 04-data
@@ -724,7 +724,7 @@ recipes:
   - json
   task: A script must stop when a file is not valid JSON (JavaScript Object Notation).
   batch: json
-  status: planned
+  status: drafted
 - key: json-get-a-nested-value
   title: Getting a Nested Value
   part: 04-data
@@ -734,7 +734,7 @@ recipes:
   - json
   task: You want one value from deep inside a JSON (JavaScript Object Notation) document.
   batch: json
-  status: planned
+  status: drafted
 - key: json-use-a-default-for-a-missing-value
   title: Using a Default for a Missing Value
   part: 04-data
@@ -744,7 +744,7 @@ recipes:
   - json
   task: Some records in a JSON (JavaScript Object Notation) file lack a field and you want a default in its place.
   batch: json
-  status: planned
+  status: drafted
 - key: json-keep-some-fields-of-each-record
   title: Keeping Some Fields of Each Record
   part: 04-data
@@ -754,7 +754,7 @@ recipes:
   - json
   task: You want a smaller JSON (JavaScript Object Notation) file whose records hold only the fields you name.
   batch: json
-  status: planned
+  status: drafted
 - key: json-change-a-value
   title: Changing a Value in a JSON File
   part: 04-data
@@ -764,7 +764,7 @@ recipes:
   - json
   task: You want to set one value in a JSON (JavaScript Object Notation) document and leave the rest alone.
   batch: json
-  status: planned
+  status: drafted
 - key: json-remove-a-field
   title: Removing a Field from a JSON File
   part: 04-data
@@ -774,7 +774,7 @@ recipes:
   - json
   task: You want to drop a field, such as a password, before sharing a JSON (JavaScript Object Notation) file.
   batch: json
-  status: planned
+  status: drafted
 - key: json-count-the-records
   title: Counting the Records in a JSON File
   part: 04-data
@@ -784,7 +784,7 @@ recipes:
   - json
   task: You want to know how many records a JSON (JavaScript Object Notation) list holds, or how many match.
   batch: json
-  status: planned
+  status: drafted
 - key: json-sort-the-records
   title: Sorting JSON Records
   part: 04-data
@@ -794,7 +794,7 @@ recipes:
   - json
   task: You want the records of a JSON (JavaScript Object Notation) list in order of one field.
   batch: json
-  status: planned
+  status: drafted
 - key: json-group-and-total
   title: Grouping and Totalling JSON Records
   part: 04-data
@@ -804,7 +804,7 @@ recipes:
   - json
   task: You want a total for each customer, or each city, from a JSON (JavaScript Object Notation) list.
   batch: json
-  status: planned
+  status: drafted
 - key: json-merge-two-files
   title: Merging Two JSON Files
   part: 04-data
@@ -814,7 +814,7 @@ recipes:
   - json
   task: You have default settings and your own, each in JSON (JavaScript Object Notation), and want one document.
   batch: json
-  status: planned
+  status: drafted
 - key: json-write-a-table-from-records
   title: Writing CSV from JSON Records
   part: 04-data
@@ -824,7 +824,7 @@ recipes:
   - json
   task: You want to choose and order the columns yourself when turning JSON (JavaScript Object Notation) into a table.
   batch: json
-  status: planned
+  status: drafted
 - key: json-pass-a-shell-value-safely
   title: Passing a Value into a JSON Filter
   part: 04-data
@@ -834,7 +834,7 @@ recipes:
   - json
   task: You want to use a value from your script in a JSON (JavaScript Object Notation) filter without quoting trouble.
   batch: json
-  status: planned
+  status: drafted
 - key: data-convert-between-formats
   title: Converting Between CSV, TSV and JSON
   part: 04-data
@@ -844,7 +844,7 @@ recipes:
   - data
   task: You have records in one format and a program that reads another.
   batch: data
-  status: planned
+  status: drafted
 - key: data-line-up-columns-to-read
   title: Lining Up Columns for Reading
   part: 04-data
@@ -854,7 +854,7 @@ recipes:
   - data
   task: You want to read a file of records on the screen with its columns aligned.
   batch: data
-  status: planned
+  status: drafted
 - key: data-show-one-field-per-line
   title: Showing Wide Records One Field per Line
   part: 04-data
@@ -864,7 +864,7 @@ recipes:
   - data
   task: Your records have too many fields to fit across the screen.
   batch: data
-  status: planned
+  status: drafted
 - key: data-filter-records-by-a-condition
   title: Filtering Records by a Condition
   part: 04-data
@@ -874,7 +874,7 @@ recipes:
   - data
   task: You want the records where a number is above a limit, not only equal to a value.
   batch: data
-  status: planned
+  status: drafted
 - key: data-add-a-calculated-field
   title: Adding a Calculated Field
   part: 04-data
@@ -884,7 +884,7 @@ recipes:
   - data
   task: You want a new column worked out from the others, such as price times quantity.
   batch: data
-  status: planned
+  status: drafted
 - key: data-total-a-field-for-each-group
   title: Totalling a Field for Each Group
   part: 04-data
@@ -894,7 +894,7 @@ recipes:
   - data
   task: You want the sum, the count and the average of a column for each value of another.
   batch: data
-  status: planned
+  status: drafted
 - key: data-sort-by-several-fields
   title: Sorting by Several Fields
   part: 04-data
@@ -904,7 +904,7 @@ recipes:
   - data
   task: You want records in order of one field, and by a second where the first is equal.
   batch: data
-  status: planned
+  status: drafted
 - key: data-get-the-top-records-of-each-group
   title: Getting the Top Records of Each Group
   part: 04-data
@@ -914,7 +914,7 @@ recipes:
   - data
   task: You want the largest order for each customer, not the largest overall.
   batch: data
-  status: planned
+  status: drafted
 - key: data-count-distinct-values
   title: Counting Distinct Values
   part: 04-data
@@ -924,7 +924,7 @@ recipes:
   - data
   task: You want to know which values a field takes and how often each one appears.
   batch: data
-  status: planned
+  status: drafted
 - key: data-rename-and-reorder-fields
   title: Renaming and Reordering Fields
   part: 04-data
@@ -934,7 +934,7 @@ recipes:
   - data
   task: A program expects the same data under other column names, in another order.
   batch: data
-  status: planned
+  status: drafted
 - key: data-fill-in-empty-values
   title: Filling In Empty Values
   part: 04-data
@@ -944,7 +944,7 @@ recipes:
   - data
   task: A file leaves a cell empty when it repeats the one above, and you want every record complete.
   batch: data
-  status: planned
+  status: drafted
 - key: data-turn-columns-into-rows
   title: Turning Columns into Rows
   part: 04-data
@@ -954,7 +954,7 @@ recipes:
   - data
   task: You have one column for each month and want one record for each month instead.
   batch: data
-  status: planned
+  status: drafted
 - key: data-add-a-running-total
   title: Adding a Running Total
   part: 04-data
@@ -964,7 +964,7 @@ recipes:
   - data
   task: You want each record to show the total so far.
   batch: data
-  status: planned
+  status: drafted
 - key: pipelines-find-duplicates-among-recent-files
   title: Finding Duplicates Among Recent Files
   part: 05-composition
@@ -975,7 +975,7 @@ recipes:
   - duplicates
   task: You want to look for duplicates only among the files that changed today.
   batch: pipelines
-  status: planned
+  status: drafted
 - key: pipelines-pick-a-file-from-a-few-letters
   title: Picking a File from a Few Letters
   part: 05-composition
@@ -986,7 +986,7 @@ recipes:
   - fuzzy
   task: You remember a few letters of a file's path and want the best matches from the whole tree.
   batch: pipelines
-  status: planned
+  status: drafted
 - key: pipelines-turn-a-query-into-a-table
   title: Turning a JSON Query into a Table
   part: 05-composition
@@ -997,7 +997,7 @@ recipes:
   - csv
   task: You want the result of a JSON (JavaScript Object Notation) query as a table a person can read.
   batch: pipelines
-  status: planned
+  status: drafted
 - key: pipelines-total-a-filtered-csv
   title: Totalling the Rows That Match
   part: 05-composition
@@ -1008,7 +1008,7 @@ recipes:
   - data
   task: You want a total for some rows of a CSV (comma-separated values) file, chosen by a pattern.
   batch: pipelines
-  status: planned
+  status: drafted
 - key: pipelines-list-a-saved-scan-with-a-query
   title: Querying a Saved Disk Scan
   part: 05-composition
@@ -1019,7 +1019,7 @@ recipes:
   - json
   task: You saved a disk scan and want to ask it questions the listing does not answer.
   batch: pipelines
-  status: planned
+  status: drafted
 - key: pipelines-search-one-column-of-a-csv
   title: Searching a CSV File from a Few Letters
   part: 05-composition
@@ -1030,7 +1030,7 @@ recipes:
   - fuzzy
   task: You remember a few letters of a customer's name and want that row of a CSV (comma-separated values) file.
   batch: pipelines
-  status: planned
+  status: drafted
 - key: pipelines-show-the-start-of-each-file-found
   title: Showing the Start of Each File Found
   part: 05-composition
@@ -1041,7 +1041,7 @@ recipes:
   - view
   task: You want the first few lines of every file a search finds, each under its name.
   batch: pipelines
-  status: planned
+  status: drafted
 - key: pipelines-combine-every-csv-in-a-folder
   title: Combining Every CSV File in a Folder
   part: 05-composition
@@ -1052,4 +1052,4 @@ recipes:
   - csv
   task: A folder fills up with CSV (comma-separated values) files and you want all of them in one.
   batch: pipelines
-  status: planned
+  status: drafted

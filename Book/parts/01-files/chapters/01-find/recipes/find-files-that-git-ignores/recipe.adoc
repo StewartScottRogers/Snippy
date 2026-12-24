@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-that-git-ignores]]
+=== Finding Files That Git Ignores
+
+==== Problem
+
+A file you know exists is missing from the results because an ignore file excludes it.
+
+==== Solution
+
+Tell `snip find` with `--no-ignore` not to read ignore files:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Inside a Git repository `snip find` leaves out what `.gitignore` excludes (<<fd>>). That keeps downloads and build results out of the answer, and it is confusing when the missing file is the one you want: nothing says that something was left out.
+
+`--no-ignore` turns that off, and here `settings.local.json` appears. The short form is `-I`.
+
+To learn which rule hid the file, ask Git. `git -C project check-ignore -v settings.local.json` prints the ignore file, the line number and the pattern.
+
+An excluded folder takes everything in it along. `prices.csv` is missing because `downloads/` is excluded. You can also name that folder as the place to search, and then no option is needed.
+
+A `.gitignore` counts only in a Git repository, so in `loose` it has no effect. An `.ignore` file, which is not Git{apos}s, counts everywhere. `--no-ignore` sets both aside.
+
+Names that start with a dot are left out for a different reason, and `--no-ignore` does not bring them back. Add `--hidden` for those, as in <<find-hidden-files>>. In a repository that also opens the `.git` folder, so expect more results.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-hidden-files>> for names that start with a dot.
+* <<fd>>, the utility whose options and results `snip find` follows.
+* <<snip-readme>> for the other `snip` commands.

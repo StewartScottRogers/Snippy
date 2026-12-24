@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-full-paths-for-another-program
+title: Printing Full Paths
+protocols: [find]
+tier: files
+snip-options: [--absolute-path, -a, --extension, --print0, -x]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  project/plan.txt: "the plan\n"
+  project/my notes/ideas.txt: "some ideas\n"
+  project/readme.md: "about\n"
+
+# The start of an absolute path belongs to the machine, so each pattern takes any drive or root.
+cases:
+  - id: solution
+    role: solution
+    claim: With --absolute-path, each path starts at the root of the drive or file system.
+    run: snip find --absolute-path --extension txt . project
+    expect:
+      exit: 0
+      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]ideas\.txt\n([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
+
+  - id: relative-by-default
+    claim: Without --absolute-path, each path starts with the folder as it was named.
+    run: snip find --extension txt . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]my notes[\\/]ideas\.txt\nproject[\\/]plan\.txt\n\Z'
+
+  - id: the-short-form
+    claim: "-a is the short form."
+    run: snip find -a plan project
+    expect:
+      exit: 0
+      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
+
+  - id: folders-too
+    claim: A folder gets an absolute path as well.
+    run: snip find -a notes project
+    expect:
+      exit: 0
+      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]\n\Z'
+
+  - id: ended-by-nul
+    claim: With --print0, each path ends with a NUL character instead of a line break.
+    run: snip find -a --print0 --extension txt . project
+    expect:
+      exit: 0
+      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]ideas\.txt\x00([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\x00\Z'
+
+  - id: handed-to-a-command
+    claim: A command run with -x is given the absolute path.
+    run: snip find -a plan project -x snip list -1 --no-quotes
+    expect:
+      exit: 0
+      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
+
+  - id: no-match-is-success
+    claim: When nothing matches, snip prints nothing and exits 0.
+    run: snip find -a budget project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1.
+    run: snip find -a plan missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory'

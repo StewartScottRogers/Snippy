@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-files-by-part-of-the-name
+title: Finding Files by Part of the Name
+protocols: [find]
+tier: files
+snip-options: [--type]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  docs/invoice-2026.txt: "Total 120\n"
+  docs/Invoice-old.txt: "Total 80\n"
+  docs/2025/my-invoices.csv: "number,total\n"
+  docs/invoices/january.txt: "Total 40\n"
+  docs/letter.txt: "Dear Ada\n"
+  docs/a+b.txt: "A plus sign.\n"
+  docs/aab.txt: "No plus sign.\n"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: Every file whose name contains invoice is listed, in capitals or not, and january.txt, which only sits in a folder of that name, is not.
+    run: snip find --type f invoice docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]2025[\\/]my-invoices\.csv\ndocs[\\/]Invoice-old\.txt\ndocs[\\/]invoice-2026\.txt\n\Z'
+
+  - id: folders-too-without-type
+    claim: Without --type f, a folder whose name matches is listed too.
+    run: snip find invoice docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]2025[\\/]my-invoices\.csv\ndocs[\\/]Invoice-old\.txt\ndocs[\\/]invoice-2026\.txt\ndocs[\\/]invoices[\\/]\n\Z'
+
+  - id: a-capital-makes-it-exact
+    claim: A capital letter in the pattern makes capitals count.
+    run: snip find --type f Invoice docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]Invoice-old\.txt\n\Z'
+
+  - id: start-of-the-name
+    claim: A ^ ties the pattern to the start of the name.
+    run: snip find --type f "^invoice" docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]Invoice-old\.txt\ndocs[\\/]invoice-2026\.txt\n\Z'
+
+  - id: two-parts
+    claim: The pattern .* stands for anything between two remembered parts.
+    run: snip find --type f "invoice.*txt" docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]Invoice-old\.txt\ndocs[\\/]invoice-2026\.txt\n\Z'
+
+  - id: a-plus-sign-is-special
+    claim: An unescaped + repeats the letter before it, so a+b finds aab.txt and not a+b.txt.
+    run: snip find a+b docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]aab\.txt\n\Z'
+
+  - id: brackets-make-it-plain
+    claim: A special character in square brackets stands for itself.
+    run: snip find "a[+]b" docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]a\+b\.txt\n\Z'
+
+  - id: no-match-is-success
+    claim: When no name matches, snip prints nothing and exits 0.
+    run: snip find receipt docs
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-broken-pattern-fails
+    claim: A pattern that is not a valid regular expression stops the search with exit 1.
+    run: snip find "[" docs
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "regex parse error"
+
+  - id: the-folder-comes-second
+    claim: With the folder first, the pattern is taken as the folder and the search stops with exit 1.
+    run: snip find docs invoice
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "invoice" is not a directory'

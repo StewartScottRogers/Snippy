@@ -1,0 +1,92 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-and-run-one-command-on-all-files
+title: Passing All Found Files to One Command
+protocols: [find]
+tier: files
+snip-options: [--extension, -X, -x, -j, --batch-size]
+exit-codes: [0, 1, 2]
+references: [fd]
+
+fixtures:
+  notes/plan.txt: "a plan with quite a few words\n"
+  notes/todo.txt: "milk\n"
+  notes/work/agenda.txt: "agenda: budget\n"
+  notes/work/budget.csv: "item,price\n"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: One run of snip list is given all three text files, and sorts them by size.
+    run: snip find --extension txt . notes -X snip list -1 --sort size
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]todo\.txt\nnotes[\\/]work[\\/]agenda\.txt\nnotes[\\/]plan\.txt\n\Z'
+
+  - id: one-run-for-each-sorts-nothing
+    claim: With -x the command runs once for each file, so there is nothing to sort and the order of the search remains.
+    run: snip find --extension txt . notes -j 1 -x snip list -1 --sort size
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]plan\.txt\nnotes[\\/]todo\.txt\nnotes[\\/]work[\\/]agenda\.txt\n\Z'
+
+  - id: files-in-the-middle
+    claim: "\"{}\" marks the place for the files when they do not go last."
+    run: snip find --extension txt . notes -X snip list -1 "{}" --sort size
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]todo\.txt\nnotes[\\/]work[\\/]agenda\.txt\nnotes[\\/]plan\.txt\n\Z'
+
+  - id: two-places-are-refused
+    claim: A second "{}" exits 2.
+    run: snip find --extension txt . notes -X snip list "{}" "{}"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Only one placeholder allowed for batch commands"
+
+  - id: in-the-order-of-the-search
+    claim: The files are handed over in the order of the search.
+    run: snip find --extension txt . notes -X snip view
+    expect:
+      exit: 0
+      stdout: "a plan with quite a few words\nmilk\nagenda: budget\n"
+
+  - id: at-most-two-at-a-time
+    claim: With --batch-size 2, a run gets at most two files, and each run sorts only its own.
+    run: snip find --extension txt . notes --batch-size 2 -X snip list -1 --sort size
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]todo\.txt\nnotes[\\/]plan\.txt\nnotes[\\/]work[\\/]agenda\.txt\n\Z'
+
+  - id: a-long-list-is-split
+    claim: The help says that a list too long for the command line is split.
+    run: snip --ai-help find
+    expect:
+      exit: 0
+      stdout-matches: 'a long list\s+is split to keep within the platform\Ss command-line limit'
+
+  - id: no-match-runs-nothing
+    claim: When no file is found the command does not run, and snip exits 0.
+    run: snip find --extension md . notes -X snip list -1
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-failing-command
+    claim: When the command fails, snip exits 1, whatever the exit code of the command.
+    run: snip find --extension txt . notes -X snip list --no-such-option
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "unexpected argument '--no-such-option'"
+
+  - id: a-missing-program-fails
+    claim: A program that does not exist exits 1.
+    run: snip find --extension txt . notes -X no-such-program
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Command not found: "no-such-program"'

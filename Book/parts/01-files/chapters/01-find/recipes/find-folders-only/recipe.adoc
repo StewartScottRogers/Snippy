@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-folders-only]]
+=== Finding Folders by Name
+
+==== Problem
+
+You want the folders with a given name, such as every bin folder, and none of the files.
+
+==== Solution
+
+Ask for folders with `--type d`, and for the exact name with `--glob`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--type d` keeps folders, which the option calls directories (<<fd>>). Here it leaves out `docs/assets`, which is a file. Each folder is printed with a separator at the end.
+
+`--glob` makes the pattern describe the whole name. Without it, `assets` may be any part of the name, and `old-assets` is listed too.
+
+The search goes on inside a folder that matched, so an `assets` folder within another is listed as well. `--max-depth 2` leaves out what lies further down.
+
+If you look for `bin` folders or the like and find none, an ignore file is the likely cause. Folders that `.gitignore` or `.ignore` excludes are skipped, with everything in them. Here that hides `vendor/assets`, and `--no-ignore` brings it back.
+
+The type can be written in full, as `directory`. `folder` is not accepted: it exits 2, and the message lists the types there are.
+
+Finding nothing exits 0. A place to search that does not exist exits 1.
+
+To see how much each folder holds, this is the wrong command: see <<disk-see-what-fills-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-that-git-ignores>> for more on ignore files.
+* <<find-empty-files-and-folders>> for folders with nothing in them.
+* <<fd>>, the utility whose options and results `snip find` follows.

@@ -1,0 +1,87 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-folders-only
+title: Finding Folders by Name
+protocols: [find]
+tier: files
+snip-options: [--type, --glob, --no-ignore, --max-depth]
+exit-codes: [0, 1, 2]
+references: [fd]
+
+fixtures:
+  project/api/assets/logo.txt: "logo\n"
+  project/web/assets/style.css: "body {}\n"
+  project/web/assets/icons/assets/dot.txt: "dot\n"
+  project/old-assets/logo.txt: "old logo\n"
+  project/docs/assets: "a file, not a folder\n"
+  project/vendor/assets/font.txt: "font\n"
+  project/.ignore: "vendor/\n"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: Only folders named exactly assets are listed; the file of that name and the folder old-assets are not.
+    run: snip find --type d --glob assets project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]api[\\/]assets[\\/]\nproject[\\/]web[\\/]assets[\\/]\nproject[\\/]web[\\/]assets[\\/]icons[\\/]assets[\\/]\n\Z'
+
+  - id: files-too-without-type
+    claim: Without --type d, a file with the name is listed as well.
+    run: snip find --glob assets project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]api[\\/]assets[\\/]\nproject[\\/]docs[\\/]assets\nproject[\\/]web[\\/]assets[\\/]\nproject[\\/]web[\\/]assets[\\/]icons[\\/]assets[\\/]\n\Z'
+
+  - id: part-of-the-name
+    claim: Without --glob, a folder with the word anywhere in its name is listed.
+    run: snip find --type d assets project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]api[\\/]assets[\\/]\nproject[\\/]old-assets[\\/]\nproject[\\/]web[\\/]assets[\\/]\nproject[\\/]web[\\/]assets[\\/]icons[\\/]assets[\\/]\n\Z'
+
+  - id: ignored-folders
+    claim: With --no-ignore, the folder below an excluded folder is listed too.
+    run: snip find --type d --no-ignore --glob assets project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]api[\\/]assets[\\/]\nproject[\\/]vendor[\\/]assets[\\/]\nproject[\\/]web[\\/]assets[\\/]\nproject[\\/]web[\\/]assets[\\/]icons[\\/]assets[\\/]\n\Z'
+
+  - id: not-the-nested-ones
+    claim: With --max-depth 2, the folder further down is left out.
+    run: snip find --type d --max-depth 2 --glob assets project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]api[\\/]assets[\\/]\nproject[\\/]web[\\/]assets[\\/]\n\Z'
+
+  - id: the-type-in-full
+    claim: The type can be written out as directory.
+    run: snip find --type directory --glob assets project/api
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]api[\\/]assets[\\/]\n\Z'
+
+  - id: no-match-is-success
+    claim: When no folder has the name, snip prints nothing and exits 0.
+    run: snip find --type d --glob images project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: folder-is-not-a-type
+    claim: The word folder is not a type, and exits 2.
+    run: snip find --type folder --glob assets project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'folder' for '--type <filetype>'"
+
+  - id: a-missing-folder-fails
+    claim: A place to search that does not exist exits 1.
+    run: snip find --type d --glob assets missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory'

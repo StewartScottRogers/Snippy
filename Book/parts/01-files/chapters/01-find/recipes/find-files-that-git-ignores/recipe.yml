@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-files-that-git-ignores
+title: Finding Files That Git Ignores
+protocols: [find]
+tier: files
+snip-options: [--no-ignore, -I, --hidden]
+exit-codes: [0]
+references: [fd, snip-readme]
+
+fixtures:
+  project/settings.json: "{}\n"
+  project/settings.local.json: "{}\n"
+  project/downloads/prices.csv: "item,price\n"
+  shared/notes.txt: "notes\n"
+  shared/notes.draft.txt: "draft\n"
+  shared/.ignore: "*.draft.txt\n"
+  loose/rates.csv: "rate\n"
+
+setup:
+  - git init -q project
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: With --no-ignore, the file that .gitignore excludes is listed beside the one it does not.
+    fixtures:             # here, not above, so that no .gitignore is committed beside the recipe
+      project/.gitignore: "*.local.json\ndownloads/\n"
+      loose/.gitignore: "*.csv\n"
+    run: snip find --no-ignore settings project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]settings\.json\nproject[\\/]settings\.local\.json\n\Z'
+
+  - id: ignored-by-default
+    claim: Without --no-ignore, the excluded file is missing, with no message.
+    run: snip find settings project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]settings\.json\n\Z'
+
+  - id: which-line-is-it
+    claim: Git names the file and the line that exclude a path.
+    run: git -C project check-ignore -v settings.local.json
+    expect:
+      exit: 0
+      stdout: ".gitignore:1:*.local.json\tsettings.local.json\n"
+
+  - id: an-ignored-folder
+    claim: A file in an excluded folder is missing too.
+    run: snip find prices project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: an-ignored-folder-with-no-ignore
+    claim: With -I, the short form, the file in the excluded folder is listed.
+    run: snip find -I prices project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]downloads[\\/]prices\.csv\n\Z'
+
+  - id: start-inside-the-folder
+    claim: An excluded folder named as the place to search is searched without the option.
+    run: snip find prices project/downloads
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]downloads[\\/]prices\.csv\n\Z'
+
+  - id: ignore-files-of-other-tools
+    claim: An .ignore file excludes files outside a Git repository as well.
+    run: snip find notes shared
+    expect:
+      exit: 0
+      stdout-matches: '\Ashared[\\/]notes\.txt\n\Z'
+
+  - id: no-ignore-covers-them
+    claim: With --no-ignore, .ignore is not read either.
+    run: snip find --no-ignore notes shared
+    expect:
+      exit: 0
+      stdout-matches: '\Ashared[\\/]notes\.draft\.txt\nshared[\\/]notes\.txt\n\Z'
+
+  - id: gitignore-needs-a-repository
+    claim: Outside a Git repository, .gitignore has no effect.
+    run: snip find rates loose
+    expect:
+      exit: 0
+      stdout-matches: '\Aloose[\\/]rates\.csv\n\Z'
+
+  - id: hidden-files-stay-hidden
+    claim: With --no-ignore alone, names that start with a dot are still left out.
+    run: snip find --no-ignore "^[.]git" project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: hidden-too
+    claim: With --hidden as well, they are listed, the .git folder among them.
+    run: snip find --no-ignore --hidden "^[.]git" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.git[\\/]\nproject[\\/]\.gitignore\n\Z'

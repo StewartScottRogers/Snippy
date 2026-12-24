@@ -1,0 +1,98 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-files-not-changed-for-a-year
+title: Finding Files Not Changed for a Year
+protocols: [find]
+tier: files
+snip-options: [--changed-before, --type, --extension, --hidden]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  files/report-2024.txt: "the 2024 report\n"
+  files/budget-2025.csv: "month,amount\n"
+  files/plan.txt: "the current plan\n"
+  files/photos/list.txt: "a list of photos\n"
+  files/.settings: "old settings\n"
+
+fixture-times:             # every other file is as new as the run
+  files/report-2024.txt: "2024-03-10 12:00"
+  files/budget-2025.csv: "2025-06-10 12:00"
+  files/photos/list.txt: "2020-01-10 12:00"
+  files/.settings: "2020-01-10 12:00"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: The files last modified more than a year ago are listed, in subfolders too, and the new file is not.
+    run: snip find --changed-before 1y --type f . files
+    expect:
+      exit: 0
+      stdout-matches: '\Afiles[\\/]budget-2025\.csv\nfiles[\\/]photos[\\/]list\.txt\nfiles[\\/]report-2024\.txt\n\Z'
+
+  - id: the-unit-in-full
+    claim: The unit can be written out, with the same result.
+    run: snip find --changed-before 1year --type f . files
+    expect:
+      exit: 0
+      stdout-matches: '\Afiles[\\/]budget-2025\.csv\nfiles[\\/]photos[\\/]list\.txt\nfiles[\\/]report-2024\.txt\n\Z'
+
+  - id: before-a-date
+    claim: A date works in place of a length of time.
+    run: snip find --changed-before 2025-01-01 --type f . files
+    expect:
+      exit: 0
+      stdout-matches: '\Afiles[\\/]photos[\\/]list\.txt\nfiles[\\/]report-2024\.txt\n\Z'
+
+  - id: one-kind-of-file
+    claim: With --extension, only old files of that kind are listed.
+    run: snip find --changed-before 1y --type f --extension csv . files
+    expect:
+      exit: 0
+      stdout-matches: '\Afiles[\\/]budget-2025\.csv\n\Z'
+
+  - id: hidden-files-need-hidden
+    claim: An old file whose name starts with a dot is listed only with --hidden.
+    run: snip find --changed-before 1y --type f --hidden settings files
+    expect:
+      exit: 0
+      stdout-matches: '\Afiles[\\/]\.settings\n\Z'
+
+  - id: hidden-files-are-left-out
+    claim: Without --hidden, that file is left out.
+    run: snip find --changed-before 1y --type f settings files
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-month-is-not-a-capital-m
+    claim: The unit 1M is not accepted, and exits 1.
+    run: snip find --changed-before 1M --type f . files
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'1M' is not a valid date or duration"
+
+  - id: months-in-full
+    claim: Months are written out.
+    run: snip find --changed-before 12months --type f . files
+    expect:
+      exit: 0
+      stdout-matches: '\Afiles[\\/]budget-2025\.csv\nfiles[\\/]photos[\\/]list\.txt\nfiles[\\/]report-2024\.txt\n\Z'
+
+  - id: no-match-is-success
+    claim: When nothing is that old, snip prints nothing and exits 0.
+    run: snip find --changed-before 1y --type f plan files
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1.
+    run: snip find --changed-before 1y --type f . missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory'

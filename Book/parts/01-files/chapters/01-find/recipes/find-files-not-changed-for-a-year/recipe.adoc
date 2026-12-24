@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-not-changed-for-a-year]]
+=== Finding Files Not Changed for a Year
+
+==== Problem
+
+You want to list old files that nobody has modified for a year, as candidates for an archive.
+
+==== Solution
+
+Give the age with `--changed-before`, and ask for files only with `--type f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--changed-before 1y` keeps what was last modified more than a year before now (<<fd>>). `--type f` drops folders, which have a modification time of their own. The dot matches every name, and `files` is the folder to search, with everything below it.
+
+The unit can be written in full, as `1year`. Write months in full too: `12months` works, and `1M` exits 1.
+
+For a fixed limit give a date. `--changed-before 2025-01-01` lists what was last changed in 2024 or earlier, whatever day you run it.
+
+`--extension csv` limits the list to one kind of file.
+
+An old file whose name starts with a dot is left out. Add `--hidden` before you treat the list as complete.
+
+The test is when the contents were last changed, as the file system recorded it. It says nothing about reading: a file nobody has edited for years may be opened every day. Ask before you move it.
+
+Finding nothing exits 0, and a folder that does not exist exits 1.
+
+`snip find` lists the files, not their sizes. To see how much space old files take, use <<disk-find-space-taken-by-old-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-find-space-taken-by-old-files>> for what an archive would save.
+* <<find-files-changed-between-two-dates>> for a period with a start and an end.
+* <<fd>>, the utility whose options and results `snip find` follows.

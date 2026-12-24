@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-and-run-one-command-on-all-files]]
+=== Passing All Found Files to One Command
+
+==== Problem
+
+You want to hand every file a search finds to a single run of a command.
+
+==== Solution
+
+Write the search first, then `-X` and the command:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-X` collects the paths and adds them all to the end of the command (<<fd>>). `snip list --sort size` can then sort files from different folders in one list, smallest first. `--extension txt` picks the files, and the dot matches every name.
+
+The small `-x` runs the command once for each file. A run with one file has nothing to sort, so the list stays in the order of the search. `-j 1` keeps those runs in order.
+
+Everything after `-X` belongs to the command. Put the pattern and the folder before it.
+
+To put the files elsewhere in the command, write `"{}"` in their place, in quotes because PowerShell reads bare braces as code. Only one is allowed: a second exits 2.
+
+The files are handed over in the order of the search. `snip view` therefore prints them one after another in that order.
+
+A command line has a maximum length, which depends on the platform. According to `snip --ai-help find`, a longer list is split over several runs. A sort or a total then covers only a part. `--batch-size 2` shows the effect: each run sorts its own two files.
+
+When no file is found, nothing runs and the exit code is 0. When the command fails or does not exist, the exit code is 1.
+
+If the command accepts only one file, use `-x` instead: see <<find-and-run-a-command-on-each-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-a-command-on-each-file>> for one run per file.
+* <<list-the-largest-files-first>> for sorting one folder.
+* <<fd>>, the utility whose options and results `snip find` follows.

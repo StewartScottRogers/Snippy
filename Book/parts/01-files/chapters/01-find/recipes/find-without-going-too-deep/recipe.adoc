@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-without-going-too-deep]]
+=== Limiting How Deep a Search Goes
+
+==== Problem
+
+You want matches near the top of a folder tree without wading through everything below.
+
+==== Solution
+
+Set the number of levels with `--max-depth`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Level 1 is what lies directly in the folder you search, and level 2 is what lies in its subfolders (<<fd>>). `--max-depth 2` therefore finds `project/web/readme.md` and stops before `project/web/parts/readme.md`. Without the option the search has no limit.
+
+`-d` is the short form. `-d 1` stays in the folder itself.
+
+The count starts at the folder you name, not at the one you are in. `snip find -d 2 readme project/web` reaches `project/web/parts`.
+
+A folder on the last level is listed if its name matches, but not opened. With the pattern `.`, which matches every name, `-d 1` lists the files and folders directly in `project`. Add `--type d` to keep only the folders.
+
+An empty answer may mean that the limit is too low. `snip find -d 1 menu project` finds nothing, although there is a folder `menu` further down, and it exits 0.
+
+A depth that is not a number exits 2, and a folder that does not exist exits 1.
+
+To look at the shape of a folder rather than search it, use <<list-a-folder-as-a-tree>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-a-folder-as-a-tree>> for a picture of the levels.
+* <<disk-list-every-folder-to-a-depth>> for the size of each folder.
+* <<fd>>, the utility whose options and results `snip find` follows.

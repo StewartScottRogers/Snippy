@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-empty-files-and-folders]]
+=== Finding Empty Files and Folders
+
+==== Problem
+
+You want to list the empty files and folders a tool or a clean-up left behind.
+
+==== Solution
+
+Ask for the type `empty`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A file is empty when it holds no bytes at all, and a folder when it holds no entries (<<fd>>). `blank-line.txt` holds one line break, so it is not empty. In the output a folder ends with a separator and a file does not.
+
+`old` is not listed, although there is no file anywhere in it. It holds the folder `2024`, and only `2024` is empty. If you remove `2024`, search again: `old` is empty then.
+
+A hidden file counts as content. `kept` holds only `.keep`, and is not reported as empty. `.keep` itself is empty and starts with a dot, so `--hidden` is needed to show it.
+
+Adding a second type narrows the answer: `--type empty --type f` lists only files, and `--type empty --type d` only folders.
+
+The dot is a pattern that matches every name. Put a part of a name there to look for certain empty files or folders only.
+
+Finding nothing exits 0. A type that does not exist exits 2, and the message lists those that do.
+
+Read the list before you delete anything. An empty file may be there on purpose, as `.keep` is.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-folders-only>> for finding folders by name.
+* <<find-and-run-a-command-on-each-file>> for acting on each result.
+* <<fd>>, the utility whose options and results `snip find` follows.

@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-hidden-files
+title: Finding Hidden Files
+protocols: [find]
+tier: files
+snip-options: [--hidden, -H, --glob, --no-ignore]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  project/.app.yml: "port: 8080\n"
+  project/.app.old: "port: 80\n"
+  project/.config/app.json: "{}\n"
+  project/app.txt: "about the app\n"
+  project/.ignore: "*.old\n"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: With --hidden, the file whose name starts with a dot is listed, and so is the file in a folder whose name does.
+    run: snip find --hidden app project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.app\.yml\nproject[\\/]\.config[\\/]app\.json\nproject[\\/]app\.txt\n\Z'
+
+  - id: hidden-by-default
+    claim: Without --hidden, only the file with an ordinary name in an ordinary folder is listed.
+    run: snip find app project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.txt\n\Z'
+
+  - id: the-exact-name-is-not-enough
+    claim: Naming the hidden file exactly does not show it without --hidden.
+    run: snip find --glob .app.yml project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-exact-name
+    claim: With -H, the short form, the exact name finds that file alone.
+    run: snip find -H --glob .app.yml project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.app\.yml\n\Z'
+
+  - id: only-hidden-names
+    claim: The pattern "^[.]" keeps the names that start with a dot.
+    run: snip find -H "^[.]" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.app\.yml\nproject[\\/]\.config[\\/]\nproject[\\/]\.ignore\n\Z'
+
+  - id: ignored-files-need-no-ignore
+    claim: A hidden file that .ignore excludes as well is listed only with --no-ignore added.
+    run: snip find -H --no-ignore "^[.]app" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.app\.old\nproject[\\/]\.app\.yml\n\Z'
+
+  - id: start-inside-the-folder
+    claim: A hidden folder named as the place to search is searched without --hidden.
+    run: snip find app project/.config
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.config[\\/]app\.json\n\Z'
+
+  - id: no-match-is-success
+    claim: When nothing matches, snip prints nothing and exits 0.
+    run: snip find -H database project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist stops the search with exit 1.
+    run: snip find -H app missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory'

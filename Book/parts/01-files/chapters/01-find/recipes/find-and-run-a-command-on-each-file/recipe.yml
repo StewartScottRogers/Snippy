@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-and-run-a-command-on-each-file
+title: Running a Command on Each File Found
+protocols: [find]
+tier: files
+snip-options: [--extension, -x, -X, -j]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  data/sales.csv: "date,amount\n2026-01-05,10\n"
+  data/north/staff.csv: "name,city\nAda,Paris\n"
+  data/sales.md: "About sales.\n"
+  data/north/staff.md: "About staff.\n"
+
+# Runs go on side by side, so a pattern without -j 1 takes either order. Paths take \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: The command runs once for each CSV file found, and prints the column names of each.
+    run: snip find --extension csv . data -x snip csv csvcut -n
+    expect:
+      exit: 0
+      stdout-matches: '\A(  1: name\n  2: city\n  1: date\n  2: amount\n|  1: date\n  2: amount\n  1: name\n  2: city\n)\Z'
+
+  - id: one-at-a-time
+    claim: With -j 1 the runs follow one another, in the order of the search.
+    run: snip find --extension csv . data -j 1 -x snip csv csvcut -n
+    expect:
+      exit: 0
+      stdout: "  1: name\n  2: city\n  1: date\n  2: amount\n"
+
+  - id: two-commands
+    claim: Two commands, the first ended by a semicolon, run in turn for each file.
+    run: snip find --extension csv . data -j 1 -x snip list -1 ";" -x snip csv csvcut -n
+    expect:
+      exit: 0
+      stdout-matches: '\Adata[\\/]north[\\/]staff\.csv\n  1: name\n  2: city\ndata[\\/]sales\.csv\n  1: date\n  2: amount\n\Z'
+
+  - id: the-path-in-the-middle
+    claim: "\"{}\" marks the place for the path when it does not go last."
+    run: snip find --extension csv . data -j 1 -x snip csv csvcut "{}" -c 1
+    expect:
+      exit: 0
+      stdout: "name\nAda\ndate\n2026-01-05\n"
+
+  - id: without-the-extension
+    claim: "\"{.}\" is the path without its extension."
+    run: snip find --extension csv . data -j 1 -x snip view "{.}.md"
+    expect:
+      exit: 0
+      stdout: "About staff.\nAbout sales.\n"
+
+  - id: everything-after-x-is-the-command
+    claim: A folder written after -x goes to the command, which fails, and snip exits 1.
+    run: snip find --extension csv -x snip csv csvcut -n . data
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "unrecognized arguments: data"
+
+  - id: a-failure-does-not-stop-the-rest
+    claim: When the command fails for one file it still runs for the other, and snip exits 1.
+    run: snip find --extension csv . data -x snip csv csvcut -c date
+    expect:
+      exit: 1
+      stdout: "date\n2026-01-05\n"
+      stderr-contains: "Column 'date' is invalid"
+
+  - id: a-missing-program-fails
+    claim: A program that does not exist exits 1.
+    run: snip find --extension csv . data -x no-such-program
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Command not found: "no-such-program"'
+
+  - id: no-match-runs-nothing
+    claim: When no file is found the command does not run, and snip exits 0.
+    run: snip find --extension tsv . data -x snip csv csvcut -n
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: all-at-once-is-different
+    claim: With -X the command gets both files in one run, which csvcut refuses.
+    run: snip find --extension csv . data -X snip csv csvcut -n
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "unrecognized arguments: data"

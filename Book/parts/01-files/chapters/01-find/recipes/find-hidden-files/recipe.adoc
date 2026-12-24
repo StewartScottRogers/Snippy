@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-hidden-files]]
+=== Finding Hidden Files
+
+==== Problem
+
+You are looking for a configuration file whose name starts with a dot, and an ordinary search does not show it.
+
+==== Solution
+
+Add `--hidden` to the search:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A file whose name starts with a dot counts as hidden, and so does everything in a folder whose name does (<<fd>>). `--hidden` includes both: here `.app.yml` and the `app.json` inside `.config`. The short form is `-H`.
+
+Typing the full name is not enough. `snip find --glob .app.yml project` prints nothing, and nothing in the output says why. Add `-H` and the file is there. `--glob` asks for the exact name.
+
+To list only what is hidden by its own name, match the dot: `"^[.]"`. The `^` is the start of the name, and the brackets make the dot an ordinary dot.
+
+A file can be left out for two reasons at once. `.app.old` starts with a dot, and the `.ignore` file excludes it, so it needs `--no-ignore` as well.
+
+A folder you name yourself is searched even if it is hidden. `snip find app project/.config` needs no option.
+
+Finding nothing exits 0, so an empty answer does not prove that the file is absent. A folder that does not exist exits 1.
+
+If the name has no dot and is still missing, an ignore file is the likely cause: see <<find-files-that-git-ignores>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-that-git-ignores>> for files an ignore file excludes.
+* <<list-hidden-files-too>> for the listing of one folder.
+* <<fd>>, the utility whose options and results `snip find` follows.

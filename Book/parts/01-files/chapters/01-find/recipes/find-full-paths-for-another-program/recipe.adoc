@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-full-paths-for-another-program]]
+=== Printing Full Paths
+
+==== Problem
+
+You want absolute paths, so that a program started in another folder can use them.
+
+==== Solution
+
+Add `--absolute-path` to the search:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Without the option, each path starts with the folder as you named it, `project` here. That is of use only to a program started in the same folder. `--absolute-path` writes each path from the root, so it does not matter where the other program runs (<<fd>>).
+
+The short form is `-a`. Folders in the answer get absolute paths too.
+
+`--extension txt` keeps the text files, and the dot is a pattern that matches every name.
+
+There is one path to a line, and a name with a space in it, such as `my notes`, is printed without quotation marks. A program that splits its input at spaces will break such a path in two.
+
+`--print0` ends each path with a NUL character, a zero byte, instead of a line break. Use it only for a program that asks for such a list, for example `xargs -0`.
+
+You may not need the list at all. With `-x`, `snip find` starts the other program itself and hands it each path: see <<find-and-run-a-command-on-each-file>>.
+
+Finding nothing exits 0, and a folder that does not exist exits 1.
+
+Do not store absolute paths in a file that goes to another computer. The folders above `project` will differ there.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-a-command-on-each-file>> for running a program on each result.
+* <<find-and-run-one-command-on-all-files>> for passing all results at once.
+* <<fd>>, the utility whose options and results `snip find` follows.

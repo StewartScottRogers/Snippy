@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-by-extension]]
+=== Finding Files by Extension
+
+==== Problem
+
+You want every file with one of a few extensions, such as all the C# and Markdown files in a project.
+
+==== Solution
+
+Name each extension with an `--extension` of its own:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A file is listed if it has any one of the extensions (<<fd>>). The whole extension must match, so `app.csproj` is not a `cs` file. Capital letters make no difference: `Legacy.CS` is found.
+
+The dot after the options is the name pattern, and it matches every name. The folder to search comes after it. Leave the dot out and `project` is read as the pattern: `snip` then searches the folder you are in for names containing "project", and here it finds nothing.
+
+`-e` is the short form of `--extension`. The extension may be written with its own dot, as `.cs`, with the same result.
+
+Repeat the option for each extension. A list with commas, such as `cs,md`, is read as one odd extension. It matches nothing, and there is no warning.
+
+A pattern in place of the dot narrows the search. `snip find -e cs app project` lists the C# files with "app" in the name.
+
+Finding nothing is not an error: the output is empty and the exit code is 0. A folder that does not exist exits 1.
+
+For a rule about the rest of the name, such as "starts with q", use a wildcard: see <<find-files-with-a-glob>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-with-a-glob>> for wildcards.
+* <<find-files-by-part-of-the-name>> for searching by a piece of the name.
+* <<fd>>, the utility whose options and results `snip find` follows.

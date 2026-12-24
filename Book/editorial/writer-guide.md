@@ -8,8 +8,8 @@ with `../AI.md` "Rules that do not bend", `../REVIEW.md`, and one finished recip
 `parts/04-data/chapters/01-csv/recipes/csv-keep-some-columns-of-a-file/` (exact output) or
 `parts/03-storage/chapters/01-duplicates/recipes/duplicates-find-identical-files-under-a-folder/` (output matched by a pattern).
 
-**What you write.** For each key in your batch, `parts/<part>/chapters/<chapter>/recipes/<key>/` with `recipe.yml`, `recipe.adoc` and
-`review.md` is the whole job, and the reviewer writes `review.md`. Key, title and task come from `plan.yml` unchanged; the task is the Problem.
+**What you write.** For each key in your batch, `parts/<part>/chapters/<chapter>/recipes/<key>/` is already
+scaffolded: write its `recipe.yml` and `recipe.adoc`. The reviewer writes `review.md`. Key, title and task come from `plan.yml` unchanged; the task is the Problem.
 Touch nothing else but your command's fact sheet, `facts/<command>.md`. Do not edit `plan.yml`, and do not run git: the lead does both.
 
 **Finding out.** `snip --ai-help <command>` lists what the pinned version has; anything else is not ported. Try every command before you claim

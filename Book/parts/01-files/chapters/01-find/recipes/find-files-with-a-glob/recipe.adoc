@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-with-a-glob]]
+=== Finding Files with a Glob Pattern
+
+==== Problem
+
+You think in wildcards such as *.log and want to search with one instead of a regular expression.
+
+==== Solution
+
+Add `--glob`, and keep the pattern in double quotes:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Without `--glob` the pattern is a regular expression, and `*.txt` is not a valid one: the search stops with exit 1. With it the usual wildcards work (<<fd>>). The short form is `-g`.
+
+The quotes matter on Linux and macOS. There the shell replaces an unquoted `*.txt` with the names it finds in the current folder, before `snip` sees it.
+
+`*` stands for any run of characters and `?` for exactly one, so `q?.txt` leaves out `q10.txt`. `[13]` is one character out of a set. `{txt,txt.old}` matches either alternative.
+
+A glob describes the whole name. `q1` finds nothing here, because no file is called exactly that. `q1.txt.old` is not in the answer to `*.txt` for the same reason.
+
+Capital letters are ignored unless the glob has one: `"*.TXT"` finds only `App-Notes.TXT`.
+
+The glob is compared with the name, not with the path, so `"reports/*.txt"` finds nothing.
+
+To search one folder, name it at the end: `snip find -g "*.txt" project/reports`.
+
+An unfinished glob, such as `q[1`, exits 1. For an extension alone, `--extension` in <<find-files-by-extension>> needs no quotes.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-extension>> for the most common use of a wildcard.
+* <<find-files-by-part-of-the-name>> for regular expressions.
+* <<fd>>, the utility whose options and results `snip find` follows.

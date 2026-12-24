@@ -1,0 +1,91 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-files-changed-between-two-dates
+title: Finding Files Changed Between Two Dates
+protocols: [find]
+tier: files
+snip-options: [--changed-within, --changed-before, --type, --extension]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  reports/february.txt: "February\n"
+  reports/march-start.txt: "early March\n"
+  reports/march-end.csv: "late March\n"
+  reports/april.txt: "April\n"
+  reports/today.txt: "today\n"
+
+fixture-times:             # every other file is as new as the run
+  reports/february.txt: "2026-02-15 12:00"
+  reports/march-start.txt: "2026-03-05 12:00"
+  reports/march-end.csv: "2026-03-25 12:00"
+  reports/april.txt: "2026-04-15 12:00"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: Only the two files modified in March 2026 are listed.
+    run: snip find --changed-within 2026-03-01 --changed-before 2026-04-01 --type f . reports
+    expect:
+      exit: 0
+      stdout-matches: '\Areports[\\/]march-end\.csv\nreports[\\/]march-start\.txt\n\Z'
+
+  - id: only-a-start
+    claim: With --changed-within alone, everything modified since the date is listed, up to now.
+    run: snip find --changed-within 2026-03-01 --type f . reports
+    expect:
+      exit: 0
+      stdout-matches: '\Areports[\\/]april\.txt\nreports[\\/]march-end\.csv\nreports[\\/]march-start\.txt\nreports[\\/]today\.txt\n\Z'
+
+  - id: only-an-end
+    claim: With --changed-before alone, everything modified before the date is listed.
+    run: snip find --changed-before 2026-04-01 --type f . reports
+    expect:
+      exit: 0
+      stdout-matches: '\Areports[\\/]february\.txt\nreports[\\/]march-end\.csv\nreports[\\/]march-start\.txt\n\Z'
+
+  - id: with-a-time-of-day
+    claim: A date can carry a time of day, in quotes because of the space.
+    run: snip find --changed-within "2026-03-10 08:00" --changed-before "2026-04-02 17:30" --type f . reports
+    expect:
+      exit: 0
+      stdout-matches: '\Areports[\\/]march-end\.csv\n\Z'
+
+  - id: a-date-and-an-age
+    claim: One end can be a date and the other a length of time before now.
+    run: snip find --changed-within 2026-03-01 --changed-before 1d --type f . reports
+    expect:
+      exit: 0
+      stdout-matches: '\Areports[\\/]april\.txt\nreports[\\/]march-end\.csv\nreports[\\/]march-start\.txt\n\Z'
+
+  - id: one-kind-of-file
+    claim: With --extension, only files of that kind are listed.
+    run: snip find --changed-within 2026-03-01 --changed-before 2026-04-01 --type f --extension csv . reports
+    expect:
+      exit: 0
+      stdout-matches: '\Areports[\\/]march-end\.csv\n\Z'
+
+  - id: dates-the-wrong-way-round
+    claim: With the later date as the start, nothing can match, and snip prints nothing and exits 0.
+    run: snip find --changed-within 2026-04-01 --changed-before 2026-03-01 --type f . reports
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-short-date-fails
+    claim: A month or day without its leading zero exits 1.
+    run: snip find --changed-within 2026-3-1 --type f . reports
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'2026-3-1' is not a valid date or duration"
+
+  - id: a-day-that-does-not-exist-fails
+    claim: A date that is not in the calendar exits 1.
+    run: snip find --changed-within 2026-02-30 --type f . reports
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'2026-02-30' is not a valid date or duration"
