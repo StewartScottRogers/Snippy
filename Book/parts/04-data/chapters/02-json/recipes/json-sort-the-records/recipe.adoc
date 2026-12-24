@@ -25,9 +25,9 @@ For the largest first, add `reverse` after the sort. It turns the whole list aro
 
 Name a second field after a comma to settle ties.
 
-Text is sorted by character code, where capital letters come before small ones, so `Dee` comes before `ada`. `sort_by(.name | ascii_downcase)` ignores that difference.
+Text is sorted by character code, where capital letters come before small ones, so `Dee` comes before `ada`. `sort_by(.name | ascii_downcase)` ignores that difference for the letters A to Z. An accented letter keeps its own code, so `Éva` still comes before `éa`, and both come after `bob`.
 
-A number stored as text is sorted as text, which puts `"10"` before `"9"`. `tonumber` sorts by the value and leaves the records as they are.
+A number stored as text is sorted as text, which puts `"10"` before `"9"`. `tonumber` sorts by the value and leaves the records as they are. It exits 5 when a record lacks the field.
 
 When the list is inside an object, use `|=` to sort it where it is. Sorting the object itself exits 5.
 

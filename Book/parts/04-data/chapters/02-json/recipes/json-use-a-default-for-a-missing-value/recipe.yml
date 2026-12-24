@@ -24,12 +24,19 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: The records without a stock, and the one whose stock is null, get 0, and the other keeps its value.
+    claim: The records without a stock, and the one whose stock is null, get 0, the other keeps its value, and the file is not changed.
     run: snip json -c ".[].stock //= 0" products.json
     expect:
       exit: 0
       stdout: |
         [{"name":"lamp","stock":4,"sale":false},{"name":"desk","label":"writing desk","stock":0},{"name":"sofa","stock":0,"sale":true}]
+      files:
+        products.json: |
+          [
+            {"name": "lamp", "stock": 4, "sale": false},
+            {"name": "desk", "label": "writing desk"},
+            {"name": "sofa", "stock": null, "sale": true}
+          ]
 
   - id: read-with-a-default
     claim: The operator // gives the value, or the default where there is none, for each record.
@@ -50,13 +57,19 @@ cases:
         4
 
   - id: false-counts-as-missing
-    claim: A default of true replaces a value that is false.
-    run: snip json -c ".[] | .sale // true" products.json
+    claim: A default of true set with //= replaces the value false of the lamp.
+    run: snip json -c ".[].sale //= true" products.json
     expect:
       exit: 0
       stdout: |
-        true
-        true
+        [{"name":"lamp","stock":4,"sale":true},{"name":"desk","label":"writing desk","sale":true},{"name":"sofa","stock":null,"sale":true}]
+
+  - id: false-is-not-read-either
+    claim: With // the value false is read as the default too.
+    run: snip json ".[0].sale // true" products.json
+    expect:
+      exit: 0
+      stdout: |
         true
 
   - id: keep-false-with-has

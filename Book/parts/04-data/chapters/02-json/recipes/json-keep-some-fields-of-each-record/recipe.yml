@@ -99,3 +99,13 @@ cases:
       stdout: |
         {"name":"Ada"}
         {"name":"Bob"}
+
+  - id: into-a-new-file
+    claim: Sent to a new file, the smaller list is what the file holds.
+    run: snip json -c "map({name})" users.json > small.json
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        small.json: |
+          [{"name":"Ada"},{"name":"Bob"}]

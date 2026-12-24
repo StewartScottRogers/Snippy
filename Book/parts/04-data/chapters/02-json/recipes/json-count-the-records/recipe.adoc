@@ -27,7 +27,7 @@ Keep the list together until you count. `.orders[]` takes it apart, and `length`
 
 A misspelled name gives 0, not an error, because the length of nothing is 0. Treat an unexpected 0 as a reason to check the name. A value that is true or false has no length, and exits 5.
 
-Some files hold one record after another, with no list around them. `-s` gathers them into one list, so `length` counts the records.
+Some files hold one record after another, with no list around them. `-s` gathers them into one list, so `length` counts the records. Do not use it on a file that is already a list: the answer is then 1, for the one list.
 
 For a count per customer, use `group_by`, which makes a list of records for each value, and take the length of each. `-c` prints the result on one line. For sums, see <<json-group-and-total>>.
 

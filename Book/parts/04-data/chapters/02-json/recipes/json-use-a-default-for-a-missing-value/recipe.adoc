@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`.[].stock` is the `stock` of each record in the list, and `//= 0` sets it to 0 where it is missing (<<jq>>). `lamp` keeps its 4. `-c` prints the result on one line.
+`.[].stock` is the `stock` of each record in the list, and `//= 0` sets it to 0 where it is missing (<<jq>>). `lamp` keeps its 4. `-c` prints the result on one line. The file itself is not changed.
 
 A field that is there but holds `null` gets the default too, as `sofa` shows.
 
@@ -25,7 +25,7 @@ To read the values and leave the records alone, use `//` without the equals sign
 
 Keep the `|` in that filter. In `.[].stock // 0` the default stands in for the whole list of values, not for each one, and the records without a stock are dropped.
 
-`//` treats `false` as missing. A default of `true` would therefore overwrite every `false`. For a field that holds true or false, ask whether the field is there with `has`, as `sale.jq` does.
+Both `//=` and `//` treat `false` as missing. `.[].sale //= true` would therefore overwrite every `false`, with no warning. For a field that holds true or false, ask whether the field is there with `has`, as `sale.jq` does.
 
 The default can be another field, as in `.label // .name`.
 

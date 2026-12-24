@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 The result is printed, and the file is left as it was.
 
-`-c` puts each result on one line. A file that holds several documents gives one line for each, and so does a filter with several results: `.steps[]` prints one line for each item of the list. That is the usual form for a log.
+The data is read and written again, which can change it. When an object names a field twice, only the last value is printed, with no warning. A number written `1e2` is printed as `1E+2`, which is the same number.
+
+`-c` puts each result on one line. A file that holds several documents gives one line for each, and so does a filter with several results: `.steps[]` prints one line for each item of the list. For a log of records, see <<json-write-one-record-per-line>>.
 
 The output ends with a line break. `-j` leaves that out too, along with the quotation marks around a result that is only text, as `-r` does.
 

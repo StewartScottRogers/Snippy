@@ -17,9 +17,11 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The filter `.` changes nothing. The new layout comes from `snip json` itself, which prints each field and each list item on a line of its own, indented by two spaces for every level (<<jq>>).
+The filter `.` asks for the document as it is. The new layout comes from `snip json` itself, which prints each field and each list item on a line of its own, indented by two spaces for every level (<<jq>>).
 
-Only the layout changes. The fields keep their order, and numbers stay as they were written: `10.50` keeps its last zero, and the long order number keeps every digit.
+The fields keep their order. `10.50` keeps its last zero, and the long order number keeps every digit.
+
+Two spellings do change, though not what they mean. A number with an exponent, such as `1e2`, is printed as `1E+2`, and an escaped letter such as `\u00eb` is printed as the letter itself.
 
 The result is printed, and the file is left as it was.
 
@@ -27,7 +29,7 @@ To read one part of a large document, name that part in the filter: `.customer` 
 
 `--indent` sets the number of spaces, up to 7, and more than that exits 2. `--tab` indents with tabs.
 
-`-S` sorts the fields of every object by name. That makes it easier to compare two documents whose fields are in different orders.
+`-S` sorts the fields of every object by name. To compare two documents whose fields are in different orders, see <<json-compare-two-files>>.
 
 One thing can be lost. When an object names the same field twice, only the last value is printed, with no warning.
 

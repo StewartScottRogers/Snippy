@@ -23,21 +23,21 @@ The merge goes into nested objects. Your file sets only the port of `server`, an
 
 The order matters. With the files the other way round, the defaults win.
 
-A list is not merged. Yours replaces the default one, as `plugins` shows. To have both, add the lists yourself, after the merge.
+A list is not merged. Yours replaces the default one, as `plugins` shows. To have both, add the lists yourself after the merge: `+(.[0] * .[1]) + {plugins: (.[0].plugins + .[1].plugins)}+`.
 
-A `null` in your file wins too, and hides the default. The filter in `skip-null.jq`, named with `-f`, drops the `null` values from your file before it merges.
+A `null` in your file wins too, and hides the default. The filter in `skip-null.jq`, named with `-f`, drops the `null` values from your file before it merges, those inside lists too.
 
 `-c` prints the result on one line.
 
 If your settings file is empty, there is no second document, and the merge exits 5. A file that does not exist exits 2.
 
-Two files that each hold a list of records cannot be multiplied. Join them with `add` in place of the multiplication. To match records by a field they share, convert them to tables and see <<csv-join-two-files>>.
+Two files that each hold a list of records cannot be multiplied. Join them with `add` in place of the multiplication. To match records by a field they share, see <<json-join-two-lists>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
 * <<json-change-a-value>> for setting one value.
-* <<csv-join-two-files>> for matching records by a shared field.
+* <<json-join-two-lists>> for matching records by a shared field.
 * <<jq>>, the utility whose language, options and results `snip json` follows.
 * <<snip-readme>> for the other `snip` commands.

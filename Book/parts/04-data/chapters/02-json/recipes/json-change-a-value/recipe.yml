@@ -17,6 +17,8 @@ fixtures:
     }
   users.json: |
     [{"id": 1, "active": true}, {"id": 2, "active": true}]
+  account.json: |
+    {"id": 12345678901234567891, "limit": 1e2, "plan": "free", "plan": "paid"}
   host.jq: |
     .server.host = $host
 
@@ -107,3 +109,19 @@ cases:
       exit: 0
       stdout: |
         [{"id":1,"active":true},{"id":2,"active":false}]
+
+  - id: what-else-may-change
+    claim: The id keeps every digit, 1e2 is printed as 1E+2, and of a field named twice only the last value is kept.
+    run: snip json -c ".limits = 3" account.json
+    expect:
+      exit: 0
+      stdout: |
+        {"id":12345678901234567891,"limit":1E+2,"plan":"paid","limits":3}
+
+  - id: arithmetic-rounds-a-long-number
+    claim: Adding one to a number of twenty digits rounds it.
+    run: snip json -c ".id |= . + 1 | .id" account.json
+    expect:
+      exit: 0
+      stdout: |
+        12345678901234567000

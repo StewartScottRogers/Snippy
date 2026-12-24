@@ -17,7 +17,9 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`map` applies a filter to every item of a list and gives back a list. `+{name, email}+` builds an object with those two fields, so everything else is left behind (<<jq>>). `users.json` itself is not changed.
+`map` applies a filter to every item of a list and gives back a list. `+{name, email}+` builds an object with those two fields, so everything else is left behind (<<jq>>).
+
+The result is printed, and `users.json` is not changed. To make the smaller file, send the result to a new one with `>`, never to the file you are reading: the shell empties that before `snip` starts. In Windows PowerShell 5.1, `>` writes UTF-16 text, which `snip json` refuses to read. Use PowerShell 7 or cmd.exe there.
 
 The fields come out in the order you name them. `-c` leaves out the line breaks, which makes the result smaller still.
 

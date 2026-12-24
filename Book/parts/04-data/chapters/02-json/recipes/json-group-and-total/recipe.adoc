@@ -27,7 +27,7 @@ For a total for each customer in each city, group by both: `group_by([.customer,
 
 A missing amount adds nothing. When every amount in a group is missing the total is `null`, and `add // 0` turns that into 0.
 
-Amounts stored as text are joined, not added: `"10"` and `"5"` give `"105"`, with no error. Convert them first with `tonumber`.
+Amounts stored as text are joined, not added: `"10"` and `"5"` give `"105"`, with no error. Convert them first with `map(.amount | tonumber)`. A missing amount is then an error, and exits 5.
 
 Sums are made in binary floating point, so 0.1 and 0.2 give 0.30000000000000004. Keep money in whole cents, or round when you show it.
 

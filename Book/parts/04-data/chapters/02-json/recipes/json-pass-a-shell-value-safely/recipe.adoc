@@ -21,13 +21,15 @@ include::.generated/solution.adoc[]
 
 The value is data, and never becomes part of the filter. A value that looks like filter code, such as `) or (true`, is compared as text and matches nobody. Pasted into the filter itself, it could have changed what the filter does.
 
+One shell spoils this. Windows PowerShell 5.1 drops the double quotes inside a value before `snip` sees it. PowerShell 7 does not.
+
 `--arg` always gives a text. The text `2` is not equal to the number 2, so a search by number finds nothing and still exits 0. `--argjson` reads the value as JSON, which makes it a number. It takes a list as well.
 
 A value for `--argjson` that is not JSON exits 2. A `$name` that no option has set exits 3.
 
 The same options build a new document. `-n` runs the filter without reading any input, so the values are all the document holds. `-c` prints the document on one line.
 
-For any number of values, end the command with `--args` and the values. The filter finds them in the list `$ARGS.positional`.
+For any number of values, end the command with `--args` and the values. The filter finds them in the list `$ARGS.positional`. When the values are not yours, write `--args --`. Without the second `--`, a value that begins with a hyphen is read as an option. `--arg` has no such trouble.
 
 `-r` prints a text without its quotation marks. A condition whose values never change needs none of this: see <<json-get-one-field-from-matching-records>>.
 

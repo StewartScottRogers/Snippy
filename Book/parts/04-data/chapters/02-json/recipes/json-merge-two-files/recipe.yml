@@ -24,7 +24,7 @@ fixtures:
       "plugins": ["maps"]
     }
   no-proxy.json: |
-    {"proxy": null, "theme": "dark"}
+    {"proxy": null, "theme": "dark", "plugins": ["maps", null]}
   skip-null.jq: |
     .[0] * (.[1] | del(.. | nulls))
   blank.json: ""
@@ -86,12 +86,12 @@ cases:
         {"theme":"dark","proxy":null}
 
   - id: skip-null
-    claim: A filter that deletes the null values of the second file first lets the default through.
+    claim: A filter that first deletes the null values of the second file, those in its lists included, lets the default through.
     run: snip json -c -s -f skip-null.jq defaults.json no-proxy.json
     expect:
       exit: 0
       stdout: |
-        {"theme":"dark","proxy":"proxy.example.com","server":{"host":"localhost","port":8080},"plugins":["spell","dates"]}
+        {"theme":"dark","proxy":"proxy.example.com","server":{"host":"localhost","port":8080},"plugins":["maps"]}
 
   - id: an-empty-file-fails
     claim: When the second file is empty, the merge exits 5.

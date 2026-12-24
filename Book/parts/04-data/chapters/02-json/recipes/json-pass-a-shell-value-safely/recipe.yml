@@ -14,7 +14,8 @@ fixtures:
     [
       {"id": 1, "name": "Ada"},
       {"id": 2, "name": "Miles O'Brien"},
-      {"id": 3, "name": "Cleo"}
+      {"id": 3, "name": "Cleo"},
+      {"id": 4, "name": "-Bob"}
     ]
   by-name.jq: |
     .[] | select(.name == $name) | .id
@@ -87,11 +88,11 @@ cases:
 
   - id: build-a-document
     claim: With -n the values make a new document, and no file is read.
-    run: snip json -n -c --argjson id 4 --arg name "Dee O'Hara" -f new-user.jq
+    run: snip json -n -c --argjson id 5 --arg name "Dee O'Hara" -f new-user.jq
     expect:
       exit: 0
       stdout: |
-        {"id":4,"name":"Dee O'Hara"}
+        {"id":5,"name":"Dee O'Hara"}
 
   - id: several-values
     claim: The values after --args are a list that the filter can search.
@@ -101,3 +102,27 @@ cases:
       stdout: |
         1
         2
+
+  - id: a-hyphen-is-an-option
+    claim: After --args, a value that begins with a hyphen is read as an option, and an unknown one exits 2.
+    run: snip json -f any-of.jq users.json --args -Bob
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Unknown option"
+
+  - id: a-hyphen-after-two
+    claim: After --args --, the same value is a value.
+    run: snip json -f any-of.jq users.json --args -- -Bob
+    expect:
+      exit: 0
+      stdout: |
+        4
+
+  - id: arg-takes-a-hyphen
+    claim: With --arg, a value that begins with a hyphen is a value.
+    run: snip json --arg name -Bob -f by-name.jq users.json
+    expect:
+      exit: 0
+      stdout: |
+        4

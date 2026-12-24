@@ -24,6 +24,8 @@ fixtures:
   two.json: |
     {"port": 1}
     {"port": 2}
+  off.json: |
+    {"user": false}
   nan.json: |
     {"load": NaN}
 
@@ -111,3 +113,11 @@ cases:
       exit: 1
       stdout: |
         null
+
+  - id: a-false-field-fails-too
+    claim: With -e, a field that is there but holds false exits 1 as well.
+    run: snip json -e .user off.json
+    expect:
+      exit: 1
+      stdout: |
+        false

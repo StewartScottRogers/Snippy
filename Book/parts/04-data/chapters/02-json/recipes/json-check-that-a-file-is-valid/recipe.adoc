@@ -21,7 +21,7 @@ The filter `empty` prints nothing, so all that is left is the exit code. It is 0
 
 On failure a message on standard error gives the line and column where reading stopped. A comma after the last field is the usual mistake.
 
-In a script, `&&` between two commands runs the second only when the first exits 0. It works in `cmd.exe`, in a POSIX (Portable Operating System Interface) shell and in PowerShell 7.
+In a script, `&&` between two commands runs the second only when the first exits 0. It works in `cmd.exe`, in a POSIX (Portable Operating System Interface) shell and in PowerShell 7. Windows PowerShell 5.1 does not have it: test `$LASTEXITCODE` there.
 
 An empty file passes, because it holds nothing that is wrong. So does a file with two documents one after the other.
 
@@ -29,7 +29,7 @@ To insist on exactly one document, use the filter `length == 1` with `-s` and `-
 
 `snip json` accepts some things that JSON does not allow, such as the bare word `NaN`, which stands for "not a number". A stricter program may still refuse a file that passes here.
 
-Valid is not the same as complete. `-e .user` exits 1 here, because the document has no `user`.
+Valid is not the same as complete. `-e .user` exits 1 here, because the document has no `user`. It would exit 1 for a `user` that holds `null` or `false` too.
 
 include::.generated/claims.adoc[]
 

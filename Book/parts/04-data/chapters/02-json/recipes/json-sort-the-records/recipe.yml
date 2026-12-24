@@ -19,6 +19,8 @@ fixtures:
     ]
   page.json: |
     {"page": 1, "people": [{"name": "Bob"}, {"name": "Ada"}]}
+  names.json: |
+    ["bob", "Éva", "Ada", "éa"]
 
 cases:
   - id: solution
@@ -33,16 +35,8 @@ cases:
         {"name":"Cleo","age":41,"room":"9"}
         {"name":"Bob","age":41,"room":"100"}
 
-  - id: as-a-list
-    claim: Without .[] the result is one list.
-    run: snip json -c ".people | sort_by(.name)" page.json
-    expect:
-      exit: 0
-      stdout: |
-        [{"name":"Ada"},{"name":"Bob"}]
-
   - id: largest-first
-    claim: With reverse the order is turned around, equal ages included.
+    claim: Without .[] the result is one list, and with reverse the order is turned around, equal ages included.
     run: snip json -c "sort_by(.age) | reverse | map(.name)" people.json
     expect:
       exit: 0
@@ -72,6 +66,14 @@ cases:
       exit: 0
       stdout: |
         ["ada","Bob","Cleo","Dee"]
+
+  - id: only-a-to-z
+    claim: With ascii_downcase an accented capital still comes before the small letter, and both come after bob.
+    run: snip json -c "sort_by(ascii_downcase)" names.json
+    expect:
+      exit: 0
+      stdout: |
+        ["Ada","bob","Éva","éa"]
 
   - id: numbers-stored-as-text
     claim: Numbers stored as text are sorted as text.
@@ -112,3 +114,11 @@ cases:
       exit: 0
       stdout: |
         ["Cleo","ada","Bob","Dee"]
+
+  - id: tonumber-needs-a-value
+    claim: With tonumber, a record without the field exits 5.
+    run: snip json -c "sort_by(.age | tonumber)" people.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "cannot be parsed as a number"

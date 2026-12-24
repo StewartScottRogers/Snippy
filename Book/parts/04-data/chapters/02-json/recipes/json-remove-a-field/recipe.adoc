@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `del` gives back the document without the paths named in it. `..` stands for the document and everything inside it, and `.password?` takes the password of each part that has one (<<jq>>). The `?` passes over texts and numbers, which have no fields.
 
-`-c` prints the result on one line. The result is printed, and `users.json` still holds the passwords: share the output, not the file.
+`-c` prints the result on one line. The result is printed, and `users.json` still holds the passwords. Send the result to a new file with `>`, and share that one. In Windows PowerShell 5.1, `>` writes UTF-16 text, which `snip json` refuses to read. Use PowerShell 7 or cmd.exe there.
 
 To remove the field in one place only, name that place. `del(.[].password)` takes it out of each record and leaves the one inside `login`, which is easy to miss.
 
@@ -27,7 +27,7 @@ Separate several paths with commas to remove several fields.
 
 `del` says nothing when it finds nothing. A misspelled name, or one with a different capital letter, removes nothing and exits 0. Leaving out the `[]` for a list is an error, and exits 5.
 
-So check the result. Pipe it to a second `snip json` with the filter `[.. | .password? // empty] | length`, which counts the passwords left: the answer must be 0.
+So check the result. Pipe it to a second `snip json` with the filter `[.. | .password? | values] | length`, which counts the passwords left, apart from any that are `null`. The answer must be 0.
 
 This removes the fields you thought of. A secret under another name stays, such as the `token` here. For a file that leaves your hands, naming the fields to keep is safer: see <<json-keep-some-fields-of-each-record>>.
 

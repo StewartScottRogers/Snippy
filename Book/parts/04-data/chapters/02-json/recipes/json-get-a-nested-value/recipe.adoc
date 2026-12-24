@@ -21,11 +21,11 @@ include::.generated/solution.adoc[]
 
 A list is entered by position, in square brackets. Counting starts at 0, so `.replicas[1]` is the second item, and `[-1]` is the last. Empty brackets take every item.
 
-When you do not know the way, `paths(scalars)` lists the path to every single value, as a list of names and positions. `-c` puts each path on one line.
+When you do not know the way, `paths` lists the path to everything in the document, as a list of names and positions. `-c` puts each path on one line. If you know the name of the field, see <<json-find-a-value-anywhere>>.
 
 A name with a hyphen or a space needs quotation marks and brackets: `.server["tls-mode"]`. Shells disagree about quotation marks inside a filter, so put it in a file and name the file with `-f`. Written plainly, `.server.tls-mode` is read as a subtraction and exits 3.
 
-A name that is not there gives `null` and exit code 0, at any depth, so a misspelling can pass unnoticed. With `-e` the exit code is 1 when the value is `null`.
+A name that is not there gives `null` and exit code 0, at any depth, so a misspelling can pass unnoticed. With `-e` the exit code is 1 when the value is `null`. It is 1 for a value of `false` too, which is not missing.
 
 Asking a text or a number for a field is an error, and exits 5. A `?` after the name turns that into no output.
 

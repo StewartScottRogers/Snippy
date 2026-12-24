@@ -19,8 +19,10 @@ fixtures:
       },
       "replicas": [
         {"host": "db1.example.com"},
-        {"host": "db2.example.com"}
-      ]
+        {"host": "db2.example.com"},
+        {"host": "db3.example.com"}
+      ],
+      "debug": false
     }
   tls-mode.jq: |
     .server["tls-mode"]
@@ -49,7 +51,7 @@ cases:
     expect:
       exit: 0
       stdout: |
-        db2.example.com
+        db3.example.com
 
   - id: every-item
     claim: Empty brackets take the value from every item of the list.
@@ -59,18 +61,26 @@ cases:
       stdout: |
         db1.example.com
         db2.example.com
+        db3.example.com
 
   - id: find-the-way
-    claim: The filter paths(scalars) prints the path to each single value, one to a line with -c.
-    run: snip json -c "paths(scalars)" settings.json
+    claim: The filter paths prints the path to everything in the document, one to a line with -c.
+    run: snip json -c paths settings.json
     expect:
       exit: 0
       stdout: |
+        ["server"]
         ["server","host"]
         ["server","port"]
         ["server","tls-mode"]
+        ["replicas"]
+        ["replicas",0]
         ["replicas",0,"host"]
+        ["replicas",1]
         ["replicas",1,"host"]
+        ["replicas",2]
+        ["replicas",2,"host"]
+        ["debug"]
 
   - id: a-name-with-a-hyphen
     claim: A name with a hyphen, in quotation marks and brackets in a filter file, is found.
@@ -118,3 +128,11 @@ cases:
     expect:
       exit: 0
       stdout: ""
+
+  - id: e-reports-false-too
+    claim: With -e a value that is there and is false exits 1 as well.
+    run: snip json -e .debug settings.json
+    expect:
+      exit: 1
+      stdout: |
+        false

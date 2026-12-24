@@ -15,6 +15,8 @@ fixtures:
       {"name": "Ada", "password": "pw-1", "login": {"password": "pw-2", "host": "a.example.com"}},
       {"name": "Bob", "token": "t-3"}
     ]
+  odd.json: |
+    [{"password": null}, {"password": false}]
 
 cases:
   - id: solution
@@ -66,7 +68,7 @@ cases:
 
   - id: check-the-result
     claim: A second snip json counts the passwords left in the result, and finds none.
-    run: snip json -c "del(.. | .password?)" users.json | snip json "[.. | .password? // empty] | length"
+    run: snip json -c "del(.. | .password?)" users.json | snip json "[.. | .password? | values] | length"
     expect:
       exit: 0
       stdout: |
@@ -74,7 +76,25 @@ cases:
 
   - id: the-check-finds-what-is-left
     claim: The same check after removing the field in one place only finds the other.
-    run: snip json -c "del(.[].password)" users.json | snip json "[.. | .password? // empty] | length"
+    run: snip json -c "del(.[].password)" users.json | snip json "[.. | .password? | values] | length"
+    expect:
+      exit: 0
+      stdout: |
+        1
+
+  - id: into-a-new-file
+    claim: Sent to a new file, the document without the passwords is what the file holds.
+    run: snip json -c "del(.. | .password?)" users.json > shared.json
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        shared.json: |
+          [{"name":"Ada","login":{"host":"a.example.com"}},{"name":"Bob","token":"t-3"}]
+
+  - id: null-is-not-counted
+    claim: The check does not count a password that is null, and does count one that is false.
+    run: snip json "[.. | .password? | values] | length" odd.json
     expect:
       exit: 0
       stdout: |

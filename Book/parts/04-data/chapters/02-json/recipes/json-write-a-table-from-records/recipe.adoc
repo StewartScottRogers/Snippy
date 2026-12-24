@@ -19,7 +19,9 @@ include::.generated/solution.adoc[]
 
 `[.customer, .amount]` is one row, with the columns you choose in the order you choose. `@csv` turns the row into a line of comma-separated values (CSV), and `-r` prints that line as it is (<<jq>>). Without `-r` each line is a JSON string, in quotation marks and full of backslashes.
 
-`@csv` puts every text in quotation marks and doubles a quotation mark inside one, so a comma in a name does no harm. Numbers stay as they were written.
+`@csv` puts every text in quotation marks and doubles a quotation mark inside one, so a comma in a name does no harm. `10.50` keeps its last zero.
+
+A line break inside a text is kept, inside the quotation marks, so that row takes two lines. A program that reads CSV understands this; one that reads line by line does not.
 
 There is no heading unless you write one. It is one more row, sent through `@csv` before the others. Its names need quotation marks, which shells treat differently, so the filter is in a file named with `-f`.
 

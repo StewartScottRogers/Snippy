@@ -118,3 +118,13 @@ cases:
       exit: 0
       stdout: |
         {"customer":"Ada","total":7}
+
+  - id: tonumber-needs-a-value
+    claim: With tonumber, a record without an amount exits 5, after the groups before it are printed.
+    run: 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount | tonumber) | add)}" orders.json'
+    expect:
+      exit: 5
+      stdout: |
+        {"customer":"Ada","total":10}
+        {"customer":"Bob","total":50}
+      stderr-contains: "cannot be parsed as a number"

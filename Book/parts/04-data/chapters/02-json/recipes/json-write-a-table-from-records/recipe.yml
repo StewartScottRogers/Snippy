@@ -16,6 +16,8 @@ fixtures:
       {"id": 2, "customer": "Bob, Jr.", "amount": 7, "address": {"city": "Rome"}, "tags": []},
       {"id": 3, "customer": "Cleo \"C\" Lee", "amount": 20, "paid": false, "address": {"city": "Oslo\tEast"}, "tags": ["gift"]}
     ]
+  notes.json: |
+    [{"id": 1, "note": "call back\nafter noon"}]
   with-heading.jq: |
     ["customer", "amount"], (.[] | [.customer, .amount]) | @csv
   tags.jq: |
@@ -24,7 +26,7 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: Each record gives one line with its customer and amount, texts in quotation marks and numbers as written.
+    claim: Each record gives one line with its customer and amount, texts in quotation marks and 10.50 with its last zero.
     run: snip json -r ".[] | [.customer, .amount] | @csv" orders.json
     expect:
       exit: 0
@@ -107,3 +109,12 @@ cases:
         1,"new gift"
         2,""
         3,"gift"
+
+  - id: a-line-break-in-a-text
+    claim: A line break inside a text is printed as one, inside the quotation marks.
+    run: snip json -r ".[] | [.id, .note] | @csv" notes.json
+    expect:
+      exit: 0
+      stdout: |
+        1,"call back
+        after noon"

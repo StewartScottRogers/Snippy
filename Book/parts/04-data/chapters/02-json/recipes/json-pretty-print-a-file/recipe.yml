@@ -14,13 +14,15 @@ fixtures:
     {"order":12345678901234567890,"customer":{"name":"Ada","city":"Paris"},"price":10.50,"tags":["new","gift"]}
   twice.json: |
     {"port":8080,"port":9090}
+  spelling.json: |
+    {"limit":1e2,"name":"Zo\u00eb"}
   broken.json: |
     {"order":17,"price":}
 
 cases:
   - id: solution
     role: solution
-    claim: The document is printed with each field and list item on its own line, indented by two spaces a level, with the fields in their order and the numbers as written.
+    claim: The document is printed with each field and list item on its own line, indented by two spaces a level, with the fields in their order, the price still 10.50 and every digit of the order number, and the file is not changed.
     run: snip json . order.json
     expect:
       exit: 0
@@ -126,3 +128,14 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "Could not open file missing.json"
+
+  - id: two-spellings-change
+    claim: A number with an exponent is printed with a capital E and a sign, and an escaped letter as the letter.
+    run: snip json . spelling.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "limit": 1E+2,
+          "name": "Zoë"
+        }

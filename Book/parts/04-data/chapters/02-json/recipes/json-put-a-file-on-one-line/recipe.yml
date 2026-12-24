@@ -30,6 +30,12 @@ fixtures:
     {
       "name": "Zo\u00eb"
     }
+  twice.json: |
+    {
+      "port": 8080,
+      "port": 9090,
+      "limit": 1e2
+    }
   broken.json: |
     {
       "name": "nightly copy",
@@ -80,7 +86,7 @@ cases:
       exit: 0
       stdout: "{\"a\":1}{\"b\":2}"
 
-  - id: j-prints-plain-text
+  - id: r-prints-plain-text
     claim: A result that is only text loses its quotation marks with -r.
     run: snip json -r .name job.json
     expect:
@@ -118,3 +124,11 @@ cases:
       exit: 5
       stdout: ""
       stderr-contains: "parse error"
+
+  - id: a-field-named-twice
+    claim: When an object names a field twice only the last value is printed, and 1e2 is printed as 1E+2.
+    run: snip json -c . twice.json
+    expect:
+      exit: 0
+      stdout: |
+        {"port":9090,"limit":1E+2}

@@ -110,3 +110,11 @@ cases:
       exit: 0
       stdout: |
         [{"customer":"Ada","orders":2},{"customer":"Bob","orders":1}]
+
+  - id: s-on-a-list-gives-one
+    claim: With -s, a file that is a list of two records counts as 1.
+    run: snip json -s length list.json
+    expect:
+      exit: 0
+      stdout: |
+        1
