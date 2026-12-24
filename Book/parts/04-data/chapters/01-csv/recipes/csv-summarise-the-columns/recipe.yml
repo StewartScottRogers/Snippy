@@ -16,6 +16,13 @@ fixtures:
     1002,"Bob, Jr.",Rome,9,2026-01-06
     1003,Cleo,New Paris,45,
     1004,Ada,Oslo,300,2026-01-09
+  gaps.csv: |
+    item,amount
+    pen,10
+    ink,N/A
+    cup,
+    hat,3
+    map,7
 
 cases:
   - id: solution
@@ -39,6 +46,13 @@ cases:
     expect:
       exit: 0
       stdout: "118.625\n"
+
+  - id: gaps-are-not-zero
+    claim: An empty value and N/A are left out of the mean, which is rounded to three decimals.
+    run: snip csv csvstat --mean -c amount gaps.csv
+    expect:
+      exit: 0
+      stdout: "6.667\n"
 
   - id: the-smallest-of-every-column
     claim: With --min and no -c, one line is printed for each column, and a text column has None.

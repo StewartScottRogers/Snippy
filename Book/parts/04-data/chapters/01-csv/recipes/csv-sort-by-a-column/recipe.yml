@@ -21,6 +21,11 @@ fixtures:
     020,pen,40,yes,N/A
     007,ink,9,no,late
     113,Nib,120,yes,
+  visits.csv: |
+    day,customer
+    1/2/2026,Ada
+    12/30/2025,Bob
+    ,Cleo
 
 cases:
   - id: solution
@@ -31,22 +36,15 @@ cases:
       exit: 0
       stdout: "order,customer,city,amount,paid\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n1003,Cleo,New Paris,45,\n1001,Ada,Paris,120.50,2026-01-05\n1004,Ada,Oslo,300,2026-01-09\n"
 
-  - id: largest-first
-    claim: The option -r reverses the order.
-    run: snip csv csvsort -c amount -r orders.csv
-    expect:
-      exit: 0
-      stdout: "order,customer,city,amount,paid\n1004,Ada,Oslo,300,2026-01-09\n1001,Ada,Paris,120.50,2026-01-05\n1003,Cleo,New Paris,45,\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n"
-
   - id: dates-and-empty-values
-    claim: Dates sort by date, and a row with no date comes last.
-    run: snip csv csvsort -c paid orders.csv
+    claim: Dates sort by date and are rewritten year first, and a row with no date comes last.
+    run: snip csv csvsort -c day visits.csv
     expect:
       exit: 0
-      stdout: "order,customer,city,amount,paid\n1001,Ada,Paris,120.50,2026-01-05\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n1004,Ada,Oslo,300,2026-01-09\n1003,Cleo,New Paris,45,\n"
+      stdout: "day,customer\n2025-12-30,Bob\n2026-01-02,Ada\n,Cleo\n"
 
-  - id: empty-first-when-reversed
-    claim: With -r the row with no date comes first.
+  - id: reversed
+    claim: The option -r reverses the order, and the row with no date comes first.
     run: snip csv csvsort -c paid -r orders.csv
     expect:
       exit: 0
@@ -72,6 +70,13 @@ cases:
     expect:
       exit: 0
       stdout: "code,name,count,restock,note\n007,ink,9,False,late\n020,pen,40,True,\n113,Nib,120,True,\n"
+
+  - id: sort-and-leave-the-rest
+    claim: snip data sorts the counts as numbers and leaves every value as it was.
+    run: snip data --icsv --ocsv sort -nf count stock.csv
+    expect:
+      exit: 0
+      stdout: "code,name,count,restock,note\n007,ink,9,no,late\n020,pen,40,yes,N/A\n113,Nib,120,yes,\n"
 
   - id: text-order
     claim: With -I the values stay as they were, but the amounts sort as text and 9 comes last.

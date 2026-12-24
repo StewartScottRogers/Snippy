@@ -17,9 +17,9 @@ fixtures:
     1003,Cleo,New Paris,45,
     1004,Ada,Oslo,300,2026-01-09
   parts.csv: |
-    code,item,weight
-    020,pen,3.14159
-    007,ink,2
+    code,item,weight,added
+    020,pen,3.14159,1/2/2026
+    007,ink,2,2/3/2026
   notes.csv: |
     item,note
     pen,N/A
@@ -46,11 +46,11 @@ cases:
       stdout: "| order | customer | city      | amount | paid       |\n| ----- | -------- | --------- | ------ | ---------- |\n| 1001  | Ada      | Paris     | 120.50 | 2026-01-05 |\n| 1002  | Bob, Jr. | Rome      | 9      | 2026-01-06 |\n| 1003  | Cleo     | New Paris | 45     |            |\n| 1004  | Ada      | Oslo      | 300    | 2026-01-09 |\n"
 
   - id: numbers-are-rounded
-    claim: Without -I, 020 is shown as 20, and 3.14159 is cut to three decimals and an ellipsis.
+    claim: Without -I, 020 is shown as 20, 1/2/2026 as 2026-01-02, and 3.14159 is rounded to three decimals and an ellipsis.
     run: snip csv csvlook parts.csv
     expect:
       exit: 0
-      stdout-matches: '\A\| code \| item \| +weight \|\n\| -+ \| -+ \| -+ \|\n\| +20 \| pen +\| +3\.142\S+ \|\n\| +7 \| ink +\| +2\.000\S+ \|\n\Z'
+      stdout-matches: '\A\| code \| item \| weight \|      added \|\n\| ---- \| ---- \| ------ \| ---------- \|\n\|   20 \| pen  \| 3\.142[^\s\d]{1,3} \| 2026-01-02 \|\n\|    7 \| ink  \| 2\.000[^\s\d]{1,3} \| 2026-02-03 \|\n\Z'
 
   - id: not-available-is-hidden
     claim: Even with -I, a value of N/A is shown as if it were empty.
@@ -71,7 +71,7 @@ cases:
     run: snip csv csvlook --max-precision 5 parts.csv
     expect:
       exit: 0
-      stdout: "| code | item |  weight |\n| ---- | ---- | ------- |\n|   20 | pen  | 3.14159 |\n|    7 | ink  | 2.00000 |\n"
+      stdout: "| code | item |  weight |      added |\n| ---- | ---- | ------- | ---------- |\n|   20 | pen  | 3.14159 | 2026-01-02 |\n|    7 | ink  | 2.00000 | 2026-02-03 |\n"
 
   - id: the-first-rows
     claim: The option --max-rows shows only that many rows.

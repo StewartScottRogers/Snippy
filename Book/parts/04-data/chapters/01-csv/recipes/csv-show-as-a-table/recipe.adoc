@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `csvlook` makes each column as wide as its longest value and draws a line under the heading (<<csvkit>>). The quotation marks around `"Bob, Jr."` are gone, since the bars now separate the values. The result is also a table in Markdown, ready to paste into a document.
 
-The table is not a copy of the file. `csvlook` works out what each column holds, and writes numbers its own way: 1001 becomes `1,001`, 9 becomes `9.0`, and `020` becomes 20. When a column has numbers with more than three decimals, it is shown with three and an ellipsis.
+The table is not a copy of the file. `csvlook` works out what each column holds, and writes numbers and dates its own way: 1001 becomes `1,001`, 9 becomes `9.0`, `020` becomes 20 and `1/2/2026` becomes `2026-01-02`. When a column has numbers with more than three decimals, it is rounded to three, with an ellipsis.
 
 Add `-I` when you need to see what is in the file. Numbers are then shown as they are written, on the left. `N/A` is still shown as an empty value, unless you add `--blanks`. Use both while you look for a fault.
 

@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 It works out what each column holds. Amounts become numbers, and an empty value becomes `null`. Whole numbers are written with a decimal, such as `1001.0`, which is the same number in JSON. A program that insists on `1001` may still object.
 
-The guess can be wrong. A code such as `020` is read as a number and loses its zero. `1/2/2026` is taken as January 2. Check the first records before you send the file on.
+The guess can be wrong. A code such as `020` is read as a number and loses its zero. `1/2/2026` is taken as January 2. A column of only 1 and 0 becomes `true` and `false`.
+
+Long numbers are rounded. The two account numbers in `accounts.csv` differ in the last of 17 digits, and come out the same. For account numbers and other codes, use `-I`.
 
 `--no-leading-zeroes` keeps values that start with a zero as text, and leaves the other numbers alone. `-I` stops the guessing: every value is then a string, prices included.
 

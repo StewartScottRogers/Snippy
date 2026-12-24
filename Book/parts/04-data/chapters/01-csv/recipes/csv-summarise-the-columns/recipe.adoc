@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 A column of numbers is not always an amount. The mean of the order numbers is printed like any other and means nothing.
 
-Empty values are left out of the calculations, and the line `Contains null values` says whether there are any. Look at the type as well: a column of amounts that is reported as text gets no mean.
+Empty values and `N/A` are left out of the calculations, not counted as zero: the mean of `gaps.csv` is that of its three amounts, rounded to three decimals. The line `Contains null values` says whether there are any.
+
+Look at the type as well: a column of amounts that is reported as text gets no mean.
 
 `-c` limits the summary to the columns you name.
 

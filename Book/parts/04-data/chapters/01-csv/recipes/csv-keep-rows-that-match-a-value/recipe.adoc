@@ -11,13 +11,13 @@ You want only the rows of a CSV (comma-separated values) file where one column h
 
 ==== Solution
 
-Name the column with `-c` and the value with `-m`:
+Name the column with `-c` and the value with `-m`, which also accepts it as part of a longer value:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`csvgrep` chooses rows as `csvcut` chooses columns (<<csvkit>>). It looks only in the column you name, so a customer called Rome would not turn up here. The heading is always kept, and the values are printed as they were.
+`csvgrep` chooses rows as `csvcut` chooses columns (<<csvkit>>). It looks only in the column you name: Rome is a city here, and is not found among the customers. The heading is always kept, and the values are printed as they were.
 
 `-m` finds the text anywhere in the value. That is harmless for Rome, but Paris also keeps New Paris.
 

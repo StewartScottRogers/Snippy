@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`csvgrep` tests the pattern given to `-r` against the one column named by `-c`, not against the whole line (<<csvkit>>). The commas and quotation marks around the value are not part of what it sees. The heading is always kept.
+`csvgrep` tests the pattern given to `-r` against the one column named by `-c`, not against the whole line (<<csvkit>>). The quotation marks around `"bolt, long"` are not part of what it sees, so `^bolt` matches. The heading is always kept.
 
 The pattern may match any part of the value. `^` ties it to the beginning; without it, `XAB-400` is kept as well.
 

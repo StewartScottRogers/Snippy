@@ -1,0 +1,27 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-read-a-file-without-a-heading]]
+=== Reading a CSV File Without a Heading
+
+==== Problem
+
+Your CSV (comma-separated values) file starts with data, and the first row must not be taken for column names.
+
+==== Solution
+
+One sentence saying what the commands do:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<OTHER-csv-read-a-file-without-a-heading>> for a related recipe.
+* <<CITATION-csv-read-a-file-without-a-heading>> from the bibliography.

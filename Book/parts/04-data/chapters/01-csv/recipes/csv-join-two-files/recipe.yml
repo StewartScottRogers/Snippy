@@ -5,7 +5,7 @@ key: csv-join-two-files
 title: Joining Two CSV Files on a Column
 protocols: [csv]
 tier: data
-snip-options: [-c, --left, --outer, -I]
+snip-options: [-c, --left, --outer, -I, --blanks]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -30,9 +30,17 @@ fixtures:
     020,pen
     007,ink
   prices.csv: |
-    code,price
-    020,1.50
-    7,12
+    code,price,since,note
+    020,1.50,1/2/2026,N/A
+    7,12,2/3/2026,late
+  members.csv: |
+    id,name
+    2,Ada
+    ,Bob
+  fees.csv: |
+    id,fee
+    2,10
+    ,5
 
 cases:
   - id: solution
@@ -80,18 +88,25 @@ cases:
       stdout: "id,name,id2,item\n1,Ada,1,pen\n2,\"Bob, Jr.\",1,ink\n3,Cleo,3,cup\n,,4,hat\n"
 
   - id: codes-are-numbers
-    claim: The codes are compared as numbers, so 007 meets 7, and they are printed without their zeros.
+    claim: The codes are compared as numbers, so 007 meets 7, and they are printed without their zeros; in the other columns the dates are rewritten and N/A is emptied.
     run: snip csv csvjoin -c code names.csv prices.csv
     expect:
       exit: 0
-      stdout: "code,name,price\n20,pen,1.50\n7,ink,12\n"
+      stdout: "code,name,price,since,note\n20,pen,1.50,2026-01-02,\n7,ink,12,2026-02-03,late\n"
 
   - id: codes-are-text
-    claim: With -I the codes are compared and printed as text, so 007 and 7 do not meet.
-    run: snip csv csvjoin -I -c code names.csv prices.csv
+    claim: With -I and --blanks every value is compared and printed as text, so 007 and 7 do not meet, and N/A is kept.
+    run: snip csv csvjoin -I --blanks -c code names.csv prices.csv
     expect:
       exit: 0
-      stdout: "code,name,price\n020,pen,1.50\n"
+      stdout: "code,name,price,since,note\n020,pen,1.50,1/2/2026,N/A\n"
+
+  - id: empty-values-meet
+    claim: An empty value in the shared column matches an empty value in the other file.
+    run: snip csv csvjoin -c id members.csv fees.csv
+    expect:
+      exit: 0
+      stdout: "id,name,fee\n2,Ada,10\n,Bob,5\n"
 
   - id: a-missing-file-fails
     claim: A file that does not exist exits 1.

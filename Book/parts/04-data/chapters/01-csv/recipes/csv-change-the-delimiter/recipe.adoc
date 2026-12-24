@@ -29,7 +29,7 @@ The values are text and are not changed. `020` keeps its zero, and `10,50` its c
 
 Do not leave out `-d`. `csvformat` does not guess, and without it reads the file as if it were separated by commas. The result is damaged, and the exit code is still 0.
 
-The separator is one character. Two exit 1.
+The separator is a single character. Give `-d` two and the command exits 1.
 
 You may not need a new file at all. `csvcut` accepts `-d` too, so it can pick the columns named by `-c` from the file as it is, and writes commas.
 

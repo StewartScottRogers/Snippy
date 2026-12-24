@@ -33,6 +33,13 @@ cases:
       exit: 0
       stdout: "code,name,made\nAB-100,hinge,2026-01-05\nAB-2000,\"bolt, long\",2026-02-11\nXAB-400,washer,\n"
 
+  - id: inside-the-quotation-marks
+    claim: "The quotation marks in the file are not part of the value: ^bolt matches a value written as \"bolt, long\"."
+    run: snip csv csvgrep -c name -r "^bolt" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nAB-2000,\"bolt, long\",2026-02-11\n"
+
   - id: one-of-several
     claim: A bar separates alternatives.
     run: snip csv csvgrep -c code -r "^(CD|XAB)-" parts.csv

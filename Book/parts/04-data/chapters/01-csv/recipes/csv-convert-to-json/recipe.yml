@@ -20,6 +20,10 @@ fixtures:
     code,price,added,note
     020,1.50,1/2/2026,N/A
     007,12,2/3/2026,
+  accounts.csv: |
+    account,active
+    12345678901234567,1
+    12345678901234568,0
 
 cases:
   - id: solution
@@ -65,6 +69,13 @@ cases:
     expect:
       exit: 0
       stdout: "[{\"code\": 20.0, \"price\": 1.5, \"added\": \"2026-01-02\", \"note\": null}, {\"code\": 7.0, \"price\": 12.0, \"added\": \"2026-02-03\", \"note\": null}]"
+
+  - id: long-numbers-lose-digits
+    claim: Two account numbers of 17 digits come out as the same rounded number, and a column of only 1 and 0 as true and false.
+    run: snip csv csvjson accounts.csv
+    expect:
+      exit: 0
+      stdout: "[{\"account\": 1.2345678901234568e+16, \"active\": true}, {\"account\": 1.2345678901234568e+16, \"active\": false}]"
 
   - id: keep-leading-zeros
     claim: With --no-leading-zeroes the codes stay text and the prices are still numbers.

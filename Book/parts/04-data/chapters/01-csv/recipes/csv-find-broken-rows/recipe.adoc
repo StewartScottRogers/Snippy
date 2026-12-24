@@ -25,6 +25,8 @@ The exit code is 1 when a broken row was found, and 0 when none was, so a script
 
 A comma inside quotation marks does not split a value, so `"Ada, Sr."` is no error. A row with one value too many is often a comma that should have been quoted.
 
+A quotation mark that is never closed can escape the check. In `open-quote.csv` everything after `"Rome` is read as part of the city, so the row has the right number of values and the exit code is 0. Cleo is no longer a row.
+
 To go on without the broken rows, add `--omit-error-rows` and send standard output to a new file. The rows left out are still reported.
 
 `--fill-short-rows` completes short rows with empty values. It assumes the last values are the missing ones, so look at the rows first. It says nothing about rows that are too long, unless you add `--length-mismatch` as well.

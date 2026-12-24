@@ -27,7 +27,11 @@ If the column has a different name in each file, give both names, separated by a
 
 Do not forget `-c`. Without it the first row of one file is put beside the first row of the other, the second beside the second, and the exit code is 0. The result looks right and is wrong.
 
-Values that look like numbers are compared as numbers: `007` meets `7`, and both are printed as `7`. Add `-I` to compare and print them as text.
+Values that look like numbers are compared as numbers: `007` meets `7`, and both are printed as `7`.
+
+The other columns are rewritten too: the date `1/2/2026` becomes `2026-01-02`, and `N/A` is emptied. Add `-I` and `--blanks` to compare and print every value as the text it is.
+
+Empty values match each other. Bob has no number in `members.csv`, and is given the fee that belongs to nobody. Remove rows with an empty value in the shared column before you join.
 
 A file that does not exist exits 1.
 

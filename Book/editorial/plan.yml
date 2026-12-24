@@ -1312,7 +1312,7 @@ recipes:
   - csv
   task: You want the most common values in one column of a CSV (comma-separated values) file.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-read-a-file-without-a-heading
   title: Reading a CSV File Without a Heading
   part: 04-data
@@ -1322,7 +1322,7 @@ recipes:
   - csv
   task: Your CSV (comma-separated values) file starts with data, and the first row must not be taken for column names.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-skip-lines-above-the-heading
   title: Skipping Lines Above the Heading
   part: 04-data
@@ -1332,7 +1332,7 @@ recipes:
   - csv
   task: A report puts a title and a date above the column names of a CSV (comma-separated values) file.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-keep-rows-listed-in-a-file
   title: Keeping Rows Listed in Another File
   part: 04-data
@@ -1342,7 +1342,7 @@ recipes:
   - csv
   task: You have a list of customer numbers and want their rows from a CSV (comma-separated values) file.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-leave-out-matching-rows
   title: Leaving Out Matching Rows
   part: 04-data
@@ -1352,7 +1352,7 @@ recipes:
   - csv
   task: You want every row of a CSV (comma-separated values) file except those with a given value.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-find-rows-missing-from-another-file
   title: Finding Rows Missing from Another File
   part: 04-data
@@ -1362,7 +1362,7 @@ recipes:
   - csv
   task: You want the customers in one CSV (comma-separated values) file who have no order in another.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-mark-which-file-each-row-came-from
   title: Marking Which File Each Row Came From
   part: 04-data
@@ -1372,7 +1372,7 @@ recipes:
   - csv
   task: You are putting several CSV (comma-separated values) files together and want to know later where each row came from.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-number-the-rows
   title: Numbering the Rows of a CSV File
   part: 04-data
@@ -1382,7 +1382,7 @@ recipes:
   - csv
   task: You want a row number beside each row of a CSV (comma-separated values) file, to refer to it.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: csv-write-one-json-record-per-line
   title: Writing One JSON Record per Line
   part: 04-data
@@ -1393,7 +1393,7 @@ recipes:
   task: A program reads one JSON (JavaScript Object Notation) record from each line, and you have a CSV (comma-separated values)
     file.
   batch: csv-2
-  status: planned
+  status: drafted
 - key: json-list-the-field-names
   title: Listing the Field Names in a JSON File
   part: 04-data

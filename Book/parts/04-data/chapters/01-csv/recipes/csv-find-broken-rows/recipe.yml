@@ -20,6 +20,11 @@ fixtures:
     name,city,amount
     "Ada, Sr.",Paris,10.50
     Dan,Lima,3
+  open-quote.csv: |
+    name,city
+    Ada,Paris
+    Bob,"Rome
+    Cleo,Oslo
   short.csv: |
     name,city,amount
     Ada,Paris,10
@@ -42,13 +47,20 @@ cases:
       exit: 0
       stdout: "name,city,amount\n\"Ada, Sr.\",Paris,10.50\nDan,Lima,3\n"
 
+  - id: a-quote-left-open
+    claim: A quotation mark that is never closed takes the lines after it into one value; the row still has two values, so the exit code is 0.
+    run: snip csv csvclean --length-mismatch open-quote.csv
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,\"Rome\nCleo,Oslo\n\"\n"
+
   - id: keep-only-the-good-rows
     claim: With --omit-error-rows only the sound rows go to standard output; the others are still reported.
     run: snip csv csvclean --length-mismatch --omit-error-rows people.csv
     expect:
       exit: 1
       stdout: "name,city,amount\nAda,Paris,10\nDan,Lima,3\n"
-      stderr-contains: "3,\"Expected 3 columns, found 4 columns\",Cleo,Oslo,7,extra"
+      stderr-contains: "line_number,msg,name,city,amount\n2,\"Expected 3 columns, found 2 columns\",Bob,Rome\n3,\"Expected 3 columns, found 4 columns\",Cleo,Oslo,7,extra\n"
 
   - id: fill-short-rows
     claim: With --fill-short-rows a short row is completed with empty values, and the exit code is 0.

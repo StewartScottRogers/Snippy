@@ -25,7 +25,7 @@ The file must hold a list. Often the list sits inside an object, next to a count
 
 A spreadsheet has no place for a value inside a value, so each gets a column of its own. The city in the address is `address/city`, and the tags are numbered from 0.
 
-`in2csv` works out what each column holds, and may rewrite it: the string `020` becomes `20`. `-I` stops that, and `--blanks` keeps a string such as `N/A`, which is otherwise left empty. A spreadsheet may still drop the zeros when it opens the file.
+`in2csv` works out what each column holds, and may rewrite it: the string `020` becomes `20`, and the date `1/2/2026` becomes `2026-01-02`. `-I` stops that, and `--blanks` keeps a string such as `N/A`, which is otherwise left empty. A spreadsheet may still drop the zeros when it opens the file.
 
 When the ending is not `.json`, or the records come from a pipe, say what they are with `-f`: `json`, or `ndjson` for one object to a line. Without it the command exits 2.
 

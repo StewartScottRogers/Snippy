@@ -28,6 +28,13 @@ cases:
       exit: 0
       stdout: "order,customer,city,amount,paid\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n"
 
+  - id: only-the-named-column
+    claim: Only the column named is searched, so Rome is not found among the customers.
+    run: snip csv csvgrep -c customer -m Rome orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n"
+
   - id: part-of-a-value-matches
     claim: The option -m matches part of a value, so Paris also keeps New Paris.
     run: snip csv csvgrep -c city -m Paris orders.csv

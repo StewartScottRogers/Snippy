@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`csvsort` looks at the values first and decides what each column holds (<<csvkit>>). `amount` holds numbers, so 9 comes before 45 and 120.50. Sorted as text, 9 would come last. Dates are recognised too, and sort by date.
+`csvsort` looks at the values first and decides what each column holds (<<csvkit>>). `amount` holds numbers, so 9 comes before 45 and 120.50. Sorted as text, 9 would come last. Dates are recognised too: `12/30/2025` comes before `1/2/2026`. They are read month first and written year first.
 
 `-r` reverses the order. A row with nothing in the column comes last, or first with `-r`.
 
@@ -31,7 +31,7 @@ Deciding what a column holds has a price: every column may be rewritten, not onl
 
 The sorted rows are printed and the file is not changed. A column that is not in the file exits 1.
 
-Do not use `csvsort` to sort numbers in a file whose other columns must come through untouched. See <<data-sort-by-several-fields>> for another way to sort.
+Do not use `csvsort` to sort numbers in a file whose other columns must come through untouched. `snip data --icsv --ocsv sort -nf count stock.csv` sorts the counts as numbers and rewrites nothing: see <<data-sort-by-several-fields>>.
 
 include::.generated/claims.adoc[]
 
