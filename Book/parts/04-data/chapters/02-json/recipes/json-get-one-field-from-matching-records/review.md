@@ -3,7 +3,7 @@
 
 Verdict: accept
 
-Checked by the AI that wrote it, against `REVIEW.md`; no separate reviewer run was made, and the author has not decided yet. Verified on Windows against Snippy.Snip 0.1.0-preview.2 from nuget.org on 2026-12-23: 11 of 11 cases pass. `run.sh` and `run.ps1` print the same result there. Linux and macOS run in CI.
+Checked by the AI that wrote it, against `REVIEW.md`; no separate reviewer run was made. Accepted by the author on 2026-12-23. Verified on Windows against Snippy.Snip 0.1.0-preview.2 from nuget.org on 2026-12-23: 11 of 11 cases pass. `run.sh` and `run.ps1` print the same result there. Linux and macOS run in CI.
 
 ## Findings
 

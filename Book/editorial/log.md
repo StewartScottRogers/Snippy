@@ -8,3 +8,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-17 | Repository scaffold copied from Surly, no recipes; public; placeholder cover; `Snip/` placeholder pointing at the Snip repository | Accepted | The website goes up before the packages (ADR-0002) |
 | 2026-12-22 | Cover: "Recipes that run, verified against the program they describe" replaced, since it was not true yet | Accepted | "In the works: every recipe will be run before it counts" |
 | 2026-12-22 | `find-files-changed-in-the-last-24-hours`, the first recipe, with `fixture-times` (ADR-0005) | Accepted | Self-review only, no separate reviewer; publish once Linux, macOS and Windows pass |
+| 2026-12-23 | `duplicates-find-identical-files-under-a-folder`, `json-get-one-field-from-matching-records`, `csv-keep-some-columns-of-a-file` | Accepted | Self-review only, no separate reviewer; publish once Linux, macOS and Windows pass |

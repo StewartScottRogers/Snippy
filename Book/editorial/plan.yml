@@ -20,7 +20,7 @@ recipes:
   - duplicates
   task: You want to know which files under a folder are copies of each other, whatever they are called, before you decide what to clean up.
   batch: part-3
-  status: drafted
+  status: accepted
 - key: json-get-one-field-from-matching-records
   title: Getting One Field from Matching JSON Records
   part: 04-data
@@ -30,7 +30,7 @@ recipes:
   - json
   task: You have a JSON (JavaScript Object Notation) file that holds a list of records, and you want one field from the records that match a condition, as plain lines of text.
   batch: part-4
-  status: drafted
+  status: accepted
 - key: csv-keep-some-columns-of-a-file
   title: Keeping Some Columns of a CSV File
   part: 04-data
@@ -40,4 +40,4 @@ recipes:
   - csv
   task: You have a CSV (comma-separated values) file with more columns than you need, and you want a smaller one that holds only the columns you name.
   batch: part-4
-  status: drafted
+  status: accepted
