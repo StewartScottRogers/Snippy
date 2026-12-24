@@ -11,17 +11,30 @@ You want the customers in one CSV (comma-separated values) file who have no orde
 
 ==== Solution
 
-One sentence saying what the commands do:
+Cut the customer numbers out of the orders, and keep the customers who are not among them:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`csvcut` prints the column of the orders named by `-c`. `csvgrep` reads it as a list of values: `-f` takes a list, `-` means the pipe, and `-i` keeps the rows that are not in it (<<csvkit>>). Leave out `-i` for the customers who do have an order.
+
+The values are compared as text. Bob has order 1003 under the number `7`, but he is `007` in the customer file, so he is reported. Dan has no number, and is always reported.
+
+Exchange the two files and their columns to find orders whose customer is unknown.
+
+Check that both names are right. If the orders file is not found, the list is empty, every customer is printed and the exit code is 0. Only the message on the screen tells you. A wrong column in the second command exits 1.
+
+Do not use this on a column whose values contain commas. `csvcut` puts such a value in quotation marks, and the list then holds the marks too. Bob, Jr. is reported although he has called. For such a column, join the files with `csvjoin` and keep the customers without a call.
+
+`--left` keeps every customer, and those without a call have nothing in the column `call`. `-r "."` matches any character, so with `-i` it keeps the empty ones. `-C` leaves out that column. `-I` and `--blanks` keep the values as they were.
+
+A join has its own trap: empty values match each other. Joined on the number, Dan meets the order that belongs to nobody, and is not reported.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-find-rows-missing-from-another-file>> for a related recipe.
-* <<CITATION-csv-find-rows-missing-from-another-file>> from the bibliography.
+* <<csv-keep-rows-listed-in-a-file>> when you already have the list.
+* <<csv-join-two-files>> for the rows that are in both.
+* <<snip-readme>> for the other `snip` commands.

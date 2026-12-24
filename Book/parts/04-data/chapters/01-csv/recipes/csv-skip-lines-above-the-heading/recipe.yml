@@ -1,23 +1,96 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-skip-lines-above-the-heading
 title: Skipping Lines Above the Heading
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [-K, -n, -c, -i, -m]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  report.csv: |
+    Orders by city
+    Printed 2026-01-31
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
+    city,code,amount
+    Paris,020,120.50
+    Rome,007,9
+    Total,,129.50
+  february.csv: |
+    Orders by city
+    Printed 2026-02-28
 
-cases:                     # one per claim the book makes; exactly one has role: solution
+    city,code,amount
+    Oslo,031,300
+  long-title.csv: |
+    "Orders by city,
+    all shops"
+    city,amount
+    Paris,1
+
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The first three lines are skipped, the empty one included, and the fourth is the heading; the values are printed as they were.
+    run: snip csv csvcut -K 3 report.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "city,code,amount\nParis,020,120.50\nRome,007,9\nTotal,,129.50\n"
+
+  - id: check-the-names
+    claim: With -n as well, the column names are listed, which shows whether the number of lines is right.
+    run: snip csv csvcut -K 3 -n report.csv
+    expect:
+      exit: 0
+      stdout: "  1: city\n  2: code\n  3: amount\n"
+
+  - id: without-skipping
+    claim: Without -K the title is taken for the only column name, every other column is lost, and the exit code is 0.
+    run: snip csv csvcut report.csv
+    expect:
+      exit: 0
+      stdout: "Orders by city\nPrinted 2026-01-31\n\"\"\ncity\nParis\nRome\nTotal\n"
+
+  - id: one-too-few
+    claim: With one line too few the empty line is taken for the heading, only blank lines are printed, and the exit code is 0.
+    run: snip csv csvcut -K 2 report.csv
+    expect:
+      exit: 0
+      stdout: "\n\n\n\n\n"
+
+  - id: one-too-many
+    claim: With one line too many the first row becomes the heading, and the exit code is 0.
+    run: snip csv csvcut -K 4 report.csv
+    expect:
+      exit: 0
+      stdout: "Paris,020,120.50\nRome,007,9\nTotal,,129.50\n"
+
+  - id: csvlook-objects
+    claim: Without -K, csvlook exits 1 at the first line that has more values than the title.
+    run: snip csv csvlook report.csv
+    expect:
+      exit: 1
+      stderr-contains: "Row 2 has 3 values, but Table only has 1 columns."
+
+  - id: lines-are-counted
+    claim: Lines are counted, not values, so a quoted title that runs over two lines needs -K 2.
+    run: snip csv csvcut -K 2 long-title.csv
+    expect:
+      exit: 0
+      stdout: "city,amount\nParis,1\n"
+
+  - id: leave-out-the-total
+    claim: csvgrep takes -K too, and can leave out the line with the total at the end.
+    run: snip csv csvgrep -K 3 -c city -i -m Total report.csv
+    expect:
+      exit: 0
+      stdout: "city,code,amount\nParis,020,120.50\nRome,007,9\n"
+
+  - id: each-of-several-files
+    claim: csvstack skips the lines at the top of each file.
+    run: snip csv csvstack -K 3 report.csv february.csv
+    expect:
+      exit: 0
+      stdout: "city,code,amount\nParis,020,120.50\nRome,007,9\nTotal,,129.50\nOslo,031,300\n"

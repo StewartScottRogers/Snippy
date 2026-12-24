@@ -1,23 +1,104 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-count-the-values-in-a-column
 title: Counting the Values in a Column
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [--freq, -c, --freq-count, --unique, -I, --blanks, --csv]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    order,customer,city,amount
+    1001,Ada,Paris,120.50
+    1002,"Bob, Jr.",Rome,9
+    1003,Cleo,Paris,45
+    1004,Ada,Oslo,300
+    1005,Dan,Paris,12
+    1006,Eve,Rome,80
+  visits.csv: |
+    visit,city
+    1,Paris
+    2,Rome
+    3,Paris
+    4,Oslo
+    5,Lima
+    6,Bern
+    7,Cairo
+    8,Kyiv
+    9,paris
+  parts.csv: |
+    code,added,note
+    020,1/2/2026,N/A
+    20,1/2/2026,
+    020,2/3/2026,N/A
+    7,1/2/2026,late
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each value of the city column is printed with the number of rows that hold it, the most common first.
+    run: snip csv csvstat --freq -c city orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "{ \"Paris\": 3, \"Rome\": 2, \"Oslo\": 1 }\n"
+
+  - id: only-five-values
+    claim: Only five values are printed when the column holds more, and nothing says that some were left out.
+    run: snip csv csvstat --freq -c city visits.csv
+    expect:
+      exit: 0
+      stdout: "{ \"Paris\": 2, \"Rome\": 1, \"Oslo\": 1, \"Lima\": 1, \"Bern\": 1 }\n"
+
+  - id: more-values
+    claim: The option --freq-count raises the limit; paris and Paris are counted apart.
+    run: snip csv csvstat --freq --freq-count 100 -c city visits.csv
+    expect:
+      exit: 0
+      stdout: "{ \"Paris\": 2, \"Rome\": 1, \"Oslo\": 1, \"Lima\": 1, \"Bern\": 1, \"Cairo\": 1, \"Kyiv\": 1, \"paris\": 1 }\n"
+
+  - id: how-many-different
+    claim: The option --unique prints how many different values there are.
+    run: snip csv csvstat --unique -c city visits.csv
+    expect:
+      exit: 0
+      stdout: "8\n"
+
+  - id: every-column
+    claim: Without -c there is one line for each column.
+    run: snip csv csvstat --freq orders.csv
+    expect:
+      exit: 0
+      stdout: "  1. order: { \"1001\": 1, \"1002\": 1, \"1003\": 1, \"1004\": 1, \"1005\": 1 }\n  2. customer: { \"Ada\": 2, \"Bob, Jr.\": 1, \"Cleo\": 1, \"Dan\": 1, \"Eve\": 1 }\n  3. city: { \"Paris\": 3, \"Rome\": 2, \"Oslo\": 1 }\n  4. amount: { \"120.50\": 1, \"9\": 1, \"45\": 1, \"300\": 1, \"12\": 1 }\n"
+
+  - id: values-are-interpreted
+    claim: The codes 020 and 20 are counted as one number, the dates are rewritten, and N/A and an empty value are counted together as None.
+    run: snip csv csvstat --freq -c code,added,note parts.csv
+    expect:
+      exit: 0
+      stdout: "  1. code: { \"20\": 3, \"7\": 1 }\n  2. added: { \"2026-01-02\": 3, \"2026-02-03\": 1 }\n  3. note: { \"None\": 3, \"late\": 1 }\n"
+
+  - id: values-as-text
+    claim: With -I and --blanks each value is counted as it is written, and an empty one is shown as an empty string.
+    run: snip csv csvstat --freq -I --blanks -c code,added,note parts.csv
+    expect:
+      exit: 0
+      stdout: "  1. code: { \"020\": 2, \"20\": 1, \"7\": 1 }\n  2. added: { \"1/2/2026\": 3, \"2/3/2026\": 1 }\n  3. note: { \"N/A\": 2, \"\": 1, \"late\": 1 }\n"
+
+  - id: not-as-csv
+    claim: The options --freq and --csv together exit 2.
+    run: snip csv csvstat --freq --csv -c city orders.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "You may not specify --csv and an operation"
+
+  - id: a-column-that-is-not-there
+    claim: A column that is not in the file exits 1.
+    run: snip csv csvstat --freq -c town orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'town' is invalid."

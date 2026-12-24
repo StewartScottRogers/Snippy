@@ -11,17 +11,30 @@ You want the most common values in one column of a CSV (comma-separated values) 
 
 ==== Solution
 
-One sentence saying what the commands do:
+Name the column with `-c` and ask `csvstat` for its frequent values with `--freq`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`csvstat` can print a whole summary of a column; `--freq` limits it to the values and how often each occurs, the most common first (<<csvkit>>).
+
+Only five values are printed, and nothing says when there were more. In `visits.csv`, Cairo and Kyiv are missing from the list. Raise the limit with `--freq-count`. `--unique` prints how many different values there are, so you know how far to raise it.
+
+Without `-c` you get a line for each column. A column where every value occurs once, such as the order number, tells you nothing.
+
+The values are worked out before they are counted. `020` and `20` are one number, the date `1/2/2026` is shown as `2026-01-02`, and `N/A` and an empty value are counted together as `None`.
+
+Add `-I` to count codes and dates as the text they are, and `--blanks` to count `N/A` and empty values apart. Use both for a column of codes.
+
+Capital letters count: `paris` is not `Paris`. A column that is not in the file exits 1.
+
+The result is not a CSV file, and asking for one with `--csv` exits 2. To get a row for each value, for another program, see <<data-count-distinct-values>>. For a total of the amounts and not the number of rows, see <<data-total-a-field-for-each-group>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-count-the-values-in-a-column>> for a related recipe.
-* <<CITATION-csv-count-the-values-in-a-column>> from the bibliography.
+* <<csv-summarise-the-columns>> for the smallest, largest and average values.
+* <<data-count-distinct-values>> for counts that another program can read.
+* <<snip-readme>> for the other `snip` commands.

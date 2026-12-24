@@ -1,23 +1,91 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-read-a-file-without-a-heading
 title: Reading a CSV File Without a Heading
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [-H, -c, -m, -E, -n]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  parts.csv: |
+    020,Ada,Paris,1.50
+    007,"Bob, Jr.",Rome,9
+    031,Cleo,Oslo,45
+  names.csv: |
+    code,buyer,city,price
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The columns are named a, b, c and d, and the first line is printed as a row like the others.
+    run: snip csv csvcut -H parts.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "a,b,c,d\n020,Ada,Paris,1.50\n007,\"Bob, Jr.\",Rome,9\n031,Cleo,Oslo,45\n"
+
+  - id: without-the-option
+    claim: Without -H the first line is taken for the heading, so it is printed although its city is Paris and not Rome.
+    run: snip csv csvgrep -c 3 -m Rome parts.csv
+    expect:
+      exit: 0
+      stdout: "020,Ada,Paris,1.50\n007,\"Bob, Jr.\",Rome,9\n"
+
+  - id: with-the-option
+    claim: With -H the same search prints only the row for Rome, under the letters.
+    run: snip csv csvgrep -H -c 3 -m Rome parts.csv
+    expect:
+      exit: 0
+      stdout: "a,b,c,d\n007,\"Bob, Jr.\",Rome,9\n"
+
+  - id: by-letter-or-number
+    claim: A column can be named by its letter or by its number, counted from 1.
+    run: snip csv csvcut -H -c a,3 parts.csv
+    expect:
+      exit: 0
+      stdout: "a,c\n020,Paris\n007,Rome\n031,Oslo\n"
+
+  - id: no-letters-in-the-result
+    claim: The option -E of csvformat removes the line of letters again.
+    run: snip csv csvgrep -H -c 3 -m Rome parts.csv | snip csv csvformat -E
+    expect:
+      exit: 0
+      stdout: "007,\"Bob, Jr.\",Rome,9\n"
+
+  - id: give-the-columns-names
+    claim: Stacked under a file of one line that holds the names, and with the letters removed, the data has a real heading.
+    run: snip csv csvstack -H names.csv parts.csv | snip csv csvformat -E
+    expect:
+      exit: 0
+      stdout: "code,buyer,city,price\n020,Ada,Paris,1.50\n007,\"Bob, Jr.\",Rome,9\n031,Cleo,Oslo,45\n"
+
+  - id: format-needs-both
+    claim: Without -H, csvformat -E removes the first row of data.
+    run: snip csv csvformat -E parts.csv
+    expect:
+      exit: 0
+      stdout: "007,\"Bob, Jr.\",Rome,9\n031,Cleo,Oslo,45\n"
+
+  - id: sorting-changes-codes
+    claim: csvsort works out types in every column, so the codes lose their zeros.
+    run: snip csv csvsort -H -c 2 parts.csv
+    expect:
+      exit: 0
+      stdout: "a,b,c,d\n20,Ada,Paris,1.50\n7,\"Bob, Jr.\",Rome,9\n31,Cleo,Oslo,45\n"
+
+  - id: a-file-that-has-a-heading
+    claim: On a file that has a heading, -H turns the heading into a row.
+    run: snip csv csvcut -H names.csv
+    expect:
+      exit: 0
+      stdout: "a,b,c,d\ncode,buyer,city,price\n"
+
+  - id: no-list-of-names
+    claim: The options -H and -n together exit 1.
+    run: snip csv csvcut -H -n parts.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "You cannot use --no-header-row with the -n or --names options."

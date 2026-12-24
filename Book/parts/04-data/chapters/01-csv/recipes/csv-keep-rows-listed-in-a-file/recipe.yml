@@ -1,23 +1,92 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-keep-rows-listed-in-a-file
 title: Keeping Rows Listed in Another File
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [-c, -f, -i]
+exit-codes: [0, 2]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  customers.csv: |
+    number,name,city
+    020,Ada,Paris
+    1020,"Bob, Jr.",Rome
+    007,Cleo,Oslo
+    031,Dan,Rome
+    ,Eve,Rome
+  wanted.txt: |
+    007
+    020
+    999
+  no-zeros.txt: |
+    7
+    20
+  blank-line.txt: "007\n\n"
+  names.txt: |
+    Bob, Jr.
+  late.csv: |
+    number,days
+    007,12
+    031,3
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Only the rows whose number is a line of wanted.txt are printed, in the order of customers.csv; 1020 only contains 020 and is left out, and nothing is said of 999.
+    run: snip csv csvgrep -c number -f wanted.txt customers.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "number,name,city\n020,Ada,Paris\n007,Cleo,Oslo\n"
+
+  - id: text-not-numbers
+    claim: The values are compared as text, so 7 and 20 do not find 007 and 020; the heading alone is printed and the exit code is 0.
+    run: snip csv csvgrep -c number -f no-zeros.txt customers.csv
+    expect:
+      exit: 0
+      stdout: "number,name,city\n"
+
+  - id: an-empty-line
+    claim: An empty line in the list also keeps the rows with nothing in the column.
+    run: snip csv csvgrep -c number -f blank-line.txt customers.csv
+    expect:
+      exit: 0
+      stdout: "number,name,city\n007,Cleo,Oslo\n,Eve,Rome\n"
+
+  - id: a-value-with-a-comma
+    claim: A line of the list is one value, commas included, and needs no quotation marks.
+    run: snip csv csvgrep -c name -f names.txt customers.csv
+    expect:
+      exit: 0
+      stdout: "number,name,city\n1020,\"Bob, Jr.\",Rome\n"
+
+  - id: a-list-with-two-columns
+    claim: A CSV file with a second column is no list, since each whole line is taken as a value and matches nothing.
+    run: snip csv csvgrep -c number -f late.csv customers.csv
+    expect:
+      exit: 0
+      stdout: "number,name,city\n"
+
+  - id: cut-the-list-first
+    claim: With -f and a hyphen the list is read from the pipe, so csvcut can take it from a column of another CSV file.
+    run: snip csv csvcut -c number late.csv | snip csv csvgrep -c number -f - customers.csv
+    expect:
+      exit: 0
+      stdout: "number,name,city\n007,Cleo,Oslo\n031,Dan,Rome\n"
+
+  - id: everyone-else
+    claim: The option -i keeps the rows that are not in the list.
+    run: snip csv csvgrep -c number -i -f wanted.txt customers.csv
+    expect:
+      exit: 0
+      stdout: "number,name,city\n1020,\"Bob, Jr.\",Rome\n031,Dan,Rome\n,Eve,Rome\n"
+
+  - id: a-missing-list
+    claim: A list that does not exist exits 2.
+    run: snip csv csvgrep -c number -f missing.txt customers.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "can't open 'missing.txt'"

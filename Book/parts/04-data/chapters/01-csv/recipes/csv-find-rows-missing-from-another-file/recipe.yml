@@ -1,23 +1,89 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-find-rows-missing-from-another-file
 title: Finding Rows Missing from Another File
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [-c, -i, -f, --left, -I, --blanks, -r, -C]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  customers.csv: |
+    id,name,since
+    020,Ada,1/2/2026
+    007,"Bob, Jr.",2/3/2026
+    031,Cleo,N/A
+    ,Dan,3/4/2026
+  orders.csv: |
+    order,customer,item
+    1001,020,pen
+    1002,020,ink
+    1003,7,cup
+    1004,,hat
+    1005,031,pen
+  calls.csv: |
+    call,name
+    1,Ada
+    2,"Bob, Jr."
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The customers whose id is not among the customer numbers of the orders are printed, with their values as they were; 007 is not the same as 7, and an empty id is never found.
+    run: snip csv csvcut -c customer orders.csv | snip csv csvgrep -c id -i -f - customers.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "id,name,since\n007,\"Bob, Jr.\",2/3/2026\n,Dan,3/4/2026\n"
+
+  - id: those-with-an-order
+    claim: Without -i the customers who do have an order are printed, each once.
+    run: snip csv csvcut -c customer orders.csv | snip csv csvgrep -c id -f - customers.csv
+    expect:
+      exit: 0
+      stdout: "id,name,since\n020,Ada,1/2/2026\n031,Cleo,N/A\n"
+
+  - id: the-other-way-round
+    claim: With the files exchanged, the orders whose customer is unknown are printed.
+    run: snip csv csvcut -c id customers.csv | snip csv csvgrep -c customer -i -f - orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,item\n1003,7,cup\n1004,,hat\n"
+
+  - id: a-value-with-a-comma
+    claim: A name with a comma reaches the list in quotation marks and is not found, so Bob is reported although he has called.
+    run: snip csv csvcut -c name calls.csv | snip csv csvgrep -c name -i -f - customers.csv
+    expect:
+      exit: 0
+      stdout: "id,name,since\n007,\"Bob, Jr.\",2/3/2026\n031,Cleo,N/A\n,Dan,3/4/2026\n"
+
+  - id: join-instead
+    claim: A join with --left that keeps the rows with no call finds the right two customers.
+    run: snip csv csvjoin --left -I --blanks -c name customers.csv calls.csv | snip csv csvgrep -c call -i -r "." | snip csv csvcut -C call
+    expect:
+      exit: 0
+      stdout: "id,name,since\n031,Cleo,N/A\n,Dan,3/4/2026\n"
+
+  - id: empty-values-meet
+    claim: In a join an empty id meets an empty customer number, so Dan is not reported.
+    run: snip csv csvjoin --left -I --blanks -c id,customer customers.csv orders.csv | snip csv csvgrep -c order -i -r "."
+    expect:
+      exit: 0
+      stdout: "id,name,since,order,item\n007,\"Bob, Jr.\",2/3/2026,,\n"
+
+  - id: a-misspelled-file
+    claim: If the first file does not exist, the list is empty, every customer is printed and the exit code is 0; only the message tells.
+    run: snip csv csvcut -c customer order.csv | snip csv csvgrep -c id -i -f - customers.csv
+    expect:
+      exit: 0
+      stdout: "id,name,since\n020,Ada,1/2/2026\n007,\"Bob, Jr.\",2/3/2026\n031,Cleo,N/A\n,Dan,3/4/2026\n"
+      stderr-contains: "No such file or directory: 'order.csv'"
+
+  - id: a-column-that-is-not-there
+    claim: A column that is not in the second file exits 1.
+    run: snip csv csvcut -c customer orders.csv | snip csv csvgrep -c number -i -f - customers.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'number' is invalid."

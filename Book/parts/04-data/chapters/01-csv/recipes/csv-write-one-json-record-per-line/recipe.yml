@@ -1,23 +1,112 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-write-one-json-record-per-line
 title: Writing One JSON Record per Line
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [--stream, -I, --blanks, -H, -i, -k, -f]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    order,customer,amount,paid
+    1001,Ada,120.50,2026-01-05
+    1002,"Bob, Jr.",9,
+  accounts.csv: |
+    code,account,open,added,note
+    020,12345678901234567,1,1/2/2026,N/A
+    007,12345678901234568,0,2/3/2026,
+  notes.csv: |
+    customer,note
+    Ada,"call back
+    on Monday"
+    Cleo,paid
+  pairs.csv: |
+    1,Ada
+    2,Cleo
+  empty.csv: |
+    order,customer
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each row is one JSON object on a line of its own, named by the heading, with no list around them; an empty value is null.
+    run: snip csv csvjson --stream orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "{\"order\": 1001.0, \"customer\": \"Ada\", \"amount\": 120.5, \"paid\": \"2026-01-05\"}\n{\"order\": 1002.0, \"customer\": \"Bob, Jr.\", \"amount\": 9.0, \"paid\": null}\n"
+
+  - id: a-value-on-two-lines
+    claim: A line break inside a value is written as \n, so the record stays on one line.
+    run: snip csv csvjson --stream notes.csv
+    expect:
+      exit: 0
+      stdout: "{\"customer\": \"Ada\", \"note\": \"call back\\non Monday\"}\n{\"customer\": \"Cleo\", \"note\": \"paid\"}\n"
+
+  - id: values-are-interpreted
+    claim: The codes lose their zeros, two different account numbers of 17 digits come out the same, 1 and 0 become true and false, the dates are rewritten and N/A becomes null.
+    run: snip csv csvjson --stream accounts.csv
+    expect:
+      exit: 0
+      stdout: "{\"code\": 20.0, \"account\": 1.2345678901234568e+16, \"open\": true, \"added\": \"2026-01-02\", \"note\": null}\n{\"code\": 7.0, \"account\": 1.2345678901234568e+16, \"open\": false, \"added\": \"2026-02-03\", \"note\": null}\n"
+
+  - id: all-text
+    claim: With -I and --blanks every value is a string, as it was in the file.
+    run: snip csv csvjson --stream -I --blanks accounts.csv
+    expect:
+      exit: 0
+      stdout: "{\"code\": \"020\", \"account\": \"12345678901234567\", \"open\": \"1\", \"added\": \"1/2/2026\", \"note\": \"N/A\"}\n{\"code\": \"007\", \"account\": \"12345678901234568\", \"open\": \"0\", \"added\": \"2/3/2026\", \"note\": \"\"}\n"
+
+  - id: no-heading
+    claim: With -H the first line is a record too, and the fields are named a and b.
+    run: snip csv csvjson --stream -H pairs.csv
+    expect:
+      exit: 0
+      stdout: "{\"a\": 1.0, \"b\": \"Ada\"}\n{\"a\": 2.0, \"b\": \"Cleo\"}\n"
+
+  - id: heading-taken-from-the-data
+    claim: Without -H the first line of such a file gives the names, and its record is lost.
+    run: snip csv csvjson --stream pairs.csv
+    expect:
+      exit: 0
+      stdout: "{\"1\": 2.0, \"Ada\": \"Cleo\"}\n"
+
+  - id: no-rows
+    claim: A file with a heading and no rows prints nothing and exits 0.
+    run: snip csv csvjson --stream empty.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: back-to-csv
+    claim: The format ndjson of in2csv reads such lines back into CSV; with -I on both sides the codes survive, but N/A is emptied.
+    run: snip csv csvjson --stream -I --blanks accounts.csv | snip csv in2csv -f ndjson -I
+    expect:
+      exit: 0
+      stdout: "code,account,open,added,note\n020,12345678901234567,1,1/2/2026,\n007,12345678901234568,0,2/3/2026,\n"
+
+  - id: not-indented
+    claim: With an indent as well, the command exits 1.
+    run: snip csv csvjson --stream -i 2 orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "newline and indent may not be specified together."
+
+  - id: no-key
+    claim: With a key column as well, the command exits 2.
+    run: snip csv csvjson --stream -k order orders.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "--key is only allowed with --stream when --lat and --lon are also specified."
+
+  - id: a-missing-file
+    claim: A file that does not exist exits 1.
+    run: snip csv csvjson --stream missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

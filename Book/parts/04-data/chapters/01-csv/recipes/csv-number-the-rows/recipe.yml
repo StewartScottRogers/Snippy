@@ -1,23 +1,99 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-number-the-rows
 title: Numbering the Rows of a CSV File
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [-l, -c, -m, -I, -H]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    code,customer,amount
+    020,Eve,10.50
+    007,"Bob, Jr.",9
+    031,Ada,45
+  notes.csv: |
+    customer,note
+    Ada,"call back
+    on Monday"
+    Cleo,paid
+  numbered.csv: |
+    line_number,item
+    7,pen
+    9,cup
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: A first column named line_number counts the rows from 1, and the values are printed as they were.
+    run: snip csv csvcut -l orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "line_number,code,customer,amount\n1,020,Eve,10.50\n2,007,\"Bob, Jr.\",9\n3,031,Ada,45\n"
+
+  - id: rows-not-lines
+    claim: Rows are counted, not lines, so a value that runs over two lines has one number.
+    run: snip csv csvcut -l notes.csv
+    expect:
+      exit: 0
+      stdout: "line_number,customer,note\n1,Ada,\"call back\non Monday\"\n2,Cleo,paid\n"
+
+  - id: number-first
+    claim: If the rows are numbered before some are chosen, each keeps the number it had in the file.
+    run: snip csv csvcut -l orders.csv | snip csv csvgrep -c customer -m Ada
+    expect:
+      exit: 0
+      stdout: "line_number,code,customer,amount\n3,031,Ada,45\n"
+
+  - id: number-last
+    claim: If they are numbered afterwards, the count starts again at 1.
+    run: snip csv csvgrep -c customer -m Ada orders.csv | snip csv csvcut -l
+    expect:
+      exit: 0
+      stdout: "line_number,code,customer,amount\n1,031,Ada,45\n"
+
+  - id: back-in-order
+    claim: The numbers stay with their rows when the rows are sorted; -I keeps the codes as text.
+    run: snip csv csvcut -l orders.csv | snip csv csvsort -I -c customer
+    expect:
+      exit: 0
+      stdout: "line_number,code,customer,amount\n3,031,Ada,45\n2,007,\"Bob, Jr.\",9\n1,020,Eve,10.50\n"
+
+  - id: grep-counts-lines
+    claim: The option -l of csvgrep names the column line_numbers and counts lines, so Cleo in the second row gets 3.
+    run: snip csv csvgrep -l -c customer -m Cleo notes.csv
+    expect:
+      exit: 0
+      stdout: "line_numbers,customer,note\n3,Cleo,paid\n"
+
+  - id: some-columns
+    claim: With -c the numbers are put beside the chosen columns.
+    run: snip csv csvcut -l -c customer orders.csv
+    expect:
+      exit: 0
+      stdout: "line_number,customer\n1,Eve\n2,\"Bob, Jr.\"\n3,Ada\n"
+
+  - id: no-heading
+    claim: With -H the first line is numbered as a row, and the columns are named by letters.
+    run: snip csv csvcut -l -H orders.csv
+    expect:
+      exit: 0
+      stdout: "line_number,a,b,c\n1,code,customer,amount\n2,020,Eve,10.50\n3,007,\"Bob, Jr.\",9\n4,031,Ada,45\n"
+
+  - id: numbered-already
+    claim: A file that has a line_number column gets a second one of the same name.
+    run: snip csv csvcut -l numbered.csv
+    expect:
+      exit: 0
+      stdout: "line_number,line_number,item\n1,7,pen\n2,9,cup\n"
+
+  - id: a-missing-file
+    claim: A file that does not exist exits 1.
+    run: snip csv csvcut -l missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

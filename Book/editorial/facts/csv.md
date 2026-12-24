@@ -23,6 +23,19 @@ The tool's name in full: `snip csv csvcut`. Not ported (exit 2): `csvsql`, `sql2
 
 ## Gotchas
 - `csvgrep -m` matches part of a value; `-f FILE` needs the whole value.
+- `csvgrep -f`: each line is one value, taken literally (no quotation marks); an empty line matches empty values; `-f -` reads the list
+  from the pipe. A list that starts with a byte-order mark loses its first value. A missing list exits 2.
+- Values with a comma piped from `csvcut` to `csvgrep -f -` arrive quoted and do not match.
+- `csvgrep -i` with several columns drops a row only if all match; with `-a`, if any does.
+- `csvstack --filenames` labels with the base name, so files of one name in two folders get one label (`-g` tells them apart). On Windows
+  `folder\x.csv` gives the whole path, `folder/x.csv` the base name (a fault in preview.2). `--filenames` overrides `-g`; `-n` alone adds nothing.
+- `csvstack -n NAME`, where the files already have a column NAME, replaces its values with the labels, exit 0.
+- `csvstat --freq` prints five values unless `--freq-count`; empty and `N/A` are `None`. Not with `--csv` (exit 2).
+- `-K` counts lines, not rows. A wrong number usually exits 0 with columns or rows lost.
+- `-l`: `csvcut` names `line_number` and counts rows; `csvgrep` names `line_numbers` and counts lines; `csvsort` numbers the sorted rows;
+  `csvjson` ignores it.
+- `csvformat -E` leaves out the first line of the result: with `-H`, or after a tool run with `-H`, that is the line of letters.
+- `-H` with `-n` exits 1. `csvjson --stream` with `-i` exits 1, with `-k` exits 2.
 - The inferring tools guess the delimiter; on some small files they fail to, warn on standard error and go on with commas.
   `csvcut`, `csvgrep`, `csvformat` do not guess: `csvformat` without `-d` damages a semicolon file and exits 0.
 - `csvclean` needs a check or a fix named. Rows are counted from the one below the heading. Data on stdout, report on stderr.

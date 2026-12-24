@@ -11,17 +11,34 @@ You are putting several CSV (comma-separated values) files together and want to 
 
 ==== Solution
 
-One sentence saying what the commands do:
+Stack the files with `--filenames`, and name the new column with `-n`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`csvstack` puts the rows of the files under one heading. `--filenames` adds a first column with the name of the file each row came from (<<csvkit>>). Without `-n` that column is called `group`.
+
+The folder is left out of the label. If you have a `may.csv` in each of two folders, their rows get the same label and cannot be told apart.
+
+Use `-g` for labels of your own, separated by commas, in the order of the files: `-g North,South`.
+
+There must be a label for each file, or the command exits 2. Nothing checks that the order is right. If you give `--filenames` as well, your labels are ignored.
+
+On Windows, write the paths with `/`. With a backslash, this version of `snip` puts the whole path in the label.
+
+`-n` only names the column. On its own it adds nothing, and the exit code is 0.
+
+Choose a name that no file uses. If there is a column of that name already, its values are replaced by the labels, without a word. Here the codes are lost.
+
+Later, `csvgrep` picks out the rows of one file: give the new column to `-c` and the file name to `-m`.
+
+If a file does not exist, nothing is printed and the exit code is 1. For files whose columns differ, see <<csv-stack-files-with-the-same-columns>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-mark-which-file-each-row-came-from>> for a related recipe.
-* <<CITATION-csv-mark-which-file-each-row-came-from>> from the bibliography.
+* <<csv-stack-files-with-the-same-columns>> for more on stacking.
+* <<csv-number-the-rows>> to give each row a number as well.
+* <<snip-readme>> for the other `snip` commands.

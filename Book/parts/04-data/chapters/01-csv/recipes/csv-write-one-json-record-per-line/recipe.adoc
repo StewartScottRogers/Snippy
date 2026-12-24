@@ -11,17 +11,34 @@ A program reads one JSON (JavaScript Object Notation) record from each line, and
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use `csvjson` with `--stream`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+Each row becomes an object on its own line, with the names from the heading (<<csvkit>>). There is no list around the objects and no comma between them. The form is known as newline-delimited JSON, or JSON Lines.
+
+A record never needs a second line for a line break in a value: it is written as `\n` inside the string.
+
+The values are interpreted, and that can damage them. In `accounts.csv` the codes lose their zeros, and two account numbers of 17 digits are rounded to the same number. 1 and 0 become `true` and `false`, `1/2/2026` becomes `2026-01-02`, and `N/A` becomes `null`.
+
+For codes and account numbers, add `-I` and `--blanks`. Every value is then a string, exactly as in the file, amounts included.
+
+A file without a heading needs `-H`, or its first record is lost to the names. The fields are then called `a`, `b` and so on.
+
+A file with a heading and no rows prints nothing, and the exit code is 0.
+
+`--stream` does not go with `-i`, which would spread a record over several lines, and exits 1. Nor does it go with `-k`, which looks records up by a column; that exits 2. A file that does not exist exits 1.
+
+To read such lines back, pipe them to `in2csv` and name the format with `-f ndjson`. Add `-I` there too, to keep the codes as they are. `N/A` is emptied even so.
+
+If the program wants one list, leave out `--stream`: see <<csv-convert-to-json>>. If your records are JSON already, see <<json-write-one-record-per-line>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-write-one-json-record-per-line>> for a related recipe.
-* <<CITATION-csv-write-one-json-record-per-line>> from the bibliography.
+* <<csv-convert-to-json>> for one list, and more on how values are interpreted.
+* <<json-read-one-record-per-line>> to query the result.
+* <<snip-readme>> for the other `snip` commands.

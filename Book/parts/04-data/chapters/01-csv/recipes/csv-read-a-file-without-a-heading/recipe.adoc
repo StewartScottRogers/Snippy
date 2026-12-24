@@ -11,17 +11,32 @@ Your CSV (comma-separated values) file starts with data, and the first row must 
 
 ==== Solution
 
-One sentence saying what the commands do:
+Add `-H`, which names the columns `a`, `b`, `c` and so on:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+The tools of `snip csv` take the first line for the heading unless `-H` tells them not to (<<csvkit>>).
+
+Without it nothing fails. A search for Rome with `-m` prints the first row as well, though its city is Paris, because a heading is always kept. With `-H` the first row is tested like the others.
+
+To name a column with `-c`, use its letter, or its number counted from 1.
+
+The result has the line of letters at the top. If the next program does not want it, pipe the result to `csvformat -E`, which leaves out the first line. Used on the file itself, without `-H`, `-E` takes away a row of data.
+
+Better than letters are real names. Write them on one line of a file, `names.csv`, and stack the data under it with `csvstack -H names.csv parts.csv`. Both files are then read as data. Pipe that to `csvformat -E` to remove the letters, and the names are the heading.
+
+`-H` changes nothing else. A tool that works out types still does: `csvsort` turns `020` into `20` unless you add `-I`.
+
+Use `-H` only on files that need it. In a file that has a heading, it turns the heading into a row. `-n`, with which `csvcut` lists the column names, has none to list here, and exits 1 with `-H`.
+
+If there is a heading further down, below a title, see <<csv-skip-lines-above-the-heading>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-read-a-file-without-a-heading>> for a related recipe.
-* <<CITATION-csv-read-a-file-without-a-heading>> from the bibliography.
+* <<csv-skip-lines-above-the-heading>> when the heading is not on the first line.
+* <<data-read-a-file-without-a-heading>> to supply the names in the command.
+* <<snip-readme>> for the other `snip` commands.

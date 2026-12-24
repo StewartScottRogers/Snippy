@@ -11,17 +11,32 @@ You want a row number beside each row of a CSV (comma-separated values) file, to
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use `csvcut` with `-l`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`-l` adds a first column named `line_number` (<<csvkit>>). The first row below the heading is 1. With no columns named, `csvcut` prints them all, and it leaves the values as they are. Add `-c` to put the numbers beside some of them.
+
+In spite of the name, rows are counted and not lines. A value that runs over two lines has one number, so the number is not always the line in a text editor.
+
+Number the rows before you do anything else. If you choose rows afterwards, each still has the number it had in the file. If you choose first, the count starts at 1 again.
+
+The same goes for sorting. Numbered first, the rows can be put back in their old order later. `-I` keeps `csvsort` from changing codes such as `020`.
+
+`csvgrep` has `-l` too, but it is not the same. It names the column `line_numbers`, and it does count lines: Cleo is in the second row of `notes.csv` and gets 3. Pipe `csvcut -l` to `csvgrep` instead, and give it the column with `-c` and the value with `-m`.
+
+For a file without a heading, add `-H`. On a file that has one, `-H` gives the heading the number 1.
+
+The number belongs to this copy of the file. Number a changed file again and the rows may get other numbers. If the file already has a `line_number` column, you get two of that name. A file that does not exist exits 1.
+
+If the rows have a column that identifies them, such as an order number, refer to that. To give the column another name, see <<data-rename-and-reorder-fields>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-number-the-rows>> for a related recipe.
-* <<CITATION-csv-number-the-rows>> from the bibliography.
+* <<csv-keep-some-columns-of-a-file>> for more on `csvcut`.
+* <<csv-sort-by-a-column>> to put the rows in another order.
+* <<snip-readme>> for the other `snip` commands.

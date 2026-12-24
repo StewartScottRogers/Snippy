@@ -11,17 +11,32 @@ A report puts a title and a date above the column names of a CSV (comma-separate
 
 ==== Solution
 
-One sentence saying what the commands do:
+Count the lines above the column names, empty ones included, and give the number to `-K`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`-K 3` passes over three lines and takes the fourth for the heading (<<csvkit>>).
+
+A wrong number seldom gives an error. Without `-K`, `csvcut` takes the title for the only column name and drops all the others. With one line too few, the empty line becomes the heading and only blank lines come out. With one too many, the first row of data becomes the heading. The exit code is 0 each time.
+
+So check the number first. Add `-n`, and the column names are listed in place of the data.
+
+`csvlook` is stricter than `csvcut`: without `-K` it stops at the first line with more values than the title, and exits 1. If you came here from the message `Row 2 has 3 values, but Table only has 1 columns`, this is a likely cause.
+
+Lines are counted as a text editor counts them. A title in quotation marks that runs over two lines counts as two.
+
+`-K` does nothing about lines at the end, such as a total. `csvgrep` accepts `-K` as well, and with `-c`, `-i` and `-m` it leaves out the rows whose city contains `Total`.
+
+`csvstack` skips the same number of lines in every file it reads. Several reports of the same form can be put together in one command.
+
+If there are no column names at all, see <<csv-read-a-file-without-a-heading>>. For comments between the rows, see <<data-skip-comment-lines>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-skip-lines-above-the-heading>> for a related recipe.
-* <<CITATION-csv-skip-lines-above-the-heading>> from the bibliography.
+* <<csv-leave-out-matching-rows>> for unwanted lines among the rows.
+* <<csv-list-the-column-names>> to see what was taken for the heading.
+* <<snip-readme>> for the other `snip` commands.

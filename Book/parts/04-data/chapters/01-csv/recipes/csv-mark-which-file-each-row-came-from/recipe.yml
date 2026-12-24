@@ -1,23 +1,99 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-mark-which-file-each-row-came-from
 title: Marking Which File Each Row Came From
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [--filenames, -n, -g, -c, -m]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  paris.csv: |
+    code,amount
+    020,10.50
+    007,9
+  rome.csv: |
+    code,amount
+    031,4
+  north/may.csv: |
+    code,amount
+    020,10.50
+  south/may.csv: |
+    code,amount
+    031,4
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The first column, named file, holds the name of the file each row came from; the other values are as they were.
+    run: snip csv csvstack --filenames -n file paris.csv rome.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "file,code,amount\nparis.csv,020,10.50\nparis.csv,007,9\nrome.csv,031,4\n"
+
+  - id: the-default-name
+    claim: Without -n the column is named group.
+    run: snip csv csvstack --filenames paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "group,code,amount\nparis.csv,020,10.50\nparis.csv,007,9\nrome.csv,031,4\n"
+
+  - id: the-folder-is-not-shown
+    claim: The folder is not part of the label, so two files of the same name cannot be told apart.
+    run: snip csv csvstack --filenames -n file north/may.csv south/may.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nmay.csv,020,10.50\nmay.csv,031,4\n"
+
+  - id: your-own-labels
+    claim: With -g each file gets a label of your own, in the order of the files.
+    run: snip csv csvstack -g North,South -n shop north/may.csv south/may.csv
+    expect:
+      exit: 0
+      stdout: "shop,code,amount\nNorth,020,10.50\nSouth,031,4\n"
+
+  - id: file-names-win
+    claim: With --filenames as well, the labels given to -g are ignored.
+    run: snip csv csvstack --filenames -g North,South -n shop paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "shop,code,amount\nparis.csv,020,10.50\nparis.csv,007,9\nrome.csv,031,4\n"
+
+  - id: a-label-for-each-file
+    claim: A number of labels that differs from the number of files exits 2.
+    run: snip csv csvstack -g North -n shop north/may.csv south/may.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "The number of grouping values must be equal to the number of CSV files being stacked."
+
+  - id: a-name-alone-does-nothing
+    claim: With -n alone no column is added, and the exit code is 0.
+    run: snip csv csvstack -n shop paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "code,amount\n020,10.50\n007,9\n031,4\n"
+
+  - id: a-name-already-in-use
+    claim: If the files already have a column of that name, its values are replaced by the labels and the exit code is 0.
+    run: snip csv csvstack -g Paris,Rome -n code paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "code,code,amount\nParis,Paris,10.50\nParis,Paris,9\nRome,Rome,4\n"
+
+  - id: get-one-file-back
+    claim: The rows of one file can be picked out again by the new column.
+    run: snip csv csvstack --filenames -n file paris.csv rome.csv | snip csv csvgrep -c file -m rome.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nrome.csv,031,4\n"
+
+  - id: a-missing-file
+    claim: If one file does not exist, nothing is printed and the exit code is 1.
+    run: snip csv csvstack --filenames -n file paris.csv oslo.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'oslo.csv'"

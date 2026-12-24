@@ -11,17 +11,32 @@ You have a list of customer numbers and want their rows from a CSV (comma-separa
 
 ==== Solution
 
-One sentence saying what the commands do:
+Put one number on each line of a text file and give the file to `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`csvgrep` keeps a row when its value in the column named by `-c` equals a whole line of the list (<<csvkit>>). Customer 1020 is left out, although 020 is part of 1020.
+
+The rows come in the order of the CSV file, not of the list. A number that is not found, such as 999, is passed over in silence. To see which are missing, see <<csv-find-rows-missing-from-another-file>>.
+
+The values are compared as text. `7` does not find `007`, and a list that has lost its zeros finds nobody. Only the heading is printed then, and the exit code is 0.
+
+Look for an empty line in the list. It matches the rows with nothing in the column, and Eve, who has no number, is kept.
+
+A line of the list is one value, whatever it holds. Write `Bob, Jr.` without quotation marks.
+
+For the same reason a CSV file with several columns is no list: its lines are compared whole, and match nothing. Cut the column out with `csvcut` first, pipe it to `csvgrep`, and write `-f -` to read the list from the pipe.
+
+`-i` turns the choice around and keeps everyone who is not in the list. A list that does not exist exits 2.
+
+If you want the other columns of the second file as well, join the two: see <<csv-join-two-files>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-keep-rows-listed-in-a-file>> for a related recipe.
-* <<CITATION-csv-keep-rows-listed-in-a-file>> from the bibliography.
+* <<csv-keep-rows-that-match-a-value>> for a single value.
+* <<csv-find-rows-missing-from-another-file>> for the numbers without a row.
+* <<snip-readme>> for the other `snip` commands.

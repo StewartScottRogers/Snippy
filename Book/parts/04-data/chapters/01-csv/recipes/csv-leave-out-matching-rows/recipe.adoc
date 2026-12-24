@@ -11,17 +11,34 @@ You want every row of a CSV (comma-separated values) file except those with a gi
 
 ==== Solution
 
-One sentence saying what the commands do:
+Name the column with `-c` and the value with `-m`, and turn the choice around with `-i`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`csvgrep` normally keeps the rows that match. `-i` is short for invert: it keeps the others (<<csvkit>>). A row with nothing in the column does not match, so it stays.
+
+`-m` matches part of a value. That matters more here, since you do not see what is gone: leaving out Rome also leaves out New Rome.
+
+For the whole value, put it in a file and give the file to `-f`. Each line of the file is a value to leave out, so this is also the way to leave out several.
+
+Before you leave rows out, look at them. Run the command without `-i`, or pipe that to `csvstat`, where `--count` prints their number.
+
+Capital letters count, and `Cancelled` was kept. `-i` does not mean ignore case. Use a pattern with `-r`, and begin it with `(?i)`.
+
+A misspelled value leaves out nothing, and the exit code is 0. A column that is not in the file exits 1.
+
+With two columns after `-c`, a row is left out only if both hold the value. Add `-a` to leave it out if any of them does.
+
+For a different value in each column, pipe one `csvgrep` to another. Each takes its own rows away.
+
+To leave out rows by amount or date, use a condition: see <<data-filter-records-by-a-condition>>. To leave out columns, see <<csv-keep-some-columns-of-a-file>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-csv-leave-out-matching-rows>> for a related recipe.
-* <<CITATION-csv-leave-out-matching-rows>> from the bibliography.
+* <<csv-keep-rows-that-match-a-value>> for the opposite.
+* <<csv-keep-rows-that-match-a-pattern>> for more on patterns.
+* <<snip-readme>> for the other `snip` commands.

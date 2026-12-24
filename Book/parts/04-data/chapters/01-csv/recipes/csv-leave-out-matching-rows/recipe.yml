@@ -1,23 +1,106 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: csv-leave-out-matching-rows
 title: Leaving Out Matching Rows
-protocols: [csv]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [csv]
+tier: data
+snip-options: [-c, -i, -m, -f, -r, -a, --count]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    order,city,status,billing
+    1001,Paris,paid,Rome
+    1002,Rome,cancelled,Rome
+    1003,New Rome,paid,Oslo
+    1004,Oslo,,Oslo
+    1005,Rome,Cancelled,Paris
+    1006,Oslo,late,Paris
+  cities.txt: |
+    Rome
+  closed.txt: |
+    cancelled
+    Cancelled
+    late
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The row whose status is cancelled is left out; every other row is printed, the one with no status and the one with Cancelled included.
+    run: snip csv csvgrep -c status -i -m cancelled orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1003,New Rome,paid,Oslo\n1004,Oslo,,Oslo\n1005,Rome,Cancelled,Paris\n1006,Oslo,late,Paris\n"
+
+  - id: part-of-a-value
+    claim: Leaving out Rome with -m leaves out New Rome too.
+    run: snip csv csvgrep -c city -i -m Rome orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1004,Oslo,,Oslo\n1006,Oslo,late,Paris\n"
+
+  - id: the-whole-value
+    claim: With -f, only a value equal to a line of cities.txt is left out, and New Rome is kept.
+    run: snip csv csvgrep -c city -i -f cities.txt orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1003,New Rome,paid,Oslo\n1004,Oslo,,Oslo\n1006,Oslo,late,Paris\n"
+
+  - id: several-values
+    claim: A file with several lines leaves out several values.
+    run: snip csv csvgrep -c status -i -f closed.txt orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1003,New Rome,paid,Oslo\n1004,Oslo,,Oslo\n"
+
+  - id: in-any-case
+    claim: With -r and (?i) at the start of the pattern, cancelled and Cancelled are both left out.
+    run: snip csv csvgrep -c status -i -r "(?i)cancelled" orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1003,New Rome,paid,Oslo\n1004,Oslo,,Oslo\n1006,Oslo,late,Paris\n"
+
+  - id: two-columns
+    claim: With two columns, a row is left out only if both match.
+    run: snip csv csvgrep -c city,billing -i -m Rome orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1003,New Rome,paid,Oslo\n1004,Oslo,,Oslo\n1005,Rome,Cancelled,Paris\n1006,Oslo,late,Paris\n"
+
+  - id: any-column
+    claim: With -a, a row is left out if any of the columns matches.
+    run: snip csv csvgrep -c city,billing -a -i -m Rome orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1004,Oslo,,Oslo\n1006,Oslo,late,Paris\n"
+
+  - id: two-conditions
+    claim: For a different value in each column, one csvgrep is piped to another.
+    run: snip csv csvgrep -c status -i -m cancelled orders.csv | snip csv csvgrep -c city -i -m Oslo
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1003,New Rome,paid,Oslo\n1005,Rome,Cancelled,Paris\n"
+
+  - id: a-value-that-is-not-there
+    claim: A misspelled value leaves out nothing, and the exit code is 0.
+    run: snip csv csvgrep -c status -i -m canceled orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1002,Rome,cancelled,Rome\n1003,New Rome,paid,Oslo\n1004,Oslo,,Oslo\n1005,Rome,Cancelled,Paris\n1006,Oslo,late,Paris\n"
+
+  - id: count-what-goes
+    claim: Without -i the rows that would go can be counted first.
+    run: snip csv csvgrep -c city -m Rome orders.csv | snip csv csvstat --count
+    expect:
+      exit: 0
+      stdout: "3\n"
+
+  - id: a-column-that-is-not-there
+    claim: A column that is not in the file exits 1.
+    run: snip csv csvgrep -c state -i -m cancelled orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'state' is invalid."
