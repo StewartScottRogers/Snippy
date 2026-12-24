@@ -1,0 +1,79 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-pick-a-file-from-a-few-letters
+title: Picking a File from a Few Letters
+protocols: [find, fuzzy]
+tier: composition
+snip-options: [-t, -H, --scheme, -f]
+exit-codes: [0, 1]
+references: [fd, fzf]
+
+fixtures:
+  project/readme.md: "read me\n"
+  project/billing/invoices/total.cs: "// total\n"
+  project/billing/invoice-lines.cs: "// lines\n"
+  project/web/inventory/table.cs: "// table\n"
+  project/web/menu.cs: "// menu\n"
+  project/.drafts/invoice-total.cs: "// draft\n"
+
+# snip find prints the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: The files whose paths hold the letters of both terms are printed, the best match first.
+    run: snip find -t f . project | snip fuzzy --scheme path -f "inv tot"
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]billing[\\/]invoices[\\/]total\.cs\nproject[\\/]web[\\/]inventory[\\/]table\.cs\n\Z'
+
+  - id: the-order-of-the-terms-is-free
+    claim: The terms can be given in any order.
+    run: snip find -t f . project | snip fuzzy --scheme path -f "tot inv"
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]billing[\\/]invoices[\\/]total\.cs\nproject[\\/]web[\\/]inventory[\\/]table\.cs\n\Z'
+
+  - id: find-alone-sees-only-the-name
+    claim: The pattern of snip find is matched against the file's own name, so inv does not find the files in the invoices and inventory folders.
+    run: snip find -t f inv project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]billing[\\/]invoice-lines\.cs\n\Z'
+
+  - id: hidden-files-need-H
+    claim: With -H, the file in the hidden folder .drafts is among the matches.
+    run: snip find -H -t f . project | snip fuzzy --scheme path -f "inv tot"
+    expect:
+      exit: 0
+      stdout-matches: '(?m)^project[\\/]\.drafts[\\/]invoice-total\.cs$'
+
+  - id: a-capital-must-match
+    claim: A capital letter in a term matches only a capital, so Inv finds nothing here, and the exit code is 1.
+    run: snip find -t f . project | snip fuzzy --scheme path -f "Inv"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: no-match-exits-1
+    claim: When no path matches, nothing is printed and the exit code is 1.
+    run: snip find -t f . project | snip fuzzy --scheme path -f "xyz"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-missing-folder-exits-1-too
+    claim: A folder that does not exist also ends in exit 1, with a message on standard error.
+    run: snip find -t f . missing | snip fuzzy --scheme path -f "inv tot"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory.'
+
+  - id: a-slash-finds-nothing-on-windows
+    claim: On Windows, where paths are printed with a backslash, a slash in the query matches nothing.
+    platforms: [windows]
+    run: snip find -t f . project | snip fuzzy --scheme path -f "inv/tot"
+    expect:
+      exit: 1
+      stdout: ""

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-list-a-saved-scan-with-a-query]]
+=== Querying a Saved Disk Scan
+
+==== Problem
+
+You saved a disk scan and want to ask it questions the listing does not answer.
+
+==== Solution
+
+A saved scan is JSON (JavaScript Object Notation), so ask with a `snip json` filter; this one totals the sizes by type of file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`scan.json` is what `snip disk` writes when it saves a scan (<<gdu>>). Listing it shows how large each folder is, and nothing about types.
+
+In the file, a folder is a list. Its first entry describes the folder, and the rest are its files and the folders inside it. Each file has a `name` and an `asize`, its length in bytes.
+
+The filter need not follow that structure. The two dots at its start visit everything at every depth (<<jq>>). `objects` keeps the entries, and `select(.asize)` those with a length, which leaves the folders out. The next lines group the files by what follows the last dot of the name, add up each group and sort the groups.
+
+`-f` reads the filter from `by-type.jq`, and `-c` prints each result on a line of its own.
+
+A short question fits on the command line. `select(.asize > 5000000)` finds every file over that size, and `-r` prints the names without quotation marks. An entry holds only the file's name, not its folder: for paths, `snip disk` can list the largest files of a saved scan, as in <<disk-list-the-largest-files>>.
+
+You need not save the scan first. `-o -` prints it, and the pipe hands it to the filter. `-n` and `-p` keep the screen and the progress display away.
+
+A scan file that is missing exits 2. In the pipe, the exit code is that of `snip json`, so a missing folder ends in 0, with a message on standard error and no result. That is a reason to save first: you can check each step.
+
+For the total of a single type, <<disk-measure-one-kind-of-file>> needs no filter.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-save-a-scan-and-read-it-later>> for making the scan.
+* <<json-group-and-total>> for how the grouping works.
+* <<disk-measure-one-kind-of-file>> for one type of file.

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-pick-a-file-from-a-few-letters]]
+=== Picking a File from a Few Letters
+
+==== Problem
+
+You remember a few letters of a file's path and want the best matches from the whole tree.
+
+==== Solution
+
+List every file with `snip find`, and rank the paths with `snip fuzzy`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip find` prints the path of each file under `project`. The dot matches every name, and `-t f` leaves folders out.
+
+`snip fuzzy` keeps the lines that hold the letters given with `-f`, in that order but not necessarily side by side, and prints the best match first (<<fzf>>). A space separates terms. Each must be somewhere in the path, and their order does not matter.
+
+`--scheme path` picks the scoring meant for paths. Take the first line as the best guess and read the rest: `table.cs` is there because `inventory` and `table` between them hold a `t`, an `o` and a `t`.
+
+The folders count as well as the name. That is the difference from giving the letters to `snip find`: its pattern is matched against the file's own name (<<fd>>), so `inv` there finds `invoice-lines.cs` and nothing in the `invoices` folder.
+
+Write the letters in lower case. A capital letter matches only a capital.
+
+Separate folder from file with a space, not a slash. On Windows the paths are printed with a backslash, so `inv/tot` finds nothing there.
+
+Files and folders whose names start with a dot are not listed. Add `-H` to `snip find` to include them.
+
+The exit code is that of `snip fuzzy`: 0 with a match and 1 without. A folder that does not exist also ends in 1, since no line arrives, so read the message on standard error before you conclude that the file is not there.
+
+When you know part of the name exactly, <<find-files-by-part-of-the-name>> is one command and gives no near misses.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-rank-file-paths>> for how paths are ranked.
+* <<find-files-by-part-of-the-name>> for a search by exact letters.
+* <<fuzzy-combine-and-exclude-terms>> for longer queries.

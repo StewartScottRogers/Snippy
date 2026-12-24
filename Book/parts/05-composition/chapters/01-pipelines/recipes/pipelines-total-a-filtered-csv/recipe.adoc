@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-total-a-filtered-csv]]
+=== Totalling the Rows That Match
+
+==== Problem
+
+You want a total for some rows of a CSV (comma-separated values) file, chosen by a pattern.
+
+==== Solution
+
+Keep the rows with `snip csv csvgrep`, and add them up with `snip data`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvgrep` prints the heading and the rows that match, still as CSV, so the next command can read them like any file (<<csvkit>>). `-c` names the column to look in, and `-r` gives a regular expression. The `^` stands for the start of the value, which is why `standing desk` is not counted.
+
+`snip data` does the arithmetic (<<miller>>). `--icsv` says that CSV comes in, and `--opprint` lines up what goes out. `stats1` is the part that computes: `-a` names the results you want, and `-f` the field to compute them from.
+
+Ask for the count beside the sum. It costs nothing and shows whether the pattern caught as many rows as you expected. To see the rows themselves, run the first command alone.
+
+`-i` on `csvgrep` turns the choice around and totals the rows that do not match. `-g` on `stats1` gives one total for each value of a field.
+
+Capital letters count in the pattern. `^Desk` matches nothing here, and then nothing is printed: an empty answer, not a total of 0.
+
+The exit code is that of `snip data`, the last command, and it does not show a mistake in either name. If the column for `csvgrep` is wrong, there is a message on standard error and the exit code is still 0. If the field for `stats1` is wrong, there is no message at all.
+
+A script must check that a total was printed.
+
+For a condition on a number, such as amounts over 100, use `snip data` for both steps: <<data-filter-records-by-a-condition>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-rows-that-match-a-pattern>> for more about choosing rows.
+* <<data-total-a-field-for-each-group>> for totals without a filter.
+* <<data-filter-records-by-a-condition>> for conditions on numbers.

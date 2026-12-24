@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-turn-a-query-into-a-table
+title: Turning a JSON Query into a Table
+protocols: [json, csv]
+tier: composition
+snip-options: [-r, -f, -I]
+exit-codes: [0]
+references: [jq, csvkit]
+
+fixtures:
+  orders.json: |
+    {"orders": [
+      {"id": 17, "customer": {"name": "Ada"}, "total": 10.50, "status": "open"},
+      {"id": 18, "customer": {"name": "Cleo"}, "total": 7, "status": "paid"},
+      {"id": 19, "customer": {"name": "Bob, Jr."}, "total": 120, "status": "open"}
+    ]}
+  none.json: |
+    {"orders": []}
+  open-orders.jq: |
+    ["order", "customer", "total"],
+    (.orders[] | select(.status == "open") | [.id, .customer.name, .total])
+    | @csv
+
+cases:
+  - id: solution
+    role: solution
+    claim: The open orders are printed as a table with the headings named in the filter.
+    run: snip json -r -f open-orders.jq orders.json | snip csv csvlook -I
+    expect:
+      exit: 0
+      stdout: "| order | customer | total |\n| ----- | -------- | ----- |\n| 17    | Ada      | 10.50 |\n| 19    | Bob, Jr. | 120   |\n"
+
+  - id: the-csv-in-between
+    claim: The first command alone prints CSV, with each text in quotation marks.
+    run: snip json -r -f open-orders.jq orders.json
+    expect:
+      exit: 0
+      stdout: "\"order\",\"customer\",\"total\"\n17,\"Ada\",10.50\n19,\"Bob, Jr.\",120\n"
+
+  - id: numbers-to-the-right
+    claim: Without -I, csvlook reads the numbers as numbers, lines them up on the right and gives each the same decimals.
+    run: snip json -r -f open-orders.jq orders.json | snip csv csvlook
+    expect:
+      exit: 0
+      stdout: "| order | customer | total |\n| ----- | -------- | ----- |\n|    17 | Ada      |  10.5 |\n|    19 | Bob, Jr. | 120.0 |\n"
+
+  - id: raw-output-is-needed
+    claim: Without -r, each line is printed as a JSON string, with its quotation marks escaped, which is not CSV.
+    run: snip json -f open-orders.jq orders.json
+    expect:
+      exit: 0
+      stdout: "\"\\\"order\\\",\\\"customer\\\",\\\"total\\\"\"\n\"17,\\\"Ada\\\",10.50\"\n\"19,\\\"Bob, Jr.\\\",120\"\n"
+
+  - id: objects-without-headings
+    claim: When the filter makes a list of objects, in2csv takes the headings from the field names.
+    run: 'snip json ".orders | map({id, customer: .customer.name, total})" orders.json | snip csv in2csv -f json -I | snip csv csvlook -I'
+    expect:
+      exit: 0
+      stdout: "| id | customer | total |\n| -- | -------- | ----- |\n| 17 | Ada      | 10.50 |\n| 18 | Cleo     | 7     |\n| 19 | Bob, Jr. | 120   |\n"
+
+  - id: no-match-prints-the-headings
+    claim: When no record matches, the table has headings and no rows.
+    run: snip json -r -f open-orders.jq none.json | snip csv csvlook -I
+    expect:
+      exit: 0
+      stdout: "| order | customer | total |\n| ----- | -------- | ----- |\n"
+
+  - id: a-missing-file-exits-0
+    claim: When the JSON file does not exist, there is a message on standard error, and the pipeline still exits 0.
+    run: snip json -r -f open-orders.jq missing.json | snip csv csvlook -I
+    expect:
+      exit: 0
+      stderr-contains: "Could not open"

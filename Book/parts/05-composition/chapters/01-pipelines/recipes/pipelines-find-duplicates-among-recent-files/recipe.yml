@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-find-duplicates-among-recent-files
+title: Finding Duplicates Among Recent Files
+protocols: [find, duplicates]
+tier: composition
+snip-options: [-t, --changed-within, -z, -X, --batch-size]
+exit-codes: [0, 1]
+references: [fd, duff]
+
+fixtures:
+  shared/minutes.txt: "agree the budget\n"
+  shared/new plan.txt: "ship in May\n"
+  shared/inbox/plan (1).txt: "ship in May\n"
+  shared/inbox/todo.txt: "call Ada\n"
+  shared/inbox/empty-1.txt: ""
+  shared/inbox/empty-2.txt: ""
+  shared/2020/minutes.txt: "agree the budget\n"
+
+# Every fixture is as new as the run, except this one.
+fixture-times:
+  shared/2020/minutes.txt: "2020-06-15 12:00"
+
+# snip find prints the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: Only the files changed in the last day are compared, and the two recent copies are reported as one group.
+    run: snip find -t f --changed-within 1d . shared | snip duplicates -z
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*\nshared[\\/]new plan\.txt\n)(?=[\s\S]*\nshared[\\/]inbox[\\/]plan \(1\)\.txt\n)2 files in cluster 1 \(12 bytes, digest [0-9a-f]{40}\)\n([^\n]+\n){2}\Z'
+
+  - id: old-copies-are-not-seen
+    claim: Without the time limit, the recent minutes.txt turns out to have a copy from 2020, which the solution does not report.
+    run: snip find -t f . shared | snip duplicates -z
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*\nshared[\\/]2020[\\/]minutes\.txt\n)(?=[\s\S]*\nshared[\\/]minutes\.txt\n)(?=[\s\S]*cluster 2 )(?![\s\S]*cluster 3 )'
+
+  - id: since-a-date
+    claim: The option --changed-within also takes a date, and then keeps the files changed after that day began.
+    run: snip find -t f --changed-within 2020-06-01 . shared | snip duplicates -z
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*\nshared[\\/]2020[\\/]minutes\.txt\n)(?=[\s\S]*cluster 2 )'
+
+  - id: empty-files-match-each-other
+    claim: Without -z, the empty files are reported as a group of their own.
+    run: snip find -t f --changed-within 1d . shared | snip duplicates
+    expect:
+      exit: 0
+      stdout-matches: '2 files in cluster \d \(0 bytes, digest [0-9a-f]{40}\)\n'
+
+  - id: folders-are-skipped
+    claim: Without -t f, folders are passed on too, and snip duplicates skips each with a warning.
+    run: snip find --changed-within 1d . shared | snip duplicates -z
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(12 bytes, '
+      stderr-contains: "is a directory; skipping"
+
+  - id: without-a-pipe
+    claim: With -X, snip find hands the same files to snip duplicates without a pipe, with the same result.
+    run: snip find -t f --changed-within 1d . shared -X snip duplicates -z
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*\nshared[\\/]new plan\.txt\n)(?=[\s\S]*\nshared[\\/]inbox[\\/]plan \(1\)\.txt\n)2 files in cluster 1 \(12 bytes, digest [0-9a-f]{40}\)\n([^\n]+\n){2}\Z'
+
+  - id: copies-in-different-runs-are-missed
+    claim: When -X splits the files over several runs, here with --batch-size 1, copies in different runs are not compared.
+    run: snip find -t f --changed-within 1d . shared --batch-size 1 -X snip duplicates -z
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: without-a-pipe-a-missing-folder-fails
+    claim: With -X, a folder that does not exist exits 1.
+    run: snip find -t f --changed-within 1d . missing -X snip duplicates -z
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory.'
+
+  - id: nothing-recent-prints-nothing
+    claim: When the search finds no file, nothing is printed and the exit code is 0.
+    run: snip find -t f --changed-within 1d . shared/2020 | snip duplicates -z
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder-exits-0
+    claim: When the folder does not exist, there is a message on standard error, and the pipeline still exits 0.
+    run: snip find -t f --changed-within 1d . missing | snip duplicates -z
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory.'

@@ -1,0 +1,112 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-combine-every-csv-in-a-folder
+title: Combining Every CSV File in a Folder
+protocols: [find, csv]
+tier: composition
+snip-options: [-e, -X, -d, --filenames, --batch-size]
+exit-codes: [0, 1]
+references: [fd, csvkit]
+
+fixtures:
+  incoming/march-02.csv: |
+    date,item,amount
+    2026-03-02,desk,120.50
+  incoming/march-03.csv: |
+    date,item,amount
+    2026-03-03,lamp,020
+  incoming/week 2/march-09.csv: |
+    date,item,amount
+    2026-03-09,"chair, oak",80
+  mixed/a.csv: |
+    date,item,amount
+    2026-03-02,desk,120.50
+  mixed/b.csv: |
+    item,date,price
+    rug,2026-04-01,45
+
+# snip find passes the platform's own separator on, so the pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: The rows of all three files are written to all.csv under one heading, with their values unchanged.
+    run: snip find -e csv . incoming -X snip csv csvstack > all.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        all.csv: "date,item,amount\n2026-03-02,desk,120.50\n2026-03-03,lamp,020\n2026-03-09,\"chair, oak\",80\n"
+
+  - id: this-folder-only
+    claim: With -d 1, the files in folders below are left out.
+    run: snip find -e csv -d 1 . incoming -X snip csv csvstack
+    expect:
+      exit: 0
+      stdout: "date,item,amount\n2026-03-02,desk,120.50\n2026-03-03,lamp,020\n"
+
+  - id: where-each-row-came-from
+    claim: The option --filenames adds a first column, group, with the path of the file each row came from.
+    run: snip find -e csv . incoming -X snip csv csvstack --filenames
+    expect:
+      exit: 0
+      stdout-matches: '\Agroup,date,item,amount\nincoming[\\/]march-02\.csv,2026-03-02,desk,120\.50\nincoming[\\/]march-03\.csv,2026-03-03,lamp,020\nincoming[\\/]week 2[\\/]march-09\.csv,2026-03-09,"chair, oak",80\n\Z'
+
+  - id: different-headings
+    claim: Columns are matched by name; a column that only some files have is added, and is empty in the rows of the others.
+    run: snip find -e csv . mixed -X snip csv csvstack
+    expect:
+      exit: 0
+      stdout: "date,item,amount,price\n2026-03-02,desk,120.50,\n2026-04-01,rug,,45\n"
+
+  - id: an-old-result-in-the-folder
+    claim: A result kept in the folder searched is found like any other file, and its rows are added again.
+    fixtures:
+      again/all.csv: |
+        date,item,amount
+        2026-03-02,desk,120.50
+      again/march-02.csv: |
+        date,item,amount
+        2026-03-02,desk,120.50
+    run: snip find -e csv . again -X snip csv csvstack
+    expect:
+      exit: 0
+      stdout: "date,item,amount\n2026-03-02,desk,120.50\n2026-03-02,desk,120.50\n"
+
+  - id: split-runs-repeat-the-heading
+    claim: When -X splits the files over several runs, here with --batch-size 2, each run writes the heading again.
+    run: snip find -e csv . incoming --batch-size 2 -X snip csv csvstack
+    expect:
+      exit: 0
+      stdout: "date,item,amount\n2026-03-02,desk,120.50\n2026-03-03,lamp,020\ndate,item,amount\n2026-03-09,\"chair, oak\",80\n"
+
+  - id: a-pipe-stacks-the-list
+    claim: With a pipe in place of -X, csvstack reads the list of paths as if it were a CSV file.
+    run: snip find -e csv . incoming | snip csv csvstack
+    expect:
+      exit: 0
+      stdout-matches: '\Aincoming[\\/]march-02\.csv\nincoming[\\/]march-03\.csv\nincoming[\\/]week 2[\\/]march-09\.csv\n\Z'
+
+  - id: no-file-found
+    claim: When the search finds nothing, csvstack does not run, the exit code is 0, and an empty file is written.
+    run: snip find -e tsv . incoming -X snip csv csvstack > none.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        none.csv: ""
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1.
+    run: snip find -e csv . missing -X snip csv csvstack
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory.'
+
+  - id: folder-after-the-command
+    claim: A folder written after -X is taken as part of the csvstack command, which fails.
+    run: snip find -e csv -X snip csv csvstack . incoming
+    expect:
+      exit: 1
+      stdout: ""

@@ -1,0 +1,50 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-combine-every-csv-in-a-folder]]
+=== Combining Every CSV File in a Folder
+
+==== Problem
+
+A folder fills up with CSV (comma-separated values) files and you want all of them in one.
+
+==== Solution
+
+Let `snip find` collect the files, and hand them to one `snip csv csvstack` with `-X`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-e csv` picks the files by extension, the dot matches every name, and `incoming` is the folder to search. `-X` adds every path found to the end of the command and runs it (<<fd>>). New files are picked up the next time you run it, with no list to keep.
+
+`csvstack` writes the heading once and the rows of each file below it (<<csvkit>>). It changes no value: `020` keeps its zero. The files follow each other in the order of the search, which is by name, so names that sort by date give rows in order of date.
+
+Keep `all.csv` outside the folder you search. Otherwise the next run finds it too, and adds the old result to the new one.
+
+Put the pattern and the folder before `-X`. Everything after it belongs to `csvstack`, and a folder there makes it fail.
+
+The search includes the folders below. `-d 1` stays in the first one.
+
+`--filenames` adds a first column named `group` that says which file each row came from.
+
+The columns are matched by name, not by position. If one file has a column the others lack, the result has it too, empty where there was no value. A heading spelt in two ways therefore gives two columns, so look at the first line of the result.
+
+A command line has a maximum length. A folder with too many files for one is split over several runs, and each writes the heading again. `--batch-size 2` forces a split and shows it: a heading appears in the middle of the rows.
+
+In Windows PowerShell 5.1, `>` writes the file as UTF-16 text, which many programs do not expect in a CSV file. Run the command in PowerShell 7 or in cmd.exe instead.
+
+Do not use a pipe here. `csvstack` would read the list of paths as if it were the data.
+
+If a folder does not exist, the exit code is 1. If no file is found, it is 0, and `all.csv` is empty: check for that in a script.
+
+For two or three files you can name, <<csv-stack-files-with-the-same-columns>> needs no search.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-stack-files-with-the-same-columns>> for files you can name.
+* <<find-and-run-one-command-on-all-files>> for more about `-X`.
+* <<find-without-going-too-deep>> for how deep a search goes.

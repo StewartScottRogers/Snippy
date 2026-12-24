@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-search-one-column-of-a-csv
+title: Searching a CSV File from a Few Letters
+protocols: [csv, fuzzy]
+tier: composition
+snip-options: [-D, -d, -n, -f, -e, --accept-nth, --header-lines]
+exit-codes: [0, 1]
+references: [csvkit, fzf]
+
+fixtures:
+  customers.csv: |
+    id,customer,city
+    1,Margaret Hill,Leeds
+    2,"Marsh, Gareth",York
+    3,Oluwaseun Ade,Hull
+    4,Li Wei,Margate
+
+cases:
+  - id: solution
+    role: solution
+    claim: The one customer whose name holds the letters o, l, u and n in that order is found, and the whole row is printed.
+    run: snip csv csvformat -D ";" customers.csv | snip fuzzy -d ";" -n 2 -f "olun"
+    expect:
+      exit: 0
+      stdout: "3;Oluwaseun Ade;Hull\n"
+
+  - id: only-the-name-counts
+    claim: The letters marg match two names, the closer one first, and not the city Margate.
+    run: snip csv csvformat -D ";" customers.csv | snip fuzzy -d ";" -n 2 -f "marg"
+    expect:
+      exit: 0
+      stdout: "1;Margaret Hill;Leeds\n2;Marsh, Gareth;York\n"
+
+  - id: letters-side-by-side
+    claim: With -e the letters must stand side by side.
+    run: snip csv csvformat -D ";" customers.csv | snip fuzzy -d ";" -n 2 -e -f "marg"
+    expect:
+      exit: 0
+      stdout: "1;Margaret Hill;Leeds\n"
+
+  - id: commas-break-the-columns
+    claim: Searching the file with commas as it is, the name in quotation marks is cut at its comma, and Gareth is not found; only Margaret Hill, which holds the same letters, is.
+    run: snip csv csvcut -c id,customer,city customers.csv | snip fuzzy -d "," -n 2 -f "gareth"
+    expect:
+      exit: 0
+      stdout: "1,Margaret Hill,Leeds\n"
+
+  - id: semicolons-keep-them-whole
+    claim: With semicolons, the same search finds Gareth, and first.
+    run: snip csv csvformat -D ";" customers.csv | snip fuzzy -d ";" -n 2 -f "gareth"
+    expect:
+      exit: 0
+      stdout: "2;Marsh, Gareth;York\n1;Margaret Hill;Leeds\n"
+
+  - id: one-column-of-the-match
+    claim: The option --accept-nth prints only the column it names.
+    run: snip csv csvformat -D ";" customers.csv | snip fuzzy -d ";" -n 2 --accept-nth 1 -f "olun"
+    expect:
+      exit: 0
+      stdout: "3\n"
+
+  - id: the-heading-is-a-line-too
+    claim: The heading is searched like any other line.
+    run: snip csv csvformat -D ";" customers.csv | snip fuzzy -d ";" -n 2 -f "cust"
+    expect:
+      exit: 0
+      stdout: "id;customer;city\n"
+
+  - id: leave-the-heading-out
+    claim: With --header-lines 1 the heading is not searched, and no match exits 1.
+    run: snip csv csvformat -D ";" customers.csv | snip fuzzy -d ";" -n 2 --header-lines 1 -f "cust"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-missing-file-exits-1-too
+    claim: A file that does not exist also ends in exit 1, with a message on standard error.
+    run: snip csv csvformat -D ";" missing.csv | snip fuzzy -d ";" -n 2 -f "olun"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

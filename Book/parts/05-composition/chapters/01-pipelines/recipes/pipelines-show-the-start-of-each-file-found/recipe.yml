@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-show-the-start-of-each-file-found
+title: Showing the Start of Each File Found
+protocols: [find, view]
+tier: composition
+snip-options: [-e, -X, -r, --style, --decorations]
+exit-codes: [0, 1]
+references: [fd, bat]
+
+fixtures:
+  notes/budget.md: "# Budget\nRent first.\nThen food.\n"
+  notes/todo.txt: "call Ada\n"
+  notes/.draft.md: "Not yet.\n"
+  notes/trips/lake house.md: "# Lake house\nBring a tent.\nAnd a lamp.\n"
+  notes/trips/packing.md: "Socks.\n"
+
+# snip find prints the platform's own separator, so each pattern takes \ or /.
+cases:
+  - id: solution
+    role: solution
+    claim: The first two lines of each of the three Markdown files are printed, each under its path. A shorter file is printed whole, and the hidden .draft.md is not shown.
+    run: snip find -e md . notes -X snip view -r :2 --style header --decorations always
+    expect:
+      exit: 0
+      stdout-matches: '\AFile: notes[\\/]budget\.md\n# Budget\nRent first\.\n\nFile: notes[\\/]trips[\\/]lake house\.md\n# Lake house\nBring a tent\.\n\nFile: notes[\\/]trips[\\/]packing\.md\nSocks\.\n\Z'
+
+  - id: names-need-decorations
+    claim: Without --decorations always, the names are left out when the output is not a terminal.
+    run: snip find -e md . notes -X snip view -r :2 --style header
+    expect:
+      exit: 0
+      stdout: "# Budget\nRent first.\n# Lake house\nBring a tent.\nSocks.\n"
+
+  - id: another-range
+    claim: The option -r takes any range of lines, here the second line to the third, and a file too short for it shows its name alone.
+    run: snip find -e md . notes -X snip view -r 2:3 --style header --decorations always
+    expect:
+      exit: 0
+      stdout-matches: '\AFile: notes[\\/]budget\.md\nRent first\.\nThen food\.\n\nFile: notes[\\/]trips[\\/]lake house\.md\nBring a tent\.\nAnd a lamp\.\n\nFile: notes[\\/]trips[\\/]packing\.md\n\Z'
+
+  - id: a-pipe-shows-the-list
+    claim: With a pipe in place of -X, snip view shows the list of paths and opens none of the files.
+    run: snip find -e md . notes | snip view -r :2
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]budget\.md\nnotes[\\/]trips[\\/]lake house\.md\n\Z'
+
+  - id: no-file-found
+    claim: When the search finds nothing, snip view does not run and the exit code is 0.
+    run: snip find -e rst . notes -X snip view -r :2 --style header --decorations always
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-failing-view
+    claim: When snip view fails, here for a range that is not a number, the exit code is 1.
+    run: snip find -e md . notes -X snip view -r first
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1.
+    run: snip find -e md . missing -X snip view -r :2
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory.'

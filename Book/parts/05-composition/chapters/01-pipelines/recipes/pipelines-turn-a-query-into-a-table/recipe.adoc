@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-turn-a-query-into-a-table]]
+=== Turning a JSON Query into a Table
+
+==== Problem
+
+You want the result of a JSON (JavaScript Object Notation) query as a table a person can read.
+
+==== Solution
+
+Have the filter write CSV (comma-separated values), and pipe it to `snip csv csvlook`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The filter is in `open-orders.jq`, and `-f` reads it from there, which avoids quoting it on the command line. Its first line is the row of headings. The second makes one list for each open order, with the values in the same order as the headings. `@csv` turns each list into a line of CSV (<<jq>>).
+
+`-r` prints those lines as they are. Without it, each one is written as a JSON string, with extra quotation marks, and is no longer CSV.
+
+`csvlook` draws the table (<<csvkit>>). The name `Bob, Jr.` holds a comma, but `@csv` put it in quotation marks, so it stays in one column.
+
+`-I` leaves the values as the query wrote them. Without it, `csvlook` reads numbers as numbers: they line up on the right, but `10.50` becomes `10.5` and `120` becomes `120.0`. Use whichever reads better, and keep `-I` for codes that only look like numbers.
+
+If you want every field name as a heading, let the filter make a list of objects instead. `snip csv in2csv` with `-f json` turns it into CSV and takes the headings from the names. That is one more command, and a shorter filter.
+
+When no record matches, you get the headings with no rows.
+
+The exit code is that of `csvlook`, the last command. If the JSON file is missing, `snip json` says so on standard error, and the pipeline still exits 0. In a script, run the query first, check its exit code, and make the table from the saved result.
+
+The table is for reading. To give the result to another program, stop at the CSV: <<json-write-a-table-from-records>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-write-a-table-from-records>> for the CSV by itself.
+* <<csv-show-as-a-table>> for more about `csvlook`.
+* <<data-line-up-columns-to-read>> for lining up records in other formats.

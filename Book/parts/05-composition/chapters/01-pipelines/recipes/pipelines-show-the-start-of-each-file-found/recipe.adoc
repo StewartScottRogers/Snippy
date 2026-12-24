@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-show-the-start-of-each-file-found]]
+=== Showing the Start of Each File Found
+
+==== Problem
+
+You want the first few lines of every file a search finds, each under its name.
+
+==== Solution
+
+Give the search first, then `-X` and a `snip view` command that shows two lines and a heading:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-e md` picks the files by extension, the dot matches every name, and `notes` is the folder to search. `-X` then adds all the paths to the end of the `snip view` command and runs it (<<fd>>). A name with a space in it stays whole.
+
+Everything after `-X` belongs to `snip view`. Put the pattern and the folder before it.
+
+`-r :2` prints up to the second line (<<bat>>). A shorter file is printed whole. Other ranges work too: `2:3` is the second line and the third. A file that has no such lines still shows its name.
+
+`--style header` puts the path above each file and leaves out the frame and line numbers. `--decorations always` is needed when the output goes to a file or a pipe: without it, `snip view` leaves the names out there.
+
+A pipe is not the same. `snip view` shows whatever comes through it, and that is the list of paths, so no file is opened.
+
+`snip find` skips hidden files, so they are not shown either. If a file is missing from the result, look there first: <<find-hidden-files>>.
+
+There is no pipe, so no exit code is lost. If `snip view` fails, or the folder does not exist, the exit code is 1. If the search finds nothing, `snip view` does not run and the exit code is 0.
+
+If you know the files by name, `snip view` needs no search: <<view-several-files-with-their-names>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-one-command-on-all-files>> for more about `-X`.
+* <<view-some-lines-of-a-file>> for other ranges of lines.
+* <<view-several-files-with-their-names>> for files you can name.

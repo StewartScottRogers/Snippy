@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-list-a-saved-scan-with-a-query
+title: Querying a Saved Disk Scan
+protocols: [disk, json]
+tier: composition
+snip-options: [-c, -f, -r, -n, -p, -o]
+exit-codes: [0, 2]
+references: [gdu, jq]
+
+fixtures:
+  scan.json: |
+    [1,2,{"progname":"gdu","progver":"v6.0.0","timestamp":1767268800},
+    [{"name":"/srv/site","mtime":1767268800},
+    {"name":"index.html","asize":2048,"dsize":4096,"mtime":1767268800},
+    [{"name":"media","mtime":1767268800},
+    {"name":"intro.mp4","asize":7340032,"dsize":7340032,"mtime":1767268800},
+    {"name":"tour.mp4","asize":5242880,"dsize":5242880,"mtime":1767268800},
+    {"name":"logo.png","asize":20480,"dsize":20480,"mtime":1767268800}],
+    [{"name":"data","mtime":1767268800},
+    {"name":"orders.csv","asize":3145728,"dsize":3145728,"mtime":1767268800}]]]
+  by-type.jq: |
+    [.. | objects | select(.asize) | {type: (.name | split(".") | last), bytes: .asize}]
+    | group_by(.type)
+    | map({type: .[0].type, bytes: (map(.bytes) | add)})
+    | sort_by(-.bytes)
+    | .[]
+  photos/lake.jpg: "still water\n"
+  photos/list.txt: "lake\n"
+  photos/trips/beach.jpg: "sand and sea\n"
+
+# scan.json is a scan as snip disk -o writes it, shortened to the attributes snip needs. Its sizes come from the file, so they are exact everywhere.
+cases:
+  - id: solution
+    role: solution
+    claim: The files of the saved scan are totalled by type, in bytes, the largest total first.
+    run: snip json -c -f by-type.jq scan.json
+    expect:
+      exit: 0
+      stdout: "{\"type\":\"mp4\",\"bytes\":12582912}\n{\"type\":\"csv\",\"bytes\":3145728}\n{\"type\":\"png\",\"bytes\":20480}\n{\"type\":\"html\",\"bytes\":2048}\n"
+
+  - id: the-listing
+    claim: The listing of the same scan shows the folders and files at the top, and nothing about types.
+    run: snip disk -n -p -a -f scan.json
+    expect:
+      exit: 0
+      stdout: "   12.0 MiB /media\n    3.0 MiB /data\n    2.0 KiB index.html\n"
+
+  - id: a-question-on-the-command-line
+    claim: A short filter goes on the command line; this one names every file over 5,000,000 bytes, in whichever folder it is.
+    run: snip json -r ".. | objects | select(.asize > 5000000) | .name" scan.json
+    expect:
+      exit: 0
+      stdout: "intro.mp4\ntour.mp4\n"
+
+  - id: without-saving
+    claim: With -o - the scan goes to standard output, and a pipe hands it to the same filter.
+    run: snip disk -n -p -o - photos | snip json -c -f by-type.jq
+    expect:
+      exit: 0
+      stdout: "{\"type\":\"jpg\",\"bytes\":25}\n{\"type\":\"txt\",\"bytes\":5}\n"
+
+  - id: no-match-prints-nothing
+    claim: When no file matches, nothing is printed and the exit code is 0.
+    run: snip json -r ".. | objects | select(.asize > 50000000) | .name" scan.json
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-scan-fails
+    claim: A scan file that does not exist exits 2.
+    run: snip json -c -f by-type.jq missing.json
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Could not open"
+
+  - id: a-missing-folder-exits-0
+    claim: In the pipe, a folder that does not exist leaves a message on standard error, no output, and exit 0.
+    run: snip disk -n -p -o - missing | snip json -c -f by-type.jq
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "Error: "

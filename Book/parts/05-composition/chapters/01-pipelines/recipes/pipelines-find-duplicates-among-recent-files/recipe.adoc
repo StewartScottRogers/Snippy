@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-find-duplicates-among-recent-files]]
+=== Finding Duplicates Among Recent Files
+
+==== Problem
+
+You want to look for duplicates only among the files that changed today.
+
+==== Solution
+
+Let `snip find` choose the files and pipe their paths to `snip duplicates`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip duplicates` has no option for age, but when it is given no file names it reads them from its input, one to a line (<<duff>>). `snip find` prints them that way. Names with spaces need no quotes.
+
+`--changed-within 1d` keeps what changed in the last day, which means the last 24 hours. For today only, give today's date instead, as in `--changed-within 2026-12-24`: the search then begins at the start of that day.
+
+The dot matches every name, and `shared` is the folder to search. `-t f` keeps files only. Without it, folders are passed on as well, and each gets a warning that it was skipped.
+
+`-z` leaves out empty files, which would otherwise be reported as copies of each other.
+
+Both copies must be recent. `minutes.txt` changed today and has a copy from 2020, but the old one was never passed on, so nothing is reported. To compare new files with old ones, search the whole folder: <<duplicates-find-identical-files-under-a-folder>>.
+
+A file's time is the time its contents changed, as the file system has it. Some programs keep the old time when they copy or unpack a file, so a file that arrived today may not count as recent.
+
+The exit code is that of `snip duplicates`, the last command, and so it is 0 with copies, with no recent files, and even when the folder does not exist. Only the message on standard error shows the last of these.
+
+Windows PowerShell 5.1 changes the line ends in a pipe, and then `snip duplicates` finds none of the files. PowerShell 7 does not. In 5.1, leave the pipe out: end the search with `-X snip duplicates -z`, and `snip find` hands the files over itself. A missing folder then exits 1.
+
+The limit of `-X` is the length of a command line. A longer list is split over several runs, and copies in different runs are missed. `--batch-size 1` forces such a split, and finds nothing.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-changed-in-the-last-24-hours>> for the search by itself.
+* <<duplicates-handle-names-with-spaces>> for names that contain line breaks.
+* <<fd>> and <<duff>>, the utilities whose options and results the two commands follow.

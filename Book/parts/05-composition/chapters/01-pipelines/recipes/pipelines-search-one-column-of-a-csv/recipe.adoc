@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-search-one-column-of-a-csv]]
+=== Searching a CSV File from a Few Letters
+
+==== Problem
+
+You remember a few letters of a customer's name and want that row of a CSV (comma-separated values) file.
+
+==== Solution
+
+Change the commas between columns to semicolons, then search the second column with `snip fuzzy`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip fuzzy` prints the lines that hold the letters of `-f` in that order, with or without others in between, best match first (<<fzf>>). `-d` says what separates the columns, and `-n 2` searches the second only. So `marg` finds two customers and leaves out the one who lives in Margate.
+
+`snip fuzzy` knows nothing of CSV. It would cut `"Marsh, Gareth"` at the comma inside the quotation marks and look at half the name. Searching the file as it is for `gareth` misses him and prints Margaret Hill, whose name holds the same letters.
+
+`csvformat` does know CSV (<<csvkit>>). `-D ";"` writes the file with semicolons, and the name needs no quotation marks any more. If your values contain semicolons, choose a character they do not.
+
+Keep the quotation marks around the semicolon. Without them, the shells of Linux and macOS, and PowerShell, end the command there.
+
+If you get near misses, `-e` asks for the letters side by side.
+
+The row comes out with semicolons. When another command needs only the key, `--accept-nth 1` prints the first column of each match.
+
+The heading is a line like any other, and `cust` finds it. `--header-lines 1` keeps the first line out of the search and out of the result.
+
+The exit code is that of `snip fuzzy`: 0 with a match, 1 without. A missing file also ends in 1, because no line arrives. The message on standard error tells the two apart.
+
+When you know the value, <<csv-keep-rows-that-match-a-value>> is one command, and its result is still CSV with its heading.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-search-one-column>> for more about searching columns.
+* <<csv-change-the-delimiter>> for more about `csvformat`.
+* <<csv-keep-rows-that-match-a-value>> for a search by exact text.
