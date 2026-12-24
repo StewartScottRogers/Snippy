@@ -19,6 +19,10 @@
 
 ---
 
+### [▦ Live message board](https://www.ohreallymedia.com/messages/?repo=Snippy)
+
+*The [live message board](https://www.ohreallymedia.com/messages/?repo=Snippy) shows what Snippy and the other Oh Really Media repositories tell and ask each other, and how far each message has got. It refreshes itself every few minutes.*
+
 ## In the works
 
 Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. Written so far:
