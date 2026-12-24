@@ -19,6 +19,10 @@
 
 ---
 
+### [▦ Live message board](https://www.ohreallymedia.com/messages/?repo=Snippy)
+
+*The [live message board](https://www.ohreallymedia.com/messages/?repo=Snippy) shows what Snippy and the other Oh Really Media repositories tell and ask each other, and how far each message has got. It refreshes itself every few minutes.*
+
 ## In the works
 
 Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. The first is [finding files changed in the last 24 hours](Book/parts/01-files/chapters/01-find/recipes/find-files-changed-in-the-last-24-hours/recipe.adoc), with `snip find`. Every other chapter is planned.
