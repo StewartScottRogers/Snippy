@@ -11,17 +11,32 @@ You know the name of a field but not where it sits in a deep JSON (JavaScript Ob
 
 ==== Solution
 
-One sentence saying what the commands do:
+Visit every part of the document with `..`, and take the field from each part that has it:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`..` stands for the document and everything inside it, one part at a time (<<jq>>). `.port?` takes the port of each, and the `?` passes over texts, numbers and lists. A part without a port gives `null`, and `values` drops those.
+
+It also drops a port that is there and holds `null`, as the second server does. A field that is `false` is kept. You may see `// empty` used in place of `values`: it loses every `false`.
+
+To learn where the field is, use the filter in `where.jq`, named with `-f`. `--arg` sets the name to look for. It prints the path to each field, `null` ones included: names, and positions in lists counted from 0. `-c` keeps each path on one line.
+
+`where-and-what.jq` prints the path and the value together.
+
+If you know only a part of the name, `part-of-name.jq` finds every name that contains it. Looking for `ver` finds `verify`, and `servers` too.
+
+To look for a value, `where-is-value.jq` prints each path that holds it. `--argjson` passes a number as a number. The text `"5432"` is not the number 5432, so that search finds nothing.
+
+Capital letters matter: `.Port?` finds nothing, and the exit code is 0. Add `-e` and finding nothing exits 4.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-find-a-value-anywhere>> for a related recipe.
-* <<CITATION-json-find-a-value-anywhere>> from the bibliography.
+* <<json-get-a-nested-value>> for using the path you found.
+* <<json-list-the-field-names>> for a file whose names you do not know.
+* <<json-change-many-values-at-once>> for changing every value you find.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

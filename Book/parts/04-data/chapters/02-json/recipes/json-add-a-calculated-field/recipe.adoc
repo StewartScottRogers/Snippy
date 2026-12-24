@@ -11,17 +11,32 @@ You want each JSON (JavaScript Object Notation) record to carry a value worked o
 
 ==== Solution
 
-One sentence saying what the commands do:
+Set the new field to the calculation, inside a `map` that visits every record:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`map` applies the filter to each record. `.total = .price * .quantity` adds a field, and both names on the right are read from the same record (<<jq>>). `-c` prints the list on one line. The file itself is not changed.
+
+Numbers are binary floating point, so 0.1 times 3 gives 0.30000000000000004. For money, multiply by 100, `round`, and divide by 100.
+
+What happens to a missing value depends on the sign. Multiplying by a missing quantity exits 5, and nothing is printed. Adding one counts it as nothing, with no error: the sum for `cup` is its price alone. To choose for yourself, give a default, such as `(.quantity // 1)`.
+
+A price stored as text is worse. `"15"` times 2 is `"1515"`, because a text multiplied by a number is repeated, and the exit code is 0. Convert it with `tonumber` first.
+
+If the record has a field of that name already, its value is replaced.
+
+The new value can be a text. In a filter file, named with `-f`, `\(.item)` inside a text is replaced by the item, as `label.jq` shows.
+
+To set the same fixed value everywhere, see <<json-change-many-values-at-once>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-add-a-calculated-field>> for a related recipe.
-* <<CITATION-json-add-a-calculated-field>> from the bibliography.
+* <<json-get-the-total-and-average>> for one sum over all the records.
+* <<json-convert-text-to-numbers>> for numbers stored as text.
+* <<data-add-a-calculated-field>> for the same task on a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

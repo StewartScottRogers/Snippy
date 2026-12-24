@@ -1,23 +1,104 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-turn-an-object-into-a-list
 title: Turning an Object into a List
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c, -r, --arg, -f]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  hosts.json: |
+    {
+      "web": {"port": 443, "owner": "Ada"},
+      "db": {"port": 5432, "owner": "Bob"},
+      "web-test": {"port": 8443, "owner": "Ada"}
+    }
+  by-name.jq: |
+    to_entries[] | select(.key | startswith($start)) | .key
+  list.json: |
+    [{"name": "web", "port": 443}, {"name": "db", "port": 5432}, {"name": "web", "port": 80}]
+  clash.json: |
+    {"web": {"name": "Front page", "port": 443}}
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'Each field of the object is printed as a record with its key and its value, in the order of the file.'
+    run: 'snip json -c "to_entries[]" hosts.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"key":"web","value":{"port":443,"owner":"Ada"}}
+        {"key":"db","value":{"port":5432,"owner":"Bob"}}
+        {"key":"web-test","value":{"port":8443,"owner":"Ada"}}
+
+  - id: search-the-keys
+    claim: The keys that begin with web are printed.
+    run: snip json -r --arg start web -f by-name.jq hosts.json
+    expect:
+      exit: 0
+      stdout: |
+        web
+        web-test
+
+  - id: search-the-values
+    claim: The keys whose port is above 1000 are printed.
+    run: 'snip json -r "to_entries[] | select(.value.port > 1000) | .key" hosts.json'
+    expect:
+      exit: 0
+      stdout: |
+        db
+        web-test
+
+  - id: flat-records
+    claim: The key becomes a field beside the others.
+    run: 'snip json -c "to_entries | map({name: .key} + .value)" hosts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"web","port":443,"owner":"Ada"},{"name":"db","port":5432,"owner":"Bob"},{"name":"web-test","port":8443,"owner":"Ada"}]
+
+  - id: name-clash
+    claim: 'A field of the value that has the same name replaces the key, which is lost, and the exit code is 0.'
+    run: 'snip json -c "to_entries | map({name: .key} + .value)" clash.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Front page","port":443}]
+
+  - id: values-only
+    claim: '.[] gives the values and loses the keys.'
+    run: 'snip json -c ".[]" hosts.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"port":443,"owner":"Ada"}
+        {"port":5432,"owner":"Bob"}
+        {"port":8443,"owner":"Ada"}
+
+  - id: change-and-back
+    claim: with_entries chooses among the fields and gives an object again.
+    run: 'snip json -c "with_entries(select(.value.port > 1000))" hosts.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"db":{"port":5432,"owner":"Bob"},"web-test":{"port":8443,"owner":"Ada"}}
+
+  - id: list-to-object
+    claim: 'from_entries makes an object of a list; when a name comes twice, the last record wins, and the exit code is 0.'
+    run: 'snip json -c "map({key: .name, value: .port}) | from_entries" list.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"web":80,"db":5432}
+
+  - id: text-fails
+    claim: 'A text has no keys, and exits 5.'
+    run: 'snip json -c ".web.owner | to_entries" hosts.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: has no keys

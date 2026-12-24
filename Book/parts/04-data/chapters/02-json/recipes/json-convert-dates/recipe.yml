@@ -1,23 +1,119 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-convert-dates
 title: Converting Dates in a JSON File
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c, -f]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  events.json: |
+    [
+      {"id": 1, "time": 1767225600},
+      {"id": 2, "time": 1782907200}
+    ]
+  gaps.json: |
+    [{"id": 1, "time": 1767225600}, {"id": 2}]
+  milliseconds.json: |
+    [{"id": 1, "time": 1767225600500}]
+  text.json: |
+    [{"id": 1, "time": "1767225600"}]
+  dates.json: |
+    [{"id": 1, "time": "2026-01-01T00:00:00Z"}]
+  offset.json: |
+    [{"id": 1, "time": "2026-01-01T02:00:00+02:00"}]
+  format.jq: |
+    map(.time |= strftime("%d.%m.%Y %H:%M"))
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each number of seconds becomes a date and a time in UTC.
+    run: 'snip json -c "map(.time |= todate)" events.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"},{"id":2,"time":"2026-07-01T12:00:00Z"}]
+
+  - id: keep-both
+    claim: The date can go in a field of its own.
+    run: 'snip json -c "map(.date = (.time | todate))" events.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":1767225600,"date":"2026-01-01T00:00:00Z"},{"id":2,"time":1782907200,"date":"2026-07-01T12:00:00Z"}]
+
+  - id: own-format
+    claim: strftime writes the date in a form of your own.
+    run: snip json -c -f format.jq events.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"01.01.2026 00:00"},{"id":2,"time":"01.07.2026 12:00"}]
+
+  - id: milliseconds-wrong
+    claim: Milliseconds taken for seconds exit 5.
+    run: 'snip json -c "map(.time |= todate)" milliseconds.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: error converting number of seconds since epoch to datetime
+
+  - id: milliseconds
+    claim: 'Divided by 1000, milliseconds give the right date, and the half second is dropped.'
+    run: 'snip json -c "map(.time |= (. / 1000 | todate))" milliseconds.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"}]
+
+  - id: missing-fails
+    claim: 'A record without a time exits 5, and nothing is printed.'
+    run: 'snip json -c "map(.time |= todate)" gaps.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: strftime/1 requires
+
+  - id: skip-missing
+    claim: 'With numbers, only the times that are there are converted, and the record without one is left alone.'
+    run: 'snip json -c "map((.time | numbers) |= todate)" gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"},{"id":2}]
+
+  - id: text-first
+    claim: Seconds stored as text are converted after tonumber.
+    run: 'snip json -c "map(.time |= (tonumber | todate))" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"}]
+
+  - id: and-back
+    claim: fromdate gives the seconds again.
+    run: 'snip json -c "map(.time |= fromdate)" dates.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":1767225600}]
+
+  - id: offset-fails
+    claim: 'fromdate exits 5 for a date with an offset such as +02:00 in place of Z.'
+    run: 'snip json -c "map(.time |= fromdate)" offset.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: does not match format
+
+  - id: text-is-skipped
+    claim: 'With numbers, a time stored as text is left as it is, and the exit code is 0.'
+    run: 'snip json -c "map((.time | numbers) |= todate)" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"1767225600"}]

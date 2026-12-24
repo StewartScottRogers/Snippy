@@ -1,23 +1,128 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-join-two-lists
 title: Joining Two JSON Lists
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c, --slurpfile, -f, -r]
+exit-codes: [0, 2]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.json: |
+    [
+      {"id": 1, "customer": 20, "item": "pen"},
+      {"id": 2, "customer": 10, "item": "ink"},
+      {"id": 3, "customer": 99, "item": "cup"},
+      {"id": 4, "customer": 20, "item": "hat"},
+      {"id": 5, "item": "map"}
+    ]
+  customers.json: |
+    [
+      {"id": 10, "name": "Ada", "city": "Paris"},
+      {"id": 20, "name": "Bob", "city": "Oslo"},
+      {"id": 30, "name": "Cleo", "city": "Rome"}
+    ]
+  join.jq: |
+    INDEX($customers[0][]; .id) as $by_id
+    | .[]
+    | . + {name: $by_id[.customer | tostring].name}
+  join-whole.jq: |
+    INDEX($customers[0][]; .id) as $by_id
+    | .[]
+    | . + $by_id[.customer | tostring]
+  without-orders.jq: |
+    map(.customer) as $used
+    | $customers[0][]
+    | select(.id | IN($used[]) | not)
+    | .name
+  moved.json: |
+    [{"id": 10, "name": "Ada"}, {"id": 20, "name": "Bob"}, {"id": 20, "name": "Bobby"}]
+  text-ids.json: |
+    [{"id": "10", "name": "Ada"}, {"id": "20", "name": "Bob"}]
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'Each order is printed with the name of its customer, in the order of the orders; order 3, whose customer is unknown, and order 5, which has none, get null.'
+    run: snip json -c --slurpfile customers customers.json -f join.jq orders.json
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"id":1,"customer":20,"item":"pen","name":"Bob"}
+        {"id":2,"customer":10,"item":"ink","name":"Ada"}
+        {"id":3,"customer":99,"item":"cup","name":null}
+        {"id":4,"customer":20,"item":"hat","name":"Bob"}
+        {"id":5,"item":"map","name":null}
+
+  - id: only-unmatched
+    claim: A second command prints the orders whose customer is not known.
+    run: 'snip json -c --slurpfile customers customers.json -f join.jq orders.json | snip json -c "select(.name == null)"'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":3,"customer":99,"item":"cup","name":null}
+        {"id":5,"item":"map","name":null}
+
+  - id: only-matched
+    claim: A second command keeps only the orders whose customer is known.
+    run: 'snip json -c --slurpfile customers customers.json -f join.jq orders.json | snip json -c "select(.name)"'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"customer":20,"item":"pen","name":"Bob"}
+        {"id":2,"customer":10,"item":"ink","name":"Ada"}
+        {"id":4,"customer":20,"item":"hat","name":"Bob"}
+
+  - id: whole-record
+    claim: 'With the whole customer added, the id of the order is replaced by the id of the customer, and the exit code is 0.'
+    run: snip json -c --slurpfile customers customers.json -f join-whole.jq orders.json
+    expect:
+      exit: 0
+      stdout: |
+        {"id":20,"customer":20,"item":"pen","name":"Bob","city":"Oslo"}
+        {"id":10,"customer":10,"item":"ink","name":"Ada","city":"Paris"}
+        {"id":3,"customer":99,"item":"cup"}
+        {"id":20,"customer":20,"item":"hat","name":"Bob","city":"Oslo"}
+        {"id":5,"item":"map"}
+
+  - id: customers-without-orders
+    claim: The customers with no order are printed.
+    run: snip json -r --slurpfile customers customers.json -f without-orders.jq orders.json
+    expect:
+      exit: 0
+      stdout: |
+        Cleo
+
+  - id: id-twice
+    claim: 'When two customers have one id, the last of them is used, and the exit code is 0.'
+    run: snip json -c --slurpfile customers moved.json -f join.jq orders.json
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"customer":20,"item":"pen","name":"Bobby"}
+        {"id":2,"customer":10,"item":"ink","name":"Ada"}
+        {"id":3,"customer":99,"item":"cup","name":null}
+        {"id":4,"customer":20,"item":"hat","name":"Bobby"}
+        {"id":5,"item":"map","name":null}
+
+  - id: text-and-number
+    claim: An id that is text in one file and a number in the other still matches.
+    run: snip json -c --slurpfile customers text-ids.json -f join.jq orders.json
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"customer":20,"item":"pen","name":"Bob"}
+        {"id":2,"customer":10,"item":"ink","name":"Ada"}
+        {"id":3,"customer":99,"item":"cup","name":null}
+        {"id":4,"customer":20,"item":"hat","name":"Bob"}
+        {"id":5,"item":"map","name":null}
+
+  - id: missing-file
+    claim: A customers file that does not exist exits 2.
+    run: snip json -c --slurpfile customers missing.json -f join.jq orders.json
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: missing.json

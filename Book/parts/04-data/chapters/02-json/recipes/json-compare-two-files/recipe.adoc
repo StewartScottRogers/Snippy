@@ -11,17 +11,34 @@ Two JSON (JavaScript Object Notation) files are laid out differently and you wan
 
 ==== Solution
 
-One sentence saying what the commands do:
+Read both files into one list with `-s`, and ask whether the first equals the second:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`-s` puts the documents of both files in one list, so `.[0]` is the first and `.[1]` the second. `==` compares what they say (<<jq>>). Layout, the order of the fields, and `1` or `1.0` make no difference.
+
+`-e` makes the exit code follow the answer: 0 for `true` and 1 for `false`. A file that cannot be opened exits 2.
+
+To see what differs, use the filter in `differences.jq`, named with `-f`. It lists the path to every value in each file, and takes one list from the other. `-c` prints each difference on one line. Files that agree print nothing.
+
+The order of a list does count. When it means nothing in your file, sort the lists before you compare them.
+
+A field that is `null` is not the same as a field that is missing. If a field may differ, such as a date, remove it from both with `del`.
+
+Two empty files are equal, because neither holds anything. A script should ask `length == 2 and .[0] == .[1]`, which insists on two documents.
+
+Very long numbers are a trap. They are compared with about 17 digits, so two that differ only at the end are called equal. This filter cannot tell them apart.
+
+For a comparison line by line, write both files in one layout first: see <<json-put-the-keys-in-order>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-compare-two-files>> for a related recipe.
-* <<CITATION-json-compare-two-files>> from the bibliography.
+* <<json-put-the-keys-in-order>> for making two files alike, line by line.
+* <<duplicates-find-identical-files-under-a-folder>> for files that are the same to the last byte.
+* <<json-merge-two-files>> for making one document of the two.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

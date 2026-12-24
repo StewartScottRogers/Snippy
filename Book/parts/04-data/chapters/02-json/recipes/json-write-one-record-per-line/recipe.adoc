@@ -11,17 +11,32 @@ You want each record of a JSON (JavaScript Object Notation) list on a line of it
 
 ==== Solution
 
-One sentence saying what the commands do:
+Take the list apart with `.[]`, and print each result on one line with `-c`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`.[]` gives the records one at a time, and `-c` prints each without line breaks (<<jq>>). Both are needed: without `-c` every field goes on a line of its own.
+
+A line break inside a text does not split the record. JSON writes it as `\n`, two characters. Numbers stay as they were written, long ones and `10.50` included. An empty list prints nothing.
+
+When an object holds the list, give the path: `.orders[]`. Do not use `.[]` on the object itself. It prints the values without their names, and exits 0.
+
+What stood around the list is left behind. To carry a field into every record, add it: `+{page} + .orders[]+`. The record is on the right, so a field it has already is kept, even when that field is `null`.
+
+Leave out `-r`, which you may be used to adding. For records it changes nothing, but in a list of texts it writes a line break as a real one, and one item becomes two lines.
+
+To make a list of the lines again, use `-s` with the filter `.`.
+
+To put a whole document on one line, see <<json-put-a-file-on-one-line>>. If the records are in a table of comma-separated values (CSV), see <<csv-write-one-json-record-per-line>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-write-one-record-per-line>> for a related recipe.
-* <<CITATION-json-write-one-record-per-line>> from the bibliography.
+* <<json-read-one-record-per-line>> for a query over such a file.
+* <<json-put-a-file-on-one-line>> for one line in all.
+* <<csv-write-one-json-record-per-line>> for the same from a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

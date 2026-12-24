@@ -1,23 +1,122 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-flatten-nested-lists
 title: Flattening Nested Lists
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.json: |
+    [
+      {"id": 1, "customer": "Ada", "items": ["pen", "ink"]},
+      {"id": 2, "customer": "Bob", "items": []},
+      {"id": 3, "customer": "Cleo", "items": ["cup"]}
+    ]
+  gaps.json: |
+    [{"id": 1, "items": ["pen"]}, {"id": 2}, {"id": 3, "items": ["cup"]}]
+  lines.json: |
+    [{"id": 1, "items": [{"id": 70, "item": "pen"}, {"id": 71, "item": "ink"}]}]
+  sizes.json: |
+    {"item": "hat", "sizes": ["S", "L"], "colours": ["red", "blue"]}
+  numbers.json: |
+    [1, [2, 3], [4, [5]]]
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'One line is printed for each item, with the id of its order; order 2 holds no items and has no line.'
+    run: 'snip json -c ".[] | {id, item: .items[]}" orders.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"id":1,"item":"pen"}
+        {"id":1,"item":"ink"}
+        {"id":3,"item":"cup"}
+
+  - id: keep-empty
+    claim: 'With // null the order without items is kept, with null for its item.'
+    run: 'snip json -c ".[] | {id, item: (.items[] // null)}" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"item":"pen"}
+        {"id":1,"item":"ink"}
+        {"id":2,"item":null}
+        {"id":3,"item":"cup"}
+
+  - id: missing-list-fails
+    claim: 'An order without the list exits 5, after the lines before it were printed.'
+    run: 'snip json -c ".[] | {id, item: .items[]}" gaps.json'
+    expect:
+      exit: 5
+      stdout: |
+        {"id":1,"item":"pen"}
+      stderr-contains: Cannot iterate over null
+
+  - id: missing-list-kept
+    claim: 'With a question mark and // null, an order without the list is kept, with null for its item.'
+    run: 'snip json -c ".[] | {id, item: (.items[]? // null)}" gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"item":"pen"}
+        {"id":2,"item":null}
+        {"id":3,"item":"cup"}
+
+  - id: missing-list-skipped
+    claim: 'With only the question mark, the order without the list is left out, with exit code 0.'
+    run: 'snip json -c ".[] | {id, item: .items[]?}" gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"item":"pen"}
+        {"id":3,"item":"cup"}
+
+  - id: items-that-are-records
+    claim: Items that are records are given a field with the number of the order.
+    run: 'snip json -c ".[] | {order: .id} + .items[]" lines.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"order":1,"id":70,"item":"pen"}
+        {"order":1,"id":71,"item":"ink"}
+
+  - id: same-name
+    claim: 'When both have a field of one name, the one of the item wins, and the number of the order is lost.'
+    run: 'snip json -c ".[] | {id} + .items[]" lines.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":70,"item":"pen"}
+        {"id":71,"item":"ink"}
+
+  - id: two-lists
+    claim: Two lists in one record give every combination.
+    run: 'snip json -c "{item, size: .sizes[], colour: .colours[]}" sizes.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"item":"hat","size":"S","colour":"red"}
+        {"item":"hat","size":"S","colour":"blue"}
+        {"item":"hat","size":"L","colour":"red"}
+        {"item":"hat","size":"L","colour":"blue"}
+
+  - id: lists-in-lists
+    claim: 'flatten takes lists out of lists, at every depth.'
+    run: snip json -c flatten numbers.json
+    expect:
+      exit: 0
+      stdout: |
+        [1,2,3,4,5]
+
+  - id: one-level
+    claim: flatten(1) takes out one level.
+    run: 'snip json -c "flatten(1)" numbers.json'
+    expect:
+      exit: 0
+      stdout: |
+        [1,2,3,4,[5]]

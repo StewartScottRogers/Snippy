@@ -1,23 +1,123 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-match-text-with-a-pattern
 title: Matching Text with a Pattern
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c, --arg, -f]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  files.json: |
+    [
+      {"id": 1, "name": "report-2025.txt"},
+      {"id": 2, "name": "Report-2026.txt"},
+      {"id": 3, "name": "notes.txt"},
+      {"id": 4},
+      {"id": 5, "name": "old-report-2024_txt"}
+    ]
+  match.jq: |
+    .[] | select((.name // "") | test($pattern))
+  match-any-case.jq: |
+    .[] | select((.name // "") | test($pattern; "i"))
+  plain.jq: |
+    .[] | select((.name // "") | contains($text))
+  strict.jq: |
+    .[] | select(.name | test($pattern))
+  year.jq: |
+    .[] | .name // "" | capture("(?<kind>[a-z]+)-(?<year>[0-9]{4})"; "i")
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The records whose name begins with report are printed.
+    run: 'snip json -c --arg pattern "^report" -f match.jq files.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"id":1,"name":"report-2025.txt"}
+
+  - id: anywhere
+    claim: Without the ^ the pattern is found anywhere in the text.
+    run: 'snip json -c --arg pattern "report" -f match.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"name":"report-2025.txt"}
+        {"id":5,"name":"old-report-2024_txt"}
+
+  - id: any-case
+    claim: 'With "i" after the pattern, capital and small letters are the same.'
+    run: 'snip json -c --arg pattern "^report" -f match-any-case.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"name":"report-2025.txt"}
+        {"id":2,"name":"Report-2026.txt"}
+
+  - id: a-form
+    claim: 'A pattern can ask for a hyphen, four digits, any one character and txt.'
+    run: 'snip json -c --arg pattern "-[0-9]{4}.txt" -f match.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"name":"report-2025.txt"}
+        {"id":2,"name":"Report-2026.txt"}
+        {"id":5,"name":"old-report-2024_txt"}
+
+  - id: a-dot-in-brackets
+    claim: 'A dot in square brackets matches only a dot, so the name with _txt is left out.'
+    run: 'snip json -c --arg pattern "-[0-9]{4}[.]txt" -f match.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"name":"report-2025.txt"}
+        {"id":2,"name":"Report-2026.txt"}
+
+  - id: plain-text
+    claim: 'contains looks for the text as it is, so its dot is only a dot, and the name with _txt is left out.'
+    run: 'snip json -c --arg text ".txt" -f plain.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"name":"report-2025.txt"}
+        {"id":2,"name":"Report-2026.txt"}
+        {"id":3,"name":"notes.txt"}
+
+  - id: missing-fails
+    claim: 'Without the empty text as a default, the record without a name exits 5, after the matches before it were printed and before the one after it.'
+    run: 'snip json -c --arg pattern "txt" -f strict.jq files.json'
+    expect:
+      exit: 5
+      stdout: |
+        {"id":1,"name":"report-2025.txt"}
+        {"id":2,"name":"Report-2026.txt"}
+        {"id":3,"name":"notes.txt"}
+      stderr-contains: cannot be matched
+
+  - id: take-the-parts
+    claim: 'capture gives the named parts of each match as a record, and nothing for a text that does not match.'
+    run: snip json -c -f year.jq files.json
+    expect:
+      exit: 0
+      stdout: |
+        {"kind":"report","year":"2025"}
+        {"kind":"Report","year":"2026"}
+        {"kind":"report","year":"2024"}
+
+  - id: bad-pattern
+    claim: A pattern that is not complete exits 5.
+    run: 'snip json -c --arg pattern "(report" -f match.jq files.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: Regex failure
+
+  - id: no-match
+    claim: 'When nothing matches, nothing is printed, and the exit code is 0.'
+    run: 'snip json -c --arg pattern "^draft" -f match.jq files.json'
+    expect:
+      exit: 0
+      stdout: ""

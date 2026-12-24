@@ -25,6 +25,15 @@ opened; 3 the filter does not compile; 4 `-e` and no output; 5 invalid JSON or t
 - `add` joins numbers stored as text. `null * object` exits 5, so an empty second file breaks a `-s` merge.
 - `*` merges nested objects, replaces lists, and lets `null` win; `+` replaces nested objects whole.
 - In prose, a code span with `{name}`, three dots or an apostrophe needs AsciiDoc's plus signs inside the backticks.
+- Numbers are compared as doubles: `==` and `unique` take 10000000000000000001 and 10000000000000000002 for one value.
+- A text times a number is repeated (`"15" * 2` is `"1515"`, exit 0); `null` times a number exits 5; `null` plus a number is the number.
+- Any text sorts above any number, so `"200" >= 500` is true. `min` and `min_by` put `null` first.
+- `tonumber` refuses `"1,200"`, `""`, `" 5"` and `null` (exit 5), turns `"nan"` into `null`, and drops the zeros of `"007"`.
+- `todate` drops part seconds and exits 5 on milliseconds; `fromdate` reads only `YYYY-MM-DDTHH:MM:SSZ`.
+- `{a: .list[]}` prints nothing for an empty list and exits 5 for a missing one, after the lines before it.
+- `(.. | .x?) |= f` also visits objects without `x`, and may add it; put `| numbers` or `| strings` in the path.
+- `include` of two libraries with one function name: the last wins, no message. `{search: ...}` counts from the filter file's folder.
+- With `-s`, a file that cannot be opened exits 2, but the filter still runs on the others and prints.
 
 ## Recipes
 Every key in chapter `02-json`.

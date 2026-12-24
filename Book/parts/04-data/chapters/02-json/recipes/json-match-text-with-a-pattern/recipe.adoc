@@ -11,17 +11,34 @@ You want the JSON (JavaScript Object Notation) records whose text begins with, c
 
 ==== Solution
 
-One sentence saying what the commands do:
+Keep a filter with `test` in a file, name it with `-f`, and give the pattern with `--arg`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`test($pattern)` is true when the text matches the pattern, and `select` keeps the records for which it is (<<jq>>). `--arg` passes the pattern in, so `match.jq`, named with `-f`, serves for any pattern. `-c` prints each record on one line. When nothing matches, nothing is printed, and the exit code is 0.
+
+The pattern is a regular expression. `+^+` stands for the start of the text. Without it, the pattern may be found anywhere.
+
+`+[0-9]{4}+` is four digits. A dot stands for any one character, so `.txt` also matches `_txt`. Put the dot in square brackets when you mean a dot.
+
+If you have a plain piece of text and no pattern, `contains`, as in `plain.jq`, avoids the question. It looks for the text as it is.
+
+Capital letters count. `test($pattern; "i")`, as in `match-any-case.jq`, ignores the difference.
+
+`(.name // "")` stands an empty text in for a missing name. Leave it out, and the first record without a name exits 5. The matches before it are printed already, so the output looks complete.
+
+To take a text apart, use `capture`. Each named group in the pattern, such as `+(?<year>[0-9]{4})+` in `year.jq`, becomes a field. A text that does not match gives nothing.
+
+A pattern with a mistake in it, such as a parenthesis that is never closed, exits 5.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-match-text-with-a-pattern>> for a related recipe.
-* <<CITATION-json-match-text-with-a-pattern>> from the bibliography.
+* <<json-get-one-field-from-matching-records>> for conditions on numbers and exact values.
+* <<json-pass-a-shell-value-safely>> for more on `--arg`.
+* <<json-change-many-values-at-once>> for replacing the text you find.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

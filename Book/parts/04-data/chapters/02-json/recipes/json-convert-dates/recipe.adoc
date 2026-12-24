@@ -11,17 +11,31 @@ A JSON (JavaScript Object Notation) file holds times as seconds since 1970 and y
 
 ==== Solution
 
-One sentence saying what the commands do:
+Update the field in every record with `todate`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`todate` takes seconds since the start of 1970 and gives a date and time in the form of ISO 8601, the international standard (<<jq>>). The `Z` at the end means UTC (Coordinated Universal Time), not your local time. `-c` prints the list on one line.
+
+To keep the number as well, put the date in a field of its own: `.date = (.time | todate)`.
+
+For a date in another form, `strftime` takes a pattern, as in `format.jq`, which is named with `-f`. The time is still UTC.
+
+Many programs store milliseconds. The number then has 13 digits in place of 10, and `todate` exits 5. Divide by 1000 first. Any part of a second is dropped.
+
+A record without a time exits 5, and nothing is printed. `(.time | numbers) |= todate` converts the times that are there and leaves the other records alone. It also leaves a time stored as text, which needs `tonumber` first.
+
+`fromdate` goes back to seconds. It reads only the form that `todate` writes: a date with an offset, such as `+02:00`, exits 5.
+
+For a table, or for dates in other forms, see <<data-convert-timestamps-to-dates>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-convert-dates>> for a related recipe.
-* <<CITATION-json-convert-dates>> from the bibliography.
+* <<data-convert-timestamps-to-dates>> for the same task on a table.
+* <<json-convert-text-to-numbers>> for times stored as text.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

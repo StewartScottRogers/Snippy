@@ -1,23 +1,122 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-put-the-keys-in-order
 title: Putting the Keys in Order
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-S, -c, -e]
+exit-codes: [0, 1]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  settings.json: |
+    {"version": 3, "name": "shop", "tags": ["web", "api"], "Owner": "Ada",
+     "server": {"port": 80, "host": "a.example", "limit": 10.50}}
+  other.json: |
+    {"server": {"limit": 10.50, "host": "a.example", "port": 80},
+     "Owner": "Ada", "tags": ["web", "api"], "name": "shop", "version": 3}
+  twice.json: |
+    {"port": 80, "name": "shop", "port": 8080}
+  sorted.json: |
+    {"name": "shop", "tls": {"on": true, "level": 1}}
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'The fields of every object are printed in order of name, capitals first, one on each line; the list and the numbers are left as they were.'
+    run: snip json -S . settings.json
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {
+          "Owner": "Ada",
+          "name": "shop",
+          "server": {
+            "host": "a.example",
+            "limit": 10.50,
+            "port": 80
+          },
+          "tags": [
+            "web",
+            "api"
+          ],
+          "version": 3
+        }
+
+  - id: same-from-another-order
+    claim: A file with the same fields in another order gives the same output.
+    run: snip json -S . other.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "Owner": "Ada",
+          "name": "shop",
+          "server": {
+            "host": "a.example",
+            "limit": 10.50,
+            "port": 80
+          },
+          "tags": [
+            "web",
+            "api"
+          ],
+          "version": 3
+        }
+
+  - id: sort-a-list-too
+    claim: 'With |= sort the tags are put in order as well.'
+    run: 'snip json -S -c ".tags |= sort" settings.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"Owner":"Ada","name":"shop","server":{"host":"a.example","limit":10.50,"port":80},"tags":["api","web"],"version":3}
+
+  - id: some-first
+    claim: 'Without -S, chosen fields come first and the rest follow in the order of the file.'
+    run: 'snip json -c "{name, version} + ." settings.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"shop","version":3,"tags":["web","api"],"Owner":"Ada","server":{"port":80,"host":"a.example","limit":10.50}}
+
+  - id: missing-gets-null
+    claim: A chosen field that the document does not have is added as null.
+    run: 'snip json -c "{name, licence} + ." twice.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"shop","licence":null,"port":8080}
+
+  - id: one-name-twice
+    claim: 'Of a name used twice, only the last value is kept, and the exit code is 0.'
+    run: snip json -S -c . twice.json
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"shop","port":8080}
+
+  - id: check-the-order
+    claim: 'The answer is false, and the exit code 1, for a document whose own fields are not in order.'
+    run: 'snip json -e "keys == keys_unsorted" settings.json'
+    expect:
+      exit: 1
+      stdout: |
+        false
+
+  - id: order-is-right
+    claim: 'The answer is true, and the exit code 0, when they are in order.'
+    run: 'snip json -e "keys == keys_unsorted" sorted.json'
+    expect:
+      exit: 0
+      stdout: |
+        true
+
+  - id: inside-is-not-checked
+    claim: 'The check does not look inside: the fields of tls are out of order here.'
+    run: snip json -c .tls sorted.json
+    expect:
+      exit: 0
+      stdout: |
+        {"on":true,"level":1}

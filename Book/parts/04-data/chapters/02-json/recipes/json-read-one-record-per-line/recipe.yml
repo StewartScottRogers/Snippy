@@ -1,23 +1,125 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-read-one-record-per-line
 title: Reading One JSON Record per Line
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-s, -c, -R, -r, -n]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  events.jsonl: |
+    {"id": 1, "path": "/", "status": 200}
+    {"id": 2, "path": "/cart", "status": 500}
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
+    {"id": 3, "path": "/cart", "status": 503}
+    {"id": 4, "path": "/", "status": 200}
+  more.jsonl: |
+    {"id": 5, "path": "/", "status": 502}
+  cut.jsonl: |
+    {"id": 1, "status": 200}
+    Starting up
+    {"id": 2, "status": 500}
+    {"id": 3, "sta
+  none.jsonl: ""
+  text.jsonl: |
+    {"id": 6, "status": "200"}
+    {"id": 7, "status": 404}
 
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The records with a status of 500 or more are counted over the whole file; the blank line does no harm.
+    run: 'snip json -s "map(select(.status >= 500)) | length" events.jsonl'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        2
+
+  - id: each-alone
+    claim: 'Without -s the filter runs once for each record, and length counts the fields of each.'
+    run: snip json length events.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        3
+        3
+        3
+        3
+
+  - id: select-needs-no-list
+    claim: A filter that looks at one record at a time needs no -s.
+    run: 'snip json -c "select(.status >= 500)" events.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":2,"path":"/cart","status":500}
+        {"id":3,"path":"/cart","status":503}
+
+  - id: several-files
+    claim: Several files make one list.
+    run: 'snip json -s "map(select(.status >= 500)) | length" events.jsonl more.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        3
+
+  - id: broken-line-fails
+    claim: 'One line that is not JSON exits 5, and nothing is counted.'
+    run: snip json -s length cut.jsonl
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: parse error
+
+  - id: skip-broken-lines
+    claim: 'With -R and fromjson? the two lines that are not JSON are left out, without a message.'
+    run: 'snip json -c -R "fromjson?" cut.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"status":200}
+        {"id":2,"status":500}
+
+  - id: show-broken-lines
+    claim: The lines that are not JSON are printed as they are.
+    run: 'snip json -r -R "select([fromjson?] | length == 0)" cut.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        Starting up
+        {"id": 3, "sta
+
+  - id: count-the-good-lines
+    claim: 'With -n, inputs gathers the readable records into one list, and one of them has a status of 500 or more.'
+    run: 'snip json -n -R "[inputs | fromjson?] | map(select(.status >= 500)) | length" cut.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        1
+
+  - id: empty-file
+    claim: 'An empty file gives an empty list, and a count of 0.'
+    run: snip json -s length none.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        0
+
+  - id: text-counts-as-more
+    claim: 'A status stored as text counts as more than any number, so "200" is counted.'
+    run: 'snip json -s "map(select(.status >= 500)) | length" text.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        1
+
+  - id: inputs-without-n
+    claim: 'Without -n the first line is left out, so a file of two records gives 1.'
+    run: 'snip json -R "[inputs | fromjson?] | length" text.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        1

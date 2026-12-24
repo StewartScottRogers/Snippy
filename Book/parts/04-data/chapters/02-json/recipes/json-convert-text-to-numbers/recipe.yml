@@ -1,23 +1,115 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-convert-text-to-numbers
 title: Converting Text to Numbers
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  items.json: |
+    [
+      {"item": "pen", "price": "10"},
+      {"item": "ink", "price": "9.50"},
+      {"item": "cup", "price": 12}
+    ]
+  gaps.json: |
+    [
+      {"item": "pen", "price": "10"},
+      {"item": "hat", "price": null},
+      {"item": "map"}
+    ]
+  odd.json: |
+    [
+      {"item": "pen", "price": "10"},
+      {"item": "bag", "price": "1,200"},
+      {"item": "pin", "price": ""}
+    ]
+  codes.json: |
+    [{"code": "007"}, {"code": "nan"}]
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'Each price stored as text becomes a number, with its digits as they were written, and one that is a number already stays as it is.'
+    run: 'snip json -c "map(.price |= tonumber)" items.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        [{"item":"pen","price":10},{"item":"ink","price":9.50},{"item":"cup","price":12}]
+
+  - id: sort-as-text
+    claim: 'Left as text, the prices are sorted by their characters, and numbers come before any text.'
+    run: 'snip json -c "map(.price) | sort" items.json'
+    expect:
+      exit: 0
+      stdout: |
+        [12,"10","9.50"]
+
+  - id: sort-as-numbers
+    claim: 'Converted first, they are sorted by value.'
+    run: 'snip json -c "map(.price | tonumber) | sort" items.json'
+    expect:
+      exit: 0
+      stdout: |
+        [9.50,10,12]
+
+  - id: add
+    claim: 'Added after conversion, they give 31.5.'
+    run: 'snip json "map(.price | tonumber) | add" items.json'
+    expect:
+      exit: 0
+      stdout: |
+        31.5
+
+  - id: null-fails
+    claim: 'A price that is null exits 5, and nothing is printed.'
+    run: 'snip json -c "map(.price |= tonumber)" gaps.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: cannot be parsed as a number
+
+  - id: only-texts
+    claim: 'With strings only the texts are converted, and a record without a price is left alone.'
+    run: 'snip json -c "map((.price | strings) |= tonumber)" gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"item":"pen","price":10},{"item":"hat","price":null},{"item":"map"}]
+
+  - id: not-a-number-fails
+    claim: 'A text that is not a number, such as one with a comma for the thousands, exits 5.'
+    run: 'snip json -c "map(.price |= tonumber)" odd.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: cannot be parsed as a number
+
+  - id: keep-the-rest
+    claim: 'A text that is not a number is kept as it was, and the exit code is 0.'
+    run: 'snip json -c "map(.price |= (tonumber? // .))" odd.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"item":"pen","price":10},{"item":"bag","price":"1,200"},{"item":"pin","price":""}]
+
+  - id: find-the-rest
+    claim: The records that cannot be converted are printed.
+    run: 'snip json -c ".[] | select([.price | tonumber?] | length == 0)" odd.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"item":"bag","price":"1,200"}
+        {"item":"pin","price":""}
+
+  - id: codes
+    claim: 'A code loses its zeros, and the text nan becomes null, with exit code 0.'
+    run: 'snip json -c "map(.code | tonumber)" codes.json'
+    expect:
+      exit: 0
+      stdout: |
+        [7,null]

@@ -11,17 +11,32 @@ You want the same change made to every matching value in a JSON (JavaScript Obje
 
 ==== Solution
 
-One sentence saying what the commands do:
+Choose the values with a path that visits the whole document, and update them all with `|=`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`.. | .price?` finds the price of every part of the document, at any depth, and `numbers` keeps those that are numbers. `|=` then replaces each with the result of the filter on its right, where `.` is the old value (<<jq>>). `-c` prints the document on one line.
+
+`numbers` is not decoration. Without it a price stored as text is multiplied too, and `"3"` becomes `"33"`. With a plus sign, objects that never had the field are given one. Neither is an error.
+
+So a text is left out of the change, and nothing says so. See <<json-convert-text-to-numbers>> to convert it first.
+
+For less than the whole document, name the place, as in `.items[].stock`. To change only some records, put a `select` in the path. To give every match the same value, use `=`.
+
+To replace a piece of text in every value, use the filter in `replace.jq`, named with `-f`, and pass the two texts with `--arg`. `walk` visits every part, and `gsub` replaces every match. `sub` replaces only the first in each text. Field names are not touched.
+
+`gsub` takes a pattern, in which a dot is any character: `old.` also changes `older`. `replace-plain.jq` takes the text as it is.
+
+A misspelled name changes nothing, and exits 0. Look at what will change with <<json-find-a-value-anywhere>> first.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-change-many-values-at-once>> for a related recipe.
-* <<CITATION-json-change-many-values-at-once>> from the bibliography.
+* <<json-change-a-value>> for one value.
+* <<json-find-a-value-anywhere>> for looking before you change.
+* <<json-rename-a-field>> for changing names and not values.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

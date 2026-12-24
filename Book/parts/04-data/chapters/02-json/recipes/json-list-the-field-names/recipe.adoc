@@ -11,17 +11,31 @@ You have a JSON (JavaScript Object Notation) file you did not write and want to 
 
 ==== Solution
 
-One sentence saying what the commands do:
+Ask for the `keys` of the document:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`keys` gives the names of the fields as a list, sorted by name (<<jq>>). `keys_unsorted` leaves them in the order of the file. `-c` prints the list on one line.
+
+It names the fields of the document itself, not of anything inside. To see what each field holds, `map_values(type)` puts the type of the value in its place. Here `orders` is an array, which is a list.
+
+A list has no names. Its keys are the positions of its items, counted from 0, and you get them with no error. When you see numbers, step inside: `.orders[0] | keys` gives the names in the first record.
+
+One record may not have every field. Here only the second has a `note`. `map(keys) | add | unique` gathers the names from all the records, and prints each once.
+
+To see the whole document at once, list the paths. `paths` gives the way to every value, `map(strings)` leaves out the positions in lists, and `unique` keeps one of each. Every line is a list of names, from the outside in.
+
+A text or a number has no keys, and asking for them exits 5.
+
+To see the values as well, print the file with <<json-pretty-print-a-file>>. When you know the name and want the place, see <<json-find-a-value-anywhere>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-list-the-field-names>> for a related recipe.
-* <<CITATION-json-list-the-field-names>> from the bibliography.
+* <<json-find-a-value-anywhere>> for the place of a field you can name.
+* <<json-get-a-nested-value>> for taking one value once you know the path.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

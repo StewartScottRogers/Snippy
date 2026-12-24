@@ -1,23 +1,113 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-get-the-total-and-average
 title: Getting a Total and an Average
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.json: |
+    [
+      {"id": 1, "city": "Rome", "amount": 20},
+      {"id": 2, "city": "Oslo", "amount": 5},
+      {"id": 3, "city": "Rome"},
+      {"id": 4, "city": "Rome", "amount": 35}
+    ]
+  text.json: |
+    [{"amount": "10"}, {"amount": "9"}]
+  cents.json: |
+    [{"amount": 0.1}, {"amount": 0.2}]
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'The sum, average, smallest and largest of the three amounts are printed as one record; the order without an amount is left out.'
+    run: 'snip json -c "map(.amount | values) | {sum: add, average: (add / length), smallest: min, largest: max}" orders.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"sum":60,"average":20,"smallest":5,"largest":35}
+
+  - id: nulls-count
+    claim: 'Without values, the missing amount lowers the average and becomes the smallest.'
+    run: 'snip json -c "map(.amount) | {sum: add, average: (add / length), smallest: min, largest: max}" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"sum":60,"average":15,"smallest":null,"largest":35}
+
+  - id: missing-is-zero
+    claim: With // 0 a missing amount counts as 0.
+    run: 'snip json -c "map(.amount // 0) | {sum: add, average: (add / length), smallest: min, largest: max}" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"sum":60,"average":15,"smallest":0,"largest":35}
+
+  - id: some-records
+    claim: Only the records that meet a condition are counted when select comes first.
+    run: 'snip json -c "map(select(.id < 3) | .amount | values) | {sum: add, average: (add / length)}" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"sum":25,"average":12.5}
+
+  - id: the-record
+    claim: 'max_by gives the whole record with the largest amount, not only the amount.'
+    run: 'snip json -c "max_by(.amount)" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":4,"city":"Rome","amount":35}
+
+  - id: nothing-to-add
+    claim: 'A misspelled field leaves an empty list, whose average exits 5.'
+    run: 'snip json -c "map(.amuont | values) | {sum: add, average: (add / length)}" orders.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: cannot be divided
+
+  - id: text-is-joined
+    claim: 'Amounts stored as text are joined, and compared as text, with exit code 0.'
+    run: 'snip json -c "map(.amount) | {sum: add, largest: max}" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"sum":"109","largest":"9"}
+
+  - id: convert-text
+    claim: With tonumber the same amounts are added and compared as numbers.
+    run: 'snip json -c "map(.amount | tonumber) | {sum: add, largest: max}" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"sum":19,"largest":10}
+
+  - id: round-it
+    claim: 'Rounded to two places, the sum of 0.1 and 0.2 is 0.3 and not 0.30000000000000004.'
+    run: 'snip json -c "map(.amount) | [add, (add * 100 | round) / 100]" cents.json'
+    expect:
+      exit: 0
+      stdout: |
+        [0.30000000000000004,0.3]
+
+  - id: smallest-record
+    claim: 'min_by gives a record without an amount first, because null is below every number.'
+    run: 'snip json -c "min_by(.amount)" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":3,"city":"Rome"}
+
+  - id: sum-of-nothing
+    claim: 'The sum of a misspelled field is null, and the exit code is 0.'
+    run: 'snip json "map(.amuont | values) | add" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        null

@@ -1,23 +1,121 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-find-a-value-anywhere
 title: Finding a Field Anywhere in a File
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c, --arg, -f, --argjson, -e]
+exit-codes: [0, 4]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  config.json: |
+    {
+      "name": "shop",
+      "servers": [
+        {"host": "a.example", "port": 8080, "tls": {"port": 8443, "verify": false}},
+        {"host": "b.example", "port": null}
+      ],
+      "database": {"port": "5432", "verify": true}
+    }
+  where.jq: |
+    paths | select(.[-1] == $name)
+  where-and-what.jq: |
+    paths as $path
+    | select($path[-1] == $name)
+    | {path: $path, value: getpath($path)}
+  part-of-name.jq: |
+    paths | select(.[-1] | strings | contains($name))
+  where-is-value.jq: |
+    paths(. == $value)
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'The value of every field named port is printed, whatever its depth; the one that is null is left out.'
+    run: 'snip json ".. | .port? | values" config.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        8080
+        8443
+        "5432"
+
+  - id: false-is-kept
+    claim: 'A field that is false is printed, as is one that is true.'
+    run: 'snip json ".. | .verify? | values" config.json'
+    expect:
+      exit: 0
+      stdout: |
+        false
+        true
+
+  - id: false-is-lost
+    claim: 'With // empty in place of values, the field that is false is dropped.'
+    run: 'snip json ".. | .verify? // empty" config.json'
+    expect:
+      exit: 0
+      stdout: |
+        true
+
+  - id: where
+    claim: 'The path to every field with the name is printed, the one that is null included.'
+    run: snip json -c --arg name port -f where.jq config.json
+    expect:
+      exit: 0
+      stdout: |
+        ["servers",0,"port"]
+        ["servers",0,"tls","port"]
+        ["servers",1,"port"]
+        ["database","port"]
+
+  - id: where-and-what
+    claim: Each path is printed with its value.
+    run: snip json -c --arg name port -f where-and-what.jq config.json
+    expect:
+      exit: 0
+      stdout: |
+        {"path":["servers",0,"port"],"value":8080}
+        {"path":["servers",0,"tls","port"],"value":8443}
+        {"path":["servers",1,"port"],"value":null}
+        {"path":["database","port"],"value":"5432"}
+
+  - id: part-of-a-name
+    claim: 'With contains, a part of the name is enough.'
+    run: snip json -c --arg name ver -f part-of-name.jq config.json
+    expect:
+      exit: 0
+      stdout: |
+        ["servers"]
+        ["servers",0,"tls","verify"]
+        ["database","verify"]
+
+  - id: find-a-value
+    claim: The path to every place that holds the number 8443 is printed.
+    run: snip json -c --argjson value 8443 -f where-is-value.jq config.json
+    expect:
+      exit: 0
+      stdout: |
+        ["servers",0,"tls","port"]
+
+  - id: type-matters
+    claim: The number 5432 is not found where the file holds the text.
+    run: snip json -c --argjson value 5432 -f where-is-value.jq config.json
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: capital-letters
+    claim: 'A name with a different capital letter finds nothing, and exits 0.'
+    run: 'snip json ".. | .Port? | values" config.json'
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: nothing-found
+    claim: 'With -e, finding nothing exits 4.'
+    run: 'snip json -e ".. | .Port? | values" config.json'
+    expect:
+      exit: 4
+      stdout: ""

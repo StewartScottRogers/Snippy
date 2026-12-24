@@ -1,23 +1,84 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-rename-a-field
 title: Renaming a Field in Every Record
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c, --arg, -f]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  users.json: |
+    [
+      {"id": 1, "name": "Ada", "city": "Paris"},
+      {"id": 2, "city": "Oslo"},
+      {"id": 3, "name": null}
+    ]
+  rename.jq: |
+    map(with_entries(if .key == $old then .key = $new else . end))
+  nested.json: |
+    {"name": "shop", "owner": {"name": "Ada"}, "staff": [{"name": "Bob"}]}
+  rename-everywhere.jq: |
+    walk(if type == "object" then with_entries(if .key == $old then .key = $new else . end) else . end)
+  both.json: |
+    [{"full_name": "Ada Lovelace", "name": "Ada"}]
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'The field is renamed in every record that has it; it keeps its place and its value, and a record without it is left alone.'
+    run: snip json -c --arg old name --arg new full_name -f rename.jq users.json
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        [{"id":1,"full_name":"Ada","city":"Paris"},{"id":2,"city":"Oslo"},{"id":3,"full_name":null}]
+
+  - id: short-form
+    claim: 'Setting the new field and deleting the old one moves it to the end, and gives the record without it a null.'
+    run: 'snip json -c "map(.full_name = .name | del(.name))" users.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"city":"Paris","full_name":"Ada"},{"id":2,"city":"Oslo","full_name":null},{"id":3,"full_name":null}]
+
+  - id: new-record
+    claim: 'A new record can use the new name, and holds only the fields that are named.'
+    run: 'snip json -c "map({id, full_name: .name})" users.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"full_name":"Ada"},{"id":2,"full_name":null},{"id":3,"full_name":null}]
+
+  - id: every-depth
+    claim: With walk the field is renamed at every depth.
+    run: snip json -c --arg old name --arg new title -f rename-everywhere.jq nested.json
+    expect:
+      exit: 0
+      stdout: |
+        {"title":"shop","owner":{"title":"Ada"},"staff":[{"title":"Bob"}]}
+
+  - id: name-in-use
+    claim: 'When a record already has a field with the new name, one of the two values is lost, here the first, and the exit code is 0.'
+    run: snip json -c --arg old name --arg new full_name -f rename.jq both.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"full_name":"Ada"}]
+
+  - id: misspelled
+    claim: 'An old name that no record has changes nothing, and exits 0.'
+    run: snip json -c --arg old nmae --arg new full_name -f rename.jq both.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"full_name":"Ada Lovelace","name":"Ada"}]
+
+  - id: an-object-fails
+    claim: 'Given one object in place of a list, the filter exits 5.'
+    run: snip json -c --arg old name --arg new title -f rename.jq nested.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: has no keys

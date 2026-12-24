@@ -1,23 +1,90 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-list-the-field-names
 title: Listing the Field Names in a JSON File
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  shop.json: |
+    {"shop": "Corner", "open": true, "orders": [
+      {"id": 1, "customer": "Ada", "address": {"city": "Paris"}},
+      {"id": 2, "customer": "Bob", "note": null}
+    ]}
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'The names of the fields of the document are printed as one list, sorted by name and not in the order of the file.'
+    run: snip json -c keys shop.json
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        ["open","orders","shop"]
+
+  - id: types
+    claim: 'map_values(type) prints each field with the type of its value, in the order of the file.'
+    run: 'snip json -c "map_values(type)" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"shop":"string","open":"boolean","orders":"array"}
+
+  - id: file-order
+    claim: keys_unsorted keeps the order of the file.
+    run: snip json -c keys_unsorted shop.json
+    expect:
+      exit: 0
+      stdout: |
+        ["shop","open","orders"]
+
+  - id: first-record
+    claim: The fields of the first record are only its own; note is missing from them.
+    run: 'snip json -c ".orders[0] | keys" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["address","customer","id"]
+
+  - id: every-record
+    claim: 'Gathered from every record, the list holds each name that any record uses, once.'
+    run: 'snip json -c ".orders | map(keys) | add | unique" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["address","customer","id","note"]
+
+  - id: every-depth
+    claim: 'The whole document is listed as one path for each field, with the positions in lists left out.'
+    run: 'snip json -c "[paths | map(strings)] | unique | .[]" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["open"]
+        ["orders"]
+        ["orders","address"]
+        ["orders","address","city"]
+        ["orders","customer"]
+        ["orders","id"]
+        ["orders","note"]
+        ["shop"]
+
+  - id: a-list-has-positions
+    claim: 'The keys of a list are the positions of its items, and the exit code is 0.'
+    run: 'snip json -c ".orders | keys" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        [0,1]
+
+  - id: text-has-no-keys
+    claim: Asking a text for its keys exits 5.
+    run: 'snip json -c ".shop | keys" shop.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: has no keys

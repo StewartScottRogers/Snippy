@@ -11,17 +11,32 @@ A log holds one JSON (JavaScript Object Notation) record on each line, and you w
 
 ==== Solution
 
-One sentence saying what the commands do:
+Gather the records into one list with `-s`, and query the list:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`-s` reads every record in the file and puts them in one list, so a filter for a list works on the whole log (<<jq>>). Here `map(select(.status >= 500))` keeps the failed requests, and `length` counts them. Blank lines do no harm, and several files make one list.
+
+Without `-s` the filter runs once for each record. `length` then gives the number of fields in each, not the number of records.
+
+That is what you want when each record is judged alone. `select(.status >= 500)` needs no `-s`, and `-c` prints each match on one line.
+
+A log may hold a line that is not JSON, such as a message from a program, or a last line cut short. One such line exits 5, and nothing is counted.
+
+`-R` reads each line as a text, and `fromjson?` reads the text as JSON and skips it if it cannot. It says nothing about what it skipped. The filter `select([fromjson?] | length == 0)`, with `-r` for plain text, prints exactly those lines, so look at them first.
+
+To count over the lines that can be read, gather them yourself with `[inputs | fromjson?]`. `-n` is needed with `inputs`, or the first line is left out.
+
+A status stored as text counts as more than any number, so `"200"` is counted here as a failure. An empty file gives 0.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-read-one-record-per-line>> for a related recipe.
-* <<CITATION-json-read-one-record-per-line>> from the bibliography.
+* <<json-write-one-record-per-line>> for the reverse.
+* <<json-group-and-total>> for a figure for each path or customer.
+* <<data-read-key-value-log-lines>> for a log that is not JSON.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

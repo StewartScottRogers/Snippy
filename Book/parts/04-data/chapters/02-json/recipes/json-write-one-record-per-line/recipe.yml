@@ -1,23 +1,117 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-write-one-record-per-line
 title: Splitting a JSON List into Lines
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
+protocols: [json]
+tier: data
+snip-options: [-c, -r, -s]
 exit-codes: [0]
-references: []
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.json: |
+    [
+      {"id": 10000000000000000001, "note": "two\nlines", "amount": 10.50},
+      {"id": 2, "items": ["pen", "ink"]}
+    ]
+  page.json: |
+    {"page": 7, "orders": [{"id": 1}, {"id": 2, "page": null}]}
+  names.json: |
+    ["Ada", "two\nlines"]
+  lines.jsonl: |
+    {"id": 1}
+    {"id": 2}
+  none.json: |
+    []
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'Each record of the list is printed on a line of its own; the line break in the note stays an escape, and the numbers stay as they were written.'
+    run: 'snip json -c ".[]" orders.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"id":10000000000000000001,"note":"two\nlines","amount":10.50}
+        {"id":2,"items":["pen","ink"]}
+
+  - id: without-c
+    claim: Without -c a record is spread over several lines.
+    run: 'snip json ".orders[0]" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "id": 1
+        }
+
+  - id: inside-an-object
+    claim: The path to the list comes first when an object holds it.
+    run: 'snip json -c ".orders[]" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1}
+        {"id":2,"page":null}
+
+  - id: an-object-loses-names
+    claim: 'On an object, .[] prints the values without their names, and exits 0.'
+    run: 'snip json -c ".[]" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        7
+        [{"id":1},{"id":2,"page":null}]
+
+  - id: carry-a-field
+    claim: 'The field page is added to each record, and a record with a page of its own keeps that, even when it is null.'
+    run: 'snip json -c "{page} + .orders[]" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"page":7,"id":1}
+        {"page":null,"id":2}
+
+  - id: raw-breaks-lines
+    claim: With -r a text that holds a line break takes two lines.
+    run: 'snip json -c -r ".[]" names.json'
+    expect:
+      exit: 0
+      stdout: |
+        Ada
+        two
+        lines
+
+  - id: plain-c-keeps-lines
+    claim: Without -r the same text takes one line.
+    run: 'snip json -c ".[]" names.json'
+    expect:
+      exit: 0
+      stdout: |
+        "Ada"
+        "two\nlines"
+
+  - id: and-back
+    claim: '-s gathers the lines into one list again.'
+    run: snip json -c -s . lines.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1},{"id":2}]
+
+  - id: empty-list
+    claim: 'An empty list prints nothing, and exits 0.'
+    run: 'snip json -c ".[]" none.json'
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: raw-records
+    claim: With -r a record is printed the same as without it.
+    run: 'snip json -c -r ".[]" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":10000000000000000001,"note":"two\nlines","amount":10.50}
+        {"id":2,"items":["pen","ink"]}

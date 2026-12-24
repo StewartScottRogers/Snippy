@@ -1,23 +1,114 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-list-the-unique-values
 title: Listing the Unique Values of a Field
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
+protocols: [json]
+tier: data
+snip-options: [-r, -c, -f]
 exit-codes: [0]
-references: []
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  people.json: |
+    [
+      {"name": "Ada", "city": "Paris"},
+      {"name": "Bob", "city": "Oslo"},
+      {"name": "Cleo", "city": "Paris"},
+      {"name": "Dee", "city": "paris"},
+      {"name": "Eve"}
+    ]
+  codes.json: |
+    [{"code": 7}, {"code": "7"}, {"code": 7.0}]
+  tags.json: |
+    [{"tags": ["red", "new"]}, {"tags": ["red"]}, {"tags": []}]
+  file-order.jq: |
+    reduce (.[].city | values) as $city ([]; if any(.[]; . == $city) then . else . + [$city] end) | .[]
+  long.json: |
+    [{"id": 10000000000000000001}, {"id": 10000000000000000002}]
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'Each city is printed once, in order, and the person without a city is left out; Paris and paris are two cities.'
+    run: 'snip json -r "map(.city | values) | unique | .[]" people.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        Oslo
+        Paris
+        paris
+
+  - id: null-is-a-value
+    claim: 'Without values, the missing city is printed as null, first.'
+    run: 'snip json -r "map(.city) | unique | .[]" people.json'
+    expect:
+      exit: 0
+      stdout: |
+        null
+        Oslo
+        Paris
+        paris
+
+  - id: ignore-capitals
+    claim: 'With every city in small letters, Paris and paris are one.'
+    run: 'snip json -r "map(.city | values | ascii_downcase) | unique | .[]" people.json'
+    expect:
+      exit: 0
+      stdout: |
+        oslo
+        paris
+
+  - id: how-many
+    claim: length counts the different cities.
+    run: 'snip json "map(.city | values) | unique | length" people.json'
+    expect:
+      exit: 0
+      stdout: |
+        3
+
+  - id: whole-records
+    claim: 'unique_by keeps the first whole record of each city, and one for the missing city.'
+    run: 'snip json -c "unique_by(.city)[]" people.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"Eve"}
+        {"name":"Bob","city":"Oslo"}
+        {"name":"Ada","city":"Paris"}
+        {"name":"Dee","city":"paris"}
+
+  - id: file-order
+    claim: The cities can be printed in the order they first appear.
+    run: snip json -r -f file-order.jq people.json
+    expect:
+      exit: 0
+      stdout: |
+        Paris
+        Oslo
+        paris
+
+  - id: numbers-and-text
+    claim: 'The number 7 and the text 7 are two values, and 7.0 is the same as 7.'
+    run: 'snip json -c "map(.code) | unique" codes.json'
+    expect:
+      exit: 0
+      stdout: |
+        [7,"7"]
+
+  - id: lists-in-records
+    claim: 'When each record holds a list, the items of all the lists are gathered.'
+    run: 'snip json -r "map(.tags[]) | unique | .[]" tags.json'
+    expect:
+      exit: 0
+      stdout: |
+        new
+        red
+
+  - id: long-numbers
+    claim: 'Two numbers of twenty digits that differ in the last one are taken for one number, and the exit code is 0.'
+    run: 'snip json -c "map(.id) | unique" long.json'
+    expect:
+      exit: 0
+      stdout: |
+        [10000000000000000001]

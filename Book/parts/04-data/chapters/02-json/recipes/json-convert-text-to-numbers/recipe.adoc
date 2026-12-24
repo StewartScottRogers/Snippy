@@ -11,17 +11,30 @@ Numbers in a JSON (JavaScript Object Notation) file were saved as text, and sort
 
 ==== Solution
 
-One sentence saying what the commands do:
+Update the field in every record with `tonumber`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`|=` replaces the price with the result of a filter that is given the old price, and `tonumber` reads a text as a number (<<jq>>). The digits are kept: `"9.50"` becomes `9.50`. A price that is a number already stays as it is. `-c` prints the list on one line.
+
+Left as text, prices are sorted by their characters, so `"10"` comes before `"9.50"`, and any number before any text. If you only want the right order or the sum, convert as you go, and leave the records alone: `map(.price | tonumber) | add`.
+
+A price that is missing or `null` exits 5, and nothing is printed. `(.price | strings) |= tonumber` converts only what is text, and leaves the rest as it was.
+
+A text that is not a number exits 5 too. `"1,200"` is one, because of its comma, and so is an empty text.
+
+`tonumber? // .` keeps such a text and goes on. That hides the problem, and the prices are then a mixture. First print the records that cannot be converted, with `select([.price | tonumber?] | length == 0)`.
+
+Convert only what you count with. A code such as `"007"` becomes 7, and the zeros are gone. The text `"nan"`, short for "not a number", becomes `null`, with no error.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-convert-text-to-numbers>> for a related recipe.
-* <<CITATION-json-convert-text-to-numbers>> from the bibliography.
+* <<json-get-the-total-and-average>> for what to do with the numbers.
+* <<json-sort-the-records>> for sorting whole records.
+* <<json-change-many-values-at-once>> for a field that appears at many depths.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

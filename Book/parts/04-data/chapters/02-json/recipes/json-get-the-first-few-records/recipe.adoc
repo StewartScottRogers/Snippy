@@ -11,17 +11,31 @@ You want a look at the first records of a long JSON (JavaScript Object Notation)
 
 ==== Solution
 
-One sentence saying what the commands do:
+Cut the list with a slice, and take the piece apart with `[]`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`.[:2]` is a slice: the part of the list before position 2, counted from 0, which is its first two records (<<jq>>). `[]` takes them out of the list, and `-c` prints each on one line. Leave out the last `[]` to keep a list.
+
+A negative number counts from the end, so `.[-2:]` is the last two records. They stay in the order of the file.
+
+Give two numbers for a piece from the middle. `.[2:4]` starts at position 2 and stops before position 4, so it holds the third and fourth records.
+
+Asking for more than there is is not an error. You get what there is.
+
+When an object holds the list, name the list first: `.orders[:2][]`. Slicing the object itself exits 5. A misspelled name gives `null` and exits 0, or exits 5 when `[]` follows the slice.
+
+For a file with one record on each line, use `limit(2; inputs)` with `-n`. `-n` stops `snip json` from reading a record of its own first, and `inputs` hands them over as they are read. The third line of `events.jsonl` is broken, and it does no harm, because reading stops before it.
+
+These are the first in the file, not the largest or the newest. For those, sort first: see <<json-sort-the-records>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-get-the-first-few-records>> for a related recipe.
-* <<CITATION-json-get-the-first-few-records>> from the bibliography.
+* <<json-sort-the-records>> for the largest or smallest first.
+* <<data-get-the-top-records-of-each-group>> for the top few in each group.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

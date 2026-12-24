@@ -11,17 +11,31 @@ You use the same few JSON (JavaScript Object Notation) filters in many scripts a
 
 ==== Solution
 
-One sentence saying what the commands do:
+Put the functions in a `.jq` file in a folder, `include` it in your filter, and name the folder with `-L`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+A library is a file of functions. Each begins with `def`, a name and a colon, and ends with a semicolon. `paid` keeps the paid orders. `total(field)` takes a filter, so it can add up any field (<<jq>>).
+
+`include "shop"` looks for `shop.jq` in the folder given with `-L`, and makes its functions part of your filter. The filter is in a file too, named with `-f`, which keeps the quotation marks away from the shell. A second script, such as `count.jq`, uses the same library.
+
+`import "shop" as shop` gives the functions a prefix, `shop::total`. Use it as soon as you have two libraries. With `include`, two functions of the same name do not cause an error. The one from the library named last is used, and the answer is wrong.
+
+Without `-L` the library is not found, which exits 3. The filter can name the folder itself, as `jobs/near.jq` does with `search`. The folder is then counted from the one the filter file is in.
+
+A folder can hold data as well. `import "rates" as $rates` reads `rates.json`. What it reads is wrapped in a list, hence `$rates[0]`. `-c` prints the result on one line.
+
+A mistake in the library exits 3, and the message names the file and the line.
+
+For one filter used in one place, `-f` alone is enough: see <<json-pass-a-shell-value-safely>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-keep-your-filters-in-a-library>> for a related recipe.
-* <<CITATION-json-keep-your-filters-in-a-library>> from the bibliography.
+* <<json-pass-a-shell-value-safely>> for giving a filter its values.
+* <<data-write-your-own-function>> for functions over tables.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

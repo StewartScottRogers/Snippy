@@ -11,17 +11,33 @@ You want the sum, the average, the smallest and the largest of a number in a JSO
 
 ==== Solution
 
-One sentence saying what the commands do:
+Collect the amounts into a list, and work out all four from it:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`map(.amount | values)` makes a list of the amounts. Each of the four fields is then worked out from that list: `add` is the sum, `length` the number of amounts, and `min` and `max` the smallest and the largest (<<jq>>). `-c` prints the record on one line.
+
+`values` leaves out an amount that is missing or `null`. It matters. Without it, the order with no amount is counted in the average, which falls from 20 to 15, and the smallest amount is `null`.
+
+If a missing amount means 0 in your file, say so with `map(.amount // 0)`.
+
+To use only some of the records, put a `select` in front, as in `map(select(.id < 3) | .amount | values)`.
+
+`max_by(.amount)` gives the whole record with the largest amount. Take care with `min_by`: a record without an amount counts as the smallest of all.
+
+If no record has the field, perhaps because its name is misspelled, there is nothing to divide by. The average exits 5. A sum alone is `null`, with exit code 0.
+
+Amounts stored as text are joined, not added, and compared as text, so 9 is larger than 10. There is no error. Convert them with `tonumber`.
+
+Sums are binary floating point. Round them when you show them: multiply by 100, `round`, and divide by 100.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-get-the-total-and-average>> for a related recipe.
-* <<CITATION-json-get-the-total-and-average>> from the bibliography.
+* <<json-group-and-total>> for a sum for each customer or city.
+* <<data-get-medians-and-percentiles>> for the middle value, which one large amount does not move.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

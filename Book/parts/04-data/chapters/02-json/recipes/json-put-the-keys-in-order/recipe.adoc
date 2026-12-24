@@ -11,17 +11,31 @@ You keep a JSON (JavaScript Object Notation) file in version control and want it
 
 ==== Solution
 
-One sentence saying what the commands do:
+Print the whole document, `.`, with `-S` to sort the fields:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`-S` sorts the fields of every object by name, at every depth (<<jq>>). Capital letters come before small ones, so `Owner` is first. Each field is on a line of its own, so a change to one value is a change to one line.
+
+Two files with the same content and another order give the same output. That is what makes a change easy to see.
+
+Numbers stay as they were written, and lists keep their order, because the order of a list may mean something. Where it does not, sort the list yourself: `.tags |= sort`. `-c` prints the result on one line, which is no help in version control.
+
+If a file has the same name twice in one object, only the last value is kept, with no warning.
+
+The result is printed, and the file is not changed. Send it to a new file with `>`, then rename that. If you name the file you are reading, the shell empties it first. In Windows PowerShell 5.1, `>` writes UTF-16, which many programs cannot read: use `cmd.exe` or PowerShell 7.
+
+For an order of your own, name the first fields and add the rest: `+{name, version} + .+`, without `-S`. A field the document does not have is added as `null`.
+
+The filter `keys == keys_unsorted` asks whether the fields are in order already. With `-e` the exit code is 0 when they are and 1 when they are not. It checks the document itself, not the objects inside.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-put-the-keys-in-order>> for a related recipe.
-* <<CITATION-json-put-the-keys-in-order>> from the bibliography.
+* <<json-pretty-print-a-file>> for the layout without the sorting.
+* <<json-compare-two-files>> for asking whether two files say the same.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

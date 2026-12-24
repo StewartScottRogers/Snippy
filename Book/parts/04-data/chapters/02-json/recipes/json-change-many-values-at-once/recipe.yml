@@ -1,23 +1,122 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-change-many-values-at-once
 title: Changing Many Values at Once
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
+protocols: [json]
+tier: data
+snip-options: [-c, --arg, -f]
 exit-codes: [0]
-references: []
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  shop.json: |
+    {
+      "price": 5,
+      "items": [
+        {"name": "pen", "price": 2, "stock": 0},
+        {"name": "ink", "price": "3", "stock": 4, "extras": {"price": 1.50}}
+      ]
+    }
+  links.json: |
+    {
+      "http://old.example/": "home",
+      "pages": ["http://old.example/a", "http://old.example/b http://old.example/c", 7],
+      "other": "http://older.example/"
+    }
+  replace.jq: |
+    walk(if type == "string" then gsub($from; $to) else . end)
+  replace-first.jq: |
+    walk(if type == "string" then sub($from; $to) else . end)
+  replace-plain.jq: |
+    walk(if type == "string" then split($from) | join($to) else . end)
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'Every price that is a number is doubled, at any depth, and the rest is left alone, the price stored as text included.'
+    run: 'snip json -c "(.. | .price? | numbers) |= . * 2" shop.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"price":10,"items":[{"name":"pen","price":4,"stock":0},{"name":"ink","price":"3","stock":4,"extras":{"price":3}}]}
+
+  - id: without-numbers
+    claim: 'Without numbers, the price stored as text is repeated, so 3 becomes 33, and the exit code is 0.'
+    run: 'snip json -c "(.. | .price?) |= . * 2" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"price":10,"items":[{"name":"pen","price":4,"stock":0},{"name":"ink","price":"33","stock":4,"extras":{"price":3}}]}
+
+  - id: nulls-appear
+    claim: 'With a plus sign and without numbers, objects that had no stock are given one.'
+    run: 'snip json -c "(.. | .stock?) |= . + 1" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"price":5,"items":[{"name":"pen","price":2,"stock":1},{"name":"ink","price":"3","stock":5,"extras":{"price":1.50,"stock":1}}],"stock":1}
+
+  - id: one-place
+    claim: A path to one list changes only the records in it.
+    run: 'snip json -c ".items[].stock |= . + 1" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"price":5,"items":[{"name":"pen","price":2,"stock":1},{"name":"ink","price":"3","stock":5,"extras":{"price":1.50}}]}
+
+  - id: matching-records
+    claim: Only the price of the records that match is changed.
+    run: 'snip json -c "(.items[] | select(.stock == 0) | .price) |= . * 2" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"price":5,"items":[{"name":"pen","price":4,"stock":0},{"name":"ink","price":"3","stock":4,"extras":{"price":1.50}}]}
+
+  - id: same-value
+    claim: 'With = every price is set to 0, the one stored as text included.'
+    run: 'snip json -c "(.. | .price? | values) = 0" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"price":0,"items":[{"name":"pen","price":0,"stock":0},{"name":"ink","price":0,"stock":4,"extras":{"price":0}}]}
+
+  - id: replace-in-every-text
+    claim: A piece of text is replaced wherever it stands in a text value; the field name and the number are left alone.
+    run: 'snip json -c --arg from "old.example" --arg to "new.example" -f replace.jq links.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"http://old.example/":"home","pages":["http://new.example/a","http://new.example/b http://new.example/c",7],"other":"http://older.example/"}
+
+  - id: sub-only-first
+    claim: 'With sub in place of gsub, only the first in each text is replaced.'
+    run: 'snip json -c --arg from "old.example" --arg to "new.example" -f replace-first.jq links.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"http://old.example/":"home","pages":["http://new.example/a","http://new.example/b http://old.example/c",7],"other":"http://older.example/"}
+
+  - id: a-dot-is-a-pattern
+    claim: 'gsub takes a pattern, whose dot matches any character, so older is changed too.'
+    run: 'snip json -c --arg from "old." --arg to "new." -f replace.jq links.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"http://old.example/":"home","pages":["http://new.example/a","http://new.example/b http://new.example/c",7],"other":"http://new.r.example/"}
+
+  - id: plain
+    claim: 'With split and join the text is taken as it is, and older is left alone.'
+    run: 'snip json -c --arg from "old." --arg to "new." -f replace-plain.jq links.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"http://old.example/":"home","pages":["http://new.example/a","http://new.example/b http://new.example/c",7],"other":"http://older.example/"}
+
+  - id: nothing
+    claim: 'A misspelled name changes nothing, and exits 0.'
+    run: 'snip json -c "(.. | .prise? | numbers) |= . * 2" shop.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"price":5,"items":[{"name":"pen","price":2,"stock":0},{"name":"ink","price":"3","stock":4,"extras":{"price":1.50}}]}

@@ -11,17 +11,33 @@ The names you want to search are the keys of a JSON (JavaScript Object Notation)
 
 ==== Solution
 
-One sentence saying what the commands do:
+Pass the object to `to_entries`, and take the resulting list apart with `[]`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`to_entries` makes a list with one record for each field of the object. The name of the field is in `key`, and what it held is in `value` (<<jq>>). The order is that of the file. `[]` takes the records out of the list, and `-c` prints each on one line.
+
+The names are now values, and can be searched like any others. The filter in `by-name.jq`, named with `-f`, prints the names that begin with the text given with `--arg`. `-r` prints them without quotation marks.
+
+A condition can also look at the value and print the key: `select(.value.port > 1000) | .key`.
+
+For flat records, with the name beside the other fields, use `+map({name: .key} + .value)+`. Choose a name that the records do not use. If they have a `name` of their own, it replaces the key, with no message.
+
+`.[]` alone gives the values, and their names are lost.
+
+`with_entries` is for when you want an object back. It makes the list, applies the filter to each record, and turns the list into an object again.
+
+`from_entries` goes the other way, from a list to an object. An object holds a name only once, so when two records share a name the last one wins, without a warning.
+
+A text or a number has no fields, and exits 5. To see only the names, see <<json-list-the-field-names>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-turn-an-object-into-a-list>> for a related recipe.
-* <<CITATION-json-turn-an-object-into-a-list>> from the bibliography.
+* <<json-list-the-field-names>> for the names alone.
+* <<json-rename-a-field>> for changing the names.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

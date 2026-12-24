@@ -11,17 +11,33 @@ You want each city once, from a JSON (JavaScript Object Notation) list where it 
 
 ==== Solution
 
-One sentence saying what the commands do:
+Collect the field into a list, pass it to `unique`, and print the result with `-r`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`map(.city | values)` makes a list of the cities, and `unique` sorts it and keeps one of each (<<jq>>). `.[]` takes the list apart, and `-r` prints each text without its quotation marks.
+
+`values` leaves out a city that is missing or `null`. Without it the output has a line that says `null`, which looks like a city of that name.
+
+Capital letters count, and sort before small ones, so `Paris` and `paris` are two cities. `ascii_downcase` puts them all in small letters first.
+
+End with `length` in place of `.[]` to count the different cities.
+
+To keep the cities in the order they first appear, use the filter in `file-order.jq`, named with `-f`. It adds a city to its list only when the list does not hold it yet.
+
+`unique_by(.city)` gives whole records, the first for each city. `-c` prints each on one line. Everyone without a city counts as one more group.
+
+The number 7 and the text `"7"` are different values. Very long numbers are a trap: they are compared with about 17 digits, so two that differ only at the end become one, with no warning. Store such numbers as text.
+
+If each record holds a list, `map(.tags[])` gathers the items of them all. To count how often each value appears, see <<data-count-distinct-values>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-list-the-unique-values>> for a related recipe.
-* <<CITATION-json-list-the-unique-values>> from the bibliography.
+* <<data-count-distinct-values>> for how often each value appears.
+* <<json-group-and-total>> for a sum for each value.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

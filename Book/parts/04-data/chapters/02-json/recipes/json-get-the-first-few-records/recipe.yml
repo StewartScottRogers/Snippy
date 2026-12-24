@@ -1,23 +1,115 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-get-the-first-few-records
 title: Getting the First Few Records
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-c, -n]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.json: |
+    [
+      {"id": 1, "item": "pen"},
+      {"id": 2, "item": "ink"},
+      {"id": 3, "item": "cup"},
+      {"id": 4, "item": "hat"},
+      {"id": 5, "item": "map"}
+    ]
+  page.json: |
+    {"page": 1, "orders": [{"id": 1}, {"id": 2}, {"id": 3}]}
+  events.jsonl: |
+    {"id": 1}
+    {"id": 2}
+    {"id": 3
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'The first two records of the list are printed, one on each line.'
+    run: 'snip json -c ".[:2][]" orders.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        {"id":1,"item":"pen"}
+        {"id":2,"item":"ink"}
+
+  - id: last
+    claim: 'A negative start gives the last two records, in the order of the file.'
+    run: 'snip json -c ".[-2:][]" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":4,"item":"hat"}
+        {"id":5,"item":"map"}
+
+  - id: from-the-middle
+    claim: 'Two positions give the records from the first of them up to, and not including, the second, counted from 0.'
+    run: 'snip json -c ".[2:4][]" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":3,"item":"cup"}
+        {"id":4,"item":"hat"}
+
+  - id: as-a-list
+    claim: Without the last brackets the records stay in a list.
+    run: 'snip json -c ".[:2]" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"item":"pen"},{"id":2,"item":"ink"}]
+
+  - id: more-than-there-are
+    claim: 'Asking for nine records of a list of three gives all three, and exits 0.'
+    run: 'snip json -c ".orders[:9][]" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1}
+        {"id":2}
+        {"id":3}
+
+  - id: inside-an-object
+    claim: The list inside an object is named first.
+    run: 'snip json -c ".orders[:2][]" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1}
+        {"id":2}
+
+  - id: an-object-fails
+    claim: Slicing the object itself exits 5.
+    run: 'snip json -c ".[:2][]" page.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: Cannot index object with object
+
+  - id: a-misspelled-name
+    claim: 'A misspelled name with [:2] and nothing after it gives null, and exits 0.'
+    run: 'snip json -c ".order[:2]" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        null
+
+  - id: misspelled-and-open
+    claim: 'A misspelled name with [:2][] exits 5.'
+    run: 'snip json -c ".order[:2][]" page.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: Cannot iterate over null
+
+  - id: one-record-per-line
+    claim: 'From a file with one record on each line, the first two are printed, and the broken third record is never reached.'
+    run: 'snip json -n -c "limit(2; inputs)" events.jsonl'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1}
+        {"id":2}

@@ -11,17 +11,32 @@ Each JSON (JavaScript Object Notation) record holds a list of its own, and you w
 
 ==== Solution
 
-One sentence saying what the commands do:
+Build a record for each order, and take the list apart inside it:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`.[]` gives the orders one at a time. Inside the braces, `.items[]` gives several results, and a new record is built for each of them (<<jq>>). `id` alone is short for `id: .id`. `-c` prints each record on one line.
+
+An order with an empty list gives no line at all. Order 2 is missing from the output, and nothing says so. To keep it, write `(.items[] // null)`, which puts `null` where there is no item.
+
+An order that has no list exits 5, after the lines before it were printed. A `?` after the brackets leaves such an order out in silence. With `(.items[]? // null)` it is kept.
+
+When the items are records themselves, add them to a record with the fields you want to carry: `+{order: .id} + .items[]+`. Give the carried field a new name. If both have an `id`, the one of the item replaces the one of the order.
+
+Take only one list apart at a time. Two in the same record give every combination, so two sizes and two colours make four lines.
+
+A list with other lists directly inside it is another case. `flatten` makes one list of it, whatever the depth, and `flatten(1)` goes one level down.
+
+For a text that holds several values with a separator between them, see <<data-split-a-list-in-a-field>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-flatten-nested-lists>> for a related recipe.
-* <<CITATION-json-flatten-nested-lists>> from the bibliography.
+* <<json-write-a-table-from-records>> for writing the lines as a table.
+* <<json-list-the-unique-values>> for each item once.
+* <<data-split-a-list-in-a-field>> for a list kept in one text.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

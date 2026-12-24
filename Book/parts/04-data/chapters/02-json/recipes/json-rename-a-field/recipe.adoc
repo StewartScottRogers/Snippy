@@ -11,17 +11,32 @@ A program expects another name for a field in your JSON (JavaScript Object Notat
 
 ==== Solution
 
-One sentence saying what the commands do:
+Keep the filter in a file, name it with `-f`, and give the old and the new name with `--arg`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`with_entries` takes a record apart into its fields, each with a `key` and a `value`, and puts it together again (<<jq>>). The filter in `rename.jq`, named with `-f`, changes the `key` where it equals the old name, set with `--arg`. `map` does that to every record, and `-c` prints the list on one line.
+
+The field keeps its place, its value and even a `null`. A record without the field is left as it was.
+
+For one quick change there is a shorter form: `map(.full_name = .name | del(.name))`. It moves the field to the end. It also gives a record without a name a new field that holds `null`, which the program that reads the file may not expect.
+
+If you want only some of the fields, build new records instead: `+map({id, full_name: .name})+`. A missing name is `null` there too.
+
+Make sure that the new name is free. If a record has a field of that name already, one of the two values is lost without a message. To see the names in use, see <<json-list-the-field-names>>.
+
+A misspelled old name changes nothing, and exits 0.
+
+`rename.jq` expects a list of records, and exits 5 for an object. `rename-everywhere.jq` takes any document. It uses `walk` to visit every part, so it renames the field at every depth, including places you may not have thought of.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-json-rename-a-field>> for a related recipe.
-* <<CITATION-json-rename-a-field>> from the bibliography.
+* <<json-list-the-field-names>> for the names that are in use.
+* <<json-keep-some-fields-of-each-record>> for choosing fields as well as renaming them.
+* <<data-rename-and-reorder-fields>> for the same task on a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1062,7 +1062,7 @@ recipes:
   - find
   task: You want names that follow a pattern a wildcard cannot express, such as a date in the middle.
   batch: find-2
-  status: planned
+  status: drafted
 - key: find-in-several-folders-at-once
   title: Searching Several Folders at Once
   part: 01-files
@@ -1072,7 +1072,7 @@ recipes:
   - find
   task: The files you want may be in any of two or three folders, and you want one list.
   batch: find-2
-  status: planned
+  status: drafted
 - key: find-pass-names-with-spaces-safely
   title: Passing Names with Spaces Safely
   part: 01-files
@@ -1082,7 +1082,7 @@ recipes:
   - find
   task: File names with spaces fall apart on their way to the next program, and you want them to arrive whole.
   batch: find-2
-  status: planned
+  status: drafted
 - key: find-symbolic-links
   title: Finding Symbolic Links
   part: 01-files
@@ -1092,7 +1092,7 @@ recipes:
   - find
   task: You want to know which entries under a folder are links and not files of their own.
   batch: find-2
-  status: planned
+  status: drafted
 - key: list-only-folders-or-only-files
   title: Listing Only Folders or Only Files
   part: 01-files
@@ -1102,7 +1102,7 @@ recipes:
   - list
   task: You want one kind of entry in the listing and not the other.
   batch: list-2
-  status: planned
+  status: drafted
 - key: list-files-by-type
   title: Grouping a Listing by File Type
   part: 01-files
@@ -1112,7 +1112,7 @@ recipes:
   - list
   task: You want files with the same extension next to each other.
   batch: list-2
-  status: planned
+  status: drafted
 - key: list-every-folder-below
   title: Listing Every Folder Below
   part: 01-files
@@ -1122,7 +1122,7 @@ recipes:
   - list
   task: You want the contents of a folder and of each folder in it, one listing after another.
   batch: list-2
-  status: planned
+  status: drafted
 - key: list-numbered-names-in-order
   title: Listing Numbered Names in Order
   part: 01-files
@@ -1132,7 +1132,7 @@ recipes:
   - list
   task: You want file 2 to come before file 10.
   batch: list-2
-  status: planned
+  status: drafted
 - key: list-full-paths
   title: Listing Full Paths
   part: 01-files
@@ -1142,7 +1142,7 @@ recipes:
   - list
   task: You want each name in the listing with the whole path in front of it.
   batch: list-2
-  status: planned
+  status: drafted
 - key: list-mark-folders-and-links
   title: Marking Folders in a Listing
   part: 01-files
@@ -1152,7 +1152,7 @@ recipes:
   - list
   task: You want to tell folders from files by looking at the names alone.
   batch: list-2
-  status: planned
+  status: drafted
 - key: list-names-from-another-command
   title: Listing Files Another Command Found
   part: 01-files
@@ -1162,7 +1162,7 @@ recipes:
   - list
   task: You have file names from another command and want their sizes and dates.
   batch: list-2
-  status: planned
+  status: drafted
 - key: view-the-lines-around-a-line
   title: Showing the Lines Around a Line
   part: 02-contents
@@ -1172,7 +1172,7 @@ recipes:
   - view
   task: An error message names a line, and you want to see it with a few lines on either side.
   batch: view-2
-  status: planned
+  status: drafted
 - key: view-only-the-lines-you-changed
   title: Showing Only the Lines You Changed
   part: 02-contents
@@ -1182,7 +1182,7 @@ recipes:
   - view
   task: You edited a file under Git and want to see the changed lines with their numbers.
   batch: view-2
-  status: planned
+  status: drafted
 - key: view-name-piped-input
   title: Giving Piped Input a Name
   part: 02-contents
@@ -1192,7 +1192,7 @@ recipes:
   - view
   task: You are viewing the output of another command and want a heading that says what it is.
   batch: view-2
-  status: planned
+  status: drafted
 - key: view-set-your-own-defaults
   title: Setting Your Own Defaults for View
   part: 02-contents
@@ -1202,7 +1202,7 @@ recipes:
   - view
   task: You give the same options every time and want them to apply by themselves.
   batch: view-2
-  status: planned
+  status: drafted
 - key: fuzzy-search-saved-command-history
   title: Searching Saved Command History
   part: 02-contents
@@ -1212,7 +1212,7 @@ recipes:
   - fuzzy
   task: You ran a long command last week, remember a scrap of it, and want the latest match first.
   batch: fuzzy-2
-  status: planned
+  status: drafted
 - key: fuzzy-print-one-field-of-the-match
   title: Printing One Field of the Match
   part: 02-contents
@@ -1222,7 +1222,7 @@ recipes:
   - fuzzy
   task: You search by name but the next program needs the number in another column.
   batch: fuzzy-2
-  status: planned
+  status: drafted
 - key: fuzzy-keep-a-heading-line
   title: Keeping a Heading out of the Search
   part: 02-contents
@@ -1232,7 +1232,7 @@ recipes:
   - fuzzy
   task: The first line of your list is a heading, and it must not turn up as a match.
   batch: fuzzy-2
-  status: planned
+  status: drafted
 - key: fuzzy-match-names-with-accents
   title: Matching Names with Accents
   part: 02-contents
@@ -1242,7 +1242,7 @@ recipes:
   - fuzzy
   task: You type plain letters and want names with accents to match, or not to.
   batch: fuzzy-2
-  status: planned
+  status: drafted
 - key: duplicates-compare-two-folders
   title: Finding Files Two Folders Share
   part: 03-storage
@@ -1252,7 +1252,7 @@ recipes:
   - duplicates
   task: You have two folders and want to know which files are in both, whatever their names.
   batch: duplicates-2
-  status: planned
+  status: drafted
 - key: duplicates-leave-out-hard-links
   title: Leaving Out Hard Links
   part: 03-storage
@@ -1262,7 +1262,7 @@ recipes:
   - duplicates
   task: Two names for one file are reported as duplicates, although deleting one would free no space.
   batch: duplicates-2
-  status: planned
+  status: drafted
 - key: disk-compare-several-folders
   title: Comparing the Sizes of Several Folders
   part: 03-storage
@@ -1272,7 +1272,7 @@ recipes:
   - disk
   task: You want two or three folders measured together and listed by size.
   batch: disk-2
-  status: planned
+  status: drafted
 - key: disk-skip-what-git-ignores
   title: Skipping What Git Ignores
   part: 03-storage
@@ -1282,7 +1282,7 @@ recipes:
   - disk
   task: You want the size of a project as Git sees it, without the files its ignore file names.
   batch: disk-2
-  status: planned
+  status: drafted
 - key: disk-find-the-newest-large-files
   title: Finding What Grew Lately
   part: 03-storage
@@ -1292,7 +1292,7 @@ recipes:
   - disk
   task: A disk filled up this week, and you want the large files that are new.
   batch: disk-2
-  status: planned
+  status: drafted
 - key: disk-set-your-own-defaults
   title: Setting Your Own Defaults for Disk
   part: 03-storage
@@ -1302,7 +1302,7 @@ recipes:
   - disk
   task: You leave out the same folders every time and want that written down once.
   batch: disk-2
-  status: planned
+  status: drafted
 - key: csv-count-the-values-in-a-column
   title: Counting the Values in a Column
   part: 04-data
@@ -1797,7 +1797,7 @@ recipes:
   - fuzzy
   task: You want the lines of a file that hold a word, and the search command is not ported yet.
   batch: pipelines-2
-  status: planned
+  status: drafted
 - key: pipelines-measure-space-by-file-type
   title: Measuring Space by File Type
   part: 05-composition
@@ -1809,7 +1809,7 @@ recipes:
   - data
   task: You want one table of how much space each kind of file takes.
   batch: pipelines-2
-  status: planned
+  status: drafted
 - key: pipelines-check-every-json-file-in-a-folder
   title: Checking Every JSON File in a Folder
   part: 05-composition
@@ -1820,7 +1820,7 @@ recipes:
   - json
   task: You want to know whether any JSON (JavaScript Object Notation) file in a project is broken.
   batch: pipelines-2
-  status: planned
+  status: drafted
 - key: pipelines-make-a-report-from-json-records
   title: Making a Report from JSON Records
   part: 05-composition
@@ -1831,7 +1831,7 @@ recipes:
   - data
   task: You have JSON (JavaScript Object Notation) records and want totals for each group in a table you can paste.
   batch: pipelines-2
-  status: planned
+  status: drafted
 - key: pipelines-count-the-errors-in-a-coloured-log
   title: Counting the Errors in a Coloured Log
   part: 05-composition
@@ -1842,7 +1842,7 @@ recipes:
   - data
   task: A saved log has colour codes in it, and you want the number of lines at each level.
   batch: pipelines-2
-  status: planned
+  status: drafted
 - key: agents-list-what-snip-can-do
   title: Listing What Snip Can Do
   part: 05-composition
@@ -1852,7 +1852,7 @@ recipes:
   - find
   task: An AI (artificial intelligence) agent meets snip for the first time and must learn which commands it has.
   batch: agents-2
-  status: planned
+  status: drafted
 - key: agents-read-the-help-for-one-command
   title: Reading the Help for One Command
   part: 05-composition
@@ -1862,7 +1862,7 @@ recipes:
   - json
   task: An AI (artificial intelligence) agent is about to use one snip command and needs its options and exit codes.
   batch: agents-2
-  status: planned
+  status: drafted
 - key: agents-tell-nothing-found-from-a-failure
   title: Telling Nothing Found from a Failure
   part: 05-composition
@@ -1874,7 +1874,7 @@ recipes:
   - json
   task: An AI (artificial intelligence) agent gets an empty answer and must know whether the search failed.
   batch: agents-2
-  status: planned
+  status: drafted
 - key: agents-recognise-a-part-not-yet-ported
   title: Recognising a Part Not Yet Ported
   part: 05-composition
@@ -1885,4 +1885,4 @@ recipes:
   - find
   task: An AI (artificial intelligence) agent uses an option the original tool has, and snip does not have it yet.
   batch: agents-2
-  status: planned
+  status: drafted

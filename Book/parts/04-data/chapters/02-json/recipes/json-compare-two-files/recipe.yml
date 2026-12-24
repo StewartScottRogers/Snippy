@@ -1,23 +1,128 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: json-compare-two-files
 title: Comparing Two JSON Files
-protocols: [json]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [json]
+tier: data
+snip-options: [-s, -e, -c, -f]
+exit-codes: [0, 1, 2]
+references: [jq, snip-readme]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  old.json: |
+    {"name": "shop", "port": 80, "tags": ["a", "b"], "tls": {"on": true, "level": 1.0}}
+  same.json: |
+    {
+      "tls": {"level": 1, "on": true},
+      "tags": ["a", "b"],
+      "port": 80,
+      "name": "shop"
+    }
+  new.json: |
+    {"name": "shop", "port": 8080, "tags": ["b", "a"], "tls": {"on": true, "level": 1}, "note": null}
+  long-1.json: |
+    {"id": 10000000000000000001}
+  long-2.json: |
+    {"id": 10000000000000000002}
+  empty.json: ""
+  differences.jq: |
+    def leaf: (type != "object" and type != "array") or length == 0;
+    def leaves: [paths(leaf) as $path | {path: $path, value: getpath($path)}];
+    map(leaves) | {first: (.[0] - .[1])[]}, {second: (.[1] - .[0])[]}
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: 'The answer is true, and the exit code 0, for two files that differ in layout, in the order of their fields, and in writing 1 as 1.0.'
+    run: 'snip json -s -e ".[0] == .[1]" old.json same.json'
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        true
+
+  - id: different
+    claim: 'The answer is false, and the exit code 1, for files that say different things.'
+    run: 'snip json -s -e ".[0] == .[1]" old.json new.json'
+    expect:
+      exit: 1
+      stdout: |
+        false
+
+  - id: what-differs
+    claim: 'Each value that is only in the first file, then each that is only in the second, is printed with its path; the list in another order differs at both positions.'
+    run: snip json -s -c -f differences.jq old.json new.json
+    expect:
+      exit: 0
+      stdout: |
+        {"first":{"path":["port"],"value":80}}
+        {"first":{"path":["tags",0],"value":"a"}}
+        {"first":{"path":["tags",1],"value":"b"}}
+        {"second":{"path":["port"],"value":8080}}
+        {"second":{"path":["tags",0],"value":"b"}}
+        {"second":{"path":["tags",1],"value":"a"}}
+        {"second":{"path":["note"],"value":null}}
+
+  - id: sort-the-list
+    claim: 'With the tags sorted first, the two lists are equal.'
+    run: 'snip json -s -e "map(.tags | sort) | .[0] == .[1]" old.json new.json'
+    expect:
+      exit: 0
+      stdout: |
+        true
+
+  - id: leave-a-field-out
+    claim: A field that is allowed to differ is deleted from both.
+    run: 'snip json -s -e "map(del(.port, .tags, .note)) | .[0] == .[1]" old.json new.json'
+    expect:
+      exit: 0
+      stdout: |
+        true
+
+  - id: null-is-not-missing
+    claim: A field that is null in one file and missing from the other is a difference.
+    run: 'snip json -s -e "map(del(.port, .tags)) | .[0] == .[1]" old.json new.json'
+    expect:
+      exit: 1
+      stdout: |
+        false
+
+  - id: long-numbers
+    claim: 'Two numbers of twenty digits that differ in the last one are called equal, with exit code 0.'
+    run: 'snip json -s -e ".[0] == .[1]" long-1.json long-2.json'
+    expect:
+      exit: 0
+      stdout: |
+        true
+
+  - id: two-empty-files
+    claim: 'Two empty files are called equal, with exit code 0.'
+    run: 'snip json -s -e ".[0] == .[1]" empty.json empty.json'
+    expect:
+      exit: 0
+      stdout: |
+        true
+
+  - id: insist-on-two
+    claim: 'With length == 2 in front, two empty files exit 1.'
+    run: 'snip json -s -e "length == 2 and .[0] == .[1]" empty.json empty.json'
+    expect:
+      exit: 1
+      stdout: |
+        false
+
+  - id: missing-file
+    claim: 'A file that does not exist exits 2, although false is printed.'
+    run: 'snip json -s -e ".[0] == .[1]" old.json missing.json'
+    expect:
+      exit: 2
+      stdout: |
+        false
+      stderr-contains: missing.json
+
+  - id: no-differences
+    claim: 'For two files that say the same, the filter for the differences prints nothing.'
+    run: snip json -s -c -f differences.jq old.json same.json
+    expect:
+      exit: 0
+      stdout: ""
