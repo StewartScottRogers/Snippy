@@ -31,7 +31,7 @@ jobs:
       - name: Verify every recipe
         id: verify
         shell: bash
-        run: python Book/build/verify.py -j 4 --retry-broken 1 --shard ${{ matrix.shard }}/1 | tee verify.log; exit "${PIPESTATUS[0]}"
+        run: python Book/build/verify.py -j 4 --retry-broken 1 --shard ${{ matrix.shard }}/1 $(tr -d '\r' < Book/build/verify-keys.txt) | tee verify.log; exit "${PIPESTATUS[0]}"
         continue-on-error: true
       - name: Summary
         if: always()
