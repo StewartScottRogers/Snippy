@@ -290,9 +290,10 @@ def observed_text(text, ports, root):
     shown = book_values()
     for folder in sorted({str(root), root.as_posix(), str(root.resolve()), root.resolve().as_posix(),
                           dir_url_path(root)}, key=len, reverse=True):
-        text = text.replace(folder, shown["dir"])
+        # JSON output writes each backslash twice
+        text = text.replace(folder.replace("\\", "\\\\"), shown["dir"]).replace(folder, shown["dir"])
     for home in {str(Path.home()), Path.home().as_posix()} - {"/"}:   # it holds the user's name
-        text = text.replace(home, "~")
+        text = text.replace(home.replace("\\", "\\\\"), "~").replace(home, "~")
     by_number = {str(number): shown[name] for name, number in ports.items()}
     text = re.sub(r"(?<![\w.])(?:" + "|".join(by_number) + r")(?!\w)", lambda m: by_number[m.group()], text)
     return text if len(text) <= OBSERVED_MAX else text[:OBSERVED_MAX] + "\n[cut]"
