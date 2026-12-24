@@ -140,6 +140,7 @@ nav.bar a:hover, nav.bar a[aria-current] { color: var(--accent); }
 .book pre .err { color:inherit; background:none; }
 .listingblock .title, .tableblock caption, .tableblock .title { font: 600 14px/1.3 var(--sans); color: var(--muted); text-align:left; margin: 14px 0 4px; }
 .book table { border-collapse: collapse; width:100%; font-size: 16px; }
+.book table code { overflow-wrap: anywhere; }
 .book td, .book th { border:1px solid var(--rule); padding: 8px; vertical-align: top; text-align:left; }
 .book th { font: 700 14px/1.3 var(--sans); background: var(--sand); }
 .book .admonitionblock { border-left: 4px solid var(--accent); padding: 4px 12px; margin: 14px 0; }

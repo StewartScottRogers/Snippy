@@ -370,7 +370,8 @@ def run_lines(lines, what, root, values, bins):
 
 
 def verify_recipe(recipe, spec, bins):
-    root = Path(tempfile.mkdtemp(prefix=f"snippy-{spec['key']}-"))
+    # resolve(): the real path, not Windows' short one (RUNNER~1), in which preview.2's `disk -I` matches nothing.
+    root = Path(tempfile.mkdtemp(prefix=f"snippy-{spec['key']}-")).resolve()
     ports = {name: free_port() for name in PORT_NAMES}
     values = windows_values(ports, root) if WINDOWS else posix_values(ports, root)
     write_fixtures(root, spec.get("fixtures"))
