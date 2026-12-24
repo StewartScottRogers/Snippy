@@ -1,23 +1,161 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-write-your-own-function
 title: Writing Your Own Function
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -f]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  cities.csv: |
+    city,low,high
+    Oslo,-6,1
+    Rome,7,16.5
+    Bari,,15
+    Lima,cold,21
+  convert.mlr: |
+    func fahrenheit(c) {
+      if (!is_numeric(c)) {
+        return c;
+      }
+      return fmtnum(c * 1.8 + 32, "%.1f");
+    }
+    $low = fahrenheit($low);
+    $high = fahrenheit($high);
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Both columns are changed from Celsius to Fahrenheit by the same function; an empty value and a word are left as they are.
+    run: snip data --csv put -f convert.mlr cities.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        city,low,high
+        Oslo,21.2,33.8
+        Rome,44.6,61.7
+        Bari,,59.0
+        Lima,cold,69.8
+
+  - id: a-function-in-its-own-file
+    claim: With -f twice, the function can stand in one file and its use in another.
+    fixtures:
+      temperature.mlr: |
+        func fahrenheit(c) {
+          if (!is_numeric(c)) {
+            return c;
+          }
+          return fmtnum(c * 1.8 + 32, "%.1f");
+        }
+      high-only.mlr: "$high_f = fahrenheit($high);\n"
+    run: snip data --csv put -f temperature.mlr -f high-only.mlr cities.csv
+    expect:
+      exit: 0
+      stdout: |
+        city,low,high,high_f
+        Oslo,-6,1,33.8
+        Rome,7,16.5,61.7
+        Bari,,15,59.0
+        Lima,cold,21,69.8
+
+  - id: without-the-test
+    claim: Without the test in the function, an empty value becomes 33.8 and a word (error), with exit code 0.
+    fixtures:
+      careless.mlr: |
+        func fahrenheit(c) {
+          return fmtnum(c * 1.8 + 32, "%.1f");
+        }
+        $low = fahrenheit($low);
+    run: snip data --csv put -f careless.mlr cities.csv
+    expect:
+      exit: 0
+      stdout: |
+        city,low,high
+        Oslo,21.2,1
+        Rome,44.6,16.5
+        Bari,33.8,15
+        Lima,(error),21
+
+  - id: insist-on-a-number
+    claim: With num before the name, a value that is not a number stops the command with exit 1.
+    fixtures:
+      strict.mlr: |
+        func fahrenheit(num c) {
+          return fmtnum(c * 1.8 + 32, "%.1f");
+        }
+        $low = fahrenheit($low);
+    run: snip data --csv put -f strict.mlr cities.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: couldn't assign variable num c from value empty"
+
+  - id: without-return
+    claim: A function that returns nothing leaves the field as it was, with exit code 0.
+    fixtures:
+      no-return.mlr: |
+        func fahrenheit(c) {
+          result = c * 1.8 + 32;
+        }
+        $high = fahrenheit($high);
+    run: snip data --csv put -f no-return.mlr cities.csv
+    expect:
+      exit: 0
+      stdout: |
+        city,low,high
+        Oslo,-6,1
+        Rome,7,16.5
+        Bari,,15
+        Lima,cold,21
+
+  - id: a-name-that-is-taken
+    claim: "A function cannot have the name of a built-in one: exit 1."
+    fixtures:
+      taken.mlr: |
+        func strlen(c) {
+          return c;
+        }
+        $low = strlen($low);
+    run: snip data --csv put -f taken.mlr cities.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: function named \"strlen\" must not override a built-in function of the same name"
+
+  - id: a-function-that-is-not-there
+    claim: A function that no file defines exits 1.
+    fixtures:
+      high-only.mlr: "$high_f = fahrenheit($high);\n"
+    run: snip data --csv put -f high-only.mlr cities.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: function name not found: fahrenheit"
+
+  - id: one-value-too-many
+    claim: Another number of values than the function takes exits 1.
+    fixtures:
+      two-values.mlr: |
+        func fahrenheit(c) {
+          if (!is_numeric(c)) {
+            return c;
+          }
+          return fmtnum(c * 1.8 + 32, "%.1f");
+        }
+        $low = fahrenheit($low, $high);
+    run: snip data --csv put -f two-values.mlr cities.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: function fahrenheit invoked with 2 arguments; expected 1"
+
+  - id: a-missing-file-fails
+    claim: A data file that does not exist exits 1.
+    run: snip data --csv put -f convert.mlr missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

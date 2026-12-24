@@ -11,17 +11,36 @@ You want each record marked small, medium or large by one of its numbers.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Write the conditions in a file, one after another, and give it to the verb `put` with `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values).
+
+`put` runs the file after `-f` for each record. It tries the conditions from the top, and the first one that is true sets `$size`. The rest are not tried. So start with the smallest limit: if the test for 10 came first, 0.4 would be marked medium.
+
+A parcel of exactly 2 is not below 2, and is medium.
+
+The first test is for the data and not the weights. Without `is_numeric`, an empty weight is marked small and a word large, and neither is reported.
+
+Keep the `else`. A record that meets no condition would otherwise have no `size` at all. If such a record is the first, the heading has no `size` either, and later rows are longer than the heading, with exit code 0.
+
+The second and later conditions begin with `elif`. The words `else if`, which other languages use, exit 1.
+
+For two labels one line does it: `$heavy = $weight < 10 ? "no" : "yes"`. It has no test for a number, so use it on clean data.
+
+The label is a field like any other. With `--icsv` and `--opprint`, `count-distinct -f size` prints a table of how many parcels have each.
+
+If everything comes out unknown, look at the spelling of the field in your file. The exit code is 0. A data file that does not exist exits 1.
+
+To keep some records and drop the others, use <<data-filter-records-by-a-condition>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-label-records-by-a-condition>> for a related recipe.
-* <<CITATION-data-label-records-by-a-condition>> from the bibliography.
+* <<data-filter-records-by-a-condition>> for choosing records instead of marking them.
+* <<data-count-distinct-values>> for more about counting the labels.
+* <<miller>>, the utility whose options and results `snip data` follows.

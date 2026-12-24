@@ -1,23 +1,163 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-make-records-uniform
 title: Giving Every Record the Same Fields
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--ijson, --ocsv, --fill-with, --json, -o, -f]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  people.json: |
+    [
+      {"id": 1, "name": "Ada", "phone": "555-0100"},
+      {"id": 2, "name": "Bob", "email": "bob@example.com"},
+      {"email": "cleo@example.com", "id": 3, "name": "Cleo"}
+    ]
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Every record comes out with the four fields found anywhere in the file, in one order, and an empty cell where it had none.
+    run: snip data --ijson --ocsv unsparsify people.json
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        id,name,phone,email
+        1,Ada,555-0100,
+        2,Bob,,bob@example.com
+        3,Cleo,,cleo@example.com
+
+  - id: without-it-the-output-stops
+    claim: With cat instead, the output stops at the second record with exit 1, after the first is written.
+    run: snip data --ijson --ocsv cat people.json
+    expect:
+      exit: 1
+      stdout: |
+        id,name,phone
+        1,Ada,555-0100
+      stderr-contains: "mlr: CSV schema change: first keys \"id,name,phone\"; current keys \"id,name,email\""
+
+  - id: an-extra-field-passes-unnoticed
+    claim: "A record with one more field at its end does not stop it: the row is longer than the heading, and the exit code is 0."
+    fixtures:
+      extra.json: |
+        [
+          {"id": 1, "name": "Ada"},
+          {"id": 2, "name": "Bob", "email": "bob@example.com"}
+        ]
+    run: snip data --ijson --ocsv cat extra.json
+    expect:
+      exit: 0
+      stdout: |
+        id,name
+        1,Ada
+        2,Bob,bob@example.com
+
+  - id: say-what-is-missing
+    claim: With --fill-with the absent fields get a word instead of nothing.
+    run: snip data --ijson --ocsv unsparsify --fill-with none people.json
+    expect:
+      exit: 0
+      stdout: |
+        id,name,phone,email
+        1,Ada,555-0100,none
+        2,Bob,none,bob@example.com
+        3,Cleo,none,cleo@example.com
+
+  - id: json-to-json
+    claim: With --json the output is JSON again, with an empty text in each added field.
+    run: snip data --json unsparsify people.json
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "name": "Ada",
+          "phone": "555-0100",
+          "email": ""
+        },
+        {
+          "id": 2,
+          "name": "Bob",
+          "phone": "",
+          "email": "bob@example.com"
+        },
+        {
+          "id": 3,
+          "name": "Cleo",
+          "phone": "",
+          "email": "cleo@example.com"
+        }
+        ]
+
+  - id: only-the-fields-you-want
+    claim: With then cut -o -f only the named fields are kept, in the order you name them.
+    run: snip data --ijson --ocsv unsparsify then cut -o -f id,email people.json
+    expect:
+      exit: 0
+      stdout: |
+        id,email
+        1,
+        2,bob@example.com
+        3,cleo@example.com
+
+  - id: null-is-not-absent
+    claim: A field that is there with the value null is not filled; CSV shows the word null.
+    fixtures:
+      null.json: |
+        [
+          {"id": 1, "phone": null},
+          {"id": 2}
+        ]
+    run: snip data --ijson --ocsv unsparsify --fill-with none null.json
+    expect:
+      exit: 0
+      stdout: |
+        id,phone
+        1,null
+        2,none
+
+  - id: nested-objects-stop-it
+    claim: Objects inside the records are not compared, so different fields within them still stop the output with exit 1.
+    fixtures:
+      nested.json: |
+        [
+          {"id": 1, "home": {"city": "Paris"}},
+          {"id": 2, "home": {"floor": 4}}
+        ]
+    run: snip data --ijson --ocsv unsparsify nested.json
+    expect:
+      exit: 1
+      stdout: |
+        id,home.city
+        1,Paris
+      stderr-contains: "mlr: CSV schema change: first keys \"id,home.city\"; current keys \"id,home.floor\""
+
+  - id: flatten-them-first
+    claim: Flattened first, the inner fields are filled like any other.
+    fixtures:
+      nested.json: |
+        [
+          {"id": 1, "home": {"city": "Paris"}},
+          {"id": 2, "home": {"floor": 4}}
+        ]
+      flatten.mlr: "$* = flatten($*, \".\")\n"
+    run: snip data --ijson --ocsv put -f flatten.mlr then unsparsify nested.json
+    expect:
+      exit: 0
+      stdout: |
+        id,home.city,home.floor
+        1,Paris,
+        2,,4
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --ijson --ocsv unsparsify missing.json
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.json: "

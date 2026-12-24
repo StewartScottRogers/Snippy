@@ -11,17 +11,32 @@ You want the first two records for each customer, in the order they stand in the
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `head`, with the number of records after `-n` and the field to group by after `-g`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values).
+
+`head` counts the records of each customer and lets the first two through. The file need not be sorted, and the records that remain stay in their places. Cleo has one order, so one is printed.
+
+To see each customer{apos}s records together, add `then sort` with `-f` and the field. Within a customer the order of the file is kept.
+
+`tail` keeps the last records instead. It has to read the whole file first, and prints one customer after another. `head -n -1` keeps all but the last one.
+
+First in the file means oldest only if the file is in order of date. If it is not, sort it before `head`. In the same way, sorting by amount with `-nr`, the largest first, and then taking one record gives the largest order of each customer, but <<data-get-the-top-records-of-each-group>> does that better when some amounts are empty.
+
+Leave out `-g` for the first records of the whole file. Leave out `-n` and you get ten, for each group if there are groups.
+
+An empty customer is a group too, and so is `ada` beside `Ada`. The sign of it is more records for one customer than you asked for. <<data-clean-up-text-in-a-field>> makes such values uniform.
+
+A misspelt field after `-g` prints nothing and exits 0. A word after `-n`, or a file that does not exist, exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-take-the-first-records-of-each-group>> for a related recipe.
-* <<CITATION-data-take-the-first-records-of-each-group>> from the bibliography.
+* <<data-get-the-top-records-of-each-group>> for the largest instead of the first.
+* <<data-remove-duplicate-records>> for one record of each.
+* <<miller>>, the utility whose options and results `snip data` follows.

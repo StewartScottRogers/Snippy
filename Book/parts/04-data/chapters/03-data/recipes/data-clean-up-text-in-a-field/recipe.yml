@@ -1,23 +1,159 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-clean-up-text-in-a-field
 title: Cleaning Up Text in a Field
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -f, -a]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  contacts.csv: |
+    name,city,phone
+     ada   lovelace ,PARIS,555.0100
+    Bob Reed,oslo ,555 0101
+    Cleo Marsh,Rome,555-0102
+  clean.mlr: |
+    $name = clean_whitespace($name);
+    $city = capitalize(tolower(strip($city)));
+    $phone = gsub(string($phone), "[. ]", "-");
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The names lose their stray spaces, the cities get one capital, and every phone number has a hyphen.
+    run: snip data --csv put -f clean.mlr contacts.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        name,city,phone
+        ada lovelace,Paris,555-0100
+        Bob Reed,Oslo,555-0101
+        Cleo Marsh,Rome,555-0102
+
+  - id: every-word-with-a-capital
+    claim: Cut into words, a name gets a capital for each of them; without that only the first letter becomes one, as in New york.
+    fixtures:
+      places.csv: |
+        name,city
+        ADA LOVELACE,NEW YORK
+      words.mlr: |
+        $name = joinv(apply(splitax(tolower($name), " "), func(word) { return capitalize(word); }), " ");
+        $city = capitalize(tolower($city));
+    run: snip data --csv put -f words.mlr places.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,city
+        Ada Lovelace,New york
+
+  - id: names-with-inner-capitals
+    claim: MacDuff, which has a capital inside it, loses that capital.
+    fixtures:
+      scots.csv: |
+        name,city,phone
+        Ian McLean,MacDuff,555-0103
+    run: snip data --csv put -f clean.mlr scots.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,city,phone
+        Ian McLean,Macduff,555-0103
+
+  - id: all-the-fields
+    claim: A loop cleans the spaces of every field.
+    fixtures:
+      every-field.mlr: |
+        for (key, value in $*) {
+          $[key] = clean_whitespace(value);
+        }
+    run: snip data --csv put -f every-field.mlr contacts.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,city,phone
+        ada lovelace,PARIS,555.0100
+        Bob Reed,oslo,555 0101
+        Cleo Marsh,Rome,555-0102
+
+  - id: a-number-is-not-text
+    claim: Without string, gsub gives (error) for a value that looks like a number, such as 555.0100, with exit code 0.
+    fixtures:
+      no-string.mlr: "$phone = gsub($phone, \"[. ]\", \"-\");\n"
+    run: snip data --csv put -f no-string.mlr contacts.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,city,phone
+         ada   lovelace ,PARIS,(error)
+        Bob Reed,oslo ,555-0101
+        Cleo Marsh,Rome,555-0102
+
+  - id: a-dot-matches-anything
+    claim: A dot alone is a pattern that matches every character; gssub takes it for a dot.
+    fixtures:
+      versions.csv: |
+        wrong,right
+        1.2.3,1.2.3
+      dots.mlr: |
+        $wrong = gsub(string($wrong), ".", "-");
+        $right = gssub(string($right), ".", "-");
+    run: snip data --csv put -f dots.mlr versions.csv
+    expect:
+      exit: 0
+      stdout: |
+        wrong,right
+        -----,1-2-3
+
+  - id: commas-out-of-amounts
+    claim: "With the comma removed and float around it, 1,200.50 is a number again and is added: the sum is 1280.5."
+    fixtures:
+      amounts.csv: |
+        amount
+        "1,200.50"
+        80
+      amount.mlr: "$amount = float(gsub(string($amount), \",\", \"\"));\n"
+    run: snip data --csv put -f amount.mlr then stats1 -a sum -f amount amounts.csv
+    expect:
+      exit: 0
+      stdout: |
+        amount_sum
+        1280.5
+
+  - id: text-is-not-added
+    claim: Without float the result stays text, and the sum is 0, with exit code 0.
+    fixtures:
+      amounts.csv: |
+        amount
+        "1,200.50"
+        80
+      amount-text.mlr: "$amount = gsub(string($amount), \",\", \"\");\n"
+    run: snip data --csv put -f amount-text.mlr then stats1 -a sum -f amount amounts.csv
+    expect:
+      exit: 0
+      stdout: |
+        amount_sum
+        0
+
+  - id: a-misspelt-field-overwrites
+    claim: With a misspelt field inside clean_whitespace, every name is replaced by the word (absent), with exit code 0.
+    fixtures:
+      misspelt.mlr: "$name = clean_whitespace($nmae);\n"
+    run: snip data --csv put -f misspelt.mlr contacts.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,city,phone
+        (absent),PARIS,555.0100
+        (absent),oslo ,555 0101
+        (absent),Rome,555-0102
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv put -f clean.mlr missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

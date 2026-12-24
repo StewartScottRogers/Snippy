@@ -1,23 +1,116 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-read-key-value-log-lines
 title: Reading Log Lines of Keys and Values
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--idkvp, --ifs, --opprint, -f, -a, -g, --ocsv, --ojsonl, --ips]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  events.txt: |
+    time=09:00 level=info user=ada ms=120
+    time=09:01 level=error user=bob ms=3400 msg=timeout
+    time=09:02 level=info user=ada ms=95
+  slow.mlr: "$ms > 100\n"
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The two lines with an ms above 100 come out as a table, with a column for every name in them.
+    run: snip data --idkvp --ifs space --opprint filter -f slow.mlr then unsparsify events.txt
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        time  level user ms   msg
+        09:00 info  ada  120  -
+        09:01 error bob  3400 timeout
+
+  - id: figures-for-each-user
+    claim: "The names work with any verb: here the number of lines and the mean time for each user."
+    run: snip data --idkvp --ifs space --opprint stats1 -a count,mean -f ms -g user events.txt
+    expect:
+      exit: 0
+      stdout: |
+        user ms_count ms_mean
+        ada  2        107.5
+        bob  1        3400
+
+  - id: without-unsparsify
+    claim: Without unsparsify, a new table starts wherever the names change.
+    run: snip data --idkvp --ifs space --opprint filter -f slow.mlr events.txt
+    expect:
+      exit: 0
+      stdout: |
+        time  level user ms
+        09:00 info  ada  120
+
+        time  level user ms   msg
+        09:01 error bob  3400 timeout
+
+  - id: to-csv
+    claim: With --ocsv the whole log becomes a CSV file.
+    run: snip data --idkvp --ifs space --ocsv unsparsify events.txt
+    expect:
+      exit: 0
+      stdout: |
+        time,level,user,ms,msg
+        09:00,info,ada,120,
+        09:01,error,bob,3400,timeout
+        09:02,info,ada,95,
+
+  - id: the-space-must-be-named
+    claim: Without --ifs space the line is one field, whose value is all that follows the first equals sign.
+    run: snip data --idkvp --ojsonl cat events.txt
+    expect:
+      exit: 0
+      stdout: |
+        {"time": "09:00 level=info user=ada ms=120"}
+        {"time": "09:01 level=error user=bob ms=3400 msg=timeout"}
+        {"time": "09:02 level=info user=ada ms=95"}
+
+  - id: quoted-values-are-cut
+    claim: A quoted value with a space in it is cut in two, with exit code 0.
+    fixtures:
+      quoted.txt: "level=error msg=\"disk full\" ms=5\n"
+    run: snip data --idkvp --ifs space --ojsonl cat quoted.txt
+    expect:
+      exit: 0
+      stdout: "{\"level\": \"error\", \"msg\": \"\\\"disk\", \"3\": \"full\\\"\", \"ms\": 5}\n"
+
+  - id: words-without-a-name
+    claim: A word without an equals sign is named by its position in the line.
+    fixtures:
+      words.txt: "09:00 started ms=7\n"
+    run: snip data --idkvp --ifs space --ojsonl cat words.txt
+    expect:
+      exit: 0
+      stdout: "{\"1\": \"09:00\", \"2\": \"started\", \"ms\": 7}\n"
+
+  - id: another-sign-between
+    claim: With --ips the sign between name and value may be another, here a colon.
+    fixtures:
+      colons.txt: "level:info ms:7\n"
+    run: snip data --idkvp --ifs space --ips colon --ojsonl cat colons.txt
+    expect:
+      exit: 0
+      stdout: "{\"level\": \"info\", \"ms\": 7}\n"
+
+  - id: a-misspelt-name-matches-nothing
+    claim: A name in the condition that no line has gives no output and exit code 0.
+    fixtures:
+      misspelt.mlr: "$msec > 100\n"
+    run: snip data --idkvp --ifs space --opprint filter -f misspelt.mlr events.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --idkvp --ifs space --opprint cat missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.txt: "

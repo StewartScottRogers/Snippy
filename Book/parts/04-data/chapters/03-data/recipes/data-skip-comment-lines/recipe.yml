@@ -1,23 +1,152 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-skip-comment-lines
 title: Skipping Comment Lines
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, --skip-comments, --pass-comments, --skip-comments-with, --ijsonl, --ocsv]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  prices.csv: |
+    # exported 2026-01-02
+    name,price
+    pen,1.10
+    # discontinued
+    lamp,24.50
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: "The two lines that begin with # are left out, and the line below the first of them is the heading."
+    run: snip data --csv --skip-comments cat prices.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        name,price
+        pen,1.10
+        lamp,24.50
+
+  - id: without-the-option
+    claim: "Without the option the comment on the first line is taken for the heading, and the next line does not fit it: exit 1."
+    run: snip data --csv cat prices.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: CSV header/data length mismatch 1 != 2 at filename prices.csv row 2"
+
+  - id: a-comment-with-a-comma-is-a-record
+    claim: A comment that has as many commas as a record is read as one, with exit code 0.
+    fixtures:
+      late.csv: |
+        name,price
+        pen,1.10
+        # sold out, since May
+        lamp,24.50
+    run: snip data --csv cat late.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        pen,1.10
+        # sold out, since May
+        lamp,24.50
+
+  - id: keep-the-comments
+    claim: With --pass-comments the comments are printed and not read; here they all come out before the records.
+    run: snip data --csv --pass-comments sort -nr price prices.csv
+    expect:
+      exit: 0
+      stdout: |
+        # exported 2026-01-02
+        # discontinued
+        name,price
+        lamp,24.50
+        pen,1.10
+
+  - id: data-that-begins-with-the-mark
+    claim: "A record that begins with # is left out as well, with exit code 0."
+    fixtures:
+      stationery.csv: |
+        name,price
+        #5 envelope,3
+        pen,1.10
+        # discontinued
+        lamp,24.50
+    run: snip data --csv --skip-comments cat stationery.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        pen,1.10
+        lamp,24.50
+
+  - id: a-longer-mark
+    claim: "With --skip-comments-with and a mark of # and a space, that record stays and the comment goes."
+    fixtures:
+      stationery.csv: |
+        name,price
+        #5 envelope,3
+        pen,1.10
+        # discontinued
+        lamp,24.50
+    run: snip data --csv --skip-comments-with "# " cat stationery.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        #5 envelope,3
+        pen,1.10
+        lamp,24.50
+
+  - id: another-mark
+    claim: The mark can be another, here a semicolon.
+    fixtures:
+      semicolons.csv: |
+        ; exported
+        name,price
+        pen,1.10
+    run: snip data --csv --skip-comments-with ";" cat semicolons.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        pen,1.10
+
+  - id: only-at-the-start-of-a-line
+    claim: "The mark counts only as the first character of a line: a comment after a value, or behind spaces, is data."
+    fixtures:
+      inside.csv: |
+        name,price
+        pen,1.10 # sale
+          # lamp,24.50
+    run: snip data --csv --skip-comments cat inside.csv
+    expect:
+      exit: 0
+      stdout: |
+        name,price
+        pen,1.10 # sale
+          # lamp,24.50
+
+  - id: json-lines-too
+    claim: The option works for the other formats, here JSON Lines.
+    fixtures:
+      users.jsonl: |
+        # users
+        {"id": 1, "name": "Ada"}
+    run: snip data --ijsonl --ocsv --skip-comments cat users.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        id,name
+        1,Ada
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv --skip-comments cat missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

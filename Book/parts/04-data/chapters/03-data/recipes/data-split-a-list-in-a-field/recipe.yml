@@ -1,23 +1,145 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-split-a-list-in-a-field
 title: Splitting a List Held in One Field
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, --evar, -f, --explode, --values, --across-fields, --ivar, --icsv, --opprint]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  books.csv: |
+    title,price,tags
+    Emma,8.50,novel;classic
+    Atlas,40,maps
+    Notes,3,
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Emma has two tags and becomes two records, each with one tag and the same title and price; Notes has none and stays one record.
+    run: snip data --csv nest --evar ";" -f tags books.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        title,price,tags
+        Emma,8.50,novel
+        Emma,8.50,classic
+        Atlas,40,maps
+        Notes,3,
+
+  - id: count-each-tag
+    claim: With the list split, count-distinct counts each tag by itself.
+    fixtures:
+      shelf.csv: |
+        title,price,tags
+        Emma,8.50,novel;classic
+        Atlas,40,maps
+        Notes,3,
+        Persuasion,7,novel
+    run: snip data --icsv --opprint nest --evar ";" -f tags then count-distinct -f tags shelf.csv
+    expect:
+      exit: 0
+      stdout: |
+        tags    count
+        novel   2
+        classic 1
+        maps    1
+        -       1
+
+  - id: a-total-counts-twice
+    claim: "The price is repeated with each tag, so a total after the split is too large: 60 and not 51.5."
+    run: snip data --icsv --opprint nest --evar ";" -f tags then stats1 -a sum -f price books.csv
+    expect:
+      exit: 0
+      stdout: |
+        price_sum
+        60
+
+  - id: spaces-stay
+    claim: A space after the semicolon stays with the value.
+    fixtures:
+      spaced.csv: |
+        title,tags
+        Emma,novel; classic
+    run: snip data --csv nest --evar ";" -f tags spaced.csv
+    expect:
+      exit: 0
+      stdout: |
+        title,tags
+        Emma,novel
+        Emma, classic
+
+  - id: take-the-spaces-off
+    claim: The function strip in a put afterwards takes it off.
+    fixtures:
+      spaced.csv: |
+        title,tags
+        Emma,novel; classic
+      strip.mlr: "$tags = strip($tags)\n"
+    run: snip data --csv nest --evar ";" -f tags then put -f strip.mlr spaced.csv
+    expect:
+      exit: 0
+      stdout: |
+        title,tags
+        Emma,novel
+        Emma,classic
+
+  - id: columns-instead
+    claim: With --explode --values --across-fields the values become columns with numbered names; unsparsify gives every record all of them.
+    run: snip data --csv nest --explode --values --across-fields -f tags then unsparsify books.csv
+    expect:
+      exit: 0
+      stdout: |
+        title,price,tags_1,tags_2
+        Emma,8.50,novel,classic
+        Atlas,40,maps,
+        Notes,3,,
+
+  - id: put-them-together-again
+    claim: With --ivar the records that differ only in the tag are put together again.
+    fixtures:
+      split.csv: |
+        title,price,tags
+        Emma,8.50,novel
+        Emma,8.50,classic
+        Atlas,40,maps
+    run: snip data --csv nest --ivar ";" -f tags split.csv
+    expect:
+      exit: 0
+      stdout: |
+        title,price,tags
+        Emma,8.50,novel;classic
+        Atlas,40,maps
+
+  - id: another-separator-changes-nothing
+    claim: A separator that is not in the field leaves the records as they were, with exit code 0.
+    run: snip data --csv nest --evar "/" -f tags books.csv
+    expect:
+      exit: 0
+      stdout: |
+        title,price,tags
+        Emma,8.50,novel;classic
+        Atlas,40,maps
+        Notes,3,
+
+  - id: a-misspelt-field-changes-nothing
+    claim: So does a field name that is not in the file.
+    run: snip data --csv nest --evar ";" -f tag books.csv
+    expect:
+      exit: 0
+      stdout: |
+        title,price,tags
+        Emma,8.50,novel;classic
+        Atlas,40,maps
+        Notes,3,
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv nest --evar ";" -f tags missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

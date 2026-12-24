@@ -11,17 +11,36 @@ One field holds several values with semicolons between them, and you want a reco
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `nest`, with the separator after `--evar` and the field after `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values).
+
+`--evar` cuts the field after `-f` at every semicolon and makes one record for each piece. The other fields are repeated. A record with one value stays as it is, and so does a record with none.
+
+Keep the quotation marks around the semicolon. To many shells a bare one ends the command.
+
+Now each tag can be counted. `then count-distinct -f tags` does it, here with `--icsv` and `--opprint` for aligned columns.
+
+Do not add up the other fields after the split. The price of Emma is there twice, and a total of the prices counts it twice. Total first, or total the file you started from.
+
+Spaces are part of the value. After `novel; classic`, the second tag begins with a space and is not the same as `classic`. Add `then put` with `-f` and a file that holds `$tags = strip($tags)`.
+
+For a column for each value instead of a record, write three options in place of `--evar`: `--explode` to cut, `--values` for plain values, and `--across-fields` for columns. They are `tags_1`, `tags_2` and so on. Records then differ in length, so add `then unsparsify`.
+
+`--ivar` goes the other way. It joins the values of records that agree in every other field.
+
+A separator that does not occur, or a misspelt field, changes nothing and exits 0. A file that does not exist exits 1.
+
+When the values stand in columns already, use <<data-turn-columns-into-rows>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-split-a-list-in-a-field>> for a related recipe.
-* <<CITATION-data-split-a-list-in-a-field>> from the bibliography.
+* <<data-count-distinct-values>> for more about counting the pieces.
+* <<data-turn-columns-into-rows>> for values in columns instead of a list.
+* <<miller>>, the utility whose options and results `snip data` follows.

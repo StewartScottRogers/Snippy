@@ -1,23 +1,193 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-split-a-file-by-a-field
 title: Splitting a File by a Field
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -q, -f]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  sales.csv: |
+    region,city,amount
+    North,Oslo,120
+    South,Rome,80
+    North,Bergen,045
+  split.mlr: "tee > $region . \".csv\", $*\n"
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: North.csv and South.csv are written, each with the heading and its own records, 045 as it was; nothing is printed.
+    run: snip data --csv put -q -f split.mlr sales.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: ""
+      files:
+        North.csv: |
+          region,city,amount
+          North,Oslo,120
+          North,Bergen,045
+        South.csv: |
+          region,city,amount
+          South,Rome,80
+
+  - id: without-q-they-are-printed-too
+    claim: Without -q the file is written and every record is printed as well.
+    fixtures:
+      new.csv: |
+        region,city,amount
+        East,Riga,9
+    run: snip data --csv put -f split.mlr new.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,amount
+        East,Riga,9
+      files:
+        East.csv: |
+          region,city,amount
+          East,Riga,9
+
+  - id: leave-the-field-out
+    claim: The field can be removed before writing, once its value has gone into a name for the file.
+    fixtures:
+      split-short.mlr: |
+        name = $region . ".csv";
+        unset $region;
+        tee > name, $*
+    run: snip data --csv put -q -f split-short.mlr sales.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        North.csv: |
+          city,amount
+          Oslo,120
+          Bergen,045
+
+  - id: an-older-file-is-replaced
+    claim: A file of the same name that is there already is replaced.
+    fixtures:
+      North.csv: |
+        region,city,amount
+        North,Bodo,7
+    run: snip data --csv put -q -f split.mlr sales.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        North.csv: |
+          region,city,amount
+          North,Oslo,120
+          North,Bergen,045
+
+  - id: adding-repeats-the-heading
+    claim: With two signs, >>, the records are added to the end of the file, below a second heading.
+    fixtures:
+      add.mlr: "tee >> $region . \".csv\", $*\n"
+      South.csv: |
+        region,city,amount
+        South,Bari,7
+    run: snip data --csv put -q -f add.mlr sales.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        South.csv: |
+          region,city,amount
+          South,Bari,7
+          region,city,amount
+          South,Rome,80
+
+  - id: an-empty-region
+    claim: A record with an empty region goes to a file whose name is only the ending, .csv.
+    fixtures:
+      gaps.csv: |
+        region,city,amount
+        North,Oslo,120
+        ,Bari,12
+    run: snip data --csv put -q -f split.mlr gaps.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        .csv: |
+          region,city,amount
+          ,Bari,12
+
+  - id: a-name-for-the-empty-ones
+    claim: A condition can send the records without a region to a file with a name of its own.
+    fixtures:
+      gaps.csv: |
+        region,city,amount
+        North,Oslo,120
+        ,Bari,12
+      split-safe.mlr: |
+        if (is_empty($region)) {
+          tee > "no-region.csv", $*
+        } else {
+          tee > $region . ".csv", $*
+        }
+    run: snip data --csv put -q -f split-safe.mlr gaps.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        North.csv: |
+          region,city,amount
+          North,Oslo,120
+        no-region.csv: |
+          region,city,amount
+          ,Bari,12
+
+  - id: a-misspelt-field-makes-one-file
+    claim: A misspelt field name puts every record in .csv, with exit code 0.
+    fixtures:
+      misspelt.mlr: "tee > $regoin . \".csv\", $*\n"
+    run: snip data --csv put -q -f misspelt.mlr sales.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        .csv: |
+          region,city,amount
+          North,Oslo,120
+          South,Rome,80
+          North,Bergen,045
+
+  - id: a-slash-in-the-value-fails
+    claim: A region with a slash is taken for a folder, and exits 1 when there is no such folder.
+    fixtures:
+      slash.csv: |
+        region,city,amount
+        North/East,Vadso,5
+    run: snip data --csv put -q -f split.mlr slash.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open North/East.csv: "
+
+  - id: capitals-on-windows
+    claim: On Windows, where North.csv and north.csv are the same file, two regions that differ only in capitals exit 1.
+    platforms: [windows]
+    fixtures:
+      capitals.csv: |
+        region,city,amount
+        North,Oslo,120
+        north,Bergen,45
+    run: snip data --csv put -q -f split.mlr capitals.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open north.csv: "
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv put -q -f split.mlr missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

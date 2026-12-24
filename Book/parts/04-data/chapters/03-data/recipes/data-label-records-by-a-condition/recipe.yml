@@ -1,23 +1,187 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-label-records-by-a-condition
 title: Labelling Records by a Condition
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -f, --icsv, --opprint]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  parcels.csv: |
+    parcel,weight
+    A1,0.4
+    A2,2
+    A3,12.5
+    A4,
+    A5,heavy
+  size.mlr: |
+    if (!is_numeric($weight)) {
+      $size = "unknown";
+    } elif ($weight < 2) {
+      $size = "small";
+    } elif ($weight < 10) {
+      $size = "medium";
+    } else {
+      $size = "large";
+    }
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each parcel gets a size by its weight; the parcels without a number are marked unknown.
+    run: snip data --csv put -f size.mlr parcels.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        parcel,weight,size
+        A1,0.4,small
+        A2,2,medium
+        A3,12.5,large
+        A4,,unknown
+        A5,heavy,unknown
+
+  - id: without-the-first-test
+    claim: Without the test for a number, the empty weight is marked small and the word large, with exit code 0.
+    fixtures:
+      careless.mlr: |
+        if ($weight < 2) {
+          $size = "small";
+        } elif ($weight < 10) {
+          $size = "medium";
+        } else {
+          $size = "large";
+        }
+    run: snip data --csv put -f careless.mlr parcels.csv
+    expect:
+      exit: 0
+      stdout: |
+        parcel,weight,size
+        A1,0.4,small
+        A2,2,medium
+        A3,12.5,large
+        A4,,small
+        A5,heavy,large
+
+  - id: the-first-that-fits-wins
+    claim: "Only the first condition that is true counts: with the 10 before the 2, no parcel is small."
+    fixtures:
+      plain.csv: |
+        parcel,weight
+        A1,0.4
+        A2,2
+        A3,12.5
+      wrong-order.mlr: |
+        if ($weight < 10) {
+          $size = "medium";
+        } elif ($weight < 2) {
+          $size = "small";
+        } else {
+          $size = "large";
+        }
+    run: snip data --csv put -f wrong-order.mlr plain.csv
+    expect:
+      exit: 0
+      stdout: |
+        parcel,weight,size
+        A1,0.4,medium
+        A2,2,medium
+        A3,12.5,large
+
+  - id: two-labels-on-one-line
+    claim: For two labels a question mark and a colon are enough.
+    fixtures:
+      plain.csv: |
+        parcel,weight
+        A1,0.4
+        A2,2
+        A3,12.5
+      heavy.mlr: "$heavy = $weight < 10 ? \"no\" : \"yes\"\n"
+    run: snip data --csv put -f heavy.mlr plain.csv
+    expect:
+      exit: 0
+      stdout: |
+        parcel,weight,heavy
+        A1,0.4,no
+        A2,2,no
+        A3,12.5,yes
+
+  - id: no-else-no-field
+    claim: Without else, a record that meets no condition gets no field; when it comes first, the CSV output has no column for the labels.
+    fixtures:
+      sorted.csv: |
+        parcel,weight
+        A3,12.5
+        A1,0.4
+      only-small.mlr: |
+        if ($weight < 2) {
+          $size = "small";
+        }
+    run: snip data --csv put -f only-small.mlr sorted.csv
+    expect:
+      exit: 0
+      stdout: |
+        parcel,weight
+        A3,12.5
+        A1,0.4,small
+
+  - id: count-each-label
+    claim: The new field can be used at once, here to count the parcels of each size.
+    run: snip data --icsv --opprint put -f size.mlr then count-distinct -f size parcels.csv
+    expect:
+      exit: 0
+      stdout: |
+        size    count
+        small   1
+        medium  1
+        large   1
+        unknown 2
+
+  - id: else-if-is-not-known
+    claim: The words else if in place of elif exit 1.
+    fixtures:
+      else-if.mlr: |
+        if ($weight < 2) {
+          $size = "small";
+        } else if ($weight < 10) {
+          $size = "medium";
+        }
+    run: snip data --csv put -f else-if.mlr parcels.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: cannot parse DSL expression."
+
+  - id: a-misspelt-field-is-unknown
+    claim: With the field misspelt in every condition, all the parcels are unknown, with exit code 0.
+    fixtures:
+      misspelt.mlr: |
+        if (!is_numeric($wieght)) {
+          $size = "unknown";
+        } elif ($wieght < 2) {
+          $size = "small";
+        } elif ($wieght < 10) {
+          $size = "medium";
+        } else {
+          $size = "large";
+        }
+    run: snip data --csv put -f misspelt.mlr parcels.csv
+    expect:
+      exit: 0
+      stdout: |
+        parcel,weight,size
+        A1,0.4,unknown
+        A2,2,unknown
+        A3,12.5,unknown
+        A4,,unknown
+        A5,heavy,unknown
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv put -f size.mlr missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

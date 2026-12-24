@@ -1,23 +1,162 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-find-the-line-through-the-points
 title: Fitting a Line Through Two Columns
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--icsv, --opprint, -a, -f, --fit, -g]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  adverts.csv: |
+    spend,sales
+    1,12
+    2,15
+    3,21
+    4,24
+    5,28
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The line rises by 4.1 in sales for each 1 of spend and starts from 7.7; r2 is close to 1, so the points lie near it.
+    run: snip data --icsv --opprint stats2 -a linreg-ols,r2 -f spend,sales adverts.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        spend_sales_ols_m spend_sales_ols_b spend_sales_ols_n spend_sales_r2
+        4.1               7.7               5                 0.9888235294117647
+
+  - id: the-order-matters
+    claim: "With the two names the other way round it is another line: spend for each 1 of sales."
+    run: snip data --icsv --opprint stats2 -a linreg-ols -f sales,spend adverts.csv
+    expect:
+      exit: 0
+      stdout: |
+        sales_spend_ols_m  sales_spend_ols_b   sales_spend_ols_n
+        0.2411764705882353 -1.8235294117647058 5
+
+  - id: the-line-beside-the-data
+    claim: With --fit each record gets the value the line gives for it.
+    run: snip data --icsv --opprint stats2 --fit -a linreg-ols -f spend,sales adverts.csv
+    expect:
+      exit: 0
+      stdout: |
+        spend sales spend_sales_ols_fit
+        1     12    11.8
+        2     15    15.899999999999999
+        3     21    20
+        4     24    24.099999999999998
+        5     28    28.2
+
+  - id: one-line-for-each-shop
+    claim: With -g each shop has a line of its own; in shop A sales rise with spend and corr is 1, in shop B they fall and corr is -1.
+    fixtures:
+      shops.csv: |
+        shop,spend,sales
+        A,1,12
+        A,2,14
+        A,3,16
+        B,1,30
+        B,2,25
+        B,3,20
+    run: snip data --icsv --opprint stats2 -a linreg-ols,corr -f spend,sales -g shop shops.csv
+    expect:
+      exit: 0
+      stdout: |
+        shop spend_sales_ols_m spend_sales_ols_b spend_sales_ols_n spend_sales_corr
+        A    2                 10                3                 1
+        B    -5                35                3                 -1
+
+  - id: a-curve-is-missed
+    claim: For points on a curve that falls and rises again, m, r2 and corr are all 0.
+    fixtures:
+      curve.csv: |
+        x,y
+        -2,4
+        -1,1
+        0,0
+        1,1
+        2,4
+    run: snip data --icsv --opprint stats2 -a linreg-ols,r2,corr -f x,y curve.csv
+    expect:
+      exit: 0
+      stdout: |
+        x_y_ols_m x_y_ols_b x_y_ols_n x_y_r2 x_y_corr
+        0         2         5         0      0
+
+  - id: empty-values-are-left-out
+    claim: "A record with an empty value is left out: n is 3 for four records."
+    fixtures:
+      gaps.csv: |
+        spend,sales
+        1,12
+        2,
+        3,20
+        5,28
+    run: snip data --icsv --opprint stats2 -a linreg-ols -f spend,sales gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        spend_sales_ols_m spend_sales_ols_b spend_sales_ols_n
+        4                 8                 3
+
+  - id: fit-needs-every-value
+    claim: With --fit an empty value exits 1.
+    fixtures:
+      gaps.csv: |
+        spend,sales
+        1,12
+        2,
+        3,20
+        5,28
+    run: snip data --icsv --opprint stats2 --fit -a linreg-ols -f spend,sales gaps.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: couldn't parse \"\" as number."
+
+  - id: a-word-stops-it
+    claim: A value that is not a plain number, such as 1,200, exits 1.
+    fixtures:
+      commas.csv: |
+        spend,sales
+        1,12
+        2,"1,200"
+        3,20
+    run: snip data --icsv --opprint stats2 -a linreg-ols -f spend,sales commas.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: couldn't parse \"1,200\" as number."
+
+  - id: no-spread-no-line
+    claim: When all values of the first column are the same, there is no line, and the result is NaN with exit code 0.
+    fixtures:
+      same.csv: |
+        spend,sales
+        3,10
+        3,20
+    run: snip data --icsv --opprint stats2 -a linreg-ols -f spend,sales same.csv
+    expect:
+      exit: 0
+      stdout: |
+        spend_sales_ols_m spend_sales_ols_b spend_sales_ols_n
+        NaN               NaN               2
+
+  - id: a-misspelt-column-prints-nothing
+    claim: A column that is not in the file gives no output and exit code 0.
+    run: snip data --icsv --opprint stats2 -a linreg-ols -f spend,sale adverts.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --opprint stats2 -a linreg-ols -f spend,sales missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

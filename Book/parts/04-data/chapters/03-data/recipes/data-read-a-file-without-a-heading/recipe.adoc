@@ -11,17 +11,34 @@ A file has no line of column names, and you want to supply them.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Say that there is no heading with `--implicit-csv-header`, and name the columns with the verb `label`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values). The output has a heading, made of your names, so the next program can use it.
+
+Do not leave out `--implicit-csv-header`. Without it the first line is taken for the heading. `label` then writes your names over it, and one order is gone. The result looks right and the exit code is 0.
+
+The option has the short form `--hi`. It names the fields 1, 2, 3 and so on, and `label` renames them from the left. If you give fewer names than there are fields, the rest keep their numbers.
+
+You can also work with the numbers. The verb `cut`, with `-f` and `2,3`, keeps the second and third fields.
+
+If the next program wants no heading either, add `--ho`. `sort` with `-nr` then puts the largest amount first and prints nothing but the records.
+
+Use the option only for a file that needs it. Where there is a heading, it becomes a record.
+
+The first line decides how many fields there are. A later line with fewer stops the output with exit 1. `--allow-ragged-csv-input` accepts it, and leaves the missing field empty.
+
+If the columns are separated by spaces, use `--inidx` to read them and `--ocsv` to write CSV. Any number of spaces counts as one separator, so this does not suit values that have spaces in them.
+
+Giving the same name twice, or a file that does not exist, exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-read-a-file-without-a-heading>> for a related recipe.
-* <<CITATION-data-read-a-file-without-a-heading>> from the bibliography.
+* <<csv-read-a-file-without-a-heading>> for the same with `snip csv`.
+* <<data-rename-and-reorder-fields>> for a file whose names you want to change.
+* <<miller>>, the utility whose options and results `snip data` follows.

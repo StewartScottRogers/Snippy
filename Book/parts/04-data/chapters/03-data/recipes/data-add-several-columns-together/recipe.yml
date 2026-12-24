@@ -1,23 +1,122 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-add-several-columns-together
 title: Adding Several Columns Together
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -k, -a, -f, -o, -r]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  hours.csv: |
+    person,mon,tue,wed
+    Ada,8,7.5,6
+    Bob,4,,9
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each record gets the sum and the largest of its three days; the empty day of Bob is left out.
+    run: snip data --csv merge-fields -k -a sum,max -f mon,tue,wed -o hours hours.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        person,mon,tue,wed,hours_sum,hours_max
+        Ada,8,7.5,6,21.5,8
+        Bob,4,,9,13,9
+
+  - id: without-the-days
+    claim: Without -k the columns that were added are dropped.
+    run: snip data --csv merge-fields -a sum,max -f mon,tue,wed -o hours hours.csv
+    expect:
+      exit: 0
+      stdout: |
+        person,hours_sum,hours_max
+        Ada,21.5,8
+        Bob,13,9
+
+  - id: an-average-of-the-days-worked
+    claim: "The mean is taken over the days that have a value: three for Ada and two for Bob."
+    run: snip data --csv merge-fields -k -a count,mean -f mon,tue,wed -o hours hours.csv
+    expect:
+      exit: 0
+      stdout: |
+        person,mon,tue,wed,hours_count,hours_mean
+        Ada,8,7.5,6,3,7.166666666666667
+        Bob,4,,9,2,6.5
+
+  - id: columns-by-pattern
+    claim: With -r the columns are those whose name matches a pattern.
+    fixtures:
+      week.csv: |
+        person,mon_hours,tue_hours,rate
+        Ada,8,7.5,30
+    run: snip data --csv merge-fields -k -a sum -r _hours -o total week.csv
+    expect:
+      exit: 0
+      stdout: |
+        person,mon_hours,tue_hours,rate,total_sum
+        Ada,8,7.5,30,15.5
+
+  - id: words-and-commas-are-left-out
+    claim: A word, 1,200 and 010 are all left out of the sum, with exit code 0; a word is also taken for the largest.
+    fixtures:
+      untidy.csv: |
+        person,mon,tue
+        Ada,8,sick
+        Bob,4,"1,200"
+        Cleo,1,010
+    run: snip data --csv merge-fields -k -a sum,max -f mon,tue -o hours untidy.csv
+    expect:
+      exit: 0
+      stdout: |
+        person,mon,tue,hours_sum,hours_max
+        Ada,8,sick,8,sick
+        Bob,4,"1,200",4,"1,200"
+        Cleo,1,010,1,010
+
+  - id: an-addition-shows-them
+    claim: An addition with put gives (error) in those records instead, but it needs every column by name.
+    fixtures:
+      untidy.csv: |
+        person,mon,tue
+        Ada,8,sick
+        Bob,4,"1,200"
+        Cleo,1,010
+      total.mlr: "$total = $mon + $tue\n"
+    run: snip data --csv put -f total.mlr untidy.csv
+    expect:
+      exit: 0
+      stdout: |
+        person,mon,tue,total
+        Ada,8,sick,(error)
+        Bob,4,"1,200",(error)
+        Cleo,1,010,(error)
+
+  - id: a-misspelt-column-is-left-out
+    claim: A column name that is not in the file is passed over, and the sum is too small, with exit code 0.
+    run: snip data --csv merge-fields -k -a sum -f mon,tue,wde -o hours hours.csv
+    expect:
+      exit: 0
+      stdout: |
+        person,mon,tue,wed,hours_sum
+        Ada,8,7.5,6,15.5
+        Bob,4,,9,4
+
+  - id: no-name-for-the-result
+    claim: Without -o the exit code is 1.
+    run: snip data --csv merge-fields -k -a sum -f mon,tue,wed hours.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr merge-fields: -o output field basename required"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv merge-fields -k -a sum -f mon,tue,wed -o hours missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

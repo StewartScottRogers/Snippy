@@ -11,17 +11,32 @@ A field has stray spaces, mixed capitals or the wrong separator, and you want it
 
 ==== Solution
 
-One sentence saying what the commands do:
+Write one line for each field, using the text functions, in a file, and give it to the verb `put` with `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values). The file you read is not changed.
+
+`clean_whitespace` removes the spaces at both ends and turns several inside into one. `strip` removes only those at the ends. `tolower` makes small letters, and `capitalize` makes the first one a capital.
+
+`capitalize` looks at the first letter only, so `NEW YORK` becomes `New york`. For a capital on each word, cut the text into words with `splitax`, treat each with `apply`, and join them with `joinv`. Neither way knows about names: MacDuff comes out as Macduff.
+
+`gsub` replaces everything that matches a pattern. `[. ]` means a dot or a space. A dot without brackets matches any character, and `gssub` takes its text literally.
+
+`string` around the phone number matters. `555.0100` looks like a number, and `gsub` works on text only. Without `string` that field becomes `(error)`, and the exit code is 0.
+
+The reverse holds for amounts. Remove the comma from `1,200.50` and it is still text, which a sum passes over without a message. `float` makes it a number. Here `stats1`, with `-a sum` and `-f amount`, shows the difference: 1280.5 or 0.
+
+To clean the spaces in every field, loop over the record.
+
+Check the field names. `clean_whitespace` of a misspelt field writes the word `(absent)` over your data, also with exit code 0. A file that does not exist exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-clean-up-text-in-a-field>> for a related recipe.
-* <<CITATION-data-clean-up-text-in-a-field>> from the bibliography.
+* <<data-remove-duplicate-records>> for what to do once the text is uniform.
+* <<data-add-a-calculated-field>> for sums instead of text.
+* <<miller>>, the utility whose options and results `snip data` follows.

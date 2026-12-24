@@ -11,17 +11,34 @@ You give the same format flags every time and want them written down once.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Write the options in a file called `.mlrrc` in the folder where you work, one to a line and without the hyphens, and leave them out of the command:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+The name is that of Miller, whose options `snip data` follows (<<miller>>). `icsv` stands for `--icsv`, which reads CSV (comma-separated values), and `opprint` for `--opprint`, which prints aligned columns. A line that begins with `#` is a comment.
+
+The defaults hold for every `snip data` command you give in that folder. Miller also reads a `.mlrrc` in your home folder, which it finds by the environment variable `HOME`; this recipe tests only the one in the working folder.
+
+An option in the command wins. With `--ojson`, the output is JSON (JavaScript Object Notation), and the input is still read as CSV.
+
+That a file changes what a command does is also the danger. The same command in another folder reads CSV as something else, and exits 0. In a script, begin with `--norc`, which ignores the file, and name both formats.
+
+For more than one habit, add a set under a name in brackets, and choose it with `--profile`. The lines above the first bracket hold as well.
+
+Write one option to a line. Two on one line are misread without an error. A misspelt option exits 1, and the message names the line.
+
+There is a way without a hidden file. `-s` takes the options from a file you name, written as in a command, hyphens included. It may hold verbs too, such as `sort` and `head -n 1`, so it can keep a whole query.
+
+`-s` must be the first option. Later in the command it is passed over without a message. A file that does not exist after `-s` exits 1.
+
+For options you use together with a calculation, a file for `put` is the better place: <<data-write-your-own-function>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-set-your-own-defaults>> for a related recipe.
-* <<CITATION-data-set-your-own-defaults>> from the bibliography.
+* <<data-convert-between-formats>> for the formats and their options.
+* <<data-write-your-own-function>> for calculations you use often.
+* <<miller>>, the utility whose options and results `snip data` follows.

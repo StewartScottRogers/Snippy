@@ -1,23 +1,147 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-get-medians-and-percentiles
 title: Getting Medians and Percentiles
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--icsv, --opprint, -a, -f, -g, -i]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  requests.csv: |
+    page,ms
+    home,120
+    home,95
+    search,340
+    home,110
+    search,2900
+    home,105
+    search,410
+    home,130
+    home,100
+    search,380
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The mean is 469, more than nine of the ten requests took; the median is 130 and the 95th percentile 2900.
+    run: snip data --icsv --opprint stats1 -a mean,median,p95 -f ms requests.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        ms_mean ms_median ms_p95
+        469     130       2900
+
+  - id: for-each-page
+    claim: With -g each page has a line of its own, and the slow requests turn out to be searches.
+    run: snip data --icsv --opprint stats1 -a mean,median,p95 -f ms -g page requests.csv
+    expect:
+      exit: 0
+      stdout: |
+        page   ms_mean ms_median ms_p95
+        home   110     110       130
+        search 1007.5  410       2900
+
+  - id: any-percentile
+    claim: A p and any number from 0 to 100 names a percentile, with decimals if you like; p0 is the smallest value and p100 the largest.
+    run: snip data --icsv --opprint stats1 -a p0,p25,p75,p99.9,p100 -f ms requests.csv
+    expect:
+      exit: 0
+      stdout: |
+        ms_p0 ms_p25 ms_p75 ms_p99.9 ms_p100
+        95    105    380    2900     2900
+
+  - id: few-values
+    claim: Of ten values, p90, p95 and p99 are all the largest.
+    run: snip data --icsv --opprint stats1 -a p80,p90,p95,p99 -f ms requests.csv
+    expect:
+      exit: 0
+      stdout: |
+        ms_p80 ms_p90 ms_p95 ms_p99
+        410    2900   2900   2900
+
+  - id: halfway-between-two
+    claim: With -i the median of ten values is the average of the middle two, 120 and 130.
+    run: snip data --icsv --opprint stats1 -i -a median -f ms requests.csv
+    expect:
+      exit: 0
+      stdout: |
+        ms_median
+        125
+
+  - id: a-word-counts-as-the-largest
+    claim: "A word ranks above every number: with one timeout among four values, the 95th percentile is the word. The empty value is left out."
+    fixtures:
+      gaps.csv: |
+        page,ms
+        home,120
+        home,
+        home,timeout
+        home,95
+        home,110
+    run: snip data --icsv --opprint stats1 -a count,median,p95 -f ms gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        ms_count ms_median ms_p95
+        4        120       timeout
+
+  - id: keep-only-numbers
+    claim: With the numbers filtered out first, the median and the percentile are those of the three numbers.
+    fixtures:
+      gaps.csv: |
+        page,ms
+        home,120
+        home,
+        home,timeout
+        home,95
+        home,110
+      numbers.mlr: "is_numeric($ms)\n"
+    run: snip data --icsv --opprint filter -f numbers.mlr then stats1 -a count,median,p95 -f ms gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        ms_count ms_median ms_p95
+        3        110       120
+
+  - id: a-word-and-interpolation
+    claim: With -i a word gives (error) and the exit code is 0.
+    fixtures:
+      gaps.csv: |
+        page,ms
+        home,120
+        home,
+        home,timeout
+        home,95
+        home,110
+    run: snip data --icsv --opprint stats1 -i -a p95 -f ms gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        ms_p95
+        (error)
+
+  - id: a-misspelt-field-prints-nothing
+    claim: A field that is not in the file gives no output and exit code 0.
+    run: snip data --icsv --opprint stats1 -a median,p95 -f msec requests.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-name-that-is-no-percentile
+    claim: A name such as p95th exits 1.
+    run: snip data --icsv --opprint stats1 -a p95th -f ms requests.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr stats1: accumulator \"p95th\" not found"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --opprint stats1 -a median,p95 -f ms missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

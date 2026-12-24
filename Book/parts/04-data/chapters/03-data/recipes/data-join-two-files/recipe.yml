@@ -1,23 +1,159 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-join-two-files
 title: Joining Two Files of Records
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -j, -f, --np, --ul, --ur, -l, -r, --lp, --rp, --ignore-empty]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  customers.csv: |
+    id,name
+    1,Ada
+    2,Bob
+    3,Cleo
+  orders.csv: |
+    order,id,item
+    501,3,cup
+    502,1,pen
+    503,4,hat
+    504,1,ink
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each order whose id is in the customer file comes out with that customer, in the sequence of the orders; order 503 and customer 2 have no partner and are left out.
+    run: snip data --csv join -j id -f customers.csv orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        id,name,order,item
+        3,Cleo,501,cup
+        1,Ada,502,pen
+        1,Ada,504,ink
+
+  - id: customers-without-an-order
+    claim: With --np and --ul only the records of the file after -f that have no partner are printed.
+    run: snip data --csv join --np --ul -j id -f customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name
+        2,Bob
+
+  - id: orders-without-a-customer
+    claim: With --np and --ur only the records of the other file that have no partner are printed.
+    run: snip data --csv join --np --ur -j id -f customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,id,item
+        503,4,hat
+
+  - id: everything-in-one-table
+    claim: With --ul and --ur, and without --np, all records are printed; unsparsify gives them the same columns.
+    run: snip data --csv join --ul --ur -j id -f customers.csv then unsparsify orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name,order,item
+        3,Cleo,501,cup
+        1,Ada,502,pen
+        4,,503,hat
+        1,Ada,504,ink
+        2,Bob,,
+
+  - id: another-name-in-each-file
+    claim: With -l and -r the field may have another name in each file; -j is its name in the output.
+    fixtures:
+      visits.csv: |
+        customer,city
+        3,Oslo
+        1,Paris
+    run: snip data --csv join -l id -r customer -j id -f customers.csv visits.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name,city
+        3,Cleo,Oslo
+        1,Ada,Paris
+
+  - id: a-second-field-in-common-is-lost
+    claim: A field that both files have, besides the shared one, keeps only the value from the file that is not after -f.
+    fixtures:
+      contacts.csv: |
+        id,name
+        1,Eve
+    run: snip data --csv join -j id -f customers.csv contacts.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name
+        1,Eve
+
+  - id: prefixes-keep-both
+    claim: With --lp and --rp each of the two gets a prefix, and both are kept.
+    fixtures:
+      contacts.csv: |
+        id,name
+        1,Eve
+    run: snip data --csv join --lp customer_ --rp contact_ -j id -f customers.csv contacts.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,customer_name,contact_name
+        1,Ada,Eve
+
+  - id: values-are-compared-as-text
+    claim: The code 007 does not match 7, and an empty value matches an empty value.
+    fixtures:
+      names.csv: |
+        code,name
+        007,pen
+        ,ink
+      prices.csv: |
+        code,price
+        7,1.50
+        ,12
+    run: snip data --csv join -j code -f names.csv prices.csv
+    expect:
+      exit: 0
+      stdout: |
+        code,name,price
+        ,ink,12
+
+  - id: ignore-empty
+    claim: With --ignore-empty an empty value matches nothing.
+    fixtures:
+      names.csv: |
+        code,name
+        020,cup
+        ,ink
+      prices.csv: |
+        code,price
+        020,1.50
+        ,12
+    run: snip data --csv join --ignore-empty -j code -f names.csv prices.csv
+    expect:
+      exit: 0
+      stdout: |
+        code,name,price
+        020,cup,1.50
+
+  - id: a-misspelt-field-prints-nothing
+    claim: A field after -j that neither file has gives no output and exit code 0.
+    run: snip data --csv join -j idd -f customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file after -f that does not exist exits 1.
+    run: snip data --csv join -j id -f missing.csv orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

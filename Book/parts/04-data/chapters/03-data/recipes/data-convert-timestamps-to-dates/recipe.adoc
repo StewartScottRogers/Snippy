@@ -11,17 +11,34 @@ A file holds seconds since 1970 and you want dates and times.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `sec2gmt`, followed by the name of the field:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values).
+
+`sec2gmt` replaces the seconds in the field with a date and time. GMT is Greenwich Mean Time. The `Z` at the end marks UTC (Coordinated Universal Time), which for this purpose is the same. The result does not depend on where your computer is, and it is not your local time.
+
+For several fields, separate the names with commas and no spaces. An empty value stays empty, and a word stays as it was.
+
+A fraction of a second is cut off. `-3` keeps three decimals.
+
+Many programs count milliseconds. A number with thirteen digits is the sign, and `--millis` reads it. Forget it, and you get a date in the year 57971 without any error.
+
+To keep the number as well, or to choose the layout, use the verb `put` with a file named after `-f`. `$day = sec2gmtdate($time)` adds the date alone. `$when = strftime($time, "%d %B %Y, %H:%M")` writes `01 January 2026, 00:00`.
+
+`strptime` goes from a date to seconds, and needs to be told the layout. A date in any other layout becomes `(error)`, and the exit code is 0, so look at the result.
+
+A misspelt field changes nothing and exits 0. A file that does not exist exits 1.
+
+For a JSON (JavaScript Object Notation) file, <<json-convert-dates>> does the same with `snip json`.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-convert-timestamps-to-dates>> for a related recipe.
-* <<CITATION-data-convert-timestamps-to-dates>> from the bibliography.
+* <<json-convert-dates>> for the same in JSON.
+* <<data-add-a-calculated-field>> for more about `put`.
+* <<miller>>, the utility whose options and results `snip data` follows.

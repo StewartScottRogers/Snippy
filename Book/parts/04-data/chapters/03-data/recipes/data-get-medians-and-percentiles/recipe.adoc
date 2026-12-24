@@ -11,17 +11,34 @@ An average hides the slow requests, and you want the median and the 95th percent
 
 ==== Solution
 
-One sentence saying what the commands do:
+Give the verb `stats1` the names `median` and `p95` after `-a`, and the column after `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns.
+
+The mean of these times is 469 milliseconds, yet nine of the ten requests took less than that. One request of 2900 pulls it up. The median is the middle value, and 130 describes the usual request better. `-a` lists the figures you want. The 95th percentile, `p95`, is the value that at most one request in twenty exceeds.
+
+`-g page` works them out for each page. The home page is fast, and the search is not.
+
+A `p` and a number from 0 to 100 gives any other percentile, such as `p25` or `p99.9`. The records need not be sorted.
+
+A high percentile needs many values. With ten, `p90`, `p95` and `p99` are all the largest one, and `max` would say the same more plainly.
+
+The result is always one of the values in the file. Between two middle values, `median` takes the larger. Add `-i` to interpolate: here the median becomes 125, halfway between 120 and 130.
+
+Words in the column do harm, for they rank above every number. One `timeout` among a few values is enough to be the 95th percentile. With `-i` the result is `(error)`. An empty value is left out.
+
+Put `filter` before `stats1` to keep the numbers only. Its `-f` names a file that holds `is_numeric($ms)`. If a timeout means a very slow request, though, removing it makes the figures look better than they are.
+
+A misspelt field prints nothing and exits 0. A name that is no percentile, or a file that does not exist, exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-get-medians-and-percentiles>> for a related recipe.
-* <<CITATION-data-get-medians-and-percentiles>> from the bibliography.
+* <<data-total-a-field-for-each-group>> for sums, counts and averages.
+* <<data-get-the-top-records-of-each-group>> to see the slowest requests themselves.
+* <<miller>>, the utility whose options and results `snip data` follows.

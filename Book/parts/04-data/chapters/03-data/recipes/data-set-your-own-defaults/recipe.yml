@@ -1,23 +1,146 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-set-your-own-defaults
 title: Setting Your Own Defaults for Records
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--norc, --icsv, --ojson, --profile, -s]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    order,customer,amount
+    1001,Ada,49
+    1002,Bob,180
+  .mlrrc: |
+    # for this folder
+    icsv
+    opprint
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: No format is named in the command, and yet CSV is read and aligned columns are printed.
+    run: snip data cat orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        order customer amount
+        1001  Ada      49
+        1002  Bob      180
+
+  - id: the-command-wins
+    claim: "An option in the command wins over the file: here the output is JSON, and the input still CSV."
+    run: snip data --ojson head -n 1 orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "order": 1001,
+          "customer": "Ada",
+          "amount": 49
+        }
+        ]
+
+  - id: without-the-file
+    claim: "With --norc the file is not read: the line is taken for key=value text, the format when none is named, with exit code 0."
+    run: snip data --norc cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        1=order,2=customer,3=amount
+        1=1001,2=Ada,3=49
+        1=1002,2=Bob,3=180
+
+  - id: a-script-names-everything
+    claim: With --norc and both formats named, a command prints JSON, whatever the file asks for.
+    run: snip data --norc --icsv --ojson head -n 1 orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "order": 1001,
+          "customer": "Ada",
+          "amount": 49
+        }
+        ]
+
+  - id: options-in-a-named-file
+    claim: With -s the options, and even verbs, come from a file you name.
+    fixtures:
+      largest.args: "--icsv --ojson sort -nr amount then head -n 1\n"
+    run: snip data -s largest.args orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "order": 1002,
+          "customer": "Bob",
+          "amount": 180
+        }
+        ]
+
+  - id: s-comes-first
+    claim: After another option, -s is passed over without a message, and here the output is not JSON.
+    fixtures:
+      json.args: "--ojson\n"
+    run: snip data --icsv -s json.args head -n 1 orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer amount
+        1001  Ada      49
+
+  - id: a-missing-options-file-fails
+    claim: A file after -s that does not exist exits 1.
+    run: snip data -s missing.args cat orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: cannot read missing.args: "
+
+  - id: several-sets
+    claim: A heading in brackets starts a set of options that is used only with --profile and its name.
+    fixtures:
+      .mlrrc: |
+        icsv
+        opprint
+
+        [sheet]
+        ocsv
+        ofs semicolon
+    run: snip data --profile sheet cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order;customer;amount
+        1001;Ada;49
+        1002;Bob;180
+
+  - id: one-option-to-a-line
+    claim: "Two options on one line are not read as two: CSV is misread, with exit code 0."
+    fixtures:
+      .mlrrc: "icsv opprint\n"
+    run: snip data cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order=1001,customer=Ada,amount=49
+        order=1002,customer=Bob,amount=180
+
+  - id: a-misspelt-option-fails
+    claim: A line that is no option exits 1 and names the line.
+    fixtures:
+      .mlrrc: |
+        icsv
+        opprnt
+    run: snip data cat orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "line 2: opprnt"

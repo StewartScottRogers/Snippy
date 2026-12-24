@@ -11,17 +11,32 @@ You have one record for each month and want one column for each month instead.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Give the verb `reshape` the field that holds the new column names and the field that holds the values, after `-s`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values).
+
+`-s` takes two fields, in this order: `month`, whose values become the column names, and `amount`, whose values fill the columns. Records that agree in all their other fields become one record. Here the only other field is `item`.
+
+The table needs an amount for every month. If food has none for February, its record has fewer fields than the one for rent, and the output stops there with exit 1. Add `then unsparsify`, which gives every record all the columns, empty where there was nothing. `--fill-with` puts something else there, such as a zero.
+
+Of two records for the same item and month, only the later amount is kept, and nothing tells you so. If that can happen, add them up first with `stats1`: `-a sum` is the statistic, `-f` the field and `-g` the fields that make a group. The total is called `amount_sum`, so that is the name to give `-s`.
+
+Look at the fields you have not named, too. A column `paid` that says yes in one month and no in the next makes two rows for rent, each half empty. Take such a field out first: `cut` with `-x` drops the fields after `-f`.
+
+The new columns come in the order in which the months first appear in the file. `-S` sorts them by name, which is by date when months are written 2026-01.
+
+A misspelt field after `-s` returns the records unchanged and exits 0. A file that does not exist exits 1.
+
+A table with a column for each month is for reading. Totals and filters are easier with one record for each, so do those first.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-turn-rows-into-columns>> for a related recipe.
-* <<CITATION-data-turn-rows-into-columns>> from the bibliography.
+* <<data-turn-columns-into-rows>> for the way back.
+* <<data-total-a-field-for-each-group>> for adding up before you reshape.
+* <<miller>>, the utility whose options and results `snip data` follows.

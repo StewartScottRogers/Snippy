@@ -1,23 +1,140 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-remove-duplicate-records
 title: Removing Duplicate Records
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -a, -c, -f, -n, -g]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  members.csv: |
+    id,name,city
+    1,Ada,Paris
+    2,Bob,Rome
+    1,Ada,Paris
+    3,Cleo,Oslo
+    2,Bob,Milan
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The second copy of Ada is gone; the two records of Bob differ in the city, and both stay.
+    run: snip data --csv uniq -a members.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        id,name,city
+        1,Ada,Paris
+        2,Bob,Rome
+        3,Cleo,Oslo
+        2,Bob,Milan
+
+  - id: count-the-copies
+    claim: With -c a first field says how often each record was there.
+    run: snip data --csv uniq -a -c members.csv
+    expect:
+      exit: 0
+      stdout: |
+        count,id,name,city
+        2,1,Ada,Paris
+        1,2,Bob,Rome
+        1,3,Cleo,Oslo
+        1,2,Bob,Milan
+
+  - id: only-the-repeated-ones
+    claim: A filter on that count shows only the records that were there more than once.
+    fixtures:
+      repeated.mlr: "$count > 1\n"
+    run: snip data --csv uniq -a -c then filter -f repeated.mlr members.csv
+    expect:
+      exit: 0
+      stdout: |
+        count,id,name,city
+        2,1,Ada,Paris
+
+  - id: how-many-remain
+    claim: With -n only the number of different records is printed.
+    run: snip data --csv uniq -a -n members.csv
+    expect:
+      exit: 0
+      stdout: |
+        count
+        4
+
+  - id: one-record-for-each-id
+    claim: With head -n 1 -g id the first record of each id is kept whole, so Bob in Milan is dropped too.
+    run: snip data --csv head -n 1 -g id members.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name,city
+        1,Ada,Paris
+        2,Bob,Rome
+        3,Cleo,Oslo
+
+  - id: the-last-for-each-id
+    claim: With tail the last record of each id is kept instead.
+    run: snip data --csv tail -n 1 -g id members.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name,city
+        1,Ada,Paris
+        2,Bob,Milan
+        3,Cleo,Oslo
+
+  - id: uniq-by-a-field-keeps-only-that-field
+    claim: With uniq -g the output has only the field you name.
+    run: snip data --csv uniq -g id members.csv
+    expect:
+      exit: 0
+      stdout: |
+        id
+        1
+        2
+        3
+
+  - id: nearly-the-same-is-different
+    claim: Capitals, a zero in front and a space at the end all make a record different.
+    fixtures:
+      nearly.csv: "id,name\n1,Ada\n1,ada\n01,Ada\n1,Ada \n"
+    run: snip data --csv uniq -a nearly.csv
+    expect:
+      exit: 0
+      stdout: "id,name\n1,Ada\n1,ada\n01,Ada\n1,Ada \n"
+
+  - id: two-files-at-once
+    claim: Records are compared across all the files named.
+    fixtures:
+      more.csv: |
+        id,name,city
+        3,Cleo,Oslo
+        4,Dora,Bari
+    run: snip data --csv uniq -a members.csv more.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name,city
+        1,Ada,Paris
+        2,Bob,Rome
+        3,Cleo,Oslo
+        2,Bob,Milan
+        4,Dora,Bari
+
+  - id: a-misspelt-field-prints-nothing
+    claim: A field after -g that is not in the file gives no output and exit code 0.
+    run: snip data --csv head -n 1 -g idd members.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv uniq -a missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

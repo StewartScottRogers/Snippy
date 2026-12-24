@@ -11,17 +11,34 @@ You want the sum or the largest of several columns within each record.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `merge-fields`, with the statistics after `-a`, the columns after `-f` and a name for the results after `-o`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values).
+
+`merge-fields` works across each record. `-a` lists the statistics, `-f` the columns, and `-o` the first part of the new names, so the results are `hours_sum` and `hours_max`. Without `-o` the exit code is 1.
+
+`-k` keeps the columns that went into the result. Without it they are dropped, and only the results and the other columns remain.
+
+An empty value is left out. For a sum that makes no difference. For a mean it does: the average of Bob is over the two days he worked. If an empty day should count as zero, fill it in first, as in <<data-fill-in-empty-values>>.
+
+When there are many columns, `-r` takes a pattern instead of names. `+-r _hours+` means every column with `+_hours+` in its name.
+
+Check that the columns hold plain numbers. A word, an amount with a comma such as `1,200`, or a number with a zero in front such as `010` is left out of the sum, and nothing tells you so. In `max` a word even wins over the numbers.
+
+To be told, add with `put` and a file that holds `$total = $mon + $tue`. It writes `(error)` in such records, still with exit code 0.
+
+A misspelt column is passed over in silence. A file that does not exist exits 1.
+
+To add up one column over all the records, see <<data-total-a-field-for-each-group>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-add-several-columns-together>> for a related recipe.
-* <<CITATION-data-add-several-columns-together>> from the bibliography.
+* <<data-total-a-field-for-each-group>> for sums down a column instead of across.
+* <<data-add-a-calculated-field>> for any other calculation.
+* <<miller>>, the utility whose options and results `snip data` follows.

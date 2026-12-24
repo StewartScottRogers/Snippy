@@ -11,17 +11,32 @@ You use the same calculation on several fields and want to write it once.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Define the calculation with `func` in a file, use it below for each field, and give the file to the verb `put` with `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values).
+
+`func` starts a function, and `c` is the name its value has inside it. `return` gives the result. The two lines below the function run for each record. When the formula changes, you change it in one place.
+
+The test at the top of the function is part of the calculation. An empty value is left out of arithmetic and not treated as zero, so without the test an empty temperature becomes 33.8. A word becomes `(error)`. The exit code is 0 for both.
+
+To stop at bad data instead, write `func fahrenheit(num c)`. The first value that is not a number then ends the command with exit 1.
+
+Do not forget `return`. A function without it gives nothing back, and the field keeps its old value without a message.
+
+For a function that several commands share, put it in a file of its own. `-f` may be given twice: first the file with the function, then the file that uses it.
+
+Other mistakes are caught, with exit 1: a name that a built-in function has, a function that is not defined, or the wrong number of values. So is a data file that does not exist.
+
+For a calculation that you need for one field only, a function is more than you need. See <<data-add-a-calculated-field>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-write-your-own-function>> for a related recipe.
-* <<CITATION-data-write-your-own-function>> from the bibliography.
+* <<data-add-a-calculated-field>> for a single calculation.
+* <<json-keep-your-filters-in-a-library>> for the same idea with `snip json`.
+* <<miller>>, the utility whose options and results `snip data` follows.

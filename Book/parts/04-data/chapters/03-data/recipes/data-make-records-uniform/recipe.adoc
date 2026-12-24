@@ -11,17 +11,32 @@ Records in a JSON (JavaScript Object Notation) file have different fields, and a
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `unsparsify`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--ijson` reads JSON and `--ocsv` writes CSV (comma-separated values), a table with one heading for all its rows.
+
+`unsparsify` reads every record, collects all the field names, and gives each record all of them. The columns stand in the order in which the names first appear. Cleo{apos}s record began with `email`; in the table it is in line with the others.
+
+The verb `cat`, which changes nothing, shows why this is needed. The output stops at the second record with exit 1. A record that has the same fields and one more at its end is worse: its row is longer than the heading, and the exit code is 0.
+
+An empty cell does not say whether the value was empty or absent. `--fill-with none` marks the ones that were absent. A field that is present with the value `null` is not absent. It is left alone, and the table shows the word null.
+
+`--json` in place of the two format options writes JSON again, with all the fields in every object.
+
+If you want only some of the fields, add `then cut` with `-f` and their names. `-o` puts them in the order you name them.
+
+An object inside a record is compared as one field. When one `home` has a city and another a floor, the output still stops with exit 1. Flatten the records first: `put` with `-f` and a file that holds `+$* = flatten($*, ".")+`.
+
+A file that does not exist exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-make-records-uniform>> for a related recipe.
-* <<CITATION-data-make-records-uniform>> from the bibliography.
+* <<data-convert-between-formats>> for records that are alike already.
+* <<json-use-a-default-for-a-missing-value>> for a default chosen field by field, with `snip json`.
+* <<miller>>, the utility whose options and results `snip data` follows.

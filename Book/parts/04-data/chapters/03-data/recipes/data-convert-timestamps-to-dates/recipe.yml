@@ -1,23 +1,149 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-convert-timestamps-to-dates
 title: Converting Timestamps to Dates
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, "-3", --millis, -f]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  events.csv: |
+    event,time
+    start,0
+    login,1767225600
+    pay,1767312296.75
+    logout,
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each number becomes a date and time in UTC; the fraction of a second is dropped and the empty value stays empty.
+    run: snip data --csv sec2gmt time events.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        event,time
+        start,1970-01-01T00:00:00Z
+        login,2026-01-01T00:00:00Z
+        pay,2026-01-02T00:04:56Z
+        logout,
+
+  - id: keep-the-fraction
+    claim: With -3 there are three decimals.
+    run: snip data --csv sec2gmt -3 time events.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time
+        start,1970-01-01T00:00:00.000Z
+        login,2026-01-01T00:00:00.000Z
+        pay,2026-01-02T00:04:56.750Z
+        logout,
+
+  - id: milliseconds
+    claim: With --millis the number is read as milliseconds.
+    fixtures:
+      browser.csv: |
+        event,time
+        login,1767225600123
+    run: snip data --csv sec2gmt --millis time browser.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time
+        login,2026-01-01T00:00:00Z
+
+  - id: milliseconds-taken-for-seconds
+    claim: Without it such a number is a date in the year 57971, with exit code 0.
+    fixtures:
+      browser.csv: |
+        event,time
+        login,1767225600123
+    run: snip data --csv sec2gmt time browser.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time
+        login,57971-02-25T00:02:03Z
+
+  - id: the-date-in-a-new-field
+    claim: The function sec2gmtdate gives the date alone, here in a field of its own.
+    fixtures:
+      day.mlr: "$day = sec2gmtdate($time)\n"
+    run: snip data --csv put -f day.mlr events.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time,day
+        start,0,1970-01-01
+        login,1767225600,2026-01-01
+        pay,1767312296.75,2026-01-02
+        logout,,
+
+  - id: another-layout
+    claim: The function strftime writes the time in a layout of your choice.
+    fixtures:
+      layout.mlr: "$when = strftime($time, \"%d %B %Y, %H:%M\")\n"
+    run: snip data --csv put -f layout.mlr events.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time,when
+        start,0,"01 January 1970, 00:00"
+        login,1767225600,"01 January 2026, 00:00"
+        pay,1767312296.75,"02 January 2026, 00:04"
+        logout,,
+
+  - id: several-fields
+    claim: Several fields are converted at once, and a value that is not a number is left as it is.
+    fixtures:
+      jobs.csv: |
+        job,start,end
+        backup,1767225600,1767229200
+        report,1767312000,running
+    run: snip data --csv sec2gmt start,end jobs.csv
+    expect:
+      exit: 0
+      stdout: |
+        job,start,end
+        backup,2026-01-01T00:00:00Z,2026-01-01T01:00:00Z
+        report,2026-01-02T00:00:00Z,running
+
+  - id: from-date-to-seconds
+    claim: The function strptime reads a date in the layout you give and returns the seconds; a date in another layout gives (error), with exit code 0.
+    fixtures:
+      dates.csv: |
+        event,date
+        paid,01/02/2026
+        sent,2026-02-01
+      seconds.mlr: "$seconds = strptime($date, \"%d/%m/%Y\")\n"
+    run: snip data --csv put -f seconds.mlr dates.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,date,seconds
+        paid,01/02/2026,1769904000
+        sent,2026-02-01,(error)
+
+  - id: a-misspelt-field-changes-nothing
+    claim: A field that is not in the file changes nothing, with exit code 0.
+    run: snip data --csv sec2gmt tiem events.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time
+        start,0
+        login,1767225600
+        pay,1767312296.75
+        logout,
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv sec2gmt time missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

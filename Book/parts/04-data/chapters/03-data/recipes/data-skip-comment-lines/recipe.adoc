@@ -11,17 +11,34 @@ A data file has comment lines in it, and they must not be read as records.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Add `--skip-comments`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values). The format has no comments of its own, so by default a line that begins with `#` is data like any other. `--skip-comments` leaves such lines out before the records are read.
+
+Without it, much depends on the comment. At the top of the file it is taken for the heading, and the next line stops the output with exit 1. Further down, a comment that has one comma becomes a record of a two-column file, and nothing says so.
+
+The option has a price. It leaves out every line that begins with the mark, and a product called `#5 envelope` goes with them, without a message.
+
+If your comments are written with a space after the mark, say so: `--skip-comments-with "# "` leaves out the comment and keeps the envelope. The same option takes any other mark, such as `";"`. Keep the quotation marks.
+
+Only the start of a line counts. A comment after a value stays part of the value, and a mark behind spaces is not seen.
+
+To carry the comments over, use `--pass-comments`. They are printed as they are met, not at their old places among the records.
+
+The options work for other formats as well. `--ijsonl` reads JSON Lines, one JSON (JavaScript Object Notation) object to a line, and `--ocsv` writes CSV.
+
+A file that does not exist exits 1.
+
+If the lines above the heading have no mark, see <<csv-skip-lines-above-the-heading>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-skip-comment-lines>> for a related recipe.
-* <<CITATION-data-skip-comment-lines>> from the bibliography.
+* <<csv-skip-lines-above-the-heading>> for a title without a mark.
+* <<csv-find-broken-rows>> for lines that do not fit the heading.
+* <<miller>>, the utility whose options and results `snip data` follows.

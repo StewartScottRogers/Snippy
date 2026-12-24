@@ -11,17 +11,38 @@ You want to know whether two columns rise together, and by how much.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `stats2` with `-a linreg-ols,r2`, and name the two columns after `-f`, the one you believe to be the cause first:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns.
+
+`-a` names the statistics. `linreg-ols` is linear regression by ordinary least squares: the straight line that passes closest to the points.
+
+The field that ends in `m` is its slope, and answers "by how much": each 1 more of spend goes with 4.1 more of sales. The one that ends in `b` is where the line starts, at a spend of 0, and `n` is the number of records used.
+
+`r2` says how well the line fits, from 0 for not at all to 1 for exactly.
+
+If you only want to know whether the two rise together, ask for `corr`, the correlation. It is near 1 when they do, near -1 when one falls as the other rises, and near 0 when there is no straight line in it.
+
+The order after `-f` matters. The other way round, the question is another one.
+
+`--fit` prints the records instead, each with the value the line gives. The records furthest from it are the ones to look at.
+
+Several groups in one file can hide each other. `-g shop` gives a line for each.
+
+A small `r2` does not mean that two columns have nothing to do with each other. Points on a curve can give 0. Nor does a large one show that the first causes the second.
+
+An empty value is left out, which `n` shows, but with `--fit` it exits 1. A value such as `1,200` exits 1 without it too. If the first column is the same everywhere, the result is `NaN`, not a number.
+
+A misspelt column prints nothing and exits 0. A file that does not exist exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-find-the-line-through-the-points>> for a related recipe.
-* <<CITATION-data-find-the-line-through-the-points>> from the bibliography.
+* <<data-get-medians-and-percentiles>> for one column at a time.
+* <<data-clean-up-text-in-a-field>> for amounts with commas.
+* <<miller>>, the utility whose options and results `snip data` follows.

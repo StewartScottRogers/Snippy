@@ -1,23 +1,143 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-read-a-file-without-a-heading
 title: Reading Records Without a Heading
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, --implicit-csv-header, --hi, --ho, -f, -nr, --allow-ragged-csv-input, --inidx, --ocsv]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    1001,Ada,24.50
+    1002,Bob,180
+    1003,Ada,7
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: All three lines are read as records, under the names given to label.
+    run: snip data --csv --implicit-csv-header label order,customer,amount orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        order,customer,amount
+        1001,Ada,24.50
+        1002,Bob,180
+        1003,Ada,7
+
+  - id: without-the-option-a-record-is-lost
+    claim: Without the option the first line is taken for the heading, label writes over it, and order 1001 is gone, with exit code 0.
+    run: snip data --csv label order,customer,amount orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1002,Bob,180
+        1003,Ada,7
+
+  - id: the-names-are-numbers
+    claim: Without label the fields are named by their position; --hi is short for --implicit-csv-header.
+    run: snip data --csv --hi cut -f 2,3 orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        2,3
+        Ada,24.50
+        Bob,180
+        Ada,7
+
+  - id: no-heading-out-either
+    claim: With --ho the output has no heading either.
+    run: snip data --csv --hi --ho sort -nr 3 orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        1002,Bob,180
+        1001,Ada,24.50
+        1003,Ada,7
+
+  - id: fewer-names-than-fields
+    claim: With fewer names than fields the others keep their number.
+    run: snip data --csv --hi label order,customer orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,3
+        1001,Ada,24.50
+        1002,Bob,180
+        1003,Ada,7
+
+  - id: a-heading-becomes-a-record
+    claim: In a file that has a heading, the option turns it into a record.
+    fixtures:
+      titled.csv: |
+        id,name,sum
+        1001,Ada,24.50
+    run: snip data --csv --hi label order,customer,amount titled.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        id,name,sum
+        1001,Ada,24.50
+
+  - id: a-short-line-stops
+    claim: A line with fewer fields than the first stops the output with exit 1.
+    fixtures:
+      short.csv: |
+        1001,Ada,24.50
+        1002,Bob
+    run: snip data --csv --hi label order,customer,amount short.csv
+    expect:
+      exit: 1
+      stdout: |
+        order,customer,amount
+        1001,Ada,24.50
+      stderr-contains: "mlr: CSV header/data length mismatch 3 != 2 at filename short.csv row 2"
+
+  - id: allow-short-lines
+    claim: With --allow-ragged-csv-input a short line is read, and its last field is empty.
+    fixtures:
+      short.csv: |
+        1001,Ada,24.50
+        1002,Bob
+    run: snip data --csv --hi --allow-ragged-csv-input label order,customer,amount short.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1001,Ada,24.50
+        1002,Bob,
+
+  - id: columns-of-spaces
+    claim: With --inidx the fields are separated by any number of spaces.
+    fixtures:
+      orders.txt: |
+        1001  Ada  24.50
+        1002  Bob    180
+    run: snip data --inidx --ocsv label order,customer,amount orders.txt
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1001,Ada,24.50
+        1002,Bob,180
+
+  - id: the-same-name-twice-fails
+    claim: The same name twice exits 1.
+    run: snip data --csv --hi label order,customer,order orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr label: labels must be unique; got duplicate \"order\""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv --hi label order,customer,amount missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

@@ -1,23 +1,168 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-take-the-first-records-of-each-group
 title: Taking the First Records of Each Group
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -n, -g, -f, -nr]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    order,customer,amount
+    1001,Ada,49
+    1002,Bob,180
+    1003,Ada,380
+    1004,Cleo,12
+    1005,Ada,75
+    1006,Bob,20
+    1007,Bob,60
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each customer has at most two records, the first two in the file, and the records keep their places.
+    run: snip data --csv head -n 2 -g customer orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        order,customer,amount
+        1001,Ada,49
+        1002,Bob,180
+        1003,Ada,380
+        1004,Cleo,12
+        1006,Bob,20
+
+  - id: together-by-customer
+    claim: Sorted afterwards, the records of a customer stand together, still in the order of the file.
+    run: snip data --csv head -n 2 -g customer then sort -f customer orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1001,Ada,49
+        1003,Ada,380
+        1002,Bob,180
+        1006,Bob,20
+        1004,Cleo,12
+
+  - id: the-last-ones
+    claim: With tail the last record of each customer is kept, one customer after another.
+    run: snip data --csv tail -n 1 -g customer orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1005,Ada,75
+        1007,Bob,60
+        1004,Cleo,12
+
+  - id: all-but-the-last
+    claim: A number below zero leaves out that many records at the end of each group.
+    run: snip data --csv head -n -1 -g customer orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1001,Ada,49
+        1003,Ada,380
+        1002,Bob,180
+        1006,Bob,20
+
+  - id: sort-first-for-the-largest
+    claim: Sorted by amount first, the first of each customer is the largest.
+    run: snip data --csv sort -nr amount then head -n 1 -g customer orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1003,Ada,380
+        1002,Bob,180
+        1004,Cleo,12
+
+  - id: the-whole-file
+    claim: Without -g the first two records of the whole file are printed.
+    run: snip data --csv head -n 2 orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1001,Ada,49
+        1002,Bob,180
+
+  - id: ten-without-a-number
+    claim: Without -n ten records are kept for each group.
+    fixtures:
+      many.csv: |
+        customer,order
+        Ada,1
+        Ada,2
+        Ada,3
+        Ada,4
+        Ada,5
+        Ada,6
+        Ada,7
+        Ada,8
+        Ada,9
+        Ada,10
+        Ada,11
+        Ada,12
+    run: snip data --csv head -g customer many.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer,order
+        Ada,1
+        Ada,2
+        Ada,3
+        Ada,4
+        Ada,5
+        Ada,6
+        Ada,7
+        Ada,8
+        Ada,9
+        Ada,10
+
+  - id: empty-and-misspelt-names
+    claim: An empty customer is a group of its own, and so is a name in other capitals.
+    fixtures:
+      untidy.csv: |
+        order,customer
+        1,Ada
+        2,
+        3,ada
+        4,
+        5,Ada
+    run: snip data --csv head -n 1 -g customer untidy.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer
+        1,Ada
+        2,
+        3,ada
+
+  - id: a-misspelt-field-prints-nothing
+    claim: A field after -g that is not in the file gives no output and exit code 0.
+    run: snip data --csv head -n 2 -g custmer orders.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-word-for-a-number-fails
+    claim: A word after -n exits 1.
+    run: snip data --csv head -n two -g customer orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr head: could not scan flag \"two\" argument \"two\" as int"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv head -n 2 -g customer missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

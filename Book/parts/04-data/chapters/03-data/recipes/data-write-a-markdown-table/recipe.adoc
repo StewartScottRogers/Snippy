@@ -11,17 +11,36 @@ You want to paste a table of data into a README or an issue.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Write the output with `--omd`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--icsv` reads CSV (comma-separated values) and `--omd` writes a Markdown table. The verb `cat` passes every record through. The columns are not lined up in the text; the page that shows the Markdown does that.
+
+`--c2m` is short for the two options. A table for a README should be small, so choose the columns. `cut` keeps those named after `-f`, with `-o` in your order, and `sort` with `-nr` puts the largest number first.
+
+A bar inside a value would end the cell. It is written with a backslash before it.
+
+Nothing else is protected. A value such as `+*new*+` or `<b>` is written as it is, and the page will take it for markup.
+
+A line break inside a value breaks the row in two, and no error says so. Replace it first, with `put` and a file that holds `$address = gsub(string($address), "\n", "<br>")`. Many Markdown pages show `<br>` as a new line.
+
+`--right-align-numeric` marks the columns that hold numbers, so that the page can set them to the right.
+
+A Markdown table has one heading. When the records have different fields, as those read here with `--ijsonl` from JSON Lines (one JavaScript Object Notation object to a line), a second table begins. `unsparsify` makes them one.
+
+`--imd` reads such a table, and with `--ocsv` it is CSV again.
+
+A file that does not exist exits 1.
+
+To look at the records yourself, use <<data-line-up-columns-to-read>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-write-a-markdown-table>> for a related recipe.
-* <<CITATION-data-write-a-markdown-table>> from the bibliography.
+* <<data-line-up-columns-to-read>> for a table on the screen.
+* <<csv-show-as-a-table>> for the same with `snip csv`.
+* <<miller>>, the utility whose options and results `snip data` follows.

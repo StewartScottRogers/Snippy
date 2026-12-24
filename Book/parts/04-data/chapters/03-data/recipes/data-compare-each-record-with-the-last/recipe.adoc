@@ -11,17 +11,36 @@ You want to see how much a number changed from one record to the next.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `step` with `-a delta`, and name the number after `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns.
+
+`step` goes through the records in order. `-a` says what to work out, and `delta` is the difference from the record before. The result is a new field, `kwh_delta`. A minus sign means that the number went down.
+
+The first record has nothing before it and shows 0, the same as a record that did not change.
+
+If the file holds several meters, add `-g meter`. Otherwise one meter is compared with another.
+
+"Before" means the line above, not the day before. If the file may be out of order, put `sort -f date then` in front.
+
+Other names after `-a` compare differently. `shift` shows the last value itself, `ratio` divides the new value by the last, and `from-first` measures from the first record.
+
+To see only the large changes, add `then filter` with `-f` and a file that holds `abs($kwh_delta) > 10`.
+
+An empty value hides a change. Its own difference is empty, and the record after it starts again at 0. Filter the empty ones out first, with `is_numeric($kwh)`, and the change across the gap appears. That also removes words, which would give `(error)` twice.
+
+A misspelt field adds nothing and exits 0. A file that does not exist exits 1.
+
+For the total so far instead of the change, see <<data-add-a-running-total>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-compare-each-record-with-the-last>> for a related recipe.
-* <<CITATION-data-compare-each-record-with-the-last>> from the bibliography.
+* <<data-add-a-running-total>> for `step` with a sum.
+* <<json-compare-two-files>> for the differences between two JSON (JavaScript Object Notation) files.
+* <<miller>>, the utility whose options and results `snip data` follows.

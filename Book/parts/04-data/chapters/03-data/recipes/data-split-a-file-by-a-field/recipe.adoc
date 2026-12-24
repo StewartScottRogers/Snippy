@@ -11,17 +11,34 @@ You want one file for each region out of a single file that holds them all.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Write one line that sends each record to a file named after its region, and give it to the verb `put` with `-q` and `-f`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that the input and the files written are CSV (comma-separated values). The large file itself is not changed.
+
+`put` runs the program in the file after `-f` for each record. `tee >` writes to the file named next, and `+$*+` means the whole record. The dot joins two pieces of text, so `$region . ".csv"` is `North.csv` for a record from the north. Every file gets its own heading.
+
+`-q` keeps the records off the screen. Without it they are printed as well.
+
+The region is now in the name of the file and also in each record. To leave it out of the records, make the name first, then remove the field: `+name = $region . ".csv"; unset $region; tee > name, $*+`.
+
+A file that has the name already is replaced. `tee >>` adds to it instead, but it writes the heading again in the middle. Never give the large file the name of one of its regions.
+
+The values become file names, so look at them first: <<data-count-distinct-values>> lists them. A record without a region goes to a file called `.csv`, which Linux and macOS hide. An `if` with `is_empty($region)` sends it to a file you can see.
+
+A value with a slash names a folder, and exits 1 if the folder is not there. On Windows, so do two values that differ only in capitals, since they name one file.
+
+A misspelt field gives no error: all the records land in `.csv`. A data file that does not exist exits 1.
+
+If you want only one of the regions, filtering is simpler: <<data-filter-records-by-a-condition>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-split-a-file-by-a-field>> for a related recipe.
-* <<CITATION-data-split-a-file-by-a-field>> from the bibliography.
+* <<data-filter-records-by-a-condition>> for one group instead of all.
+* <<pipelines-combine-every-csv-in-a-folder>> for putting the parts together again.
+* <<miller>>, the utility whose options and results `snip data` follows.

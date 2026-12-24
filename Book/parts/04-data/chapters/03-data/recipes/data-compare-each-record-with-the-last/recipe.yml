@@ -1,23 +1,186 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-compare-each-record-with-the-last
 title: Comparing Each Record with the Last
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--icsv, --opprint, -a, -f, -g]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  readings.csv: |
+    date,meter,kwh
+    2026-01-01,A,100
+    2026-01-02,A,112
+    2026-01-03,A,109.5
+    2026-01-04,A,130
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: Each record shows how much its number differs from the one before; the first has none before it and shows 0.
+    run: snip data --icsv --opprint step -a delta -f kwh readings.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        date       meter kwh   kwh_delta
+        2026-01-01 A     100   0
+        2026-01-02 A     112   12
+        2026-01-03 A     109.5 -2.5
+        2026-01-04 A     130   20.5
+
+  - id: each-meter-by-itself
+    claim: With -g each meter is compared only with its own last reading.
+    fixtures:
+      two-meters.csv: |
+        date,meter,kwh
+        2026-01-01,A,100
+        2026-01-01,B,50
+        2026-01-02,A,112
+        2026-01-02,B,51
+    run: snip data --icsv --opprint step -a delta -f kwh -g meter two-meters.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       meter kwh kwh_delta
+        2026-01-01 A     100 0
+        2026-01-01 B     50  0
+        2026-01-02 A     112 12
+        2026-01-02 B     51  1
+
+  - id: the-last-value-itself
+    claim: The step shift puts the last value beside the present one, and ratio divides the two.
+    fixtures:
+      steady.csv: |
+        date,kwh
+        2026-01-01,100
+        2026-01-02,125
+        2026-01-03,100
+    run: snip data --icsv --opprint step -a shift,ratio -f kwh steady.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       kwh kwh_shift kwh_ratio
+        2026-01-01 100 -         1
+        2026-01-02 125 100       1.25
+        2026-01-03 100 125       0.8
+
+  - id: since-the-first
+    claim: The step from-first compares with the first record.
+    run: snip data --icsv --opprint step -a from-first -f kwh readings.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       meter kwh   kwh_from_first
+        2026-01-01 A     100   0
+        2026-01-02 A     112   12
+        2026-01-03 A     109.5 9.5
+        2026-01-04 A     130   30
+
+  - id: only-the-jumps
+    claim: A filter on the new field keeps the records that changed by more than 10.
+    fixtures:
+      jumps.mlr: "abs($kwh_delta) > 10\n"
+    run: snip data --icsv --opprint step -a delta -f kwh then filter -f jumps.mlr readings.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       meter kwh kwh_delta
+        2026-01-02 A     112 12
+        2026-01-04 A     130 20.5
+
+  - id: sort-by-date-first
+    claim: Sorted by date first, a file that is out of order gives the changes from day to day.
+    fixtures:
+      mixed.csv: |
+        date,kwh
+        2026-01-03,109.5
+        2026-01-01,100
+        2026-01-02,112
+    run: snip data --icsv --opprint sort -f date then step -a delta -f kwh mixed.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       kwh   kwh_delta
+        2026-01-01 100   0
+        2026-01-02 112   12
+        2026-01-03 109.5 -2.5
+
+  - id: an-empty-value-hides-a-change
+    claim: An empty number has no change, and the record after it shows 0, though it is 12 above the last number.
+    fixtures:
+      gaps.csv: |
+        date,kwh
+        2026-01-01,100
+        2026-01-02,
+        2026-01-03,112
+        2026-01-04,120
+    run: snip data --icsv --opprint step -a delta -f kwh gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       kwh kwh_delta
+        2026-01-01 100 0
+        2026-01-02 -   -
+        2026-01-03 112 0
+        2026-01-04 120 8
+
+  - id: drop-the-empty-ones-first
+    claim: With the empty records filtered out first, the change of 12 is shown.
+    fixtures:
+      gaps.csv: |
+        date,kwh
+        2026-01-01,100
+        2026-01-02,
+        2026-01-03,112
+        2026-01-04,120
+      numbers.mlr: "is_numeric($kwh)\n"
+    run: snip data --icsv --opprint filter -f numbers.mlr then step -a delta -f kwh gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       kwh kwh_delta
+        2026-01-01 100 0
+        2026-01-03 112 12
+        2026-01-04 120 8
+
+  - id: a-word-gives-two-errors
+    claim: A word gives (error) in its own record and in the next, with exit code 0.
+    fixtures:
+      words.csv: |
+        date,kwh
+        2026-01-01,100
+        2026-01-02,broken
+        2026-01-03,112
+        2026-01-04,120
+    run: snip data --icsv --opprint step -a delta -f kwh words.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       kwh    kwh_delta
+        2026-01-01 100    0
+        2026-01-02 broken (error)
+        2026-01-03 112    (error)
+        2026-01-04 120    8
+
+  - id: a-misspelt-field-adds-nothing
+    claim: A field that is not in the file adds no column, with exit code 0.
+    run: snip data --icsv --opprint step -a delta -f kwhh readings.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       meter kwh
+        2026-01-01 A     100
+        2026-01-02 A     112
+        2026-01-03 A     109.5
+        2026-01-04 A     130
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --opprint step -a delta -f kwh missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

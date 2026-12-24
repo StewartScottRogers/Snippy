@@ -11,17 +11,34 @@ Two files share a field, and you want matching records together and the rest set
 
 ==== Solution
 
-One sentence saying what the commands do:
+Name the shared field after `-j` and one file after `-f`, and end with the other; then run it again with `--np` and `--ul`, or `--np` and `--ur`, for the records left over:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that the files and the output are CSV (comma-separated values). `join` pairs the records that have the same value in the field after `-j`. The files need not be sorted. The order of the output is that of the last file, here the orders.
+
+Records without a partner are left out, and nothing tells you so. Customer 2 and order 503 are missing from the result.
+
+To see them, add `--np`, which leaves out the pairs, and one of two more. `--ul` prints the unmatched records of the left file, the one after `-f`. `--ur` prints those of the right file, the last one.
+
+Leave out `--np` to have pairs and leftovers together. Their fields differ, so add `then unsparsify` before the last file name, which gives them all the same columns.
+
+If the field is called `id` in one file and `customer` in the other, name it with `-l` for the left file and `-r` for the right. `-j` then says what to call it in the output.
+
+Watch for a second name in common. If both files have a field `name`, the left one is lost without a message. `--lp` and `--rp` put a prefix before the left and the right name, and keep both.
+
+Values are compared as text, so `007` and `7` do not meet. Empty values do meet each other, which is seldom what you want: `--ignore-empty` stops that.
+
+A misspelt field prints nothing and exits 0. A file that does not exist exits 1.
+
+If `007` and `7` should meet, <<csv-join-two-files>> compares numbers as numbers.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-join-two-files>> for a related recipe.
-* <<CITATION-data-join-two-files>> from the bibliography.
+* <<csv-join-two-files>> for the same with `snip csv`.
+* <<data-make-records-uniform>> for more about `unsparsify`.
+* <<miller>>, the utility whose options and results `snip data` follows.

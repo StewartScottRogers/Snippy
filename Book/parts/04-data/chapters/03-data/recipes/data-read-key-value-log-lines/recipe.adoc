@@ -11,17 +11,32 @@ Each line of a log is a row of name=value pairs, and you want to query it like a
 
 ==== Solution
 
-One sentence saying what the commands do:
+Read the lines with `--idkvp`, say with `--ifs space` what stands between the pairs, and put your condition in a file for the verb `filter`:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--idkvp` reads delimited key-value pairs: each line is a record, and each pair a field with its name and its value. `--ifs space` says that a space ends a pair. Without it a comma does, and the whole line becomes one field called `time`.
+
+From here on the log is like any table. `filter` keeps the records that meet the condition after `-f`, here `$ms > 100`, and `--opprint` prints aligned columns. `stats1`, with `-a`, `-f` and `-g`, gives figures for each user.
+
+Lines of a log seldom have the same names. `unsparsify` gives every record all the columns; a dash marks an empty one. Without it a new heading is printed whenever the names change.
+
+To open the log in a spreadsheet, write CSV (comma-separated values) with `--ocsv`, and `unsparsify` again.
+
+Quotation marks mean nothing here. In `msg="disk full"` the space ends the value, and `full"` becomes a field of its own, named by its position. No error is reported. If your log quotes its values, this recipe is the wrong one for the fields that have spaces.
+
+A word without an equals sign is also named by its position. `--ojsonl`, which writes one JSON (JavaScript Object Notation) object to a line, shows best how a line was read.
+
+`--ips` names another sign between name and value, such as `colon`.
+
+A misspelt name in the condition matches nothing and exits 0. A file that does not exist exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-read-key-value-log-lines>> for a related recipe.
-* <<CITATION-data-read-key-value-log-lines>> from the bibliography.
+* <<data-filter-records-by-a-condition>> for more about conditions.
+* <<data-get-medians-and-percentiles>> for the slow requests in a log.
+* <<miller>>, the utility whose options and results `snip data` follows.

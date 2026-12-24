@@ -11,17 +11,31 @@ A file holds some records twice, and you want each one once.
 
 ==== Solution
 
-One sentence saying what the commands do:
+Use the verb `uniq` with `-a`, which compares whole records:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+`--csv` says that both the input and the output are CSV (comma-separated values). The file itself is not changed.
+
+With `-a`, two records are duplicates if every field is the same. The first is kept, in its place. The copies need not stand next to each other, and they may be in different files if you name several.
+
+Look before you throw away. `-c` puts the number of copies in front of each record, in a field called `count`. Follow it with `filter`, whose `-f` names a file that holds `$count > 1`, to see only the repeated ones. `-n` prints nothing but how many different records there are.
+
+Perhaps one field decides, such as an `id` that should be there only once. Then use another verb: `head -n 1 -g id` keeps the first whole record for each id, and `tail -n 1 -g id` the last. The others are dropped even if they differ, so Bob loses a city here, and nothing says so.
+
+`uniq` has a `-g` too, but it prints only the field you name.
+
+Values are compared as text. `Ada` and `ada`, `1` and `01`, or a name with a space at its end are all different. Make the fields uniform first: <<data-clean-up-text-in-a-field>>.
+
+A misspelt field after `-g` prints nothing and exits 0. A file that does not exist exits 1.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<OTHER-data-remove-duplicate-records>> for a related recipe.
-* <<CITATION-data-remove-duplicate-records>> from the bibliography.
+* <<data-clean-up-text-in-a-field>> for records that are nearly the same.
+* <<data-count-distinct-values>> for counting the values of one field.
+* <<duplicates-find-identical-files-under-a-folder>> for files that are there twice.
+* <<miller>>, the utility whose options and results `snip data` follows.

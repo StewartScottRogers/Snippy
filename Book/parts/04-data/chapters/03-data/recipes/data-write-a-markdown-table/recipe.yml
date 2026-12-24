@@ -1,23 +1,158 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-write-a-markdown-table
 title: Writing a Markdown Table
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--icsv, --omd, --c2m, -o, -f, -nr, --right-align-numeric, --ijsonl, --imd, --ocsv]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  orders.csv: |
+    order,customer,size,price
+    1001,Ada,S|M,24.50
+    1002,"Bob, Jr.",,180
+    1003,Cleo,L,1.25
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The records come out as a Markdown table; the bar inside S|M has a backslash before it, so that it does not end the cell.
+    run: snip data --icsv --omd cat orders.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        | order | customer | size | price |
+        | --- | --- | --- | --- |
+        | 1001 | Ada | S\|M | 24.50 |
+        | 1002 | Bob, Jr. |  | 180 |
+        | 1003 | Cleo | L | 1.25 |
+
+  - id: the-short-form
+    claim: The option --c2m is short for --icsv --omd; here only two columns are kept and the dearest order comes first.
+    run: snip data --c2m cut -o -f customer,price then sort -nr price orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        | customer | price |
+        | --- | --- |
+        | Bob, Jr. | 180 |
+        | Ada | 24.50 |
+        | Cleo | 1.25 |
+
+  - id: numbers-to-the-right
+    claim: With --right-align-numeric the line under the heading asks for the columns of numbers to be set to the right.
+    run: snip data --icsv --omd --right-align-numeric cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        | order | customer | size | price |
+        | ---: | --- | --- | ---: |
+        | 1001 | Ada | S\|M | 24.50 |
+        | 1002 | Bob, Jr. |  | 180 |
+        | 1003 | Cleo | L | 1.25 |
+
+  - id: markup-is-left-alone
+    claim: Asterisks and angle brackets in a value are written as they are, so a Markdown reader takes them for markup.
+    fixtures:
+      notes.csv: |
+        file,note
+        readme,*new* <b>
+    run: snip data --icsv --omd cat notes.csv
+    expect:
+      exit: 0
+      stdout: |
+        | file | note |
+        | --- | --- |
+        | readme | *new* <b> |
+
+  - id: a-line-break-breaks-the-table
+    claim: A line break inside a value is written as it is and breaks the row in two, with exit code 0.
+    fixtures:
+      address.csv: |
+        name,address
+        Ada,"1 High St
+        Paris"
+    run: snip data --icsv --omd cat address.csv
+    expect:
+      exit: 0
+      stdout: |
+        | name | address |
+        | --- | --- |
+        | Ada | 1 High St
+        Paris |
+
+  - id: replace-the-line-break
+    claim: Replaced by <br> beforehand, it leaves the row whole.
+    fixtures:
+      address.csv: |
+        name,address
+        Ada,"1 High St
+        Paris"
+      one-line.mlr: "$address = gsub(string($address), \"\\n\", \"<br>\")\n"
+    run: snip data --icsv --omd put -f one-line.mlr address.csv
+    expect:
+      exit: 0
+      stdout: |
+        | name | address |
+        | --- | --- |
+        | Ada | 1 High St<br>Paris |
+
+  - id: uneven-records-make-two-tables
+    claim: Records with other fields start a new table.
+    fixtures:
+      events.jsonl: |
+        {"time": "09:00", "user": "ada"}
+        {"time": "09:07", "disk": "full"}
+    run: snip data --ijsonl --omd cat events.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        | time | user |
+        | --- | --- |
+        | 09:00 | ada |
+
+        | time | disk |
+        | --- | --- |
+        | 09:07 | full |
+
+  - id: one-table-with-unsparsify
+    claim: With unsparsify they share one.
+    fixtures:
+      events.jsonl: |
+        {"time": "09:00", "user": "ada"}
+        {"time": "09:07", "disk": "full"}
+    run: snip data --ijsonl --omd unsparsify events.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        | time | user | disk |
+        | --- | --- | --- |
+        | 09:00 | ada |  |
+        | 09:07 |  | full |
+
+  - id: read-a-table-back
+    claim: With --imd a Markdown table is read, here to make CSV of it.
+    fixtures:
+      table.md: |
+        | order | customer |
+        | --- | --- |
+        | 1001 | Ada |
+        | 1002 | Bob |
+    run: snip data --imd --ocsv cat table.md
+    expect:
+      exit: 0
+      stdout: |
+        order,customer
+        1001,Ada
+        1002,Bob
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --omd cat missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

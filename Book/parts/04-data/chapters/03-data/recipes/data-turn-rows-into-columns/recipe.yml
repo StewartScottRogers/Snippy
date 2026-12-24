@@ -1,23 +1,181 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification. key MUST equal the folder name and never changes once published.
+# The recipe's executable specification. Edit this, never the generated files.
 schema: 3
 key: data-turn-rows-into-columns
 title: Turning Rows into Columns
-protocols: [data]      # the snip command, e.g. find
-tier: data                # files | contents | storage | data | composition
-snip-options: []           # every option the cases use; each explained in the Discussion
-exit-codes: [0]
-references: []
+protocols: [data]
+tier: data
+snip-options: [--csv, -s, --fill-with, -a, -f, -g, -x, -S]
+exit-codes: [0, 1]
+references: [miller]
 
-fixtures: {}               # path: content, written before anything runs
+fixtures:
+  costs.csv: |
+    item,month,amount
+    rent,2026-01,900
+    rent,2026-02,900
+    rent,2026-03,950
+    food,2026-01,310
+    food,2026-02,295
+    food,2026-03,287
 
-fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:
   - id: solution
     role: solution
-    claim: What this proves, in one sentence.
-    run: snip PROTOCOL OPTIONS
+    claim: The six records become two, one for each item, with a column for each month that holds its amount.
+    run: snip data --csv reshape -s month,amount costs.csv
     expect:
       exit: 0
-      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT
+      stdout: |
+        item,2026-01,2026-02,2026-03
+        rent,900,900,950
+        food,310,295,287
+
+  - id: a-missing-month-stops
+    claim: When food has no record for February, the CSV output stops at food with exit 1, after rent is written.
+    fixtures:
+      gap.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        rent,2026-03,950
+        food,2026-01,310
+        food,2026-03,287
+    run: snip data --csv reshape -s month,amount gap.csv
+    expect:
+      exit: 1
+      stdout: |
+        item,2026-01,2026-02,2026-03
+        rent,900,900,950
+      stderr-contains: "mlr: CSV schema change: first keys \"item,2026-01,2026-02,2026-03\"; current keys \"item,2026-01,2026-03\""
+
+  - id: unsparsify-fills-the-gap
+    claim: With then unsparsify the missing month is an empty cell.
+    fixtures:
+      gap.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        rent,2026-03,950
+        food,2026-01,310
+        food,2026-03,287
+    run: snip data --csv reshape -s month,amount then unsparsify gap.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02,2026-03
+        rent,900,900,950
+        food,310,,287
+
+  - id: fill-with-zero
+    claim: The option --fill-with puts a zero in that cell instead.
+    fixtures:
+      gap.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        rent,2026-03,950
+        food,2026-01,310
+        food,2026-03,287
+    run: snip data --csv reshape -s month,amount then unsparsify --fill-with 0 gap.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02,2026-03
+        rent,900,900,950
+        food,310,0,287
+
+  - id: the-later-of-two-wins
+    claim: Of two amounts for the same item and month only the later is kept, with exit code 0.
+    fixtures:
+      twice.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-01,25
+        rent,2026-02,900
+    run: snip data --csv reshape -s month,amount twice.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02
+        rent,25,900
+
+  - id: add-them-first
+    claim: "Totalled first with stats1, the two amounts are added: 900 and 25 make 925."
+    fixtures:
+      twice.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-01,25
+        rent,2026-02,900
+    run: snip data --csv stats1 -a sum -f amount -g item,month then reshape -s month,amount_sum twice.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02
+        rent,925,900
+
+  - id: another-field-splits-the-group
+    claim: A field that differs within an item, here paid, keeps its records apart, so rent has two rows.
+    fixtures:
+      paid.csv: |
+        item,month,amount,paid
+        rent,2026-02,950,no
+        rent,2026-01,900,yes
+    run: snip data --csv reshape -s month,amount then unsparsify paid.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,paid,2026-02,2026-01
+        rent,no,950,
+        rent,yes,,900
+
+  - id: leave-that-field-out
+    claim: With cut -x the field is dropped first, and rent is one row, with the months in the order they appear in the file.
+    fixtures:
+      paid.csv: |
+        item,month,amount,paid
+        rent,2026-02,950,no
+        rent,2026-01,900,yes
+    run: snip data --csv cut -x -f paid then reshape -s month,amount paid.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-02,2026-01
+        rent,950,900
+
+  - id: columns-in-order-of-name
+    claim: With -S the new columns are sorted by name, though February comes first in the file.
+    fixtures:
+      late.csv: |
+        item,month,amount
+        rent,2026-02,900
+        rent,2026-01,850
+    run: snip data --csv reshape -S -s month,amount late.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02
+        rent,850,900
+
+  - id: a-misspelt-field-changes-nothing
+    claim: A field after -s that is not in the file leaves every record as it was, with exit code 0.
+    run: snip data --csv reshape -s month,amuont costs.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        rent,2026-03,950
+        food,2026-01,310
+        food,2026-02,295
+        food,2026-03,287
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv reshape -s month,amount missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "
