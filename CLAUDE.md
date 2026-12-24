@@ -12,6 +12,7 @@ Monorepo for *Snippy: The Snip Cookbook*, the sibling of Surly. `Book/` and `Fac
 - Portability: any computer may be retired without notice, and a fresh clone on another must be enough to carry on. Keep rules, decisions, handoffs and tooling in this repository, never only in an assistant's local memory or a machine's settings. Do not depend on one machine's paths, drives or environment variables; script or document every prerequisite. Push work before stopping. Never commit secrets: document which are needed and where to get them.
 - Starting Claude: the SessionStart hook in `.claude/settings.json` first updates this checkout from GitHub with `sh Messages/messages.sh sync`. If it says the checkout was not updated, tell Stewart why before starting work.
 - Setting up a new computer, or retiring one: `Documentation/New-Computer.md`; `sh check-computer.sh` lists what is missing.
+- Deleting: never `rm` with a wildcard, a variable or a whole folder (`rm -rf *`, `rm -r "$dir"`), which stops Stewart with a "Dangerous rm operation" prompt. List the items first, then remove exactly those, each by its full literal path; empty folders with `rmdir`. Better, need no deletion: use a new folder under the temporary folder and leave it. This holds for subagents and factory lanes too; tell them (Stewart, 2026-12-24).
 - Licensing is per folder: `LICENSE.md`.
 - Commits end with the attribution lines the session provides; the author's name is Stewart Rogers.
 

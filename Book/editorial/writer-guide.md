@@ -37,6 +37,9 @@ in the recipe's own folder, so a case that writes a file is followed by nothing 
 Say when the recipe is the wrong choice and link the better one, which may be any key in `plan.yml`. Cite the utility's bibliography key once.
 Spell out CSV, TSV, JSON and any other acronym at first use. Plain, direct, dry: no "simply", "just" or exclamation marks.
 
+**Deleting.** Never `rm` with a wildcard, a variable or a whole folder. List the items, then remove exactly those, each by its full literal path. In a
+probe, use a new folder each time and leave the old one.
+
 **Check** from the repository root, with the pinned `snip` first on PATH (the lead gives the line):
 `python Book/build/lint.py <key> ...` and `python Book/build/verify.py -q --no-write <key> ...`. Both must be clean. Do not run `build.py` or `site.py`:
 they write files every lane shares.
