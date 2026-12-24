@@ -19,9 +19,11 @@ include::.generated/solution.adoc[]
 
 The commands before the last one make a small repository in `project`, add a file to Git, and then put an edited copy in its place. In your own repository you need only the last line.
 
+Try the example in a shell other than Windows PowerShell 5.1: its `>` writes UTF-16, which Git takes for a binary file, and nothing is printed.
+
 `-n` numbers the lines as they are in the file now. `-d` prints the lines that differ from the version Git holds. `--diff-context 0` leaves out the lines around them. Without it you get two on either side, which can be most of a short file.
 
-A line that was removed cannot be printed. The line before it is printed instead: here line 7, below which `Wait 20 minutes.` is gone.
+A line that was removed cannot be printed. What you get here is the line before it, line 7, below which `Wait 20 minutes.` is gone.
 
 To see which is which, add `--decorations always` and `--style changes,numbers`. `~` is a changed line, `_` a line below which something was removed, and `+` a new line.
 

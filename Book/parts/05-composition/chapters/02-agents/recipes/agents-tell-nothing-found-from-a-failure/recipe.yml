@@ -98,3 +98,27 @@ cases:
       exit: 5
       stdout: ""
       stderr-contains: "parse error"
+
+  - id: json-found-null
+    claim: With -e, a field that is not there prints null, and the exit code is 1.
+    run: snip json -e ".[0].email" people.json
+    expect:
+      exit: 1
+      stdout: "null\n"
+      stderr-matches: '\A\Z'
+
+  - id: json-wrong-filter
+    claim: A filter with a mistake in it is exit code 3.
+    run: snip json -e ".[" people.json
+    expect:
+      exit: 3
+      stdout: ""
+      stderr-contains: "compile error"
+
+  - id: find-wrong-option
+    claim: For snip find, a wrong option gives exit code 2.
+    run: snip find --extention cs . project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument '--extention' found"

@@ -5,7 +5,7 @@ key: pipelines-find-lines-that-contain-a-word
 title: Finding Lines That Contain a Word
 protocols: [view, fuzzy]
 tier: composition
-snip-options: [--exact, --no-sort, -f, -n, -i]
+snip-options: [--exact, --no-sort, -f, -n, -i, +x]
 exit-codes: [0, 1, 2]
 references: [bat, fzf]
 
@@ -97,3 +97,40 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "snip search: not yet ported from ripgrep."
+
+  - id: capitals-passed-over
+    claim: With -i, a word typed in capitals is found in small letters as well.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort -i -f DEADLINE
+    expect:
+      exit: 0
+      stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\nTwo deadlines, one week.\n"
+
+  - id: a-sign-with-a-meaning
+    claim: A ^ before a word is not searched for; it asks for lines that start with the word.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort -f "^two"
+    expect:
+      exit: 0
+      stdout: "Two deadlines, one week.\n"
+
+  - id: a-phrase-as-typed
+    claim: With +x, the text is searched for as typed, spaces included, and the words must stand together in that order.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort +x -f "deadline moved"
+    expect:
+      exit: 0
+      stdout: "The deadline moved to Friday.\n"
+
+  - id: a-phrase-in-another-order
+    claim: With +x, the same two words in the other order find nothing, and the exit code is 1.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort +x -f "moved deadline"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: accents-passed-over
+    claim: Plain letters find a word with accents too.
+    fixtures:
+      menu.txt: "Café at noon\nCafe at one\n"
+    run: snip view menu.txt | snip fuzzy --exact --no-sort -f cafe
+    expect:
+      exit: 0
+      stdout: "Café at noon\nCafe at one\n"

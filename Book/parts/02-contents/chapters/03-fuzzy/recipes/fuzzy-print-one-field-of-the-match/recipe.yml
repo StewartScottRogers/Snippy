@@ -97,3 +97,12 @@ cases:
     expect:
       exit: 2
       stdout: ""
+
+  - id: a-comma-within-quotation-marks
+    claim: A comma within quotation marks splits the field too, so the name after it is not in field 2 and is not found.
+    fixtures:
+      quoted.txt: "51,\"Reed, Zoe\",York\n"
+    run: snip view quoted.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f zoe
+    expect:
+      exit: 1
+      stdout: ""

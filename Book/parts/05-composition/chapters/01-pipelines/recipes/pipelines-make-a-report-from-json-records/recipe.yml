@@ -39,6 +39,8 @@ fixtures:
   cents.json: "{ \"orders\": [ { \"region\": \"north\", \"amount\": 0.1 }, { \"region\": \"north\", \"amount\": 0.2 } ] }\n"
   round.mlr: |
     $amount_sum = fmtnum($amount_sum, "%.2f")
+  commas.jq: |
+    .orders | map(.amount |= (gsub(","; "") | tonumber))
   comma.json: |
     {
       "orders": [
@@ -129,3 +131,10 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "mlr: "
+
+  - id: commas-taken-out
+    claim: With the filter in commas.jq, the comma is taken out and the amount is added up.
+    run: snip json -f commas.jq comma.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region
+    expect:
+      exit: 0
+      stdout: "| region | amount_count | amount_sum |\n| --- | --- | --- |\n| north | 1 | 1200.5 |\n"

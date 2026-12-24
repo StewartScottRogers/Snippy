@@ -32,6 +32,26 @@ cases:
       exit: 0
       stdout-matches: '[\\/]bat[\\/]config\n\Z'
 
+  - id: the-printed-path-is-the-one-read-on-windows
+    claim: With the options saved at the path that --config-file prints, they apply by themselves; BAT_CONFIG_DIR moves the folder for this test.
+    platforms: [windows]
+    fixtures:
+      settings/config: "-n\n-s\n"
+    run: set BAT_CONFIG_DIR=settings&& snip view --config-file && snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "settings\\config\n   1 first\n   2 \n   4 last\n"
+
+  - id: the-printed-path-is-the-one-read
+    claim: With the options saved at the path that --config-file prints, they apply by themselves; BAT_CONFIG_DIR moves the folder for this test.
+    platforms: [linux, macos]
+    fixtures:
+      settings/config: "-n\n-s\n"
+    run: export BAT_CONFIG_DIR=settings && snip view --config-file && snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "settings/config\n   1 first\n   2 \n   4 last\n"
+
   - id: the-options-apply-on-windows
     claim: The options in the file named by BAT_CONFIG_PATH apply, and its lines that start with a number sign do nothing.
     platforms: [windows]

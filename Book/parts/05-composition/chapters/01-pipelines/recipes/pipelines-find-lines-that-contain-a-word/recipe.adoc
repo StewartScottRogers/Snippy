@@ -25,7 +25,11 @@ Capitals do not matter as long as you type none. `DEADLINE` finds only that spel
 
 The word is also found inside a longer one, such as `deadlines`. For the whole word alone, put single quotes around it, inside the double ones.
 
-A space does not search for a space. Two words find the lines that hold both, wherever they stand. There are no regular expressions either.
+This is not a true search, and differs in ways that a script may trip over. A space does not search for a space: two words find the lines that hold both, wherever they stand.
+
+A `^`, `$`, `!`, `|` or single quote can have a meaning of its own. For a phrase, or text with such signs, add `+x`, which takes it all as typed.
+
+Plain letters find accented ones as well: `cafe` finds `Café`. There are no regular expressions.
 
 `-n` on `snip view` adds line numbers. These are then searched too, which matters when you look for a number. `-n 2..` on `snip fuzzy` starts the search after them.
 

@@ -11,7 +11,7 @@ references: [bat, miller]
 
 fixtures:
   saved.txt: "09:00 \e[32mINFO\e[0m started\n09:01 \e[31mERROR\e[0m disk full\n09:02 \e[33mWARN\e[0m slow answer\n09:03 \e[1;31mERROR\e[0m no route\n09:04 \e[32mINFO\e[0m stopped after ERROR\n"
-  trace.txt: "09:01 \e[31mERROR\e[0m disk full\n  at save in disk.c\n\n09:02 \e[32mINFO\e[0m stopped\n"
+  trace.txt: "09:01 \e[31mERROR\e[0m disk full\nTraceback:\n  at save in disk.c\n\n09:02 \e[32mINFO\e[0m stopped\n"
 
 cases:
   - id: solution
@@ -45,7 +45,7 @@ cases:
       stdout: "level count\nINFO  2\nERROR 2\n"
 
   - id: lines-that-are-not-entries
-    claim: An indented line that is not an entry is counted under its first word, and an empty line is not counted.
+    claim: An indented line that is not an entry is counted under its first word, and a line of one word or none is not counted.
     run: snip view --decorations always --style plain --strip-ansi always trace.txt | snip data --inidx --opprint count-distinct -f 2 then label level
     expect:
       exit: 0

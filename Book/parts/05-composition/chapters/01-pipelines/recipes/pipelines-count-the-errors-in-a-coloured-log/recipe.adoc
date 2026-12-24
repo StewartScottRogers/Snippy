@@ -29,7 +29,7 @@ The word is looked for in its own place, so the last line, which mentions `ERROR
 
 The levels are in the order in which they first appear. Add `then sort -nr count` for the most frequent first.
 
-A line that is not an entry, such as a line of a stack trace, is counted too, here under `at`. An unexpected row in the table is a sign of that. An empty line is not counted.
+A line that is not an entry, such as an indented line of a stack trace, is counted too. In `trace.txt` it is under `at`. An unexpected row in the table is a sign of that. A line with one word or none is not counted, so the numbers need not add up to the length of the file.
 
 If the file does not exist, there is a message and no table, and the exit code is 0: it is that of `snip data`, which had nothing to count.
 

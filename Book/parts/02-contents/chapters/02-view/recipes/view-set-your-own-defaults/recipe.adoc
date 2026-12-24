@@ -15,9 +15,18 @@ Write the options in a text file, one on each line, as in `view.conf` here, and 
 
 include::.generated/solution.adoc[]
 
+From then on `snip view notes.txt`, with no options, numbers the lines and squeezes the blank ones:
+
+[source,text]
+----
+   1 first
+   2 
+   4 last
+----
+
 ==== Discussion
 
-`--config-file` prints a path and does nothing else. It does not say whether the file exists. The folder is called `bat`, not `snip`: if you use bat, both programs read the same file.
+`--config-file` prints a path and does nothing else. It does not say whether the file exists, and it creates nothing: make the folder first if it is not there. The file is called `config`, with no extension. The folder is called `bat`, not `snip`: if you use bat, both programs read the same file.
 
 An option is written in the file as you would type it. `view.conf` holds `-n`, for line numbers, and `-s`, which squeezes a run of blank lines into one. A line that starts with `#` is a note to yourself.
 

@@ -19,9 +19,11 @@ include::.generated/solution.adoc[]
 
 `snip find` follows fd (<<fd>>), and an agent that knows fd reaches for `--size`. `snip` knows the option too, does not have it yet, and says so: `snip find: option '--size' is not yet ported from fd.`
 
-The words matter, since a spelling mistake exits 2 as well. Then the message calls the argument unexpected, and correcting the spelling may help. After `not yet ported`, no other spelling will help.
+The words matter, since a spelling mistake in an option of `snip find` exits 2 as well. Then the message calls the argument unexpected, and correcting the spelling may help. After `not yet ported`, no other spelling will help.
 
 Do not trust the tip in such a message. For `--sise` it proposes `--size`, an option that is not ported either.
+
+For `snip data`, a verb that is not ported exits 2 with the same words, and a misspelt one exits 1 without them.
 
 Read which part is meant. `snip search` is missing as a whole. `snip disk --show-disks` gives a message that reads the same way, but only the option is missing and `snip disk` works. Try the command without the option before giving it up.
 

@@ -68,8 +68,33 @@ cases:
       stderr-contains: "projct: "
 
   - id: one-type-without-the-pipe
-    claim: For the names of the files behind a line, snip find lists them by extension.
-    run: snip find -e csv . project
+    claim: For the names of the files behind a line, snip find lists them by extension, hidden and ignored files included with -H and -I.
+    fixtures:
+      more/.ignore: "old.csv\n"
+      more/.hidden.csv: "a\n"
+      more/new.csv: "a\n"
+      more/old.csv: "a\n"
+    run: snip find -H -I -e csv . more
     expect:
       exit: 0
-      stdout-matches: '\Aproject[\\/]data[\\/]prices\.csv\nproject[\\/]data[\\/]prices\.old\.csv\n\Z'
+      stdout-matches: '\Amore[\\/]\.hidden\.csv\nmore[\\/]new\.csv\nmore[\\/]old\.csv\n\Z'
+
+  - id: hidden-and-ignored-files-are-measured
+    claim: The scan includes hidden files and files that an ignore file names.
+    fixtures:
+      more/.ignore: "old.csv\n"
+      more/.hidden.csv: "a\n"
+      more/new.csv: "a\n"
+      more/old.csv: "a\n"
+    run: snip disk -np -T csv -o - more | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count -f bytes -g type
+    expect:
+      exit: 0
+      stdout: "type bytes_count\ncsv  3\n"
+
+  - id: the-space-on-disk-on-windows
+    claim: On Windows, the scan gives the length of a file as its size on disk too.
+    platforms: [windows]
+    run: snip disk -np -o - project/pages
+    expect:
+      exit: 0
+      stdout-matches: '"name":"first\.html","asize":35,"dsize":35,'

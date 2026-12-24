@@ -21,13 +21,15 @@ include::.generated/solution.adoc[]
 
 The last words on each line matter most: `ported` or `not yet ported`. `search` is in the list and does not work yet. `--help`, the text for people, lists it without that warning, so it is the wrong text for an agent.
 
-Two entries at the end are not commands. `snip --ai-help exit-codes` explains the exit codes. `snip --ai-help output` describes an option, `--output json`, that the commands of this version refuse, so do not build on it.
+Two entries at the end are not commands. `snip --ai-help exit-codes` explains the exit codes. `snip --ai-help output` describes an option, `--output json`, that the commands of this version refuse, `snip find` with exit code 2, so do not build on it.
 
 The list is short on purpose. `snip --ai-help all` prints the help for every command at once, which takes up room the agent needs for its work. It is better to read one, as in <<agents-read-the-help-for-one-command>>.
 
 An agent that guesses finds out quickly. A command that does not exist exits 2, and the message names it.
 
-As the person who sets the agent up, put one line in its instructions: run `snip --ai-help` first, and again when `snip --version` changes. What is ported grows from version to version, so do not copy the list into the instructions (<<snip-readme>>).
+As the person who sets the agent up, put one line in its instructions: run `snip --ai-help` before the first use in each session. What is ported grows from version to version, so do not copy the list into the instructions (<<snip-readme>>).
+
+`snip --version` is no safe sign of a change: the preview used here prints `0.1.0`, without saying which preview it is.
 
 include::.generated/claims.adoc[]
 

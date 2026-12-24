@@ -200,6 +200,9 @@ def main():
             findings.append(f"{rel}: only the solution is checked; the Discussion's claims need cases")
         # \z needs Python 3.14; CI's Python refuses it and the whole shard stops. \Z means the same here.
         for c in spec["cases"]:
+            unknown = set(c.get("expect") or {}) - {"exit", "stdout", "stdout-matches", "stderr-contains", "stderr-matches", "files"}
+            if unknown:   # verify would pass over them, and the claim would go untested
+                findings.append(f"{spec['key']}: case {c['id']}: expect has no {', '.join(sorted(unknown))}")
             for k, v in (c.get("expect") or {}).items():
                 if k.endswith("-matches") and isinstance(v, str) and re.search(r"(?<!\\)\\z", v):
                     findings.append(f"{rel}: case {c['id']}: {k} uses \\z, which older Python refuses; write \\Z")

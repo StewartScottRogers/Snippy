@@ -60,3 +60,11 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Asnip \d+\.\d+\.\d+\S*\n\Z'
+
+  - id: the-output-option-is-refused
+    claim: The category output describes the option --output json, but snip find does not accept it and exits 2.
+    run: snip --ai-help output && snip find --output json .
+    expect:
+      exit: 2
+      stdout-matches: '`--output json` writes one JSON value per line'
+      stderr-contains: "unexpected argument '--output' found"

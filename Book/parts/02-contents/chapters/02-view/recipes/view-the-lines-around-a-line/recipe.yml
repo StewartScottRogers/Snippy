@@ -22,10 +22,6 @@ fixtures:
 
     [mail]
     sender = shop@example.com
-  long-line.txt: |
-    one
-    two
-    three
 
 cases:
   - id: solution

@@ -91,3 +91,10 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "'histroy.txt': "
+
+  - id: in-any-order
+    claim: The scraps may be given in another order than that of the command.
+    run: snip view history.txt | snip fuzzy --tac +s -f "8080 dock"
+    expect:
+      exit: 0
+      stdout: "docker run --rm -p 8080:80 web:1.5\ndocker run --rm -p 8080:80 web:1.4\n"

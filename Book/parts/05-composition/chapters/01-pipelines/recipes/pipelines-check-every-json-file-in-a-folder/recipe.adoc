@@ -30,7 +30,7 @@ snip find -e json . project -j 1 -x snip json -R -s -r -f broken.jq
 
 `-R` and `-s` read each file as one piece of text, `-f` names the filter, and `-r` prints the name without quotation marks. `-j 1` checks one file at a time, so the names come in order. This command exits 0 also when it prints names.
 
-Some files are never checked. `snip find` (<<fd>>) passes over what `.gitignore` excludes, and names that start with a dot, unless you add `--hidden`. If no file is found, nothing is printed and the exit code is 0, as if all were well.
+Some files are never checked. `snip find` (<<fd>>) passes over names that start with a dot, unless you add `--hidden`, and what `.gitignore` or `.ignore` excludes, unless you add `--no-ignore`. If no file is found, nothing is printed and the exit code is 0, as if all were well.
 
 The two commands differ on two kinds of file. One with nothing in it, and one with several JSON documents one after the other, pass the first command and are named by the second.
 
