@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-every-folder-below]]
+=== Listing Every Folder Below
+
+==== Problem
+
+You want the contents of a folder and of each folder in it, one listing after another.
+
+==== Solution
+
+Add `-R`, which opens each folder in turn:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-R` lists the contents of `project` first, without a heading. Then comes each folder below it, with its path, a colon and its contents (<<eza>>).
+
+`-1` prints one name to a line. Without it, a terminal shows each listing in columns.
+
+`-D` keeps the folders and leaves out the files, so some headings have nothing below them. `-f` does not do the reverse. It drops the folders from the listing before they are opened, and you see the files of the first folder only.
+
+`-a` opens hidden folders too. In a project under Git that includes `.git`, which is large.
+
+A folder that does not exist exits 2.
+
+The result is for reading. A tree shows the same names in less space, and lets you set how many levels to show: see <<list-a-folder-as-a-tree>>. For one path to a line, which a script needs, use <<find-without-going-too-deep>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-a-folder-as-a-tree>> for the same folders drawn as a tree.
+* <<find-without-going-too-deep>> for plain paths with a limit on depth.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

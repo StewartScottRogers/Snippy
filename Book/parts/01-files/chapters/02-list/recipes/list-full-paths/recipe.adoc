@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-full-paths]]
+=== Listing Full Paths
+
+==== Problem
+
+You want each name in the listing with the whole path in front of it.
+
+==== Solution
+
+Turn on whole paths with `--absolute=on`, and quotation marks off with `--no-quotes`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+An absolute path starts at the root of the file system, which is a drive such as `C:` on Windows and `/` elsewhere. It names the same file from every folder. Without the option, `snip list` prints bare names (<<eza>>).
+
+Write `=on` and leave no space. The value is optional, so a bare `--absolute` takes the next word for it. Here that word would be the folder, and the command exits 2. At the end of the line there is no next word, and `--absolute` alone is enough.
+
+`--no-quotes` prints each path as it is. Otherwise a path with a space in it gets single quotation marks, even when the space is in a folder far above yours. They would be taken for part of the path by another program.
+
+`-1` prints one path to a line. `-T` draws a tree, with the whole path at every entry, which is seldom easy to read.
+
+You can also name one file, to learn its whole path.
+
+Hidden files are left out: see <<list-hidden-files-too>>. A folder that does not exist exits 2.
+
+The listing covers one folder and keeps the order and columns of `snip list`. For every file in the folders below, with one path to a line, use <<find-full-paths-for-another-program>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-full-paths-for-another-program>> for the files in every folder below.
+* <<list-files-one-per-line>> for the names alone.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

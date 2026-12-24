@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-set-your-own-defaults]]
+=== Setting Your Own Defaults for Disk
+
+==== Problem
+
+You leave out the same folders every time and want that written down once.
+
+==== Solution
+
+Write the settings in a file and name it with `--config-file`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The file is in YAML (YAML Ain{apos}t Markup Language), a plain text format with a setting to a line. Each setting is the long name of an option without its two hyphens (<<gdu>>). The solution shows the whole file.
+
+`non-interactive` prints the result and ends, `no-progress` leaves out the progress display, and `show-apparent-size` counts the lengths of the files. On the command line these three are `-npa`. `no-prefix` prints bytes.
+
+`ignore-dir-patterns` holds the folders to leave out. Each line is a pattern for the whole path, so `".*/target"` fits every folder named `target` in every project.
+
+To have the settings apply without `--config-file`, save the file as `.gdu.yaml` in your home folder. `snip --ai-help disk` names the places it looks in. gdu reads the same file.
+
+The command line wins over the file. `--no-prefix=false` turns a setting off for one run. `-I` replaces the whole list of patterns, so repeat those you still want. `-i` leaves out one more folder by its path, and the patterns stay.
+
+Watch the messages. A misspelled setting is skipped. A file with an error in it, or one that does not exist, is ignored as a whole. Each time `snip` says so on standard error, counts what you wanted left out, and exits 0.
+
+Settings you no longer remember can mislead you too. If a folder is missing from a list, look in the file.
+
+You have to write the file yourself: `--write-config`, which makes one in gdu, is not ported and exits 2.
+
+For folders you leave out once, or a list that belongs to one project, use <<disk-leave-folders-out-of-the-count>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-leave-folders-out-of-the-count>> for the same folders on the command line.
+* <<disk-skip-what-git-ignores>> for a list you already have.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-pass-names-with-spaces-safely]]
+=== Passing Names with Spaces Safely
+
+==== Problem
+
+File names with spaces fall apart on their way to the next program, and you want them to arrive whole.
+
+==== Solution
+
+Let `snip find` start the program itself with `-X`, so that no shell gets to split the names:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A name falls apart when a shell reads it as part of a command line, because a shell splits at spaces. `-X` avoids that step. `snip find` starts `snip view` and hands it each path as one argument (<<fd>>). Parentheses and an ampersand are safe for the same reason.
+
+`-X` passes all the files to one run. `-x` starts one run for each file, and `-j 1` keeps those runs in order. Use `-x` for a program that takes one file at a time.
+
+`"{}"` marks where the name goes if it is not last. The quotes are for the shell you type in, since PowerShell reads bare braces as code. The name itself needs none.
+
+A hyphen in front is another trap: `snip view -agenda.txt` is read as an option. When you name no folder, `snip find` puts `./` in front of each path it hands over, and the file is read.
+
+`--type f` and `--extension txt` choose the files, and the dot matches every name.
+
+A pipe is safe for spaces if the next program takes a whole line for one name, as `snip list` does. A program that splits at spaces, such as plain `xargs`, is not safe.
+
+For a program that can read it, `--print0` ends each path with a null character, a byte no file name can contain. `xargs -0` is one. `snip view -A` shows that character as `␀`, and a space as `·`.
+
+If nothing is found, nothing runs and the exit code is 0. If the program does not exist, the exit code is 1.
+
+For lists of duplicate files, `snip duplicates` has an option of its own: see <<duplicates-handle-names-with-spaces>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-one-command-on-all-files>> for more about `-X`.
+* <<find-and-run-a-command-on-each-file>> for more about `-x`.
+* <<fd>>, the utility whose options and results `snip find` follows.

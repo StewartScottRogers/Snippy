@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-compare-two-folders
+title: Finding Files Two Folders Share
+protocols: [duplicates]
+tier: storage
+snip-options: [-r, -f, -a, -e]
+exit-codes: [0]
+references: [duff, snip-readme]
+
+fixtures:
+  laptop/photos/beach.jpg: "a day at the beach\n"
+  laptop/photos/lake.jpg: "a day at the lake\n"
+  laptop/notes.txt: "on the laptop\n"
+  laptop/tax.txt: "tax return\n"
+  laptop/tax-copy.txt: "tax return\n"
+  laptop/.settings: "colour=blue\n"
+  desktop/2025/holiday-07.jpg: "a day at the beach\n"
+  desktop/notes.txt: "on the desktop\n"
+  desktop/.settings: "colour=blue\n"
+
+# The order of the groups, and of the files in a group, is not promised, so no pattern depends on it.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The picture that is in both folders under two names is one group. The two notes.txt, whose contents differ, and lake.jpg, which is in one folder only, are not listed. A second group holds two copies that are both in laptop.
+    run: snip duplicates -r laptop desktop
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=(?:.*\n)?2 files in cluster \d \(19 bytes, digest [0-9a-f]{40}\)\n(?:laptop/photos/beach\.jpg\ndesktop/2025/holiday-07\.jpg|desktop/2025/holiday-07\.jpg\nlaptop/photos/beach\.jpg)\n)(?=(?:.*\n)?2 files in cluster \d \(11 bytes, digest [0-9a-f]{40}\)\n(?:laptop/tax\.txt\nlaptop/tax-copy\.txt|laptop/tax-copy\.txt\nlaptop/tax\.txt)\n)(?:[^\n]+\n){6}\Z'
+
+  - id: a-short-heading
+    claim: With -f, the heading over each group is the text you give.
+    run: snip duplicates -r -f same laptop/photos desktop
+    expect:
+      exit: 0
+      stdout-matches: '\Asame\n(laptop/photos/beach\.jpg\ndesktop/2025/holiday-07\.jpg|desktop/2025/holiday-07\.jpg\nlaptop/photos/beach\.jpg)\n\Z'
+
+  - id: hidden-files
+    claim: With -a, hidden files are compared as well.
+    run: snip duplicates -r -a -f same laptop desktop
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=(?:.*\n)?same\n(?:laptop/\.settings\ndesktop/\.settings|desktop/\.settings\nlaptop/\.settings)\n)(?:[^\n]+\n){9}\Z'
+
+  - id: nothing-in-common
+    claim: When no files are the same, nothing is printed and the exit code is 0.
+    run: snip duplicates -r laptop/photos desktop/notes.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: which-one-is-left-out
+    claim: With -e, one file of the group is printed, and it may be in either folder.
+    run: snip duplicates -r -e laptop/photos desktop
+    expect:
+      exit: 0
+      stdout-matches: '\A(laptop/photos/beach|desktop/2025/holiday-07)\.jpg\n\Z'
+
+  - id: without-r
+    claim: Without -r, both folders are skipped with a message, and nothing is compared.
+    run: snip duplicates laptop desktop
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: 'laptop is a directory; skipping\n.*desktop is a directory; skipping\n'
+
+  - id: a-missing-folder
+    claim: A folder that does not exist gets a message on standard error, the other one is searched, and the exit code is 0.
+    run: snip duplicates -r laptop/photos missing
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "missing: No such file or directory"

@@ -1,0 +1,82 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-symbolic-links
+title: Finding Symbolic Links
+protocols: [find]
+tier: files
+snip-options: [--type, --extension, -L, --show-symlink-target]
+exit-codes: [0, 2]
+references: [fd, gdu]
+
+fixtures:
+  site/readme.txt: "read me\n"
+  site/v2/page.txt: "page two\n"
+
+# mklink makes the link on Windows, where it is part of cmd.exe, and ln on Linux and macOS. The junction needs no
+# rights on Windows; the two links to files need Developer Mode or an administrator. "|| cd ." lets a second run pass.
+setup:
+  - mklink /J "site/current" "site/v2" || ln -sn v2 site/current || cd .
+  - mklink "site/latest.txt" "readme.txt" || ln -s readme.txt site/latest.txt || cd .
+  - mklink "site/lost.txt" "nothing.txt" || ln -s nothing.txt site/lost.txt || cd .
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The three links are listed, the one to a folder, the one to a file and the one that leads nowhere; the file and the folder that are not links are left out.
+    run: snip find --type l . site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]current\nsite[\\/]latest\.txt\nsite[\\/]lost\.txt\n\Z'
+
+  - id: the-type-in-full
+    claim: The type can be written out as symlink, and the other filters apply as well.
+    run: snip find --type symlink --extension txt . site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]latest\.txt\nsite[\\/]lost\.txt\n\Z'
+
+  - id: where-they-lead
+    claim: With --show-symlink-target, snip disk prints the name a link leads to, for a broken link too.
+    run: snip disk -np --show-symlink-target site
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=.*\n@ [^\n]* latest\.txt -> readme\.txt\n)(?=.*\n@ [^\n]* lost\.txt -> nothing\.txt\n)(?=.*\n@ [^\n]* current -> [^\n]*v2\n)'
+
+  - id: files-only
+    claim: With --type f, links to files are left out.
+    run: snip find --type f . site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]readme\.txt\nsite[\\/]v2[\\/]page\.txt\n\Z'
+
+  - id: linked-folders-are-not-searched
+    claim: The search does not go into a linked folder, so the page is found once.
+    run: snip find page site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]v2[\\/]page\.txt\n\Z'
+
+  - id: a-link-as-the-place-to-search
+    claim: A linked folder named as the place to search is searched.
+    run: snip find page site/current
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]current[\\/]page\.txt\n\Z'
+
+  - id: following-is-not-ported
+    claim: The option -L, which follows links in fd, is refused with exit 2.
+    run: snip find -L page site
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "option '-L' is not yet ported from fd"
+
+  - id: no-links
+    claim: A folder without links gives no output and exit 0.
+    run: snip find --type l . site/v2
+    expect:
+      exit: 0
+      stdout: ""

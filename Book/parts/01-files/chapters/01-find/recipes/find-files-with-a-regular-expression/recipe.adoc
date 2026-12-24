@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-with-a-regular-expression]]
+=== Finding Files with a Regular Expression
+
+==== Problem
+
+You want names that follow a pattern a wildcard cannot express, such as a date in the middle.
+
+==== Solution
+
+Describe the name with a regular expression, the kind of pattern `snip find` expects, and keep it in double quotes:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`[0-9]` is one digit, and `{4}` says how many of them follow each other. The whole pattern reads: four digits, a hyphen, two digits, a hyphen, two digits (<<fd>>).
+
+The match may be anywhere in the name. A `^` in front ties the pattern to the start, so `minutes-2026-03-14.txt` no longer matches. For the end of the name, `--extension txt` is easier than a pattern.
+
+`0[1-3]` is a zero and then a 1, 2 or 3. That is enough to ask for the first three months of a year. `draft|final` matches either word.
+
+`--type f` keeps files. Without it, a folder with a date in its name is listed as well.
+
+Hidden files are left out, whatever the pattern says, and so are those an ignore file excludes. `--hidden` brings back the first kind, and <<find-files-that-git-ignores>> deals with the second.
+
+The pattern describes a shape and knows no calendar. A part number such as `1234-56-78` has the same shape as a date.
+
+Only the name is tested, not the folders above it. A pattern with a `/` in it finds nothing.
+
+Finding nothing exits 0. A pattern that `snip` cannot read exits 1, and the message points at the place. The form `(?=...)`, which looks ahead and is known from other programs, is one it refuses.
+
+The date in a name is only text. For the date a file was last changed, use <<find-files-changed-between-two-dates>>. If `*` and `?` can express the name, <<find-files-with-a-glob>> is shorter.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-with-a-glob>> for wildcards such as `*.txt`.
+* <<find-files-by-part-of-the-name>> for a word you remember.
+* <<fd>>, the utility whose options and results `snip find` follows.

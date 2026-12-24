@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-find-the-newest-large-files]]
+=== Finding What Grew Lately
+
+==== Problem
+
+A disk filled up this week, and you want the large files that are new.
+
+==== Solution
+
+Ask for the ten largest files that are at most a week old:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-t 10` lists the ten largest files, wherever they are under `share`. `--max-age 7d` leaves out every file last changed more than seven days ago, so the old archives are not in the way. An age needs a unit, as in `7d` or `2h30m`: a number alone exits 1.
+
+The age is the time since a file was last changed. A file that was copied or unpacked last week may have kept its old date, and this list then misses it. If the answer does not explain the lost space, run the command without `--max-age`.
+
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files. Without it, Linux and macOS count the space the files take on disk, which depends on the file system. On Windows `snip` uses the lengths either way.
+
+Hidden folders are searched too. Programs like to keep their caches there, so look at those lines too.
+
+`--min-size 1000` leaves out files of fewer than 1,000 bytes. The number is in bytes and takes no unit.
+
+If you know the day the trouble began, use `--since` with a date, such as `--since 2024-01-01`.
+
+Leave out `-t` to see which folders hold the new files, and keep a `--min-size` of at least 1. Without it a folder with no new files is still in the list.
+
+If no file is new enough, nothing is printed and the exit code is 0. A folder that does not exist exits 1.
+
+Many small new files do not reach a top ten, but they do show in the folder sizes. To look for old files instead, see <<disk-find-space-taken-by-old-files>>. If the age matters and the size does not, use <<find-files-changed-in-the-last-24-hours>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-list-the-largest-files>> for the largest files of any age.
+* <<disk-find-space-taken-by-old-files>> for the opposite question.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

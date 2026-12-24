@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-numbered-names-in-order]]
+=== Listing Numbered Names in Order
+
+==== Problem
+
+You want file 2 to come before file 10.
+
+==== Solution
+
+List the folder with `snip list`; the order you want is the one it uses by default:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A plain sort compares one character at a time. It puts `page10` before `page2`, because 1 comes before 2. `snip list` reads the digits as one number and compares the numbers (<<eza>>). You need no option for that, and `-1` only prints one name to a line.
+
+Each number in a name counts. That puts version `v1.9` before `v1.10`, which few other listings do.
+
+`-r` turns the order round, for the newest version or the last page first. A tree drawn with `-T` is sorted in the same way.
+
+`snip find` does compare one character at a time (<<fd>>). When you need its paths in the order of their numbers, send them through `snip list -1`. In Windows PowerShell 5.1 that pipe finds no files; use PowerShell 7 or cmd.exe.
+
+Zeros in front are safe if every name has them, as in `01`, `02`, `10`. A mixture is not: a number that starts with a zero goes before those that do not, so `track02` stands before `track1`. Rename such files to one style.
+
+A folder that does not exist exits 2.
+
+The number in a name is not always the order in which files were made. For that, sort by date: see <<list-the-newest-files-first>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-the-newest-files-first>> for the order of the dates.
+* <<list-names-from-another-command>> for more about names from a pipe.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<fd>>, the utility whose options and results `snip find` follows.

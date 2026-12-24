@@ -1,0 +1,73 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-files-by-type
+title: Grouping a Listing by File Type
+protocols: [list]
+tier: files
+snip-options: [-s, "-1", -f, -r]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  downloads/sales.csv: "month,total\n"
+  downloads/agenda.TXT: "agenda\n"
+  downloads/logo.svg: "<svg></svg>\n"
+  downloads/budget.csv: "item,cost\n"
+  downloads/LICENSE: "free to use\n"
+  downloads/notes.txt: "notes\n"
+  downloads/data.csv.old: "item,cost\n"
+  downloads/photos/lake.txt: "a lake\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Names without an extension come first, the folder photos among them; then the extensions follow in alphabetical order, and names with the same one are sorted by name.
+    run: snip list -1 -s ext downloads
+    expect:
+      exit: 0
+      stdout: "LICENSE\nphotos\nbudget.csv\nsales.csv\ndata.csv.old\nlogo.svg\nagenda.TXT\nnotes.txt\n"
+
+  - id: by-name-otherwise
+    claim: Without -s, the names are sorted alphabetically and the extensions are mixed.
+    run: snip list -1 downloads
+    expect:
+      exit: 0
+      stdout: "agenda.TXT\nbudget.csv\ndata.csv.old\nLICENSE\nlogo.svg\nnotes.txt\nphotos\nsales.csv\n"
+
+  - id: files-only
+    claim: With -f, the folder is left out.
+    run: snip list -1 -s ext -f downloads
+    expect:
+      exit: 0
+      stdout: "LICENSE\nbudget.csv\nsales.csv\ndata.csv.old\nlogo.svg\nagenda.TXT\nnotes.txt\n"
+
+  - id: the-other-way-round
+    claim: With -r, the whole list is turned round, the names within each extension too.
+    run: snip list -1 -s ext -r downloads
+    expect:
+      exit: 0
+      stdout: "notes.txt\nagenda.TXT\nlogo.svg\ndata.csv.old\nsales.csv\nbudget.csv\nphotos\nLICENSE\n"
+
+  - id: the-word-type
+    claim: The sort called type puts folders before files and does not look at the extension.
+    run: snip list -1 -s type downloads
+    expect:
+      exit: 0
+      stdout: "photos\nLICENSE\nagenda.TXT\nbudget.csv\ndata.csv.old\nlogo.svg\nnotes.txt\nsales.csv\n"
+
+  - id: a-wrong-word-fails
+    claim: A sort that does not exist exits 2, and the message lists those that do.
+    run: snip list -1 -s suffix downloads
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "possible values: name, Name, .name, .Name, size, ext, Ext"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 -s ext missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

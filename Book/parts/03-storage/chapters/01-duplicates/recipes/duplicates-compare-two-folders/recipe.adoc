@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-compare-two-folders]]
+=== Finding Files Two Folders Share
+
+==== Problem
+
+You have two folders and want to know which files are in both, whatever their names.
+
+==== Solution
+
+Search both folders in one run with `-r`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-r` searches each folder and everything below it, and all the files are compared with each other (<<duff>>). A file that is in both folders shows up as a group with a path from each.
+
+Only the contents count. `beach.jpg` and `holiday-07.jpg` are the same picture under two names. The two files called `notes.txt` say different things and are not listed.
+
+Read the paths, not only the groups. Copies within one folder are reported as well, such as `tax.txt` and `tax-copy.txt`, which are both in `laptop`. There is no option to leave those out.
+
+`-f` sets a heading of your own, which makes a long list easier to read.
+
+Hidden files are left out until you add `-a`.
+
+Do not use `-e` to clean up one of the folders. It prints one file of each pair, but does not promise which, so the paths may come from the folder you want to keep.
+
+Without `-r` the folders are skipped with a message. A folder that does not exist also gets no more than a message. The exit code is 0 in both cases, and also when the folders have nothing in common, so read the messages before you believe an empty answer.
+
+This recipe finds what is in both folders. It does not list what is in only one of them. For two single files, see <<duplicates-compare-two-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-find-identical-files-under-a-folder>> for one folder.
+* <<duplicates-compare-two-files>> for a pair of files.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

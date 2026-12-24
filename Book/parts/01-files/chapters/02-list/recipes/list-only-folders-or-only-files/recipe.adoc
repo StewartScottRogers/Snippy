@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-only-folders-or-only-files]]
+=== Listing Only Folders or Only Files
+
+==== Problem
+
+You want one kind of entry in the listing and not the other.
+
+==== Solution
+
+Add `-D` for only the folders, as here, or `-f` for only the files:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-D` leaves out the files, and `-f` leaves out the folders (<<eza>>). Their long names are `--only-dirs` and `--only-files`. `-1` prints one name to a line.
+
+Give one of the two. With both, you get everything, as you do with neither.
+
+Mind the capital. A small `-d` lists the folder `project` itself and not what is in it.
+
+Hidden entries stay out of both lists. `-a` adds them: `.config` to the folders, and `.env` to the files.
+
+The listing covers one folder and does not go deeper, so `src/web` is missing. For the folders at every level, use <<find-folders-only>>, or draw them with <<list-a-folder-as-a-tree>>.
+
+A folder that has nothing of the kind you want prints nothing and exits 0. A folder that does not exist exits 2.
+
+If you want both kinds and only want them apart, <<list-folders-before-files>> is the better choice.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-folders-before-files>> for both kinds, one after the other.
+* <<find-folders-only>> for folders at every level.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

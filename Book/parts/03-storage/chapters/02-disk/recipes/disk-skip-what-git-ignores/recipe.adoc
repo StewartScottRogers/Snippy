@@ -1,0 +1,47 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-skip-what-git-ignores]]
+=== Skipping What Git Ignores
+
+==== Problem
+
+You want the size of a project as Git sees it, without the files its ignore file names.
+
+==== Solution
+
+Give `snip disk` the ignore file with `-G`, the kinds of file it names with `-E`, and Git{apos}s own folder with `-i`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-G` reads the folders to leave out from the ignore file. `target` and `vendor` are gone, and so is the `target` inside `src`.
+
+A rule without a slash in front counts at every depth. With the slash, as in `/target/`, it counts only directly in the folder you measure. Use `-t 20` to list the files that are left and check.
+
+`-G` leaves out folders only. The rule `*.dat` is for files, and `snip disk` pays no attention to it, without a warning. `-E dat` does that part: it leaves out files with that extension. Several extensions are separated by commas, in quotes: `-E "dat,txt"`.
+
+A rule such as `draft-*` has no option to match it. Such files are counted.
+
+Git does not name its own folder in the ignore file, so `-i shop/.git` leaves it out. Write the path as you would to reach it from where you are.
+
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files, not the space they take on disk. Add `-s` for the total alone.
+
+An ignore file with an exception, a line that starts with `!`, is refused with exit 1. Copy the file without that line and use the copy. An ignore file that does not exist also exits 1.
+
+For a list that follows every rule, ask `snip find`, which reads `.gitignore` inside a Git repository (<<fd>>). Its `-X` option passes what it finds to `snip list`, which prints the sizes. You get no total, and hidden files are left out.
+
+For folders that no ignore file names, see <<disk-leave-folders-out-of-the-count>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-leave-folders-out-of-the-count>> for more about `-i` and patterns.
+* <<find-files-that-git-ignores>> for the files left out.
+* <<gdu>>, the utility whose options and results `snip disk` follows.
+* <<fd>>, the utility whose options and results `snip find` follows.

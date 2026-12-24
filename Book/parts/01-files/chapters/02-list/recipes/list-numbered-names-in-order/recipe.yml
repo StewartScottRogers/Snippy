@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-numbered-names-in-order
+title: Listing Numbered Names in Order
+protocols: [list]
+tier: files
+snip-options: ["-1", -r, -T]
+exit-codes: [0, 2]
+references: [eza, fd]
+
+fixtures:
+  scans/page1.txt: "one\n"
+  scans/page2.txt: "two\n"
+  scans/page10.txt: "ten\n"
+  scans/page20.txt: "twenty\n"
+  versions/v1.9.md: "nine\n"
+  versions/v1.10.md: "ten\n"
+  versions/v1.2.md: "two\n"
+  mixed/track1.txt: "one\n"
+  mixed/track02.txt: "two\n"
+  mixed/track3.txt: "three\n"
+
+# snip find prints each path with the platform's own separator, so its patterns take \ or /.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The names are in the order of their numbers, so page2 comes before page10.
+    run: snip list -1 scans
+    expect:
+      exit: 0
+      stdout: "page1.txt\npage2.txt\npage10.txt\npage20.txt\n"
+
+  - id: letter-by-letter
+    claim: A sort that compares letter by letter, as snip find does, puts page10 before page2.
+    run: snip find --type f . scans
+    expect:
+      exit: 0
+      stdout-matches: '\Ascans[\\/]page1\.txt\nscans[\\/]page10\.txt\nscans[\\/]page2\.txt\nscans[\\/]page20\.txt\n\Z'
+
+  - id: found-names-in-order
+    claim: Sent through snip list, the paths that snip find prints are put in the order of their numbers.
+    run: snip find --type f . scans | snip list -1
+    expect:
+      exit: 0
+      stdout-matches: '\Ascans[\\/]page1\.txt\nscans[\\/]page2\.txt\nscans[\\/]page10\.txt\nscans[\\/]page20\.txt\n\Z'
+
+  - id: highest-first
+    claim: With -r, the highest number comes first.
+    run: snip list -1 -r scans
+    expect:
+      exit: 0
+      stdout: "page20.txt\npage10.txt\npage2.txt\npage1.txt\n"
+
+  - id: every-number-in-a-name
+    claim: Each number in a name counts, so version 1.9 comes before version 1.10.
+    run: snip list -1 versions
+    expect:
+      exit: 0
+      stdout: "v1.2.md\nv1.9.md\nv1.10.md\n"
+
+  - id: in-a-tree
+    claim: A tree is in the same order.
+    run: snip list -T scans
+    expect:
+      exit: 0
+      stdout: "scans\n├── page1.txt\n├── page2.txt\n├── page10.txt\n└── page20.txt\n"
+
+  - id: some-numbers-with-a-zero
+    claim: When only some of the numbers start with a zero, those come first, so track02 stands before track1.
+    run: snip list -1 mixed
+    expect:
+      exit: 0
+      stdout: "track02.txt\ntrack1.txt\ntrack3.txt\n"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

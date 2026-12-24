@@ -1,0 +1,101 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-pass-names-with-spaces-safely
+title: Passing Names with Spaces Safely
+protocols: [find]
+tier: files
+snip-options: [--type, --extension, -X, -x, -j, --print0]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  letters/cy.txt: "Dear Cy\n"
+  letters/to Ada.txt: "Dear Ada\n"
+  letters/to Bob (final).txt: "Dear Bob\n"
+  letters/R & D.md: "Dear team\n"
+  -agenda.txt: "Dear all\n"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The three files are read by one run of snip view, although two of the names contain spaces and one contains parentheses.
+    run: snip find --type f --extension txt . letters -X snip view
+    expect:
+      exit: 0
+      stdout: "Dear Cy\nDear Ada\nDear Bob\n"
+
+  - id: typed-without-quotes
+    claim: Typed on a command line without quotes, the same kind of name falls into two, and neither file exists.
+    run: snip view letters/to Ada.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "letters/to"
+
+  - id: one-run-for-each
+    claim: With the small -x, each name is handed over whole to a run of its own; -j 1 keeps the runs in order.
+    run: snip find --type f --extension txt . letters -j 1 -x snip view
+    expect:
+      exit: 0
+      stdout: "Dear Cy\nDear Ada\nDear Bob\n"
+
+  - id: the-place-of-the-name
+    claim: The braces say where the name goes, and it needs no quotes of its own there.
+    run: snip find --type f Ada letters -x snip view "{}"
+    expect:
+      exit: 0
+      stdout: "Dear Ada\n"
+
+  - id: an-ampersand
+    claim: A name with an ampersand in it arrives whole too.
+    run: snip find --type f --extension md . letters -X snip view
+    expect:
+      exit: 0
+      stdout: "Dear team\n"
+
+  - id: a-hyphen-in-front
+    claim: With no folder named, the paths handed over start with ./, so a name that starts with a hyphen is not taken for an option.
+    run: snip find "^-agenda" -X snip view
+    expect:
+      exit: 0
+      stdout: "Dear all\n"
+
+  - id: the-same-name-typed
+    claim: Typed as it is, that name is read as an option and refused.
+    run: snip view -agenda.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument"
+
+  - id: through-a-pipe
+    claim: Through a pipe, names with spaces arrive whole at a program that takes each line for one name, such as snip list.
+    run: snip find --type f --extension txt . letters | snip list -1 --no-quotes
+    expect:
+      exit: 0
+      stdout-matches: '\Aletters[\\/]cy\.txt\nletters[\\/]to Ada\.txt\nletters[\\/]to Bob \(final\)\.txt\n\Z'
+
+  - id: a-null-after-each-name
+    claim: With --print0, each path ends with a null character, shown here as ␀, and not with a new line.
+    run: snip find --type f --extension txt --print0 . letters | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\Aletters[\\/]cy\.txt␀letters[\\/]to·Ada\.txt␀letters[\\/]to·Bob·\(final\)\.txt␀\n?\Z'
+
+  - id: nothing-found
+    claim: When no file is found, the command is not run and the exit code is 0.
+    run: snip find --type f --extension csv . letters -X snip view
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-program-fails
+    claim: When the program to run does not exist, the exit code is 1.
+    run: snip find --type f --extension txt . letters -X no-such-program
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Command not found: "no-such-program"'

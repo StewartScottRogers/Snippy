@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-full-paths
+title: Listing Full Paths
+protocols: [list]
+tier: files
+snip-options: ["-1", --absolute, --no-quotes, -T]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/readme.md: "read me\n"
+  project/.env: "mode=test\n"
+  project/docs/guide.md: "start here\n"
+  my notes/plan.txt: "a plan\n"
+
+# The first part of an absolute path belongs to the machine: the patterns ask for a drive letter or a / and match the end.
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each entry of the folder has its whole path in front, from the root of the file system; the hidden file .env is left out.
+    run: snip list -1 --no-quotes --absolute=on project
+    expect:
+      exit: 0
+      stdout-matches: '\A(?:[A-Z]:|/)[^\n]*[\\/]project[\\/]docs\n(?:[A-Z]:|/)[^\n]*[\\/]project[\\/]readme\.md\n\Z'
+
+  - id: names-alone
+    claim: Without --absolute, only the names are printed.
+    run: snip list -1 --no-quotes project
+    expect:
+      exit: 0
+      stdout: "docs\nreadme.md\n"
+
+  - id: quotes-around-a-space
+    claim: Without --no-quotes, a path with a space in it, here in the name of a folder, is printed in single quotation marks.
+    run: snip list -1 --absolute=on "my notes"
+    expect:
+      exit: 0
+      stdout-matches: '\A''(?:[A-Z]:|/)[^\n]*[\\/]my notes[\\/]plan\.txt''\n\Z'
+
+  - id: the-next-word-is-taken
+    claim: Written without =on, the option takes the folder's name for its value and exits 2.
+    run: snip list -1 --no-quotes --absolute project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'project' for '--absolute"
+
+  - id: at-the-end
+    claim: At the end of the command, --absolute needs no value.
+    run: snip list -1 --no-quotes project --absolute
+    expect:
+      exit: 0
+      stdout-matches: '\A(?:[A-Z]:|/)[^\n]*[\\/]project[\\/]docs\n(?:[A-Z]:|/)[^\n]*[\\/]project[\\/]readme\.md\n\Z'
+
+  - id: one-file
+    claim: For a file named on the command line, its whole path is printed.
+    run: snip list -1 --no-quotes --absolute=on project/docs/guide.md
+    expect:
+      exit: 0
+      stdout-matches: '\A(?:[A-Z]:|/)[^\n]*[\\/]project[\\/]docs[\\/]guide\.md\n\Z'
+
+  - id: in-a-tree
+    claim: In a tree, every entry has its whole path.
+    run: snip list -T --no-quotes --absolute=on project/docs
+    expect:
+      exit: 0
+      stdout-matches: '\A(?:[A-Z]:|/)[^\n]*[\\/]project[\\/]docs\n└── (?:[A-Z]:|/)[^\n]*[\\/]project[\\/]docs[\\/]guide\.md\n\Z'
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 --absolute=on missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-mark-folders-and-links]]
+=== Marking Folders in a Listing
+
+==== Problem
+
+You want to tell folders from files by looking at the names alone.
+
+==== Solution
+
+Add `-F always`, which puts a mark after each name that is not a plain file; the example makes a link first, with `mklink` on Windows and `ln` elsewhere:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A slash after a name marks a folder, and an at sign marks a symbolic link, an entry that leads to another file or folder (<<eza>>). Without the marks, `v1.0` could be either a folder or a file with an odd extension.
+
+`always` is there for two reasons. Without it, `-F` adds the marks only when the listing goes to a terminal, so they vanish in a saved file. And the word after `-F` is read as its value: `-F project` exits 2.
+
+At a terminal you can leave the word out by writing `-F` at the end of the line. The long name of the option is `--classify`, which takes its value after `=`.
+
+The mark is not part of the name. If a script is to use the list, leave `-F` out and ask for one kind of entry, as in <<list-only-folders-or-only-files>>.
+
+`-1` prints one name to a line. The marks also appear in columns, whose total width `-w` sets, and in a tree drawn with `-T`.
+
+A folder that does not exist exits 2.
+
+`snip find` puts a separator after each folder without being asked: see <<find-folders-only>>. To group the folders and not only mark them, use <<list-folders-before-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-folders-before-files>> for folders at the top.
+* <<find-symbolic-links>> for every link under a folder.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

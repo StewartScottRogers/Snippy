@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-every-folder-below
+title: Listing Every Folder Below
+protocols: [list]
+tier: files
+snip-options: [-R, "-1", -D, -f, -a]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/readme.md: "read me\n"
+  project/docs/guide.md: "start here\n"
+  project/src/app.js: "run()\n"
+  project/src/web/page.html: "<p>Hello</p>\n"
+  project/.config/editor.json: "{}\n"
+
+# snip prints the headings with the platform's own separator, so each pattern takes \ or /.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The contents of project are listed first, then those of each folder below it, each under a heading with the folder's path and after a blank line; the hidden folder .config is left out.
+    run: snip list -1 -R project
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs\nreadme\.md\nsrc\n\nproject[\\/]docs:\nguide\.md\n\nproject[\\/]src:\napp\.js\nweb\n\nproject[\\/]src[\\/]web:\npage\.html\n\Z'
+
+  - id: only-folders
+    claim: With -D, the files are left out, and a folder with no folders in it has only its heading.
+    run: snip list -1 -R -D project
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs\nsrc\n\nproject[\\/]docs:\n\nproject[\\/]src:\nweb\n\nproject[\\/]src[\\/]web:\n\Z'
+
+  - id: files-only-stops-at-once
+    claim: With -f, only the files directly in project are listed, and no folder below it is opened.
+    run: snip list -1 -R -f project
+    expect:
+      exit: 0
+      stdout: "readme.md\n"
+
+  - id: hidden-folders
+    claim: With -a, hidden folders are listed and opened too.
+    run: snip list -1 -R -a project
+    expect:
+      exit: 0
+      stdout-matches: '\A\.config\ndocs\nreadme\.md\nsrc\n\nproject[\\/]\.config:\neditor\.json\n\nproject[\\/]docs:\n'
+
+  - id: two-folders
+    claim: With two folders, each of them has a heading as well.
+    run: snip list -1 -R project/docs project/src
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject/docs:\nguide\.md\n\nproject/src:\napp\.js\nweb\n\nproject/src[\\/]web:\npage\.html\n\Z'
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 -R missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

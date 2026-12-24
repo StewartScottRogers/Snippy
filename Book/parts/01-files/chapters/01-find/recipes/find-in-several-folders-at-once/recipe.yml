@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-in-several-folders-at-once
+title: Searching Several Folders at Once
+protocols: [find]
+tier: files
+snip-options: [--type, --extension, --max-depth, --hidden]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  web/config.json: "{}\n"
+  web/index.html: "<p>Hello</p>\n"
+  web/.local.json: "{}\n"
+  api/config.json: "{}\n"
+  api/routes.json: "{}\n"
+  docs/guide.md: "start here\n"
+  docs/samples/config.json: "{}\n"
+  tools/config.json: "{}\n"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+
+cases:
+  - id: solution
+    role: solution
+    claim: One list holds the JSON files of all three folders, folder after folder in the order given; the folder tools, which was not named, and the hidden file .local.json are left out.
+    run: snip find --type f --extension json . web api docs
+    expect:
+      exit: 0
+      stdout-matches: '\Aweb[\\/]config\.json\napi[\\/]config\.json\napi[\\/]routes\.json\ndocs[\\/]samples[\\/]config\.json\n\Z'
+
+  - id: another-order
+    claim: With the folders in another order, the list follows that order.
+    run: snip find --type f --extension json . docs api web
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]samples[\\/]config\.json\napi[\\/]config\.json\napi[\\/]routes\.json\nweb[\\/]config\.json\n\Z'
+
+  - id: with-a-pattern
+    claim: A pattern in place of the dot applies to every folder.
+    run: snip find config web api docs
+    expect:
+      exit: 0
+      stdout-matches: '\Aweb[\\/]config\.json\napi[\\/]config\.json\ndocs[\\/]samples[\\/]config\.json\n\Z'
+
+  - id: the-dot-forgotten
+    claim: Without the dot, web is taken for the pattern, so the folder web is not searched, nothing in the other two matches, and the exit code is 0.
+    run: snip find --type f --extension json web api docs
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: depth-counts-from-each-folder
+    claim: With --max-depth 1, only what is directly in each of the folders is listed.
+    run: snip find --type f --extension json --max-depth 1 . web api docs
+    expect:
+      exit: 0
+      stdout-matches: '\Aweb[\\/]config\.json\napi[\\/]config\.json\napi[\\/]routes\.json\n\Z'
+
+  - id: hidden-files
+    claim: With --hidden, the hidden file is in the list.
+    run: snip find --type f --extension json --hidden . web api
+    expect:
+      exit: 0
+      stdout-matches: '\Aweb[\\/]\.local\.json\nweb[\\/]config\.json\napi[\\/]config\.json\napi[\\/]routes\.json\n\Z'
+
+  - id: a-folder-in-a-folder
+    claim: When one of the folders lies inside another, its files are listed twice.
+    run: snip find --type f --extension json . docs docs/samples
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]samples[\\/]config\.json\ndocs[\\/]samples[\\/]config\.json\n\Z'
+
+  - id: one-folder-is-missing
+    claim: A folder that does not exist gets a message on standard error, the others are searched, and the exit code is 0.
+    run: snip find --type f --extension json . web missing api
+    expect:
+      exit: 0
+      stdout-matches: '\Aweb[\\/]config\.json\napi[\\/]config\.json\napi[\\/]routes\.json\n\Z'
+      stderr-contains: 'Search path "missing" is not a directory'
+
+  - id: every-folder-is-missing
+    claim: When none of the folders exists, the exit code is 1.
+    run: snip find --type f --extension json . missing gone
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No valid search paths given"

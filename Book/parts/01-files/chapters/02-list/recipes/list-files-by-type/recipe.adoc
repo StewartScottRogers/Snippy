@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-files-by-type]]
+=== Grouping a Listing by File Type
+
+==== Problem
+
+You want files with the same extension next to each other.
+
+==== Solution
+
+Sort the listing by extension with `-s ext`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The extension is what follows the last dot in a name (<<eza>>). `data.csv.old` therefore stands with the `old` files and not with the `csv` files.
+
+The extensions are in alphabetical order, and names with the same one are sorted by name. Capitals do not matter: `agenda.TXT` is next to `notes.txt`.
+
+What has no extension comes first. Folders are usually among those, mixed with files such as `LICENSE`. `-f` leaves the folders out.
+
+`-1` prints one name to a line, which makes the groups easy to see. There is no line between the groups and no heading.
+
+`-r` turns the whole list round, the names within each group included.
+
+Do not use `-s type` for this. It sorts by the kind of entry, folders before files, and pays no attention to the extension. A word that is not a sort at all exits 2, with a list of those that are. A folder that does not exist also exits 2.
+
+Hidden files are left out until you add `-a`: see <<list-hidden-files-too>>.
+
+An extension is only part of a name, and `snip` does not look in the file. If you want one type and not the others, or files in every folder below, use <<find-files-by-extension>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-extension>> for the files of one type.
+* <<disk-measure-one-kind-of-file>> for the space one type takes.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

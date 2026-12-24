@@ -25,6 +25,9 @@ Checked against: the pinned `snip` 0.1.0 (after duff 0.5.2), 2026-12-24, Windows
 - A list with Windows line endings finds nothing: the carriage return stays in the name.
 - The same file named twice is reported as a duplicate of itself.
 - `snip view -A` shows a null as `␀`: `verify.py` on Windows needs `PYTHONUTF8=1` to read it.
+- `-p` keeps one name of each file, on Windows too; which one is not promised, and `-p -e` may print a linked name. In `setup:` write
+  `mklink /H "a/link.txt" "a/file.txt" || ln a/file.txt a/link.txt || cd .`.
+- Two folders with `-r`: copies within one of them are reported too, and no option leaves them out.
 
 ## Recipes
 Every key of chapter `01-duplicates`.

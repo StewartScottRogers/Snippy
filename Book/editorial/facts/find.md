@@ -29,6 +29,11 @@ printed as typed: `project/web` gives `project/web\parts` on Windows.
 - An empty folder cannot be a fixture: make it with `setup: mkdir "a/b" || cd .`, one level a line, in quotes for cmd.exe; the `|| cd .` lets the script run twice.
 - PowerShell turns a bare `{}` into nothing: write `"{}"`. Quote `";"` too.
 - Without a folder argument, `-x` gets paths that start with `./`.
+- Without the `.` before several folders, the first one is taken for the pattern: nothing found, exit 0. A folder inside another is searched twice.
+- The regular expressions have no look-around and no back-references (exit 1).
+- Links: `-t l` lists them without a separator, broken ones and Windows junctions too; `-t f` leaves them out; linked folders are not entered unless
+  named as the folder to search. In `setup:` write `mklink /J "a/link" "a/dir" || ln -sn dir a/link || cd .` (a junction needs no rights on Windows;
+  a link to a file does). `snip disk -np --show-symlink-target` prints targets, `snip list -l` does not.
 
 ## Recipes
 Every key of chapter `01-find`.

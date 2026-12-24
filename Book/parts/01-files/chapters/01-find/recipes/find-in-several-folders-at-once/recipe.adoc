@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-in-several-folders-at-once]]
+=== Searching Several Folders at Once
+
+==== Problem
+
+The files you want may be in any of two or three folders, and you want one list.
+
+==== Solution
+
+Write the pattern first, and then all the folders; the dot is a pattern that matches every name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Everything after the pattern is a folder to search (<<fd>>). The folders are searched one after another in the order you typed them. Each path starts with its folder, so you can see where a file was found.
+
+Do not forget the dot. The first word that is not an option is the pattern, always. Without the dot, `snip` looks in `api` and `docs` for names with `web` in them, finds none and does not complain.
+
+You can put a pattern of your own in place of the dot, such as `config`. `--type f` keeps files and leaves folders out, and `--extension json` keeps the names with that ending.
+
+`--max-depth 1` is counted from each folder. It lists what is directly in `web`, `api` and `docs`, and nothing deeper.
+
+Hidden files are left out of every folder until you add `--hidden`. Files that an ignore file excludes are left out as well: see <<find-files-that-git-ignores>>.
+
+Name folders that lie side by side. If one is inside another, its files are listed twice.
+
+A misspelled folder is easy to miss in a script. `snip` prints a message, searches the others and exits 0. It exits 1 only when none of the folders exists.
+
+If the folders you want are all those in one parent folder, name the parent instead. To learn which files two folders have in common, use <<duplicates-compare-two-folders>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-extension>> for more about `--extension`.
+* <<find-without-going-too-deep>> for more about `--max-depth`.
+* <<fd>>, the utility whose options and results `snip find` follows.

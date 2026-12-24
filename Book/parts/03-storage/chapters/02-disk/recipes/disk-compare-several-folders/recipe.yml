@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-compare-several-folders
+title: Comparing the Sizes of Several Folders
+protocols: [disk]
+tier: storage
+snip-options: [-n, -p, -a, -s, --depth, -t, --reverse-sort, --interactive]
+exit-codes: [0, 1, 2]
+references: [gdu]
+
+fixtures:
+  music/song.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  photos/lake.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  photos/2025/beach.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  work/plan.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  work/old/plan.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  games/save.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+
+# With more than one folder, snip prints absolute paths, which belong to the machine: only their endings are matched.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The three folders are listed with their sizes, largest first and not in the order typed; the folder games, which was not named, is left out.
+    run: snip disk -npa music photos work
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]photos\n +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]music\n +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]work\n\Z'
+
+  - id: smallest-first
+    claim: With --reverse-sort, the smallest comes first.
+    run: snip disk -npa --reverse-sort music photos work
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]work\n +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]music\n +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]photos\n\Z'
+
+  - id: one-sum-for-all
+    claim: With -s, one line is printed, the sum of the three, under the name (multiple).
+    run: snip disk -npas music photos work
+    expect:
+      exit: 0
+      stdout-matches: '\A +2\.\d KiB \(multiple\)\n\Z'
+
+  - id: the-sum-and-the-parts
+    claim: With --depth 1, the sum comes first and then each folder.
+    run: snip disk -npa --depth 1 music photos work
+    expect:
+      exit: 0
+      stdout-matches: '\A +2\.\d KiB \(multiple\)\n +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]photos\n +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]music\n +[\d.]+ (?:B|KiB) (?:[A-Z]:|/)[^\n]*[\\/]work\n\Z'
+
+  - id: the-largest-files-in-all
+    claim: With -t 2, the two largest files are picked from all the folders together.
+    run: snip disk -npa -t 2 music photos work
+    expect:
+      exit: 0
+      stdout-matches: '\A +800 B (?:[A-Z]:|/)[^\n]*[\\/]photos[\\/]lake\.txt\n +480 B (?:[A-Z]:|/)[^\n]*[\\/](photos[\\/]2025[\\/]beach|music[\\/]song)\.txt\n\Z'
+
+  - id: one-folder-is-opened
+    claim: With one folder named, its contents are listed and not the folder itself.
+    run: snip disk -npa photos
+    expect:
+      exit: 0
+      stdout-matches: '\A +800 B lake\.txt\n +[\d.]+ (?:B|KiB) /2025\n\Z'
+
+  - id: a-folder-in-a-folder-fails
+    claim: When one folder lies inside another, nothing is measured and the exit code is 1.
+    run: snip disk -npa photos photos/2025
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "scanning both would count it twice"
+
+  - id: a-missing-folder-fails
+    claim: When one of the folders does not exist, none is listed and the exit code is 1.
+    run: snip disk -npa music missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing: "
+
+  - id: the-screen-is-not-ported
+    claim: Asking for gdu's own screen with --interactive exits 2.
+    run: snip disk --interactive music
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from gdu"

@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-names-from-another-command
+title: Listing Files Another Command Found
+protocols: [list]
+tier: files
+snip-options: [-l, --no-permissions, --no-user, --time-style, -s, -r, -d, "-1"]
+exit-codes: [0, 2]
+references: [eza, fd]
+
+fixtures:
+  data/north/sales.csv: "month,total\nJan,120\nFeb,95\n"
+  data/south/sales-old.csv: "month,total\nJan,80\n"
+  data/costs.csv: "item,cost\n"
+  data/readme.txt: "read me\n"
+  names.txt: "data/costs.csv\ndata/gone.csv\ndata/readme.txt\n"
+
+fixture-times:
+  data/north/sales.csv: "2026-03-14 09:30"
+  data/south/sales-old.csv: "2025-11-02 17:05"
+  data/costs.csv: "2026-01-20 08:00"
+
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each file that snip find names is listed with its size in bytes, its date and its path, sorted by the name of the file.
+    run: snip find --type f --extension csv . data | snip list -l --no-permissions --no-user --time-style long-iso
+    expect:
+      exit: 0
+      stdout-matches: '\A10 2026-01-20 08:00 data[\\/]costs\.csv\n19 2025-11-02 17:05 data[\\/]south[\\/]sales-old\.csv\n27 2026-03-14 09:30 data[\\/]north[\\/]sales\.csv\n\Z'
+
+  - id: largest-first
+    claim: With -s size and -r, files from different folders are in one list, largest first.
+    run: snip find --type f --extension csv . data | snip list -1 -s size -r
+    expect:
+      exit: 0
+      stdout-matches: '\Adata[\\/]north[\\/]sales\.csv\ndata[\\/]south[\\/]sales-old\.csv\ndata[\\/]costs\.csv\n\Z'
+
+  - id: names-from-a-file
+    claim: Names saved in a file are read in the same way; one that does not exist gets a message, the others are listed, and the exit code is 2.
+    run: snip view names.txt | snip list -1
+    expect:
+      exit: 2
+      stdout-matches: '\Adata[\\/]costs\.csv\ndata[\\/]readme\.txt\n\Z'
+      stderr-contains: "data/gone.csv"
+
+  - id: a-folder-is-opened
+    claim: When a name is a folder, its contents are listed.
+    run: snip find --type d north data | snip list -1
+    expect:
+      exit: 0
+      stdout: "sales.csv\n"
+
+  - id: the-folder-itself
+    claim: With -d, the folder itself is listed.
+    run: snip find --type d north data | snip list -1 -d
+    expect:
+      exit: 0
+      stdout-matches: '\Adata[\\/]north\n\Z'
+
+  - id: a-name-on-the-command-line-wins
+    claim: When you also name a folder yourself, the names from the pipe are ignored.
+    run: snip find --type f --extension csv . data | snip list -1 data/south
+    expect:
+      exit: 0
+      stdout: "sales-old.csv\n"
+
+  - id: nothing-found
+    claim: When the first command finds nothing, nothing is listed and the exit code is 0.
+    run: snip find --type f --extension json . data | snip list -1
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: without-a-pipe
+    claim: With -X, snip find starts snip list itself and hands it the names, with the same result.
+    run: snip find --type f --extension csv . data -X snip list -l --no-permissions --no-user --time-style long-iso
+    expect:
+      exit: 0
+      stdout-matches: '\A10 2026-01-20 08:00 data[\\/]costs\.csv\n19 2025-11-02 17:05 data[\\/]south[\\/]sales-old\.csv\n27 2026-03-14 09:30 data[\\/]north[\\/]sales\.csv\n\Z'

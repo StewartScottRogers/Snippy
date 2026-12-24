@@ -1,0 +1,73 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-leave-out-hard-links
+title: Leaving Out Hard Links
+protocols: [duplicates]
+tier: storage
+snip-options: [-r, -p, -e, -t]
+exit-codes: [0]
+references: [duff, snip-readme]
+
+fixtures:
+  reports/march.txt: "sales in March\n"
+  copies/april.txt: "sales in April\n"
+  copies/april-copy.txt: "sales in April\n"
+
+# mklink makes the link on Windows, where it is part of cmd.exe, and ln on Linux and macOS. "|| cd ." lets a second run pass.
+setup:
+  - mklink /H "reports/latest.txt" "reports/march.txt" || ln reports/march.txt reports/latest.txt || cd .
+  - mklink /H "copies/latest.txt" "copies/april.txt" || ln copies/april.txt copies/latest.txt || cd .
+
+# The order of the files in a group, and which of two linked names is listed, are not promised, so no pattern depends on them.
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -p, two names for one file are not a pair, so nothing is printed for them; the real copy in the other folder is still reported.
+    run: snip duplicates -r -p reports copies
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(15 bytes, digest [0-9a-f]{40}\)\n(copies/april-copy\.txt\ncopies/(april|latest)\.txt|copies/(april|latest)\.txt\ncopies/april-copy\.txt)\n\Z'
+
+  - id: reported-without-p
+    claim: Without -p, the two names are reported as identical files.
+    run: snip duplicates -r reports
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(15 bytes, digest [0-9a-f]{40}\)\n(reports/latest\.txt\nreports/march\.txt|reports/march\.txt\nreports/latest\.txt)\n\Z'
+
+  - id: only-links
+    claim: With -p, a folder in which the only identical files are links to each other gives no output and exit 0.
+    run: snip duplicates -r -p reports
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: all-three-names
+    claim: Without -p, the copy and both linked names are in one group of three.
+    run: snip duplicates -r copies
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=.*\ncopies/april\.txt\n)(?=.*\ncopies/april-copy\.txt\n)(?=.*\ncopies/latest\.txt\n)3 files in cluster 1 [^\n]+\n([^\n]+\n){3}\Z'
+
+  - id: two-named-files
+    claim: The option works on files named on the command line too.
+    run: snip duplicates -p reports/march.txt reports/latest.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-extra-file
+    claim: With -e as well, one name is printed, which may be the copy or one of the linked names.
+    run: snip duplicates -r -p -e copies
+    expect:
+      exit: 0
+      stdout-matches: '\Acopies/(april|april-copy|latest)\.txt\n\Z'
+
+  - id: byte-by-byte
+    claim: With -t, which compares byte by byte, links are still left out.
+    run: snip duplicates -r -p -t copies
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(15 bytes\)\n(copies/april-copy\.txt\ncopies/(april|latest)\.txt|copies/(april|latest)\.txt\ncopies/april-copy\.txt)\n\Z'

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-compare-several-folders]]
+=== Comparing the Sizes of Several Folders
+
+==== Problem
+
+You want two or three folders measured together and listed by size.
+
+==== Solution
+
+Name all the folders in one command:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Each folder is one line: the size of everything in it, then its path. The largest comes first, whatever order you type them in. The paths are written in full, since the folders may be far apart.
+
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files. Without it, Linux and macOS count the space the files take on disk, which depends on the file system. On Windows `snip` uses the lengths either way.
+
+`-s` adds the folders up. It prints one line with the name `(multiple)`, so use it for the sum and not for the comparison. `--depth 1` prints both, the sum first and the folders under it.
+
+`-t 2` lists the two largest files of all the folders together. `--reverse-sort` puts the smallest first.
+
+With only one folder the output changes: you see what is in the folder, not the folder itself. A script that is given a list of folders has to expect that.
+
+The folders must lie side by side. If one is inside another, `snip` refuses with exit 1, because it would count the inner one twice. A folder that does not exist also exits 1, and the others are not listed.
+
+When the folders are all in one parent folder and you want every one of them, name the parent: see <<disk-see-what-fills-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-see-what-fills-a-folder>> for everything in one folder.
+* <<disk-get-the-total-size-of-a-folder>> for a single total.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

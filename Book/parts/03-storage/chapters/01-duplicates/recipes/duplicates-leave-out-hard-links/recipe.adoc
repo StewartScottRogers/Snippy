@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-leave-out-hard-links]]
+=== Leaving Out Hard Links
+
+==== Problem
+
+Two names for one file are reported as duplicates, although deleting one would free no space.
+
+==== Solution
+
+Add `-p`, which counts all the names of one file as one; the example first makes two hard links, with `mklink` on Windows and `ln` elsewhere:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A hard link is a second name for the same file. The contents are on the disk once, and they stay there until the last name is deleted. `reports/march.txt` and `reports/latest.txt` are such a pair.
+
+`snip duplicates` compares contents, so it reports the pair as identical, which is true and of no use when you want space back. `-p` leaves one name of each file in the comparison (<<duff>>). `-r` searches the folders.
+
+A real copy is still found. `april-copy.txt` is a file of its own, and it is listed with one of the two names of the other file. The second name is left out, and nothing tells you that there is one.
+
+So take care before you delete. With `-e`, one name of each group is printed as the extra one. That may be a linked name, and deleting it frees nothing, because the other name keeps the file. In a group found with `-p`, compare it with the list you get without `-p`.
+
+The option also works on files you name yourself, and together with `-t`, which compares byte by byte.
+
+When linked names are the only identical files, nothing is printed and the exit code is 0.
+
+A symbolic link is another matter: it is an entry that leads to a file by its path. To list those, see <<find-symbolic-links>>. If your files have no links, leave `-p` out, as in <<duplicates-find-identical-files-under-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-list-only-the-extra-copies>> for more about `-e`.
+* <<find-symbolic-links>> for links of the other kind.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

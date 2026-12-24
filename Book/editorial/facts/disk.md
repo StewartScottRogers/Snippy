@@ -23,3 +23,7 @@ Observed with snip 0.1.0-preview.2 on Windows (NTFS) and on Linux (tmpfs and ext
 - `-i target` (a bare name), an `-i` path that does not exist and `-i` on a file do nothing, without a warning.
 - `-T jpg` works, `-T "*.jpg"` matches nothing. Filters given with `-f` are ignored.
 - `-o` naming an existing folder ends in an unhandled exception.
+- Several folders: absolute paths, largest first; `-s` is one sum named `(multiple)`; `--depth 1` gives the sum and each. One inside another, or one missing, exits 1.
+- `-G` ignores file rules such as `*.dat` without a warning, and refuses a file with a `!` line (exit 1). `/name/` counts only at the top. `.git` is counted unless left out.
+- `--config-file` (YAML, long option names, lists for `ignore-dirs` and `ignore-dir-patterns`): unknown settings are skipped; a broken or missing file is ignored,
+  with a message and exit 0. `-I` on the command line replaces the patterns of the file, `-i` adds to them, `--no-prefix=false` switches one off. Never test the home folder's `.gdu.yaml`.

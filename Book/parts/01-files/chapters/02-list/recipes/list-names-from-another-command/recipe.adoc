@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-names-from-another-command]]
+=== Listing Files Another Command Found
+
+==== Problem
+
+You have file names from another command and want their sizes and dates.
+
+==== Solution
+
+Send the names to `snip list` through a pipe, and name no folder yourself:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With no folder on the command line and input from a pipe, `snip list` reads names from that input, one to a line (<<eza>>). Here `snip find` supplies them, but any command that prints one path to a line will do (<<fd>>).
+
+`-l` is the long listing. `--no-permissions` and `--no-user` leave out two columns, so that the size and the date remain. `--time-style long-iso` writes the date in full, with the year.
+
+The list is sorted by the name of each file, whatever folder it is in and whatever order the names came in. `-s size` with `-r` puts the largest first instead. `-1` prints the paths alone.
+
+Names can come from a saved file as well, with `snip view names.txt` in front. A name that no longer exists gets a message, the others are listed, and the exit code is 2.
+
+If a name belongs to a folder, `snip list` opens it. `-d` lists the folder itself. In the solution, `--type f` keeps folders out from the start.
+
+Do not add a folder to `snip list` out of habit. It then lists that folder and ignores the names from the pipe, without a warning.
+
+In Windows PowerShell 5.1 the pipe adds a character to each name, and no file is found. PowerShell 7 and cmd.exe do not. `-X`, which makes `snip find` start `snip list` itself, avoids the pipe altogether.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-one-command-on-all-files>> for more about `-X`.
+* <<list-exact-sizes-and-dates>> for more about sizes and dates.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<fd>>, the utility whose options and results `snip find` follows.

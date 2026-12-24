@@ -3,7 +3,8 @@
 Checked against: the pinned `snip` 0.1.0 (after eza 0.23.5), 2026-12-24, Windows.
 
 ## Options that matter
-- `-1`, `-l`, `-T`, `-R`, `-w COLS` (forces the grid without a terminal); `-L N` works with `-T`, is ignored without a warning otherwise.
+- `-1`, `-l`, `-T`, `-R`, `-w COLS` (forces the grid without a terminal); `-L N` works with `-T`, is ignored in a plain listing. With `-R`, `-L N` opens N-2 levels
+  whatever the path (eza counts the parts of the path): a fault, keep it out of recipes.
 - `-f` files only, `-D` folders only, `-a` hidden, `-aa` also `.` and `..`; `-I "a|b"` patterns on whole names, `*` and `?`, no `{a,b}`.
 - `-s`: `name`, `size`, `ext`, `type`, `date` (oldest first), `age` (newest first). `newest` is another word for `date`, `oldest` for `age`. `-r` reverses.
 - `-B` bytes with commas, `-b` binary units, neither: `1.2k`. `--time-style long-iso | full-iso | iso | relative`.
@@ -26,6 +27,12 @@ with the platform's separator. Names with spaces are in single quotes unless `--
 - Windows: the hidden attribute hides a file as a leading dot does. `attrib` does not take `/` in a path.
 - Tree characters are UTF-8: `verify.py` on Windows needs `PYTHONUTF8=1` to read them.
 - `*.log` and `*.tmp` fixtures are ignored by this repository: give them to the solution case, not the recipe.
+- `-F` and `--absolute` take the next word as their value: write `-F always`, `--absolute=on`. Bare `-F` marks nothing without a terminal.
+- `-R -f` opens no folder, since `-f` drops the folders first. Headings of `-R` have the platform's separator after the folder as typed.
+- Numbers with a leading zero sort before those without: `track02`, `track1`. `-s type` is folders before files, not extensions.
+- Names from standard input: sorted by file name, not path; a folder is opened unless `-d`; ignored when a folder is on the command line. The pipe finds
+  nothing in Windows PowerShell 5.1 (a carriage return stays in each name); `snip find ... -X snip list` works.
+- A junction that leads nowhere, named on the command line, ends in an unhandled exception (Windows).
 
 ## Recipes
 Every key of chapter `02-list`.

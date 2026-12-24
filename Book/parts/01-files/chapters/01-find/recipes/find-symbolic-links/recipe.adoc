@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-symbolic-links]]
+=== Finding Symbolic Links
+
+==== Problem
+
+You want to know which entries under a folder are links and not files of their own.
+
+==== Solution
+
+Ask for links with `--type l`; the example first makes three, with `mklink` on Windows and `ln` elsewhere:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A symbolic link is an entry that holds the path of another file or folder. `--type l`, the letter L, keeps those entries and nothing else (<<fd>>). `--type symlink` is the same. The dot matches every name, and other filters such as `--extension txt` narrow the list.
+
+The example has a link to a folder, one to a file and one to a file that does not exist. All three are listed, and the list does not say which of them is broken. On Windows the first is a junction, the kind of folder link that needs no special rights. It counts as a link too.
+
+Windows may refuse to make the other two unless Developer Mode is on or you are an administrator.
+
+To see where the links lead, use `snip disk -np` with `--show-symlink-target`. It marks each link with `@` and prints an arrow and the target (<<gdu>>). It shows one folder at a time.
+
+`--type f` leaves links out, those to files included. That matters when you count files or hand them to another program.
+
+A search does not go into a linked folder, so `page.txt` is found once here and not a second time through `current`. If you name the link as the folder to search, it is searched. fd has the option `-L` to follow every link; `snip` does not have it yet and exits 2.
+
+A folder without links prints nothing and exits 0. Hidden links are left out, as in every search: see <<find-hidden-files>>.
+
+A hard link is something else: a second name for the same file, which no listing marks. For those see <<duplicates-leave-out-hard-links>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-mark-folders-and-links>> for links marked in a listing.
+* <<duplicates-leave-out-hard-links>> for hard links.
+* <<fd>>, the utility whose options and results `snip find` follows.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

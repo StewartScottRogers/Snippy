@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-only-folders-or-only-files
+title: Listing Only Folders or Only Files
+protocols: [list]
+tier: files
+snip-options: [-D, -f, "-1", -a, -d, --only-dirs, --only-files]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/app.js: "run()\n"
+  project/readme.md: "read me\n"
+  project/.env: "mode=test\n"
+  project/docs/guide.md: "start here\n"
+  project/src/main.js: "start()\n"
+  project/src/web/page.html: "<p>Hello</p>\n"
+  project/.config/editor.json: "{}\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the folders directly in project are listed; the files, the folder web further down and the hidden folder .config are not.
+    run: snip list -1 -D project
+    expect:
+      exit: 0
+      stdout: "docs\nsrc\n"
+
+  - id: files-only
+    claim: With -f, only the files are listed.
+    run: snip list -1 -f project
+    expect:
+      exit: 0
+      stdout: "app.js\nreadme.md\n"
+
+  - id: the-names-in-full
+    claim: The long names --only-dirs and --only-files do the same as -D and -f.
+    run: snip list -1 --only-dirs project && snip list -1 --only-files project
+    expect:
+      exit: 0
+      stdout: "docs\nsrc\napp.js\nreadme.md\n"
+
+  - id: both-together
+    claim: With both options, folders and files are listed, as with neither.
+    run: snip list -1 -D -f project
+    expect:
+      exit: 0
+      stdout: "app.js\ndocs\nreadme.md\nsrc\n"
+
+  - id: hidden-folders
+    claim: With -a, hidden folders are listed too.
+    run: snip list -1 -D -a project
+    expect:
+      exit: 0
+      stdout: ".config\ndocs\nsrc\n"
+
+  - id: hidden-files
+    claim: With -a and -f, hidden files are listed too.
+    run: snip list -1 -f -a project
+    expect:
+      exit: 0
+      stdout: ".env\napp.js\nreadme.md\n"
+
+  - id: the-small-d
+    claim: The small -d lists the folder itself, not what is in it.
+    run: snip list -1 -d project
+    expect:
+      exit: 0
+      stdout: "project\n"
+
+  - id: nothing-of-that-kind
+    claim: A folder with no folders in it gives no output and exit 0.
+    run: snip list -1 -D project/docs
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 -D missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "
