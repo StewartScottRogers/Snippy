@@ -1053,3 +1053,836 @@ recipes:
   task: A folder fills up with CSV (comma-separated values) files and you want all of them in one.
   batch: pipelines
   status: drafted
+- key: find-files-with-a-regular-expression
+  title: Finding Files with a Regular Expression
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: You want names that follow a pattern a wildcard cannot express, such as a date in the middle.
+  batch: find-2
+  status: planned
+- key: find-in-several-folders-at-once
+  title: Searching Several Folders at Once
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: The files you want may be in any of two or three folders, and you want one list.
+  batch: find-2
+  status: planned
+- key: find-pass-names-with-spaces-safely
+  title: Passing Names with Spaces Safely
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: File names with spaces fall apart on their way to the next program, and you want them to arrive whole.
+  batch: find-2
+  status: planned
+- key: find-symbolic-links
+  title: Finding Symbolic Links
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: You want to know which entries under a folder are links and not files of their own.
+  batch: find-2
+  status: planned
+- key: list-only-folders-or-only-files
+  title: Listing Only Folders or Only Files
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want one kind of entry in the listing and not the other.
+  batch: list-2
+  status: planned
+- key: list-files-by-type
+  title: Grouping a Listing by File Type
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want files with the same extension next to each other.
+  batch: list-2
+  status: planned
+- key: list-every-folder-below
+  title: Listing Every Folder Below
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want the contents of a folder and of each folder in it, one listing after another.
+  batch: list-2
+  status: planned
+- key: list-numbered-names-in-order
+  title: Listing Numbered Names in Order
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want file 2 to come before file 10.
+  batch: list-2
+  status: planned
+- key: list-full-paths
+  title: Listing Full Paths
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want each name in the listing with the whole path in front of it.
+  batch: list-2
+  status: planned
+- key: list-mark-folders-and-links
+  title: Marking Folders in a Listing
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want to tell folders from files by looking at the names alone.
+  batch: list-2
+  status: planned
+- key: list-names-from-another-command
+  title: Listing Files Another Command Found
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You have file names from another command and want their sizes and dates.
+  batch: list-2
+  status: planned
+- key: view-the-lines-around-a-line
+  title: Showing the Lines Around a Line
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: An error message names a line, and you want to see it with a few lines on either side.
+  batch: view-2
+  status: planned
+- key: view-only-the-lines-you-changed
+  title: Showing Only the Lines You Changed
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: You edited a file under Git and want to see the changed lines with their numbers.
+  batch: view-2
+  status: planned
+- key: view-name-piped-input
+  title: Giving Piped Input a Name
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: You are viewing the output of another command and want a heading that says what it is.
+  batch: view-2
+  status: planned
+- key: view-set-your-own-defaults
+  title: Setting Your Own Defaults for View
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: You give the same options every time and want them to apply by themselves.
+  batch: view-2
+  status: planned
+- key: fuzzy-search-saved-command-history
+  title: Searching Saved Command History
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: You ran a long command last week, remember a scrap of it, and want the latest match first.
+  batch: fuzzy-2
+  status: planned
+- key: fuzzy-print-one-field-of-the-match
+  title: Printing One Field of the Match
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: You search by name but the next program needs the number in another column.
+  batch: fuzzy-2
+  status: planned
+- key: fuzzy-keep-a-heading-line
+  title: Keeping a Heading out of the Search
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: The first line of your list is a heading, and it must not turn up as a match.
+  batch: fuzzy-2
+  status: planned
+- key: fuzzy-match-names-with-accents
+  title: Matching Names with Accents
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: You type plain letters and want names with accents to match, or not to.
+  batch: fuzzy-2
+  status: planned
+- key: duplicates-compare-two-folders
+  title: Finding Files Two Folders Share
+  part: 03-storage
+  chapter: 01-duplicates
+  surface: console
+  protocols:
+  - duplicates
+  task: You have two folders and want to know which files are in both, whatever their names.
+  batch: duplicates-2
+  status: planned
+- key: duplicates-leave-out-hard-links
+  title: Leaving Out Hard Links
+  part: 03-storage
+  chapter: 01-duplicates
+  surface: console
+  protocols:
+  - duplicates
+  task: Two names for one file are reported as duplicates, although deleting one would free no space.
+  batch: duplicates-2
+  status: planned
+- key: disk-compare-several-folders
+  title: Comparing the Sizes of Several Folders
+  part: 03-storage
+  chapter: 02-disk
+  surface: console
+  protocols:
+  - disk
+  task: You want two or three folders measured together and listed by size.
+  batch: disk-2
+  status: planned
+- key: disk-skip-what-git-ignores
+  title: Skipping What Git Ignores
+  part: 03-storage
+  chapter: 02-disk
+  surface: console
+  protocols:
+  - disk
+  task: You want the size of a project as Git sees it, without the files its ignore file names.
+  batch: disk-2
+  status: planned
+- key: disk-find-the-newest-large-files
+  title: Finding What Grew Lately
+  part: 03-storage
+  chapter: 02-disk
+  surface: console
+  protocols:
+  - disk
+  task: A disk filled up this week, and you want the large files that are new.
+  batch: disk-2
+  status: planned
+- key: disk-set-your-own-defaults
+  title: Setting Your Own Defaults for Disk
+  part: 03-storage
+  chapter: 02-disk
+  surface: console
+  protocols:
+  - disk
+  task: You leave out the same folders every time and want that written down once.
+  batch: disk-2
+  status: planned
+- key: csv-count-the-values-in-a-column
+  title: Counting the Values in a Column
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You want the most common values in one column of a CSV (comma-separated values) file.
+  batch: csv-2
+  status: planned
+- key: csv-read-a-file-without-a-heading
+  title: Reading a CSV File Without a Heading
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: Your CSV (comma-separated values) file starts with data, and the first row must not be taken for column names.
+  batch: csv-2
+  status: planned
+- key: csv-skip-lines-above-the-heading
+  title: Skipping Lines Above the Heading
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: A report puts a title and a date above the column names of a CSV (comma-separated values) file.
+  batch: csv-2
+  status: planned
+- key: csv-keep-rows-listed-in-a-file
+  title: Keeping Rows Listed in Another File
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You have a list of customer numbers and want their rows from a CSV (comma-separated values) file.
+  batch: csv-2
+  status: planned
+- key: csv-leave-out-matching-rows
+  title: Leaving Out Matching Rows
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You want every row of a CSV (comma-separated values) file except those with a given value.
+  batch: csv-2
+  status: planned
+- key: csv-find-rows-missing-from-another-file
+  title: Finding Rows Missing from Another File
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You want the customers in one CSV (comma-separated values) file who have no order in another.
+  batch: csv-2
+  status: planned
+- key: csv-mark-which-file-each-row-came-from
+  title: Marking Which File Each Row Came From
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You are putting several CSV (comma-separated values) files together and want to know later where each row came from.
+  batch: csv-2
+  status: planned
+- key: csv-number-the-rows
+  title: Numbering the Rows of a CSV File
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You want a row number beside each row of a CSV (comma-separated values) file, to refer to it.
+  batch: csv-2
+  status: planned
+- key: csv-write-one-json-record-per-line
+  title: Writing One JSON Record per Line
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: A program reads one JSON (JavaScript Object Notation) record from each line, and you have a CSV (comma-separated values)
+    file.
+  batch: csv-2
+  status: planned
+- key: json-list-the-field-names
+  title: Listing the Field Names in a JSON File
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You have a JSON (JavaScript Object Notation) file you did not write and want to know what is in it.
+  batch: json-2
+  status: planned
+- key: json-find-a-value-anywhere
+  title: Finding a Field Anywhere in a File
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You know the name of a field but not where it sits in a deep JSON (JavaScript Object Notation) document.
+  batch: json-2
+  status: planned
+- key: json-get-the-first-few-records
+  title: Getting the First Few Records
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want a look at the first records of a long JSON (JavaScript Object Notation) list, or the last.
+  batch: json-2
+  status: planned
+- key: json-list-the-unique-values
+  title: Listing the Unique Values of a Field
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want each city once, from a JSON (JavaScript Object Notation) list where it appears many times.
+  batch: json-2
+  status: planned
+- key: json-rename-a-field
+  title: Renaming a Field in Every Record
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: A program expects another name for a field in your JSON (JavaScript Object Notation) records.
+  batch: json-2
+  status: planned
+- key: json-add-a-calculated-field
+  title: Adding a Calculated Field to JSON Records
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want each JSON (JavaScript Object Notation) record to carry a value worked out from its other fields.
+  batch: json-2
+  status: planned
+- key: json-get-the-total-and-average
+  title: Getting a Total and an Average
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want the sum, the average, the smallest and the largest of a number in a JSON (JavaScript Object Notation) list.
+  batch: json-2
+  status: planned
+- key: json-match-text-with-a-pattern
+  title: Matching Text with a Pattern
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want the JSON (JavaScript Object Notation) records whose text begins with, contains or follows a pattern.
+  batch: json-2
+  status: planned
+- key: json-turn-an-object-into-a-list
+  title: Turning an Object into a List
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: The names you want to search are the keys of a JSON (JavaScript Object Notation) object, not values in a list.
+  batch: json-2
+  status: planned
+- key: json-read-one-record-per-line
+  title: Reading One JSON Record per Line
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: A log holds one JSON (JavaScript Object Notation) record on each line, and you want to query it as a whole.
+  batch: json-2
+  status: planned
+- key: json-write-one-record-per-line
+  title: Splitting a JSON List into Lines
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want each record of a JSON (JavaScript Object Notation) list on a line of its own, for a log or a loader.
+  batch: json-2
+  status: planned
+- key: json-compare-two-files
+  title: Comparing Two JSON Files
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: Two JSON (JavaScript Object Notation) files are laid out differently and you want to know whether they say the same
+    thing.
+  batch: json-2
+  status: planned
+- key: json-convert-text-to-numbers
+  title: Converting Text to Numbers
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: Numbers in a JSON (JavaScript Object Notation) file were saved as text, and sorting or adding them goes wrong.
+  batch: json-2
+  status: planned
+- key: json-convert-dates
+  title: Converting Dates in a JSON File
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: A JSON (JavaScript Object Notation) file holds times as seconds since 1970 and you want dates a person can read.
+  batch: json-2
+  status: planned
+- key: json-flatten-nested-lists
+  title: Flattening Nested Lists
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: Each JSON (JavaScript Object Notation) record holds a list of its own, and you want one line for each item.
+  batch: json-2
+  status: planned
+- key: json-put-the-keys-in-order
+  title: Putting the Keys in Order
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You keep a JSON (JavaScript Object Notation) file in version control and want its keys in a fixed order, so that changes
+    are easy to see.
+  batch: json-2
+  status: planned
+- key: json-join-two-lists
+  title: Joining Two JSON Lists
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: One JSON (JavaScript Object Notation) list holds orders and another the customers, and you want the names beside the
+    orders.
+  batch: json-2
+  status: planned
+- key: json-change-many-values-at-once
+  title: Changing Many Values at Once
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want the same change made to every matching value in a JSON (JavaScript Object Notation) document.
+  batch: json-2
+  status: planned
+- key: json-keep-your-filters-in-a-library
+  title: Keeping Your Filters in a Library
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You use the same few JSON (JavaScript Object Notation) filters in many scripts and want them in one place.
+  batch: json-2
+  status: planned
+- key: data-turn-rows-into-columns
+  title: Turning Rows into Columns
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You have one record for each month and want one column for each month instead.
+  batch: data-2
+  status: planned
+- key: data-join-two-files
+  title: Joining Two Files of Records
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: Two files share a field, and you want matching records together and the rest set apart.
+  batch: data-2
+  status: planned
+- key: data-split-a-file-by-a-field
+  title: Splitting a File by a Field
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want one file for each region out of a single file that holds them all.
+  batch: data-2
+  status: planned
+- key: data-make-records-uniform
+  title: Giving Every Record the Same Fields
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: Records in a JSON (JavaScript Object Notation) file have different fields, and a table needs them all alike.
+  batch: data-2
+  status: planned
+- key: data-split-a-list-in-a-field
+  title: Splitting a List Held in One Field
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: One field holds several values with semicolons between them, and you want a record for each.
+  batch: data-2
+  status: planned
+- key: data-get-medians-and-percentiles
+  title: Getting Medians and Percentiles
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: An average hides the slow requests, and you want the median and the 95th percentile.
+  batch: data-2
+  status: planned
+- key: data-convert-timestamps-to-dates
+  title: Converting Timestamps to Dates
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: A file holds seconds since 1970 and you want dates and times.
+  batch: data-2
+  status: planned
+- key: data-read-a-file-without-a-heading
+  title: Reading Records Without a Heading
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: A file has no line of column names, and you want to supply them.
+  batch: data-2
+  status: planned
+- key: data-read-key-value-log-lines
+  title: Reading Log Lines of Keys and Values
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: Each line of a log is a row of name=value pairs, and you want to query it like a table.
+  batch: data-2
+  status: planned
+- key: data-remove-duplicate-records
+  title: Removing Duplicate Records
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: A file holds some records twice, and you want each one once.
+  batch: data-2
+  status: planned
+- key: data-clean-up-text-in-a-field
+  title: Cleaning Up Text in a Field
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: A field has stray spaces, mixed capitals or the wrong separator, and you want it uniform.
+  batch: data-2
+  status: planned
+- key: data-write-a-markdown-table
+  title: Writing a Markdown Table
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want to paste a table of data into a README or an issue.
+  batch: data-2
+  status: planned
+- key: data-take-the-first-records-of-each-group
+  title: Taking the First Records of Each Group
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want the first two records for each customer, in the order they stand in the file.
+  batch: data-2
+  status: planned
+- key: data-add-several-columns-together
+  title: Adding Several Columns Together
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want the sum or the largest of several columns within each record.
+  batch: data-2
+  status: planned
+- key: data-compare-each-record-with-the-last
+  title: Comparing Each Record with the Last
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want to see how much a number changed from one record to the next.
+  batch: data-2
+  status: planned
+- key: data-skip-comment-lines
+  title: Skipping Comment Lines
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: A data file has comment lines in it, and they must not be read as records.
+  batch: data-2
+  status: planned
+- key: data-find-the-line-through-the-points
+  title: Fitting a Line Through Two Columns
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want to know whether two columns rise together, and by how much.
+  batch: data-2
+  status: planned
+- key: data-label-records-by-a-condition
+  title: Labelling Records by a Condition
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want each record marked small, medium or large by one of its numbers.
+  batch: data-2
+  status: planned
+- key: data-write-your-own-function
+  title: Writing Your Own Function
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You use the same calculation on several fields and want to write it once.
+  batch: data-2
+  status: planned
+- key: data-set-your-own-defaults
+  title: Setting Your Own Defaults for Records
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You give the same format flags every time and want them written down once.
+  batch: data-2
+  status: planned
+- key: pipelines-find-lines-that-contain-a-word
+  title: Finding Lines That Contain a Word
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - view
+  - fuzzy
+  task: You want the lines of a file that hold a word, and the search command is not ported yet.
+  batch: pipelines-2
+  status: planned
+- key: pipelines-measure-space-by-file-type
+  title: Measuring Space by File Type
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - disk
+  - json
+  - data
+  task: You want one table of how much space each kind of file takes.
+  batch: pipelines-2
+  status: planned
+- key: pipelines-check-every-json-file-in-a-folder
+  title: Checking Every JSON File in a Folder
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - find
+  - json
+  task: You want to know whether any JSON (JavaScript Object Notation) file in a project is broken.
+  batch: pipelines-2
+  status: planned
+- key: pipelines-make-a-report-from-json-records
+  title: Making a Report from JSON Records
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - json
+  - data
+  task: You have JSON (JavaScript Object Notation) records and want totals for each group in a table you can paste.
+  batch: pipelines-2
+  status: planned
+- key: pipelines-count-the-errors-in-a-coloured-log
+  title: Counting the Errors in a Coloured Log
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - view
+  - data
+  task: A saved log has colour codes in it, and you want the number of lines at each level.
+  batch: pipelines-2
+  status: planned
+- key: agents-list-what-snip-can-do
+  title: Listing What Snip Can Do
+  part: 05-composition
+  chapter: 02-agents
+  surface: console
+  protocols:
+  - find
+  task: An AI (artificial intelligence) agent meets snip for the first time and must learn which commands it has.
+  batch: agents-2
+  status: planned
+- key: agents-read-the-help-for-one-command
+  title: Reading the Help for One Command
+  part: 05-composition
+  chapter: 02-agents
+  surface: console
+  protocols:
+  - json
+  task: An AI (artificial intelligence) agent is about to use one snip command and needs its options and exit codes.
+  batch: agents-2
+  status: planned
+- key: agents-tell-nothing-found-from-a-failure
+  title: Telling Nothing Found from a Failure
+  part: 05-composition
+  chapter: 02-agents
+  surface: console
+  protocols:
+  - find
+  - fuzzy
+  - json
+  task: An AI (artificial intelligence) agent gets an empty answer and must know whether the search failed.
+  batch: agents-2
+  status: planned
+- key: agents-recognise-a-part-not-yet-ported
+  title: Recognising a Part Not Yet Ported
+  part: 05-composition
+  chapter: 02-agents
+  surface: console
+  protocols:
+  - search
+  - find
+  task: An AI (artificial intelligence) agent uses an option the original tool has, and snip does not have it yet.
+  batch: agents-2
+  status: planned
