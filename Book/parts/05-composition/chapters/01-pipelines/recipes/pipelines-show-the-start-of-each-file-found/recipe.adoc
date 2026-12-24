@@ -27,7 +27,7 @@ Everything after `-X` belongs to `snip view`. Put the pattern and the folder bef
 
 A pipe is not the same. `snip view` shows whatever comes through it, and that is the list of paths, so no file is opened.
 
-`snip find` skips hidden files, so they are not shown either. If a file is missing from the result, look there first: <<find-hidden-files>>.
+`snip find` skips hidden files, so they are not shown either. If a file is missing from the result, look there first: <<find-hidden-files>>. In a git repository, look also at <<find-files-that-git-ignores>>.
 
 There is no pipe, so no exit code is lost. If `snip view` fails, or the folder does not exist, the exit code is 1. If the search finds nothing, `snip view` does not run and the exit code is 0.
 

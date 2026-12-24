@@ -40,8 +40,8 @@ cases:
       stdout-matches: '\A(?=[\s\S]*\nshared[\\/]2020[\\/]minutes\.txt\n)(?=[\s\S]*\nshared[\\/]minutes\.txt\n)(?=[\s\S]*cluster 2 )(?![\s\S]*cluster 3 )'
 
   - id: since-a-date
-    claim: The option --changed-within also takes a date, and then keeps the files changed after that day began.
-    run: snip find -t f --changed-within 2020-06-01 . shared | snip duplicates -z
+    claim: The option --changed-within also takes a date, and then keeps the files changed since the start of that day, here one changed at noon.
+    run: snip find -t f --changed-within 2020-06-15 . shared | snip duplicates -z
     expect:
       exit: 0
       stdout-matches: '\A(?=[\s\S]*\nshared[\\/]2020[\\/]minutes\.txt\n)(?=[\s\S]*cluster 2 )'

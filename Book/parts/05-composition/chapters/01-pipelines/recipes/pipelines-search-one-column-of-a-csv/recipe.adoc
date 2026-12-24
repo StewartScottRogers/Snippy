@@ -33,6 +33,8 @@ The heading is a line like any other, and `cust` finds it. `--header-lines 1` ke
 
 The exit code is that of `snip fuzzy`: 0 with a match, 1 without. A missing file also ends in 1, because no line arrives. The message on standard error tells the two apart.
 
+Windows PowerShell 5.1 turns accented letters into question marks in a pipe, so `Zoë` is printed as `Zo??`, and `zoe` no longer finds her. PowerShell 7.4 and later do not.
+
 When you know the value, <<csv-keep-rows-that-match-a-value>> is one command, and its result is still CSV with its heading.
 
 include::.generated/claims.adoc[]

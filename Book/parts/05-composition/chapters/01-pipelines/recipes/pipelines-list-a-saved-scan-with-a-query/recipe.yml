@@ -5,7 +5,7 @@ key: pipelines-list-a-saved-scan-with-a-query
 title: Querying a Saved Disk Scan
 protocols: [disk, json]
 tier: composition
-snip-options: [-c, -f, -r, -n, -p, -o]
+snip-options: [-c, -f, -r, -n, -p, -a, -o]
 exit-codes: [0, 2]
 references: [gdu, jq]
 
@@ -21,7 +21,7 @@ fixtures:
     [{"name":"data","mtime":1767268800},
     {"name":"orders.csv","asize":3145728,"dsize":3145728,"mtime":1767268800}]]]
   by-type.jq: |
-    [.. | objects | select(.asize) | {type: (.name | split(".") | last), bytes: .asize}]
+    [.. | objects | select(.asize) | {type: (.name | ascii_downcase | split(".") | last), bytes: .asize}]
     | group_by(.type)
     | map({type: .[0].type, bytes: (map(.bytes) | add)})
     | sort_by(-.bytes)
@@ -60,6 +60,17 @@ cases:
     expect:
       exit: 0
       stdout: "{\"type\":\"jpg\",\"bytes\":25}\n{\"type\":\"txt\",\"bytes\":5}\n"
+
+  - id: capitals-and-names-without-a-dot
+    claim: JPG and jpg are one type, and a file with no dot in its name is a type of its own.
+    fixtures:
+      pictures/one.JPG: "12345678\n"
+      pictures/two.jpg: "1234\n"
+      pictures/README: "12\n"
+    run: snip disk -n -p -o - pictures | snip json -c -f by-type.jq
+    expect:
+      exit: 0
+      stdout: "{\"type\":\"jpg\",\"bytes\":14}\n{\"type\":\"readme\",\"bytes\":3}\n"
 
   - id: no-match-prints-nothing
     claim: When no file matches, nothing is printed and the exit code is 0.

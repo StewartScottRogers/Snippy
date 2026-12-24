@@ -13,26 +13,33 @@ fixtures:
   project/readme.md: "read me\n"
   project/billing/invoices/total.cs: "// total\n"
   project/billing/invoice-lines.cs: "// lines\n"
-  project/web/inventory/table.cs: "// table\n"
-  project/web/menu.cs: "// menu\n"
+  project/app/inventory/table.cs: "// table\n"
+  project/app/menu.cs: "// menu\n"
   project/.drafts/invoice-total.cs: "// draft\n"
 
 # snip find prints the platform's own separator, so each pattern takes \ or /.
 cases:
   - id: solution
     role: solution
-    claim: The files whose paths hold the letters of both terms are printed, the best match first.
+    claim: The files whose paths hold the letters of both terms are printed, the best match first, although snip find lists it second.
     run: snip find -t f . project | snip fuzzy --scheme path -f "inv tot"
     expect:
       exit: 0
-      stdout-matches: '\Aproject[\\/]billing[\\/]invoices[\\/]total\.cs\nproject[\\/]web[\\/]inventory[\\/]table\.cs\n\Z'
+      stdout-matches: '\Aproject[\\/]billing[\\/]invoices[\\/]total\.cs\nproject[\\/]app[\\/]inventory[\\/]table\.cs\n\Z'
 
   - id: the-order-of-the-terms-is-free
     claim: The terms can be given in any order.
     run: snip find -t f . project | snip fuzzy --scheme path -f "tot inv"
     expect:
       exit: 0
-      stdout-matches: '\Aproject[\\/]billing[\\/]invoices[\\/]total\.cs\nproject[\\/]web[\\/]inventory[\\/]table\.cs\n\Z'
+      stdout-matches: '\Aproject[\\/]billing[\\/]invoices[\\/]total\.cs\nproject[\\/]app[\\/]inventory[\\/]table\.cs\n\Z'
+
+  - id: folders-are-listed-without-t
+    claim: Without -t f, a folder whose path matches is printed as well.
+    run: snip find . project | snip fuzzy --scheme path -f "invoices"
+    expect:
+      exit: 0
+      stdout-matches: '(?m)^project[\\/]billing[\\/]invoices[\\/]?$'
 
   - id: find-alone-sees-only-the-name
     claim: The pattern of snip find is matched against the file's own name, so inv does not find the files in the invoices and inventory folders.

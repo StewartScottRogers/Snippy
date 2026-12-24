@@ -5,7 +5,7 @@ key: pipelines-total-a-filtered-csv
 title: Totalling the Rows That Match
 protocols: [csv, data]
 tier: composition
-snip-options: [-c, -r, -i, --icsv, --opprint, -a, -f, -g]
+snip-options: [-c, -r, -i, --icsv, --opprint, -a, -f, -g, --sum]
 exit-codes: [0]
 references: [csvkit, miller]
 
@@ -47,6 +47,34 @@ cases:
     expect:
       exit: 0
       stdout: "item      amount_sum\ndesk      120.5\ndesk lamp 20\ndesk, oak 80.25\n"
+
+  - id: some-amounts-are-left-out
+    claim: An amount with a comma for thousands or a zero in front is counted but not added, and an empty one is neither; there is no message, and the exit code is 0.
+    fixtures:
+      odd.csv: |
+        item,amount
+        desk,"1,200.50"
+        desk,010
+        desk,
+        desk,5
+    run: snip csv csvgrep -c item -r "^desk" odd.csv | snip data --icsv --opprint stats1 -a count,sum -f amount
+    expect:
+      exit: 0
+      stdout: "amount_count amount_sum\n3            5\n"
+
+  - id: csvstat-adds-them
+    claim: For the same rows, csvstat with --sum adds all the amounts, and prints the total with a comma for thousands.
+    fixtures:
+      odd.csv: |
+        item,amount
+        desk,"1,200.50"
+        desk,010
+        desk,
+        desk,5
+    run: snip csv csvgrep -c item -r "^desk" odd.csv | snip csv csvstat -c amount --sum
+    expect:
+      exit: 0
+      stdout: "1,215.5\n"
 
   - id: capitals-count
     claim: The pattern is case-sensitive, so ^Desk matches no row, and nothing is printed, not even a zero.

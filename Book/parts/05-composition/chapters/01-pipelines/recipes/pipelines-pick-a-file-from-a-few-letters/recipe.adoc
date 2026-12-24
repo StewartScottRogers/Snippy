@@ -33,6 +33,8 @@ Files and folders whose names start with a dot are not listed. Add `-H` to `snip
 
 The exit code is that of `snip fuzzy`: 0 with a match and 1 without. A folder that does not exist also ends in 1, since no line arrives, so read the message on standard error before you conclude that the file is not there.
 
+Windows PowerShell 5.1 turns accented letters into question marks in a pipe, so a path that has them comes out wrong. PowerShell 7.4 and later do not.
+
 When you know part of the name exactly, <<find-files-by-part-of-the-name>> is one command and gives no near misses.
 
 include::.generated/claims.adoc[]

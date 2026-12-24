@@ -17,11 +17,13 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`scan.json` is what `snip disk` writes when it saves a scan (<<gdu>>). Listing it shows how large each folder is, and nothing about types.
+`scan.json` is what `snip disk` writes when it saves a scan (<<gdu>>). Listing it with `-f` shows how large each folder is, by the lengths of its files if you add `-a`, and nothing about types.
 
-In the file, a folder is a list. Its first entry describes the folder, and the rest are its files and the folders inside it. Each file has a `name` and an `asize`, its length in bytes.
+In the file, a folder is a list. Its first entry describes the folder, and the rest are its files and the folders inside it. Each file has a `name` and, unless it is empty, an `asize`, its length in bytes.
 
-The filter need not follow that structure. The two dots at its start visit everything at every depth (<<jq>>). `objects` keeps the entries, and `select(.asize)` those with a length, which leaves the folders out. The next lines group the files by what follows the last dot of the name, add up each group and sort the groups.
+The filter need not follow that structure. The two dots at its start visit everything at every depth (<<jq>>). `objects` keeps the entries, and `select(.asize)` those with a length, which leaves the folders out.
+
+The type is what follows the last dot of the name, in lower case, so `JPG` and `jpg` count as one. A name with no dot, such as `README`, is a type of its own. The next lines group the files by type, add up each group and sort the groups.
 
 `-f` reads the filter from `by-type.jq`, and `-c` prints each result on a line of its own.
 

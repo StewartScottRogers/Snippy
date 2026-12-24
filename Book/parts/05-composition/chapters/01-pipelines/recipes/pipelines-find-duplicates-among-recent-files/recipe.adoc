@@ -31,7 +31,7 @@ A file's time is the time its contents changed, as the file system has it. Some 
 
 The exit code is that of `snip duplicates`, the last command, and so it is 0 with copies, with no recent files, and even when the folder does not exist. Only the message on standard error shows the last of these.
 
-Windows PowerShell 5.1 changes the line ends in a pipe, and then `snip duplicates` finds none of the files. PowerShell 7 does not. In 5.1, leave the pipe out: end the search with `-X snip duplicates -z`, and `snip find` hands the files over itself. A missing folder then exits 1.
+Windows PowerShell 5.1 changes the line ends in a pipe, and then `snip duplicates` finds none of the files. PowerShell 7.4 and later do not. In 5.1, leave the pipe out: end the search with `-X snip duplicates -z`, and `snip find` hands the files over itself. A missing folder then exits 1.
 
 The limit of `-X` is the length of a command line. A longer list is split over several runs, and copies in different runs are missed. `--batch-size 1` forces such a split, and finds nothing.
 

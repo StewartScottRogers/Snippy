@@ -46,6 +46,16 @@ cases:
       exit: 0
       stdout: "| order | customer | total |\n| ----- | -------- | ----- |\n|    17 | Ada      |  10.5 |\n|    19 | Bob, Jr. | 120.0 |\n"
 
+  - id: codes-are-changed
+    claim: Without -I, the order number 1004 is printed as 1,004 and the customer 007 as 7.
+    fixtures:
+      codes.json: |
+        {"orders": [{"id": 1004, "customer": {"name": "007"}, "total": 5, "status": "open"}]}
+    run: snip json -r -f open-orders.jq codes.json | snip csv csvlook
+    expect:
+      exit: 0
+      stdout: "| order | customer | total |\n| ----- | -------- | ----- |\n| 1,004 |        7 |     5 |\n"
+
   - id: raw-output-is-needed
     claim: Without -r, each line is printed as a JSON string, with its quotation marks escaped, which is not CSV.
     run: snip json -f open-orders.jq orders.json
@@ -68,8 +78,9 @@ cases:
       stdout: "| order | customer | total |\n| ----- | -------- | ----- |\n"
 
   - id: a-missing-file-exits-0
-    claim: When the JSON file does not exist, there is a message on standard error, and the pipeline still exits 0.
+    claim: When the JSON file does not exist, there is a message on standard error, and csvlook draws an empty table, and the pipeline still exits 0.
     run: snip json -r -f open-orders.jq missing.json | snip csv csvlook -I
     expect:
       exit: 0
+      stdout: "||\n|  |\n"
       stderr-contains: "Could not open"

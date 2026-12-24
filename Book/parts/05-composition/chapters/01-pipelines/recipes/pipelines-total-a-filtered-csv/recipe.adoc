@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 `snip data` does the arithmetic (<<miller>>). `--icsv` says that CSV comes in, and `--opprint` lines up what goes out. `stats1` is the part that computes: `-a` names the results you want, and `-f` the field to compute them from.
 
-Ask for the count beside the sum. It costs nothing and shows whether the pattern caught as many rows as you expected. To see the rows themselves, run the first command alone.
+Ask for the count beside the sum. It shows whether the pattern caught as many rows as you expected; a row with an empty amount is not counted. To see the rows themselves, run the first command alone.
+
+Look at how the amounts are written. `stats1` counts `1,200.50` and `010` but leaves them out of the sum, and says nothing. For such a file, make the second command `snip csv csvstat -c amount --sum`. It reads both as numbers, and `--sum` prints the total alone.
 
 `-i` on `csvgrep` turns the choice around and totals the rows that do not match. `-g` on `stats1` gives one total for each value of a field.
 
@@ -30,6 +32,8 @@ Capital letters count in the pattern. `^Desk` matches nothing here, and then not
 The exit code is that of `snip data`, the last command, and it does not show a mistake in either name. If the column for `csvgrep` is wrong, there is a message on standard error and the exit code is still 0. If the field for `stats1` is wrong, there is no message at all.
 
 A script must check that a total was printed.
+
+Windows PowerShell 5.1 turns accented letters into question marks in a pipe. The total is not affected, but the names that `-g` prints are. PowerShell 7.4 and later do not.
 
 For a condition on a number, such as amounts over 100, use `snip data` for both steps: <<data-filter-records-by-a-condition>>.
 
