@@ -1,6 +1,49 @@
 <!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
 # Writer guide
 
+## For a console recipe on `snip`: read this section, and it wins over the rest
+
+What follows this section is Surly's and speaks of servers, ports, C# and MCP. For a console recipe these rules are enough,
+with `../AI.md` "Rules that do not bend", `../REVIEW.md`, and one finished recipe as the model of length and voice:
+`parts/04-data/chapters/01-csv/recipes/csv-keep-some-columns-of-a-file/` (exact output) or
+`parts/03-storage/chapters/01-duplicates/recipes/duplicates-find-identical-files-under-a-folder/` (output matched by a pattern).
+
+**What you write.** For each key in your batch, `parts/<part>/chapters/<chapter>/recipes/<key>/` with `recipe.yml`, `recipe.adoc` and
+`review.md` is the whole job, and the reviewer writes `review.md`. Key, title and task come from `plan.yml` unchanged; the task is the Problem.
+Touch nothing else but your command's fact sheet, `facts/<command>.md`. Do not edit `plan.yml`, and do not run git: the lead does both.
+
+**Finding out.** `snip --ai-help <command>` lists what the pinned version has; anything else is not ported. Try every command before you claim
+anything, in a folder of your own under the temporary folder, never in the repository.
+
+**Cases.** Six to eleven, one per claim: the solution, each option the Discussion explains, what happens when nothing matches, and the
+failures a reader will meet, with exit codes. Every sentence in the Discussion that says what `snip` does is backed by a case. Each case runs
+in the recipe's own folder, so a case that writes a file is followed by nothing that depends on it.
+
+**The same everywhere.** Recipes run on Windows (cmd.exe), Linux and macOS (sh), and readers paste them into PowerShell too:
+- Put an argument that needs quoting in double quotes. Keep `$`, `%NAME%`, backticks, `\` and nested double quotes out of a command. A filter or
+  program that needs them goes in a fixture file, read with the command's own option for that (`-f`).
+- The commands around a pipe are `snip` only. `sort`, `cat`, `echo`, `xargs`, `ls` and the like differ or are missing on Windows.
+- `snip find` and `snip list` print the platform's own separator: match `[\\/]`. Others may too: look.
+- Do not depend on the order in which files come from the file system unless the command documents its order.
+- Never claim a size on disk, an absolute path, a user, permissions or a time zone: they belong to the machine. Use apparent sizes, or a pattern.
+- A date that ages is a trap. A fixture is as new as the run unless `fixture-times:` gives it a local time, `"YYYY-MM-DD HH:MM"`; keep such
+  a time at least a day from any boundary a case tests.
+- `platforms:` on a case only where the behaviour belongs to the platform, with the reason in the claim.
+- A folder named `backup`, `bin`, `obj`, `out`, `log`, `logs`, `build`-like names from `.gitignore`, or a `*.log` or `*.tmp` file, may be ignored by this
+  repository and so never committed. Check each fixture path with `git check-ignore -v --no-index <path>` (the one git command you may run) and rename what it reports.
+- Fixtures are text. No binary files.
+
+**Prose.** Problem, one Solution sentence, Discussion of short paragraphs (60 words at most, one idea each), See Also with one to three links.
+Say when the recipe is the wrong choice and link the better one, which may be any key in `plan.yml`. Cite the utility's bibliography key once.
+Spell out CSV, TSV, JSON and any other acronym at first use. Plain, direct, dry: no "simply", "just" or exclamation marks.
+
+**Check** from the repository root, with the pinned `snip` first on PATH (the lead gives the line):
+`python Book/build/lint.py <key> ...` and `python Book/build/verify.py -q --no-write <key> ...`. Both must be clean. Do not run `build.py` or `site.py`:
+they write files every lane shares.
+
+**A planned recipe that cannot be written** because `snip` lacks something or gets it wrong is not bent to fit. Leave it out and report the command,
+what happened and what was expected.
+
 For an agent writing a batch of recipes. One page on purpose: the method is `../AI.md`, the
 rubric `../REVIEW.md`, the decisions in `../../Documentation/Planning/Decisions/`. Read those
 three when this page sends you there, not before.
