@@ -1,4 +1,4 @@
 // Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
 == Viewing Files
 
-`snip view`, after bat: syntax-aware display and paging.
+`snip view`, after bat: all of a file or some of its lines, with line numbers, wrapping and invisible characters made visible. Syntax highlighting and paging are not ported yet.

@@ -1,4 +1,4 @@
 // Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
 == Fuzzy Selection
 
-`snip fuzzy`, after fzf: fuzzy scoring, ranking, and interactive or headless selection.
+`snip fuzzy`, after fzf: matching and ranking the lines of a list from a few letters. The interactive finder is not ported yet; these recipes use the filter mode, which scripts can use too.
