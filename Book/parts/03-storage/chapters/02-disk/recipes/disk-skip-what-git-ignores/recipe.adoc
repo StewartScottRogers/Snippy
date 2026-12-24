@@ -17,23 +17,27 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`-G` reads the folders to leave out from the ignore file. `target` and `vendor` are gone, and so is the `target` inside `src`.
+`snip disk` does not follow an ignore file as Git does. It reads the one you name, takes the folders from it and leaves the rest to you. For a project with plain rules, as here, the total is right. For others it comes close.
 
-A rule without a slash in front counts at every depth. With the slash, as in `/target/`, it counts only directly in the folder you measure. Use `-t 20` to list the files that are left and check.
+`-G` leaves out folders only: `target` and `vendor` are gone. The rule `*.dat` is for files, and `snip disk` pays no attention to it, without a warning. `-E dat` does that part, by extension. Several are separated by commas, in quotes: `-E "dat,txt"`.
 
-`-G` leaves out folders only. The rule `*.dat` is for files, and `snip disk` pays no attention to it, without a warning. `-E dat` does that part: it leaves out files with that extension. Several extensions are separated by commas, in quotes: `-E "dat,txt"`.
-
-A rule such as `draft-*` has no option to match it. Such files are counted.
+A rule such as `draft-*` leaves out folders with such a name. Files with such a name are still counted, and there is no option for them.
 
 Git does not name its own folder in the ignore file, so `-i shop/.git` leaves it out. Write the path as you would to reach it from where you are.
 
-`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+`--min-size 1` is there for folders such as `docs`, in which nothing is left. Without it, each of them adds 512 bytes to the total.
 
-`-a` counts the lengths of the files, not the space they take on disk. Add `-s` for the total alone.
+`-npas` is four options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files, not the space they take on disk. `-s` prints the total alone. Leave it out to see what is counted, or use `-t 20` in its place for the largest files.
+
+A rule without a slash in front counts at every depth. With one, as in `/target/`, it counts only directly in the folder you measure. A slash in the middle, as in `src/target`, makes no difference to `snip`. In Git it does: the rule then counts only beside the ignore file.
+
+Git also reads ignore files in the folders below, and it keeps a file that was committed before a rule named it. `-G` knows of neither.
 
 An ignore file with an exception, a line that starts with `!`, is refused with exit 1. Copy the file without that line and use the copy. An ignore file that does not exist also exits 1.
 
-For a list that follows every rule, ask `snip find`, which reads `.gitignore` inside a Git repository (<<fd>>). Its `-X` option passes what it finds to `snip list`, which prints the sizes. You get no total, and hidden files are left out.
+For a list that follows the rules for files as well, ask `snip find`, which reads `.gitignore` inside a Git repository (<<fd>>). Its `-X` option passes what it finds to `snip list`, which prints the sizes. You get no total, and hidden files are left out.
 
 For folders that no ignore file names, see <<disk-leave-folders-out-of-the-count>>.
 

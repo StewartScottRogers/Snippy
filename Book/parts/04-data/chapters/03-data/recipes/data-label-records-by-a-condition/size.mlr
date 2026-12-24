@@ -1,0 +1,9 @@
+if (!is_numeric($weight)) {
+  $size = "unknown";
+} elif ($weight < 2) {
+  $size = "small";
+} elif ($weight < 10) {
+  $size = "medium";
+} else {
+  $size = "large";
+}

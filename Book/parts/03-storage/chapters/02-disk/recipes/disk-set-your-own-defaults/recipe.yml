@@ -84,6 +84,13 @@ cases:
       exit: 0
       stdout-matches: '\A +\d{3,} /src\n +80 readme\.txt\n\Z'
 
+  - id: at-every-depth
+    claim: The pattern for target fits the folder in src as well; of all the files, only two are counted.
+    run: snip disk --config-file disk.yaml -t 20 shop
+    expect:
+      exit: 0
+      stdout-matches: '\A +480 [^\n]*[\\/]shop[\\/]src[\\/]main\.txt\n +80 [^\n]*[\\/]shop[\\/]readme\.txt\n\Z'
+
   - id: without-the-file
     claim: Without the file, the two folders are at the top of the list, and sizes have a unit.
     run: snip disk -npa shop

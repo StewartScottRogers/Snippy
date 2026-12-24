@@ -29,6 +29,8 @@ A hyphen in front is another trap: `snip view -agenda.txt` is read as an option.
 
 A pipe is safe for spaces if the next program takes a whole line for one name, as `snip list` does. A program that splits at spaces, such as plain `xargs`, is not safe.
 
+Windows PowerShell 5.1 is an exception: its pipe adds a character to every name, and `snip list` then finds no file. PowerShell 7.4 and later do not. `-X` works in both.
+
 For a program that can read it, `--print0` ends each path with a null character, a byte no file name can contain. `xargs -0` is one. `snip view -A` shows that character as `␀`, and a space as `·`.
 
 If nothing is found, nothing runs and the exit code is 0. If the program does not exist, the exit code is 1.

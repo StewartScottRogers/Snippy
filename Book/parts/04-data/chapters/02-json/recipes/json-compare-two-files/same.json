@@ -1,0 +1,6 @@
+{
+  "tls": {"level": 1, "on": true},
+  "tags": ["a", "b"],
+  "port": 80,
+  "name": "shop"
+}

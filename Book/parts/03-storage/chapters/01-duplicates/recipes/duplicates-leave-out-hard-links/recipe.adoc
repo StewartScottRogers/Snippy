@@ -19,6 +19,8 @@ include::.generated/solution.adoc[]
 
 A hard link is a second name for the same file. The contents are on the disk once, and they stay there until the last name is deleted. `reports/march.txt` and `reports/latest.txt` are such a pair.
 
+`mklink` belongs to cmd.exe, so in PowerShell put `cmd /c` in front of it. On Linux and macOS a message says that it is missing, which does no harm. Hard links need no special rights.
+
 `snip duplicates` compares contents, so it reports the pair as identical, which is true and of no use when you want space back. `-p` leaves one name of each file in the comparison (<<duff>>). `-r` searches the folders.
 
 A real copy is still found. `april-copy.txt` is a file of its own, and it is listed with one of the two names of the other file. The second name is left out, and nothing tells you that there is one.

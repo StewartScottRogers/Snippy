@@ -46,7 +46,7 @@ cases:
     run: snip list -1 -R -a project
     expect:
       exit: 0
-      stdout-matches: '\A\.config\ndocs\nreadme\.md\nsrc\n\nproject[\\/]\.config:\neditor\.json\n\nproject[\\/]docs:\n'
+      stdout-matches: '\A\.config\ndocs\nreadme\.md\nsrc\n\nproject[\\/]\.config:\neditor\.json\n\nproject[\\/]docs:\nguide\.md\n\nproject[\\/]src:\napp\.js\nweb\n\nproject[\\/]src[\\/]web:\npage\.html\n\Z'
 
   - id: two-folders
     claim: With two folders, each of them has a heading as well.

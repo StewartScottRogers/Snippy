@@ -1,0 +1,9 @@
+[1,2,{"progname":"gdu","progver":"v6.0.0","timestamp":1767268800},
+[{"name":"/srv/site","mtime":1767268800},
+{"name":"index.html","asize":2048,"dsize":4096,"mtime":1767268800},
+[{"name":"media","mtime":1767268800},
+{"name":"intro.mp4","asize":7340032,"dsize":7340032,"mtime":1767268800},
+{"name":"tour.mp4","asize":5242880,"dsize":5242880,"mtime":1767268800},
+{"name":"logo.png","asize":20480,"dsize":20480,"mtime":1767268800}],
+[{"name":"data","mtime":1767268800},
+{"name":"orders.csv","asize":3145728,"dsize":3145728,"mtime":1767268800}]]]

@@ -19,13 +19,15 @@ include::.generated/solution.adoc[]
 
 A plain sort compares one character at a time. It puts `page10` before `page2`, because 1 comes before 2. `snip list` reads the digits as one number and compares the numbers (<<eza>>). You need no option for that, and `-1` only prints one name to a line.
 
-Each number in a name counts. That puts version `v1.9` before `v1.10`, which few other listings do.
+Each number in a name counts. That puts version `v1.9` before `v1.10`.
 
 `-r` turns the order round, for the newest version or the last page first. A tree drawn with `-T` is sorted in the same way.
 
-`snip find` does compare one character at a time (<<fd>>). When you need its paths in the order of their numbers, send them through `snip list -1`. In Windows PowerShell 5.1 that pipe finds no files; use PowerShell 7 or cmd.exe.
+`snip find` does compare one character at a time (<<fd>>). When you need its paths in the order of their numbers, send them through `snip list -1 --no-quotes`. Without `--no-quotes`, a path with a space in it comes back in quotation marks.
 
-Zeros in front are safe if every name has them, as in `01`, `02`, `10`. A mixture is not: a number that starts with a zero goes before those that do not, so `track02` stands before `track1`. Rename such files to one style.
+The list is sorted by the names of the files, not by their folders. In Windows PowerShell 5.1 that pipe finds no files; use PowerShell 7.4 or later, or cmd.exe.
+
+Zeros in front are safe if they make every number equally long, as in `01`, `02`, `10`. A mixture is not: a number that starts with a zero goes before those that do not, so `track02` stands before `track1`. Rename such files to one style.
 
 A folder that does not exist exits 2.
 

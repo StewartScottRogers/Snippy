@@ -1,0 +1,5 @@
+{"id": 1, "path": "/", "status": 200}
+{"id": 2, "path": "/cart", "status": 500}
+
+{"id": 3, "path": "/cart", "status": 503}
+{"id": 4, "path": "/", "status": 200}

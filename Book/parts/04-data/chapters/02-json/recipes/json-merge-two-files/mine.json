@@ -1,0 +1,5 @@
+{
+  "theme": "dark",
+  "server": {"port": 9000},
+  "plugins": ["maps"]
+}

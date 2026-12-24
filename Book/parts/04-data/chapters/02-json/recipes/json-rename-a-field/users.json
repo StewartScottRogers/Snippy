@@ -1,0 +1,5 @@
+[
+  {"id": 1, "name": "Ada", "city": "Paris"},
+  {"id": 2, "city": "Oslo"},
+  {"id": 3, "name": null}
+]

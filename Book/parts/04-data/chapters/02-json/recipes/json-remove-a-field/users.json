@@ -1,0 +1,4 @@
+[
+  {"name": "Ada", "password": "pw-1", "login": {"password": "pw-2", "host": "a.example.com"}},
+  {"name": "Bob", "token": "t-3"}
+]

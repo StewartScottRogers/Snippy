@@ -1,0 +1,7 @@
+README.md
+roadmap.md
+render-image.cs
+ReadModel.cs
+random.txt
+notes.txt
+zebra.md

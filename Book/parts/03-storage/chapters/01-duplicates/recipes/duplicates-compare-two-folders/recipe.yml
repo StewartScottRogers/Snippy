@@ -67,10 +67,17 @@ cases:
       stdout: ""
       stderr-matches: 'laptop is a directory; skipping\n.*desktop is a directory; skipping\n'
 
-  - id: a-missing-folder
-    claim: A folder that does not exist gets a message on standard error, the other one is searched, and the exit code is 0.
-    run: snip duplicates -r laptop/photos missing
+  - id: a-folder-in-a-folder
+    claim: When one folder lies inside the other, it is searched once, and no file is reported as a copy of itself.
+    run: snip duplicates -r -f same desktop desktop/2025
     expect:
       exit: 0
       stdout: ""
+
+  - id: a-missing-folder
+    claim: A folder that does not exist gets a message on standard error, the other one is searched, and the exit code is 0.
+    run: snip duplicates -r -f same laptop missing
+    expect:
+      exit: 0
+      stdout-matches: '\Asame\n(laptop/tax\.txt\nlaptop/tax-copy\.txt|laptop/tax-copy\.txt\nlaptop/tax\.txt)\n\Z'
       stderr-contains: "missing: No such file or directory"

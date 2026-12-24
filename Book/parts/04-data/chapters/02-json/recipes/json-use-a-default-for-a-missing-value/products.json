@@ -1,0 +1,5 @@
+[
+  {"name": "lamp", "stock": 4, "sale": false},
+  {"name": "desk", "label": "writing desk"},
+  {"name": "sofa", "stock": null, "sale": true}
+]

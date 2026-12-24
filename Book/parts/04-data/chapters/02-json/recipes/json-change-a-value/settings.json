@@ -1,0 +1,4 @@
+{
+  "server": {"host": "db.example.com", "port": 5432, "timeout": 30.0},
+  "debug": false
+}

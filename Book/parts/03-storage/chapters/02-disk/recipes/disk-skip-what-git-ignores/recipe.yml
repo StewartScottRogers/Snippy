@@ -5,7 +5,7 @@ key: disk-skip-what-git-ignores
 title: Skipping What Git Ignores
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -G, -E, -i, -s, -t, --interactive]
+snip-options: [-n, -p, -a, -s, --min-size, -G, -E, -i, -t, --interactive]
 exit-codes: [0, 1, 2]
 references: [gdu, fd]
 
@@ -50,6 +50,9 @@ fixtures:
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  shop/docs/target/page.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
   shop/trace.dat: |
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
@@ -63,6 +66,11 @@ fixtures:
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
   anchored.txt: |
     /target/
+  by-name.txt: |
+    sr*
+    re*
+  two-names.txt: |
+    src/target
   with-exception.txt: |
     target/
     !target/
@@ -73,31 +81,38 @@ setup:
 cases:
   - id: solution
     role: solution
-    claim: The two folders and the kind of file that .gitignore names are not listed, and Git's own folder .git is not either.
+    claim: The total holds the 582 bytes of the three files that are left; the folders and the kind of file that .gitignore names are not counted, and Git's own folder .git is not either.
     fixtures:
       shop/.gitignore: "target/\nvendor/\n*.dat\n"
-    run: snip disk -npa -G shop/.gitignore -E dat -i shop/.git shop
+    run: snip disk -npas --min-size 1 -G shop/.gitignore -E dat -i shop/.git shop
     expect:
       exit: 0
-      stdout-matches: '\A +[\d.]+ (?:B|KiB) /src\n +80 B readme\.txt\n +22 B \.gitignore\n\Z'
+      stdout-matches: '\A +582 B shop\n\Z'
 
-  - id: the-total
-    claim: With -s, the total leaves the same things out; with them it would be more than 3 KiB.
-    run: snip disk -npas -G shop/.gitignore -E dat -i shop/.git shop
+  - id: what-is-counted
+    claim: Without -s, what is counted is listed.
+    run: snip disk -npa --min-size 1 -G shop/.gitignore -E dat -i shop/.git shop
     expect:
       exit: 0
-      stdout-matches: '\A +\d{3} B shop\n\Z'
+      stdout-matches: '\A +480 B /src\n +80 B readme\.txt\n +22 B \.gitignore\n\Z'
+
+  - id: an-emptied-folder
+    claim: Without --min-size 1, the folder docs, in which nothing is left, counts 512 bytes, and the total is too large.
+    run: snip disk -npa -G shop/.gitignore -E dat -i shop/.git shop && snip disk -npas -G shop/.gitignore -E dat -i shop/.git shop
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=.* 512 B /docs\n).* 1\.1 KiB shop\n\Z'
 
   - id: with-everything
     claim: Without the options, everything is listed, the folder .git included.
     run: snip disk -npa shop
     expect:
       exit: 0
-      stdout-matches: '\A(?=.* /\.git\n)(?=.* /target\n)(?=.* /vendor\n)(?=.* 640 B trace\.dat\n)(?=.* /src\n)([^\n]+\n){7}\Z'
+      stdout-matches: '\A(?=.* /\.git\n)(?=.* /target\n)(?=.* /vendor\n)(?=.* 640 B trace\.dat\n)(?=.* /src\n)(?=.* /docs\n)([^\n]+\n){8}\Z'
 
   - id: folders-only
     claim: On its own, -G leaves out folders and not files, so trace.dat is still listed although *.dat is in .gitignore.
-    run: snip disk -npa -G shop/.gitignore -i shop/.git shop
+    run: snip disk -npa --min-size 1 -G shop/.gitignore -i shop/.git shop
     expect:
       exit: 0
       stdout-matches: '\A(?=.* 640 B trace\.dat\n)(?=.* /src\n)([^\n]+\n){4}\Z'
@@ -123,6 +138,20 @@ cases:
       exit: 0
       stdout-matches: '\A(?!.*[\\/]shop[\\/]target[\\/])(?=.*[\\/]shop[\\/]src[\\/]target[\\/]part\.txt\n)'
 
+  - id: a-pattern-for-names
+    claim: A rule with an asterisk leaves out a folder that fits, here src, and still counts a file that fits, here readme.txt.
+    run: snip disk -npa -G by-name.txt -i shop/.git shop
+    expect:
+      exit: 0
+      stdout-matches: '\A(?!.* /src\n)(?=.* 80 B readme\.txt\n)'
+
+  - id: a-slash-in-the-middle
+    claim: A rule with a slash in the middle counts at every depth too, where Git would look only beside the ignore file.
+    run: snip disk -npa -G two-names.txt -t 20 -i shop/.git .
+    expect:
+      exit: 0
+      stdout-matches: '\A(?!.*[\\/]src[\\/]target[\\/])(?=.*[\\/]shop[\\/]target[\\/]app\.txt\n)'
+
   - id: an-exception-fails
     claim: An ignore file with an exception, a line that starts with an exclamation mark, is refused with exit 1.
     run: snip disk -npa -G with-exception.txt shop
@@ -140,7 +169,7 @@ cases:
       stderr-contains: "open shop/no-such-file: "
 
   - id: the-files-by-name
-    claim: The command snip find reads .gitignore by itself, every rule in it, and hands the files that are left to snip list, which prints their sizes.
+    claim: The command snip find reads .gitignore by itself, the rule for files included, and hands the files that are left, but not the hidden .gitignore, to snip list, which prints their sizes.
     run: snip find --type f . shop -X snip list -l --no-permissions --no-user --no-time
     expect:
       exit: 0

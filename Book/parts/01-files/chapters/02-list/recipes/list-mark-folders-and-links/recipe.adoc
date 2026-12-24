@@ -11,13 +11,15 @@ You want to tell folders from files by looking at the names alone.
 
 ==== Solution
 
-Add `-F always`, which puts a mark after each name that is not a plain file; the example makes a link first, with `mklink` on Windows and `ln` elsewhere:
+Add `-F always`, which puts a slash after the name of each folder; the example makes a link first, with `mklink` on Windows and `ln` elsewhere:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-A slash after a name marks a folder, and an at sign marks a symbolic link, an entry that leads to another file or folder (<<eza>>). Without the marks, `v1.0` could be either a folder or a file with an odd extension.
+A slash after a name marks a folder, and an at sign marks a symbolic link, an entry that leads to another file or folder (<<eza>>). On Linux and macOS, a star marks a file that may be run as a program. Without the marks, `v1.0` could be either a folder or a file with an odd extension.
+
+The link is there to show its mark. `mklink` belongs to cmd.exe, so in PowerShell put `cmd /c` in front of it. In Git Bash on Windows, `ln -s` usually makes a copy, and `current` is then a folder like the others. On Linux and macOS a message says that `mklink` is missing, which does no harm.
 
 `always` is there for two reasons. Without it, `-F` adds the marks only when the listing goes to a terminal, so they vanish in a saved file. And the word after `-F` is read as its value: `-F project` exits 2.
 

@@ -1,0 +1,5 @@
+09:00 server start
+09:05 disk start slow on server
+09:10 restart of the server
+09:15 stop
+09:20 start

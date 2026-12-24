@@ -1,0 +1,3 @@
+time=09:00 level=info user=ada ms=120
+time=09:01 level=error user=bob ms=3400 msg=timeout
+time=09:02 level=info user=ada ms=95

@@ -1,0 +1,4 @@
+{"shop": "Corner", "open": true, "orders": [
+  {"id": 1, "customer": "Ada", "address": {"city": "Paris"}},
+  {"id": 2, "customer": "Bob", "note": null}
+]}

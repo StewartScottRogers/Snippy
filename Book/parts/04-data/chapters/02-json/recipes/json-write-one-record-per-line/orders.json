@@ -1,0 +1,4 @@
+[
+  {"id": 10000000000000000001, "note": "two\nlines", "amount": 10.50},
+  {"id": 2, "items": ["pen", "ink"]}
+]

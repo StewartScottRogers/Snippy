@@ -21,7 +21,9 @@ A symbolic link is an entry that holds the path of another file or folder. `--ty
 
 The example has a link to a folder, one to a file and one to a file that does not exist. All three are listed, and the list does not say which of them is broken. On Windows the first is a junction, the kind of folder link that needs no special rights. It counts as a link too.
 
-Windows may refuse to make the other two unless Developer Mode is on or you are an administrator.
+Windows refuses to make the other two unless Developer Mode is on or you are an administrator. The list then holds only `current`.
+
+`mklink` belongs to cmd.exe, so in PowerShell put `cmd /c` in front of it. In Git Bash on Windows, `ln -s` usually makes a copy and not a link, and the list stays empty. On Linux and macOS a message says that `mklink` is missing, which does no harm.
 
 To see where the links lead, use `snip disk -np` with `--show-symlink-target`. It marks each link with `@` and prints an arrow and the target (<<gdu>>). It shows one folder at a time.
 
@@ -31,7 +33,7 @@ A search does not go into a linked folder, so `page.txt` is found once here and 
 
 A folder without links prints nothing and exits 0. Hidden links are left out, as in every search: see <<find-hidden-files>>.
 
-A hard link is something else: a second name for the same file, which no listing marks. For those see <<duplicates-leave-out-hard-links>>.
+A hard link is something else: a second name for the same file, with no path to follow. For those see <<duplicates-leave-out-hard-links>>.
 
 include::.generated/claims.adoc[]
 

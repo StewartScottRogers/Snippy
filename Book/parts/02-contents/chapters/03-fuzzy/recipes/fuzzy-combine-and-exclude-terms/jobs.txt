@@ -1,0 +1,7 @@
+deploy web staging ok
+deploy web production failed
+deploy api production ok
+backup api production failed
+backup db staging ok
+backup db production ok
+test web production ok

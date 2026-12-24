@@ -1,0 +1,7 @@
+[
+  {"customer": "Bob", "city": "Rome", "amount": 20},
+  {"customer": "Ada", "city": "Paris", "amount": 5.5},
+  {"customer": "Bob", "city": "Oslo", "amount": 30},
+  {"customer": "Ada", "city": "Paris", "amount": 4.5},
+  {"customer": "Cleo", "city": "Rome"}
+]

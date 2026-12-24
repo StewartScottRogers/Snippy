@@ -25,11 +25,13 @@ The list is sorted by the name of each file, whatever folder it is in and whatev
 
 Names can come from a saved file as well, with `snip view names.txt` in front. A name that no longer exists gets a message, the others are listed, and the exit code is 2.
 
+The lines of such a file must end as they do on Linux. With the line endings of Windows, which Notepad writes, no name is found.
+
 If a name belongs to a folder, `snip list` opens it. `-d` lists the folder itself. In the solution, `--type f` keeps folders out from the start.
 
 Do not add a folder to `snip list` out of habit. It then lists that folder and ignores the names from the pipe, without a warning.
 
-In Windows PowerShell 5.1 the pipe adds a character to each name, and no file is found. PowerShell 7 and cmd.exe do not. `-X`, which makes `snip find` start `snip list` itself, avoids the pipe altogether.
+In Windows PowerShell 5.1 the pipe adds a character to each name, and no file is found. PowerShell 7.4 and later do not, nor does cmd.exe. `-X`, which makes `snip find` start `snip list` itself, avoids the pipe altogether.
 
 include::.generated/claims.adoc[]
 

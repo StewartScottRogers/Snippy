@@ -1,0 +1,7 @@
+non-interactive: true
+no-progress: true
+show-apparent-size: true
+no-prefix: true
+ignore-dir-patterns:
+  - ".*/vendor"
+  - ".*/target"

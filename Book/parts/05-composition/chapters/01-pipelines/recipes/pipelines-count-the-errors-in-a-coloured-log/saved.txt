@@ -1,0 +1,5 @@
+09:00 [32mINFO[0m started
+09:01 [31mERROR[0m disk full
+09:02 [33mWARN[0m slow answer
+09:03 [1;31mERROR[0m no route
+09:04 [32mINFO[0m stopped after ERROR

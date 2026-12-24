@@ -47,6 +47,16 @@ cases:
       stdout-matches: '\Adata[\\/]costs\.csv\ndata[\\/]readme\.txt\n\Z'
       stderr-contains: "data/gone.csv"
 
+  - id: windows-line-ends
+    claim: When the lines of the saved file end as Windows text does, none of the files is found, each gets a message, and the exit code is 2.
+    fixtures:
+      windows.txt: "data/costs.csv\r\ndata/readme.txt\r\n"
+    run: snip view windows.txt | snip list -1
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-matches: 'costs\.csv.*readme\.txt'
+
   - id: a-folder-is-opened
     claim: When a name is a folder, its contents are listed.
     run: snip find --type d north data | snip list -1

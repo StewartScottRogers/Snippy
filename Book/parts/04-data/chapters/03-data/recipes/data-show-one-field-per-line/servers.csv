@@ -1,0 +1,3 @@
+host,site,system,memory_gb,disk_gb,owner,ticket,installed
+web-1,Paris,Linux,16,200,Ada,4410,2025-03-14
+db-1,Oslo,Linux,128,4000,Cleo,,2024-11-02

@@ -1,0 +1,7 @@
+dotnet test
+docker run --rm -p 8080:80 web:1.4
+git push origin main
+docker run --rm -p 8080:80 web:1.5
+docker ps
+git show latest
+dotnet run

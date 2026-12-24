@@ -1,0 +1,5 @@
+09:01 [31mERROR[0m disk full
+Traceback:
+  at save in disk.c
+
+09:02 [32mINFO[0m stopped

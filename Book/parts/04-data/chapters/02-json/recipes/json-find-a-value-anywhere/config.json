@@ -1,0 +1,8 @@
+{
+  "name": "shop",
+  "servers": [
+    {"host": "a.example", "port": 8080, "tls": {"port": 8443, "verify": false}},
+    {"host": "b.example", "port": null}
+  ],
+  "database": {"port": "5432", "verify": true}
+}

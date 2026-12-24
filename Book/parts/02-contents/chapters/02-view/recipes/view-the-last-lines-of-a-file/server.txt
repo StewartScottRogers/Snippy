@@ -1,0 +1,6 @@
+09:00 server started
+09:05 disk check started
+09:06 disk check finished
+09:20 upload received
+09:21 upload stored
+09:30 server stopped

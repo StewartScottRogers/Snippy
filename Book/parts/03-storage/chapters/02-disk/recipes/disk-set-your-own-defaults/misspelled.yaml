@@ -1,0 +1,2 @@
+ignore-folders: [target]
+no-prefix: true

@@ -27,6 +27,8 @@ Read the paths, not only the groups. Copies within one folder are reported as we
 
 Hidden files are left out until you add `-a`.
 
+The folders should lie side by side. If one is inside the other, it is searched only once, and nothing is said about what the two share.
+
 Do not use `-e` to clean up one of the folders. It prints one file of each pair, but does not promise which, so the paths may come from the folder you want to keep.
 
 Without `-r` the folders are skipped with a message. A folder that does not exist also gets no more than a message. The exit code is 0 in both cases, and also when the folders have nothing in common, so read the messages before you believe an empty answer.

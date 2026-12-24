@@ -1,0 +1,7 @@
+{
+  "price": 5,
+  "items": [
+    {"name": "pen", "price": 2, "stock": 0},
+    {"name": "ink", "price": "3", "stock": 4, "extras": {"price": 1.50}}
+  ]
+}

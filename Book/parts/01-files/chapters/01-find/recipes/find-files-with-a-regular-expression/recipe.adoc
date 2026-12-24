@@ -23,6 +23,8 @@ The match may be anywhere in the name. A `^` in front ties the pattern to the st
 
 `0[1-3]` is a zero and then a 1, 2 or 3. That is enough to ask for the first three months of a year. `draft|final` matches either word.
 
+A pattern in small letters matches capitals as well, so `Agenda-Draft.txt` is found. One capital in the pattern, as in `Draft|Final`, and the case has to be right.
+
 `--type f` keeps files. Without it, a folder with a date in its name is listed as well.
 
 Hidden files are left out, whatever the pattern says, and so are those an ignore file excludes. `--hidden` brings back the first kind, and <<find-files-that-git-ignores>> deals with the second.

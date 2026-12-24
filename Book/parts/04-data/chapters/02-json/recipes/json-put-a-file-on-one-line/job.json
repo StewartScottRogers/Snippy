@@ -1,0 +1,8 @@
+{
+  "name": "nightly copy",
+  "note": "first line\nsecond line",
+  "steps": [
+    {"run": "copy"},
+    {"run": "check"}
+  ]
+}

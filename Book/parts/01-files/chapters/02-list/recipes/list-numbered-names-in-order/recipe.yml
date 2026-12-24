@@ -5,7 +5,7 @@ key: list-numbered-names-in-order
 title: Listing Numbered Names in Order
 protocols: [list]
 tier: files
-snip-options: ["-1", -r, -T]
+snip-options: ["-1", -r, -T, --no-quotes]
 exit-codes: [0, 2]
 references: [eza, fd]
 
@@ -17,6 +17,9 @@ fixtures:
   versions/v1.9.md: "nine\n"
   versions/v1.10.md: "ten\n"
   versions/v1.2.md: "two\n"
+  padded/page 01.txt: "one\n"
+  padded/page 02.txt: "two\n"
+  padded/page 10.txt: "ten\n"
   mixed/track1.txt: "one\n"
   mixed/track02.txt: "two\n"
   mixed/track3.txt: "three\n"
@@ -41,7 +44,7 @@ cases:
 
   - id: found-names-in-order
     claim: Sent through snip list, the paths that snip find prints are put in the order of their numbers.
-    run: snip find --type f . scans | snip list -1
+    run: snip find --type f . scans | snip list -1 --no-quotes
     expect:
       exit: 0
       stdout-matches: '\Ascans[\\/]page1\.txt\nscans[\\/]page2\.txt\nscans[\\/]page10\.txt\nscans[\\/]page20\.txt\n\Z'
@@ -66,6 +69,13 @@ cases:
     expect:
       exit: 0
       stdout: "scans\n├── page1.txt\n├── page2.txt\n├── page10.txt\n└── page20.txt\n"
+
+  - id: zeros-in-front
+    claim: Zeros that make the numbers equally long do not disturb the order, and --no-quotes prints the names, which have spaces in them, without quotation marks.
+    run: snip list -1 --no-quotes padded
+    expect:
+      exit: 0
+      stdout: "page 01.txt\npage 02.txt\npage 10.txt\n"
 
   - id: some-numbers-with-a-zero
     claim: When only some of the numbers start with a zero, those come first, so track02 stands before track1.

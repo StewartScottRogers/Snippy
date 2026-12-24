@@ -1,0 +1,5 @@
+[
+  {"id": 1, "customer": "Ada", "amount": 10.50, "paid": true, "address": {"city": "Paris"}, "tags": ["new", "gift"]},
+  {"id": 2, "customer": "Bob, Jr.", "amount": 7, "address": {"city": "Rome"}, "tags": []},
+  {"id": 3, "customer": "Cleo \"C\" Lee", "amount": 20, "paid": false, "address": {"city": "Oslo\tEast"}, "tags": ["gift"]}
+]

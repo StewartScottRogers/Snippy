@@ -1,0 +1,4 @@
+NAME       ROLE
+mail-one   mail
+nameserve  names
+web-one    web

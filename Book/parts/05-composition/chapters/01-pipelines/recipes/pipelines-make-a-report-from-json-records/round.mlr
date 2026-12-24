@@ -1,0 +1,1 @@
+$amount_sum = fmtnum($amount_sum, "%.2f")

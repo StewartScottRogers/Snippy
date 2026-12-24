@@ -23,7 +23,9 @@ The file is in YAML (YAML Ain{apos}t Markup Language), a plain text format with 
 
 `ignore-dir-patterns` holds the folders to leave out. Each line is a pattern for the whole path, so `".*/target"` fits every folder named `target` in every project.
 
-To have the settings apply without `--config-file`, save the file as `.gdu.yaml` in your home folder. `snip --ai-help disk` names the places it looks in. gdu reads the same file.
+To have the settings apply without `--config-file`, save the file as `.gdu.yaml` in your home folder: `/home/ada/.gdu.yaml` on Linux, `/Users/ada/.gdu.yaml` on macOS, `C:\Users\ada\.gdu.yaml` on Windows, with your own name for `ada`. `snip --ai-help disk` names the places it looks in.
+
+The name is gdu{apos}s, and gdu reads the same file. If you use gdu for its screen, leave `non-interactive` out and give `-n` to `snip` yourself.
 
 The command line wins over the file. `--no-prefix=false` turns a setting off for one run. `-I` replaces the whole list of patterns, so repeat those you still want. `-i` leaves out one more folder by its path, and the patterns stay.
 

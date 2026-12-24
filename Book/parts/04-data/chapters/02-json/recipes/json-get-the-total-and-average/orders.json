@@ -1,0 +1,6 @@
+[
+  {"id": 1, "city": "Rome", "amount": 20},
+  {"id": 2, "city": "Oslo", "amount": 5},
+  {"id": 3, "city": "Rome"},
+  {"id": 4, "city": "Rome", "amount": 35}
+]

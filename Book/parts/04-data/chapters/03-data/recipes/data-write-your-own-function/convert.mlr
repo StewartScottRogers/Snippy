@@ -1,0 +1,8 @@
+func fahrenheit(c) {
+  if (!is_numeric(c)) {
+    return c;
+  }
+  return fmtnum(c * 1.8 + 32, "%.1f");
+}
+$low = fahrenheit($low);
+$high = fahrenheit($high);

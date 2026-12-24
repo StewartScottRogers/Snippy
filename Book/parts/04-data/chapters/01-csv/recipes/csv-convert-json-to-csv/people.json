@@ -1,0 +1,4 @@
+[
+  {"name": "Ada", "city": "Paris", "amount": 10.5, "active": true},
+  {"name": "Bob, Jr.", "city": null, "amount": 7, "active": false, "note": "late"}
+]

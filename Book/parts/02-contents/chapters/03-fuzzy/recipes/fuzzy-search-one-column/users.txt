@@ -1,0 +1,4 @@
+ada,Paris,editor
+paris,Oslo,reader
+bob,Rome,editor
+cleo,Paris,reader

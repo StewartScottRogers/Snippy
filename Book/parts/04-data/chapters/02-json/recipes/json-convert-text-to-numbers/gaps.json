@@ -1,0 +1,5 @@
+[
+  {"item": "pen", "price": "10"},
+  {"item": "hat", "price": null},
+  {"item": "map"}
+]

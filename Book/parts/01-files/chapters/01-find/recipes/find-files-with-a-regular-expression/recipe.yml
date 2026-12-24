@@ -10,7 +10,7 @@ exit-codes: [0, 1]
 references: [fd]
 
 fixtures:
-  notes/agenda-draft.txt: "agenda\n"
+  notes/Agenda-Draft.txt: "agenda\n"
   notes/minutes-2025-12-01.txt: "December\n"
   notes/minutes-2026-03-14.txt: "March\n"
   notes/minutes-20260402.txt: "April\n"
@@ -46,11 +46,18 @@ cases:
       stdout-matches: '\Anotes[\\/]finance[\\/]2026-01-31-close\.csv\nnotes[\\/]finance[\\/]budget-2026-03-20-final\.csv\nnotes[\\/]minutes-2026-03-14\.txt\n\Z'
 
   - id: either-word
-    claim: A vertical bar stands between alternatives.
+    claim: A vertical bar stands between alternatives, and a pattern in small letters matches capitals too.
     run: snip find --type f "draft|final" notes
     expect:
       exit: 0
-      stdout-matches: '\Anotes[\\/]agenda-draft\.txt\nnotes[\\/]finance[\\/]budget-2026-03-20-final\.csv\n\Z'
+      stdout-matches: '\Anotes[\\/]Agenda-Draft\.txt\nnotes[\\/]finance[\\/]budget-2026-03-20-final\.csv\n\Z'
+
+  - id: a-capital-counts
+    claim: With a capital in the pattern, only names with the same capitals match.
+    run: snip find --type f "Draft|Final" notes
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]Agenda-Draft\.txt\n\Z'
 
   - id: with-an-extension
     claim: With --extension, only names with that ending are kept from those the pattern matches.

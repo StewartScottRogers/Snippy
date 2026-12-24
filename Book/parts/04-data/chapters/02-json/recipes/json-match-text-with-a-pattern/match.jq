@@ -1,0 +1,1 @@
+.[] | select((.name // "") | test($pattern))

@@ -1,0 +1,13 @@
+{
+  "server": {
+    "host": "db.example.com",
+    "port": 5432,
+    "tls-mode": "strict"
+  },
+  "replicas": [
+    {"host": "db1.example.com"},
+    {"host": "db2.example.com"},
+    {"host": "db3.example.com"}
+  ],
+  "debug": false
+}

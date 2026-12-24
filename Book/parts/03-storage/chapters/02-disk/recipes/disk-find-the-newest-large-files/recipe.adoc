@@ -25,7 +25,7 @@ The age is the time since a file was last changed. A file that was copied or unp
 
 `-a` counts the lengths of the files. Without it, Linux and macOS count the space the files take on disk, which depends on the file system. On Windows `snip` uses the lengths either way.
 
-Hidden folders are searched too. Programs like to keep their caches there, so look at those lines too.
+Hidden folders are searched as well. Programs like to keep their caches there, so do not skip those lines.
 
 `--min-size 1000` leaves out files of fewer than 1,000 bytes. The number is in bytes and takes no unit.
 

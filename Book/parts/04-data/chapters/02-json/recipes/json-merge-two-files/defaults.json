@@ -1,0 +1,6 @@
+{
+  "theme": "light",
+  "proxy": "proxy.example.com",
+  "server": {"host": "localhost", "port": 8080},
+  "plugins": ["spell", "dates"]
+}

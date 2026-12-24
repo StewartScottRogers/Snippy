@@ -1,0 +1,3 @@
+photos/beach.jpg
+photos/gone.jpg
+photos/phone/img-0042.jpg

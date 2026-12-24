@@ -1,0 +1,7 @@
+{
+  "orders": [
+    { "region": "north", "amount": 10 },
+    { "region": "north" },
+    { "amount": 5 }
+  ]
+}

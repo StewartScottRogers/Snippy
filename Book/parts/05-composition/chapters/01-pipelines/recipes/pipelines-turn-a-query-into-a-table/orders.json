@@ -1,0 +1,5 @@
+{"orders": [
+  {"id": 17, "customer": {"name": "Ada"}, "total": 10.50, "status": "open"},
+  {"id": 18, "customer": {"name": "Cleo"}, "total": 7, "status": "paid"},
+  {"id": 19, "customer": {"name": "Bob, Jr."}, "total": 120, "status": "open"}
+]}

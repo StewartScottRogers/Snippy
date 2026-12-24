@@ -1,0 +1,4 @@
+order,customer,item,price,quantity
+1001,Ada,lamp,24.50,2
+1002,"Bob, Jr.",desk,180,1
+1003,Cleo,,1.25,40

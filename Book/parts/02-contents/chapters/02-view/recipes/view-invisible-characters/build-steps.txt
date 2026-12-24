@@ -1,0 +1,5 @@
+all: one two
+one:
+	compile one
+two:
+    compile two  

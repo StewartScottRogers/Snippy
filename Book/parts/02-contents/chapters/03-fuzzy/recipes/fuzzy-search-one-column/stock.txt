@@ -1,0 +1,2 @@
+pear    Paris   12
+paris   Oslo    7

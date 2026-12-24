@@ -21,7 +21,7 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: The three files are read by one run of snip view, although two of the names contain spaces and one contains parentheses.
+    claim: The three files are read, although two of the names contain spaces and one contains parentheses.
     run: snip find --type f --extension txt . letters -X snip view
     expect:
       exit: 0
@@ -33,7 +33,7 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "letters/to"
+      stderr-matches: 'letters/to''.*Ada\.txt'''
 
   - id: one-run-for-each
     claim: With the small -x, each name is handed over whole to a run of its own; -j 1 keeps the runs in order.

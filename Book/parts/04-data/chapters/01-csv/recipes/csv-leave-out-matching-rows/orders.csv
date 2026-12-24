@@ -1,0 +1,7 @@
+order,city,status,billing
+1001,Paris,paid,Rome
+1002,Rome,cancelled,Rome
+1003,New Rome,paid,Oslo
+1004,Oslo,,Oslo
+1005,Rome,Cancelled,Paris
+1006,Oslo,late,Paris

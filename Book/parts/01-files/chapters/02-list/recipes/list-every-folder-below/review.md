@@ -1,0 +1,10 @@
+<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
+# Review: list-every-folder-below
+
+Verdict: accept
+
+Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. The author has not decided yet. Verified on Windows against Snippy.Snip 0.1.0-preview.2: 6 of 6 cases pass.
+
+## Findings
+
+1. Truth, fixed: the pattern for `-a` stopped after the second heading, so a wrong ending would have passed. It now covers the whole output.

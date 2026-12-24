@@ -1,0 +1,2 @@
+{"version": 3, "name": "shop", "tags": ["web", "api"], "Owner": "Ada",
+ "server": {"port": 80, "host": "a.example", "limit": 10.50}}

@@ -1,0 +1,10 @@
+{
+  "page": 1,
+  "orders": [
+    { "region": "south", "amount": 20, "paid": true },
+    { "region": "north", "amount": 10.50, "paid": true },
+    { "region": "north", "amount": 4.25, "paid": true },
+    { "region": "south", "amount": 300, "paid": false },
+    { "region": "west", "amount": 7, "paid": true }
+  ]
+}

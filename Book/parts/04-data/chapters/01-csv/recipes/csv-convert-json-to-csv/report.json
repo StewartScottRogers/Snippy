@@ -1,0 +1,4 @@
+{"count": 2, "people": [
+  {"name": "Ada", "address": {"city": "Paris"}, "tags": ["new", "vip"]},
+  {"name": "Cleo", "address": {"city": "Oslo"}, "tags": []}
+]}

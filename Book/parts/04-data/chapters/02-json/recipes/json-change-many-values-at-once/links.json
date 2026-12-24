@@ -1,0 +1,5 @@
+{
+  "http://old.example/": "home",
+  "pages": ["http://old.example/a", "http://old.example/b http://old.example/c", 7],
+  "other": "http://older.example/"
+}

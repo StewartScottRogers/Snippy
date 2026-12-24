@@ -72,6 +72,17 @@ cases:
       exit: 0
       stdout-matches: '\Acurrent@ +docs/ +license +readme\.md +v1\.0/ +v2\.0/\n\Z'
 
+  - id: a-program-gets-a-star
+    claim: On Linux and macOS, a file that may be run as a program has a star.
+    platforms: [linux, macos]
+    fixtures:
+      tools/notes.txt: "how to back up\n"
+      tools/backup.sh: "echo done\n"
+    run: chmod +x tools/backup.sh && snip list -1 -F always tools
+    expect:
+      exit: 0
+      stdout: "backup.sh*\nnotes.txt\n"
+
   - id: a-missing-folder-fails
     claim: A folder that does not exist gets a message on standard error and exit 2.
     run: snip list -1 -F always missing

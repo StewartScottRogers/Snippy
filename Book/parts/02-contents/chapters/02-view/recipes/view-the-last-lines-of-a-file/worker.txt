@@ -1,0 +1,3 @@
+08:00 worker started
+08:10 queue empty
+08:15 worker stopped
