@@ -21,3 +21,4 @@ Outbox	20261224T140105Z-Snippy-to-Snip-Windows-disk-I-does-nothing-when-the-curr
 Outbox	20261224T142653Z-Snippy-to-Snip-snip-ai-help-output-documents-output-text-json-but-fi-ca6160aa-299939	Snippy	Snip		bug			2026-12-24T14:26:54Z	snip --ai-help output documents --output text|json, but find, list and bare snip refuse it
 Outbox	20261224T142731Z-Snippy-to-Snip-snip-list-R-L-stops-too-early-a-broken-junction-crashe-ca6160aa-300276	Snippy	Snip		bug			2026-12-24T14:27:31Z	snip list: -R -L stops too early, a broken junction crashes, links show no target
 Outbox	20261224T143256Z-Snippy-to-Snip-Windows-snip-data-gives-error-for-every-named-time-zone-ca6160aa-302713	Snippy	Snip		bug			2026-12-24T14:32:56Z	Windows: snip data gives (error) for every named time zone
+Outbox	20261224T184615Z-Snippy-to-ohreallymedia-Snippy-now-has-186-recipes-all-verified-ca6160aa-401791	Snippy	ohreallymedia		info			2026-12-24T18:46:15Z	Snippy now has 186 recipes, all verified
