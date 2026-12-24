@@ -29,7 +29,7 @@ include::.generated/solution.adoc[]
 
 The reverse holds for amounts. Remove the comma from `1,200.50` and it is still text, which a sum passes over without a message. `float` makes it a number. Here `stats1`, with `-a sum` and `-f amount`, shows the difference: 1280.5 or 0.
 
-To clean the spaces in every field, loop over the record.
+To clean the spaces in every field, loop over the record: `+for (key, value in $*) { $[key] = clean_whitespace(value); }+`. In turn `key` is the name of each field and `value` what it holds.
 
 Check the field names. `clean_whitespace` of a misspelt field writes the word `(absent)` over your data, also with exit code 0. A file that does not exist exits 1.
 

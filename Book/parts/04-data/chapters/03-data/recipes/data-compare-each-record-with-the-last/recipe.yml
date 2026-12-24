@@ -108,6 +108,21 @@ cases:
         2026-01-02 112   12
         2026-01-03 109.5 -2.5
 
+  - id: dates-are-sorted-as-text
+    claim: "Dates with the day first are sorted by the day: 1 February comes before 15 January, with exit code 0."
+    fixtures:
+      day-first.csv: |
+        date,kwh
+        15/01/2026,100
+        01/02/2026,112
+    run: snip data --icsv --opprint sort -f date then step -a delta -f kwh day-first.csv
+    expect:
+      exit: 0
+      stdout: |
+        date       kwh kwh_delta
+        01/02/2026 112 0
+        15/01/2026 100 -12
+
   - id: an-empty-value-hides-a-change
     claim: An empty number has no change, and the record after it shows 0, though it is 12 above the last number.
     fixtures:

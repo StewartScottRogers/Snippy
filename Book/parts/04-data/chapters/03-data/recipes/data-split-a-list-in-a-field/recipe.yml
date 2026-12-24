@@ -5,7 +5,7 @@ key: data-split-a-list-in-a-field
 title: Splitting a List Held in One Field
 protocols: [data]
 tier: data
-snip-options: [--csv, --evar, -f, --explode, --values, --across-fields, --ivar, --icsv, --opprint]
+snip-options: [--csv, --evar, -f, --explode, --values, --across-fields, --nested-fs, --ivar, --icsv, --opprint]
 exit-codes: [0, 1]
 references: [miller]
 
@@ -97,6 +97,19 @@ cases:
         Emma,8.50,novel,classic
         Atlas,40,maps,
         Notes,3,,
+
+  - id: columns-with-another-separator
+    claim: With --nested-fs the separator for the columns is another, here a bar, by its name pipe.
+    fixtures:
+      bars.csv: |
+        title,tags
+        Emma,novel|classic
+    run: snip data --csv nest --explode --values --across-fields --nested-fs pipe -f tags bars.csv
+    expect:
+      exit: 0
+      stdout: |
+        title,tags_1,tags_2
+        Emma,novel,classic
 
   - id: put-them-together-again
     claim: With --ivar the records that differ only in the tag are put together again.

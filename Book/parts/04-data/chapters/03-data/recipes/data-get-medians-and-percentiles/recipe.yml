@@ -5,7 +5,7 @@ key: data-get-medians-and-percentiles
 title: Getting Medians and Percentiles
 protocols: [data]
 tier: data
-snip-options: [--icsv, --opprint, -a, -f, -g, -i]
+snip-options: [--icsv, --ijson, --opprint, -a, -f, -g, -i]
 exit-codes: [0, 1]
 references: [miller]
 
@@ -87,6 +87,31 @@ cases:
       stdout: |
         ms_count ms_median ms_p95
         4        120       timeout
+
+  - id: numbers-in-quotation-marks
+    claim: "Numbers that JSON holds in quotation marks are words too: the 95th percentile of these four is 5."
+    fixtures:
+      quoted.json: |
+        [{"ms": "5"}, {"ms": 7}, {"ms": "100"}, {"ms": 90}]
+    run: snip data --ijson --opprint stats1 -a p95 -f ms quoted.json
+    expect:
+      exit: 0
+      stdout: |
+        ms_p95
+        5
+
+  - id: take-the-quotation-marks-off
+    claim: Made numbers with float first, their 95th percentile is 100.
+    fixtures:
+      quoted.json: |
+        [{"ms": "5"}, {"ms": 7}, {"ms": "100"}, {"ms": 90}]
+      float.mlr: "$ms = float($ms)\n"
+    run: snip data --ijson --opprint put -f float.mlr then stats1 -a p95 -f ms quoted.json
+    expect:
+      exit: 0
+      stdout: |
+        ms_p95
+        100
 
   - id: keep-only-numbers
     claim: With the numbers filtered out first, the median and the percentile are those of the three numbers.

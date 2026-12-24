@@ -23,11 +23,13 @@ include::.generated/solution.adoc[]
 
 `-k` keeps the columns that went into the result. Without it they are dropped, and only the results and the other columns remain.
 
-An empty value is left out. For a sum that makes no difference. For a mean it does: the average of Bob is over the two days he worked. If an empty day should count as zero, fill it in first, as in <<data-fill-in-empty-values>>.
+An empty value is left out. For a sum that makes no difference, and a record with nothing but empty values gets 0. For a mean it does: the average of Bob is over the two days he worked. If an empty day should count as zero, fill it in first, as in <<data-fill-in-empty-values>>.
 
 When there are many columns, `-r` takes a pattern instead of names. `+-r _hours+` means every column with `+_hours+` in its name.
 
 Check that the columns hold plain numbers. A word, an amount with a comma such as `1,200`, or a number with a zero in front such as `010` is left out of the sum, and nothing tells you so. In `max` a word even wins over the numbers.
+
+The same goes for a number in quotation marks in a JSON (JavaScript Object Notation) file. The case below reads one object to a line with `--ijsonl` and writes CSV with `--ocsv`: of `"5"` and 7 the sum is 7 and the largest 5.
 
 To be told, add with `put` and a file that holds `$total = $mon + $tue`. It writes `(error)` in such records, still with exit code 0.
 

@@ -75,6 +75,22 @@ cases:
         2,Bob,Rome
         3,Cleo,Oslo
 
+  - id: empty-ids-count-as-one
+    claim: Records with an empty id are taken for one another, and only the first of them is kept, with exit code 0.
+    fixtures:
+      guests.csv: |
+        id,name
+        1,Ada
+        ,Dora
+        ,Emil
+    run: snip data --csv head -n 1 -g id guests.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,name
+        1,Ada
+        ,Dora
+
   - id: the-last-for-each-id
     claim: With tail the last record of each id is kept instead.
     run: snip data --csv tail -n 1 -g id members.csv

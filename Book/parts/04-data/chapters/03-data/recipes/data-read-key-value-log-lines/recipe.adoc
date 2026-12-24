@@ -21,6 +21,10 @@ include::.generated/solution.adoc[]
 
 From here on the log is like any table. `filter` keeps the records that meet the condition after `-f`, here `$ms > 100`, and `--opprint` prints aligned columns. `stats1`, with `-a`, `-f` and `-g`, gives figures for each user.
 
+Look at the values first. `5ms` is a word and not a number, and a word counts as greater than any number, so `$ms > 100` lets it pass without a message.
+
+Then use `put` in place of `filter`, with two lines in the file: `$ms = float(sub(string($ms), "ms", ""));` takes the unit off, and `filter is_numeric($ms) && $ms > 100;` keeps the slow lines.
+
 Lines of a log seldom have the same names. `unsparsify` gives every record all the columns; a dash marks an empty one. Without it a new heading is printed whenever the names change.
 
 To open the log in a spreadsheet, write CSV (comma-separated values) with `--ocsv`, and `unsparsify` again.

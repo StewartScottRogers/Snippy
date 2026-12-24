@@ -112,6 +112,34 @@ cases:
         1001,Ada,24.50
         1002,Bob,
 
+  - id: a-long-line-stops
+    claim: A line with more fields than the first stops the output as well.
+    fixtures:
+      long.csv: |
+        1001,Ada,24.50
+        1002,Bob,180,late
+    run: snip data --csv --hi label order,customer,amount long.csv
+    expect:
+      exit: 1
+      stdout: |
+        order,customer,amount
+        1001,Ada,24.50
+      stderr-contains: "mlr: CSV header/data length mismatch 3 != 4 at filename long.csv row 2"
+
+  - id: a-long-line-allowed
+    claim: With --allow-ragged-csv-input a long line gives a row longer than the heading, with exit code 0.
+    fixtures:
+      long.csv: |
+        1001,Ada,24.50
+        1002,Bob,180,late
+    run: snip data --csv --hi --allow-ragged-csv-input label order,customer,amount long.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1001,Ada,24.50
+        1002,Bob,180,late
+
   - id: columns-of-spaces
     claim: With --inidx the fields are separated by any number of spaces.
     fixtures:

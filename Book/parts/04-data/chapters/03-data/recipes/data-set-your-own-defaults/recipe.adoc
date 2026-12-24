@@ -17,9 +17,11 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The name is that of Miller, whose options `snip data` follows (<<miller>>). `icsv` stands for `--icsv`, which reads CSV (comma-separated values), and `opprint` for `--opprint`, which prints aligned columns. A line that begins with `#` is a comment.
+The name is that of Miller, whose options `snip data` follows. `icsv` stands for `--icsv`, which reads CSV (comma-separated values), and `opprint` for `--opprint`, which prints aligned columns. A line that begins with `#` is a comment.
 
-The defaults hold for every `snip data` command you give in that folder. Miller also reads a `.mlrrc` in your home folder, which it finds by the environment variable `HOME`; this recipe tests only the one in the working folder.
+The defaults hold for every `snip data` command you give in that folder. If the folder has a `.mlrrc` already, add your lines to it: the commands above would replace it.
+
+You may have another in your home folder, the one that the environment variable `HOME` names. It is read first, and yours after it (<<miller>>). Where the two disagree, the one in the working folder wins. An option that stands only in the home file, such as another separator, still counts. The cases below do not test this.
 
 An option in the command wins. With `--ojson`, the output is JSON (JavaScript Object Notation), and the input is still read as CSV.
 

@@ -49,6 +49,42 @@ cases:
         rent,900,900,950
       stderr-contains: "mlr: CSV schema change: first keys \"item,2026-01,2026-02,2026-03\"; current keys \"item,2026-01,2026-03\""
 
+  - id: a-row-longer-than-the-heading
+    claim: When the first item is the one without a March, the row of the next is longer than the heading, with exit code 0.
+    fixtures:
+      begun.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        food,2026-01,310
+        food,2026-02,295
+        food,2026-03,287
+    run: snip data --csv reshape -s month,amount begun.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02
+        rent,900,900
+        food,310,295,287
+
+  - id: unsparsify-completes-the-heading
+    claim: With then unsparsify that heading has all three months, and rent an empty cell.
+    fixtures:
+      begun.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        food,2026-01,310
+        food,2026-02,295
+        food,2026-03,287
+    run: snip data --csv reshape -s month,amount then unsparsify begun.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02,2026-03
+        rent,900,900,
+        food,310,295,287
+
   - id: unsparsify-fills-the-gap
     claim: With then unsparsify the missing month is an empty cell.
     fixtures:

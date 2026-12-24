@@ -27,7 +27,7 @@ Nothing else is protected. A value such as `+*new*+` or `<b>` is written as it i
 
 A line break inside a value breaks the row in two, and no error says so. Replace it first, with `put` and a file that holds `$address = gsub(string($address), "\n", "<br>")`. Many Markdown pages show `<br>` as a new line.
 
-`--right-align-numeric` marks the columns that hold numbers, so that the page can set them to the right.
+`--right-align-numeric` marks the columns that hold numbers, so that the page can set them to the right. It judges by the first record alone.
 
 A Markdown table has one heading. When the records have different fields, as those read here with `--ijsonl` from JSON Lines (one JavaScript Object Notation object to a line), a second table begins. `unsparsify` makes them one.
 

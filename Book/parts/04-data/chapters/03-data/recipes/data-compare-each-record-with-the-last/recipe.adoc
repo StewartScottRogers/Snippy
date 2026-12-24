@@ -25,7 +25,7 @@ The first record has nothing before it and shows 0, the same as a record that di
 
 If the file holds several meters, add `-g meter`. Otherwise one meter is compared with another.
 
-"Before" means the line above, not the day before. If the file may be out of order, put `sort -f date then` in front.
+"Before" means the line above, not the day before. If the file may be out of order, put `sort -f date then` in front. That sorts text, so it needs dates with the year first: with the day first, 01/02/2026 comes before 15/01/2026.
 
 Other names after `-a` compare differently. `shift` shows the last value itself, `ratio` divides the new value by the last, and `from-first` measures from the first record.
 

@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 `-s` takes two fields, in this order: `month`, whose values become the column names, and `amount`, whose values fill the columns. Records that agree in all their other fields become one record. Here the only other field is `item`.
 
-The table needs an amount for every month. If food has none for February, its record has fewer fields than the one for rent, and the output stops there with exit 1. Add `then unsparsify`, which gives every record all the columns, empty where there was nothing. `--fill-with` puts something else there, such as a zero.
+The table needs an amount for every month. If food has none for February, the output stops there with exit 1. If the first item, rent, has none for March, it is worse: the heading ends at February, the row for food is longer, and the exit code is 0.
+
+So add `then unsparsify` unless you are sure that nothing is missing. It gives every record all the columns, empty where there was nothing. `--fill-with` puts something else there, such as a zero.
 
 Of two records for the same item and month, only the later amount is kept, and nothing tells you so. If that can happen, add them up first with `stats1`: `-a sum` is the statistic, `-f` the field and `-g` the fields that make a group. The total is called `amount_sum`, so that is the name to give `-s`.
 

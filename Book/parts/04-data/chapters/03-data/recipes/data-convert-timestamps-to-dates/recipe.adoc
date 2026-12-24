@@ -29,6 +29,10 @@ Many programs count milliseconds. A number with thirteen digits is the sign, and
 
 To keep the number as well, or to choose the layout, use the verb `put` with a file named after `-f`. `$day = sec2gmtdate($time)` adds the date alone. `$when = strftime($time, "%d %B %Y, %H:%M")` writes `01 January 2026, 00:00`.
 
+For local time, add the offset if it is the same all year: `+strftime($time + 9 * 3600, "%Y-%m-%d %H:%M")+` gives the time in Tokyo. Put it inside `if (is_numeric($time))`, or an empty value becomes a date in 1970.
+
+Do not name the zone on Windows. `strftime_local` takes a name such as `Asia/Tokyo`, but looks it up in files that Windows lacks, so it writes `(error)` and the exit code is 0.
+
 `strptime` goes from a date to seconds, and needs to be told the layout. A date in any other layout becomes `(error)`, and the exit code is 0, so look at the result.
 
 A misspelt field changes nothing and exits 0. A file that does not exist exits 1.

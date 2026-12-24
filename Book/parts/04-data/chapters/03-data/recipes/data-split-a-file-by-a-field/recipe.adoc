@@ -29,7 +29,9 @@ A file that has the name already is replaced. `tee >>` adds to it instead, but i
 
 The values become file names, so look at them first: <<data-count-distinct-values>> lists them. A record without a region goes to a file called `.csv`, which Linux and macOS hide. An `if` with `is_empty($region)` sends it to a file you can see.
 
-A value with a slash names a folder, and exits 1 if the folder is not there. On Windows, so do two values that differ only in capitals, since they name one file.
+A value with a slash names a folder, and exits 1 if the folder is not there. On Windows, two values that differ only in capitals name one file and exit 1 too. A colon there is worse: `South:West` leaves an empty file called `South`, and the exit code is 0.
+
+If the list has such values, make the name with `gsub(string($region), "[/:]", "-") . ".csv"`, which puts a hyphen for each slash and colon. `string` is there for regions that look like numbers.
 
 A misspelt field gives no error: all the records land in `.csv`. A data file that does not exist exits 1.
 

@@ -29,7 +29,7 @@ Do not add up the other fields after the split. The price of Emma is there twice
 
 Spaces are part of the value. After `novel; classic`, the second tag begins with a space and is not the same as `classic`. Add `then put` with `-f` and a file that holds `$tags = strip($tags)`.
 
-For a column for each value instead of a record, write three options in place of `--evar`: `--explode` to cut, `--values` for plain values, and `--across-fields` for columns. They are `tags_1`, `tags_2` and so on. Records then differ in length, so add `then unsparsify`.
+For a column for each value instead of a record, write three options in place of `--evar`: `--explode` to cut, `--values` for plain values, and `--across-fields` for columns. They are `tags_1`, `tags_2` and so on. Records then differ in length, so add `then unsparsify`. The cut is at semicolons; `--nested-fs` names another separator, such as `pipe` for a bar.
 
 `--ivar` goes the other way. It joins the values of records that agree in every other field.
 

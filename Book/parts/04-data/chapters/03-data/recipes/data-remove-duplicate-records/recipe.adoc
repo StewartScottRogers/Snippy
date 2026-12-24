@@ -25,6 +25,8 @@ Look before you throw away. `-c` puts the number of copies in front of each reco
 
 Perhaps one field decides, such as an `id` that should be there only once. Then use another verb: `head -n 1 -g id` keeps the first whole record for each id, and `tail -n 1 -g id` the last. The others are dropped even if they differ, so Bob loses a city here, and nothing says so.
 
+The same happens to records without an id. An empty value equals another empty value, so of all of them only one is left.
+
 `uniq` has a `-g` too, but it prints only the field you name.
 
 Values are compared as text. `Ada` and `ada`, `1` and `01`, or a name with a space at its end are all different. Make the fields uniform first: <<data-clean-up-text-in-a-field>>.

@@ -50,6 +50,35 @@ cases:
         time  level user ms   msg
         09:01 error bob  3400 timeout
 
+  - id: a-unit-makes-it-text
+    claim: "With the unit in the value, 5ms counts as more than 100, because it is a word: every line passes, with exit code 0."
+    fixtures:
+      units.txt: |
+        user=ada ms=120ms
+        user=bob ms=5ms
+    run: snip data --idkvp --ifs space --opprint filter -f slow.mlr units.txt
+    expect:
+      exit: 0
+      stdout: |
+        user ms
+        ada  120ms
+        bob  5ms
+
+  - id: take-the-unit-off
+    claim: With the unit removed and float around it, only the line above 100 passes; a line without ms does not.
+    fixtures:
+      units.txt: |
+        user=ada ms=120ms
+        user=bob ms=5ms
+        user=cleo
+      slow-units.mlr: "$ms = float(sub(string($ms), \"ms\", \"\"));\nfilter is_numeric($ms) && $ms > 100;\n"
+    run: snip data --idkvp --ifs space --opprint put -f slow-units.mlr units.txt
+    expect:
+      exit: 0
+      stdout: |
+        user ms
+        ada  120
+
   - id: to-csv
     claim: With --ocsv the whole log becomes a CSV file.
     run: snip data --idkvp --ifs space --ocsv unsparsify events.txt

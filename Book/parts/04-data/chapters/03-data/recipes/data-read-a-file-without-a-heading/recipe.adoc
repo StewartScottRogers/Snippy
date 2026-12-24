@@ -29,7 +29,7 @@ If the next program wants no heading either, add `--ho`. `sort` with `-nr` then 
 
 Use the option only for a file that needs it. Where there is a heading, it becomes a record.
 
-The first line decides how many fields there are. A later line with fewer stops the output with exit 1. `--allow-ragged-csv-input` accepts it, and leaves the missing field empty.
+The first line decides how many fields there are. A later line with fewer or more stops the output with exit 1. `--allow-ragged-csv-input` accepts both. A missing field is left empty, but a line with one too many becomes a row longer than the heading, and nothing says so.
 
 If the columns are separated by spaces, use `--inidx` to read them and `--ocsv` to write CSV. Any number of spaces counts as one separator, so this does not suit values that have spaces in them.
 

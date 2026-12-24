@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `-a` names the statistics. `linreg-ols` is linear regression by ordinary least squares: the straight line that passes closest to the points.
 
-The field that ends in `m` is its slope, and answers "by how much": each 1 more of spend goes with 4.1 more of sales. The one that ends in `b` is where the line starts, at a spend of 0, and `n` is the number of records used.
+The field that ends in `m` is its slope, and answers "by how much": each 1 more of spend goes with 4.1 more of sales. A minus sign there means that sales fall. The one that ends in `b` is where the line starts, at a spend of 0, and `n` is the number of records used.
 
 `r2` says how well the line fits, from 0 for not at all to 1 for exactly.
 

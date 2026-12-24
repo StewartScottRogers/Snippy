@@ -170,6 +170,42 @@ cases:
       stdout: ""
       stderr-contains: "mlr: open North/East.csv: "
 
+  - id: replace-the-slash
+    claim: With each slash or colon replaced by a hyphen, the file gets a name that is allowed, and the record keeps its region.
+    fixtures:
+      slash.csv: |
+        region,city,amount
+        North/East,Vadso,5
+        South:West,Faro,6
+      split-names.mlr: |
+        name = gsub(string($region), "[/:]", "-") . ".csv";
+        tee > name, $*
+    run: snip data --csv put -q -f split-names.mlr slash.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        North-East.csv: |
+          region,city,amount
+          North/East,Vadso,5
+        South-West.csv: |
+          region,city,amount
+          South:West,Faro,6
+
+  - id: a-colon-on-windows
+    claim: "On Windows, where a colon has a meaning of its own in a file name, the region South:West leaves an empty file called South, with exit code 0."
+    platforms: [windows]
+    fixtures:
+      colon.csv: |
+        region,city,amount
+        South:West,Faro,6
+    run: snip data --csv put -q -f split.mlr colon.csv
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        South: ""
+
   - id: capitals-on-windows
     claim: On Windows, where North.csv and north.csv are the same file, two regions that differ only in capitals exit 1.
     platforms: [windows]

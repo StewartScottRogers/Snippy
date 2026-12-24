@@ -107,6 +107,17 @@ cases:
         id,customer_name,contact_name
         1,Ada,Eve
 
+  - id: prefixes-go-on-every-field
+    claim: The prefixes go on every field but the shared one, also where the names differ.
+    run: snip data --csv join --lp customer_ --rp order_ -j id -f customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,customer_name,order_order,order_item
+        3,Cleo,501,cup
+        1,Ada,502,pen
+        1,Ada,504,ink
+
   - id: values-are-compared-as-text
     claim: The code 007 does not match 7, and an empty value matches an empty value.
     fixtures:

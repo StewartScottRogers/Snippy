@@ -20,7 +20,8 @@ the like are short forms. With no input format the default is `key=value` text, 
   sum: wrap it in `float()`.
 - `clean_whitespace` of a misspelt field writes `(absent)`; `strip` and `toupper` leave the record alone.
 - `elif`, not `else if`. `func` cannot take a built-in name; without `return` the field keeps its value.
-- Named time zones (`strftime_local`, `sec2localtime`, `--tz`) give `(error)` on Windows in this version. UTC functions work.
+- Named time zones (`strftime_local`, `sec2localtime`, `--tz`) give `(error)`, exit 0, on Windows, as Miller 6.24.0 does there: Windows lacks the zone files. On Linux
+  the names work. Not a fault of snip. UTC functions work everywhere.
 - In `filter`, a misspelt field matches nothing, exit 0. A single `=` exits 1.
 
 ## Verbs
@@ -28,8 +29,8 @@ the like are short forms. With no input format the default is `key=value` text, 
 - `stats1` percentiles: words rank above numbers, so `p95` may be a word. `-i` interpolates, and gives `(error)` if there is a word.
 - `stats2`: skips empties (but `--fit` exits 1 on one); a word, `1,200` or `010` exits 1. Names are `x_y_ols_m`, `_ols_b`, `_ols_n`, `x_y_r2`.
 - `merge-fields`: skips empties, words, `1,200` and `010` in a sum; a misspelt column is passed over.
-- `join`: text comparison (`007` is not `7`), empties match, unpaired records are dropped, a second shared field keeps the right file's value.
-- `reshape -s`: a missing cell stops CSV output (`then unsparsify`); of two values for one cell the later wins.
+- `join`: text comparison (`007` is not `7`), empties match, unpaired records are dropped, a second shared field keeps the right file's value. `--lp` and `--rp`, when given, go on every field but the shared one.
+- `reshape -s`: a missing cell stops CSV output, or, if the first record lacks the last column, gives longer rows with exit 0 (`then unsparsify`); of two values for one cell the later wins.
 - `unsparsify` compares nested objects as one field: `$* = flatten($*, ".")` first. JSON null becomes the word `null` in CSV.
 - `step -a delta`: the record after an empty value shows 0.
 - `tail -g` and `head -n -1 -g` print group by group; `head -g` keeps the order of the file.

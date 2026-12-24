@@ -112,6 +112,38 @@ cases:
         backup,2026-01-01T00:00:00Z,2026-01-01T01:00:00Z
         report,2026-01-02T00:00:00Z,running
 
+  - id: a-fixed-offset
+    claim: With nine hours added the times are those of Tokyo; the test for a number keeps the empty value empty.
+    fixtures:
+      tokyo.mlr: |
+        if (is_numeric($time)) {
+          $time = strftime($time + 9 * 3600, "%Y-%m-%d %H:%M");
+        }
+    run: snip data --csv put -f tokyo.mlr events.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time
+        start,1970-01-01 09:00
+        login,2026-01-01 09:00
+        pay,2026-01-02 09:04
+        logout,
+
+  - id: a-zone-by-name-on-windows
+    claim: On Windows, which lacks the files that describe the time zones, a zone given by name writes (error), with exit code 0.
+    platforms: [windows]
+    fixtures:
+      login.csv: |
+        event,time
+        login,1767225600
+      zone.mlr: "$time = strftime_local($time, \"%Y-%m-%d %H:%M\", \"Asia/Tokyo\")\n"
+    run: snip data --csv put -f zone.mlr login.csv
+    expect:
+      exit: 0
+      stdout: |
+        event,time
+        login,(error)
+
   - id: from-date-to-seconds
     claim: The function strptime reads a date in the layout you give and returns the seconds; a date in another layout gives (error), with exit code 0.
     fixtures:

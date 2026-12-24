@@ -54,6 +54,22 @@ cases:
         | 1002 | Bob, Jr. |  | 180 |
         | 1003 | Cleo | L | 1.25 |
 
+  - id: the-first-record-decides
+    claim: Whether a column holds numbers is judged by the first record alone.
+    fixtures:
+      mixed.csv: |
+        first,later
+        1,none
+        none,2
+    run: snip data --icsv --omd --right-align-numeric cat mixed.csv
+    expect:
+      exit: 0
+      stdout: |
+        | first | later |
+        | ---: | --- |
+        | 1 | none |
+        | none | 2 |
+
   - id: markup-is-left-alone
     claim: Asterisks and angle brackets in a value are written as they are, so a Markdown reader takes them for markup.
     fixtures:

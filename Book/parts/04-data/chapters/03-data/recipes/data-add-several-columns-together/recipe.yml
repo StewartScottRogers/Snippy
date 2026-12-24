@@ -5,7 +5,7 @@ key: data-add-several-columns-together
 title: Adding Several Columns Together
 protocols: [data]
 tier: data
-snip-options: [--csv, -k, -a, -f, -o, -r]
+snip-options: [--csv, --ijsonl, --ocsv, -k, -a, -f, -o, -r]
 exit-codes: [0, 1]
 references: [miller]
 
@@ -47,6 +47,19 @@ cases:
         Ada,8,7.5,6,3,7.166666666666667
         Bob,4,,9,2,6.5
 
+  - id: nothing-but-empty-values
+    claim: A record in which all the columns are empty has a sum of 0 and an empty largest value.
+    fixtures:
+      absent.csv: |
+        person,mon,tue
+        Dora,,
+    run: snip data --csv merge-fields -k -a sum,max -f mon,tue -o hours absent.csv
+    expect:
+      exit: 0
+      stdout: |
+        person,mon,tue,hours_sum,hours_max
+        Dora,,,0,
+
   - id: columns-by-pattern
     claim: With -r the columns are those whose name matches a pattern.
     fixtures:
@@ -76,6 +89,18 @@ cases:
         Ada,8,sick,8,sick
         Bob,4,"1,200",4,"1,200"
         Cleo,1,010,1,010
+
+  - id: numbers-in-quotation-marks
+    claim: A JSON number in quotation marks is left out of the sum too, and taken for the largest.
+    fixtures:
+      quoted.jsonl: |
+        {"person": "Ada", "mon": "5", "tue": 7}
+    run: snip data --ijsonl --ocsv merge-fields -k -a sum,max -f mon,tue -o hours quoted.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        person,mon,tue,hours_sum,hours_max
+        Ada,5,7,7,5
 
   - id: an-addition-shows-them
     claim: An addition with put gives (error) in those records instead, but it needs every column by name.
