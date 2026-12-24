@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-list-every-folder-to-a-depth]]
+=== Listing Sizes to a Given Depth
+
+==== Problem
+
+You want the size of each folder two levels down, not only the first.
+
+==== Solution
+
+Set the number of levels with `--depth`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first line is `work` itself, with the total. Below it, each folder is followed by what is in it, the largest first at every level. The names are full paths, so a line makes sense on its own.
+
+`--depth 2` limits what is listed, not what is counted. `hero.jpg` is on the third level: it has no line, but its size is in `img`, in `web` and in `work`. Do not add the lines up, because the same file is in several of them.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` shows the lengths of the files, not the space they take on disk.
+
+Files on the listed levels appear as well, like `todo.txt` here. There is no option for folders only, but `--min-size 1000` clears away the clutter: files under 1,000 bytes are left out, and so are the folders that hold nothing larger.
+
+`--depth 0` does not mean the folder alone. It switches the option off, and you get the plain list. For the folder alone use `-s`, without `--depth`: when both are given, `--depth` wins.
+
+If you forget the number, `--depth` takes the next word for it, and the command exits 1. A folder that does not exist exits 1 too.
+
+Two levels of a big tree make a long list. When you do not know where to look, start with <<disk-see-what-fills-a-folder>> and go down one folder at a time.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-see-what-fills-a-folder>> for the first level alone.
+* <<list-a-folder-as-a-tree>> for the shape of a folder without the sizes.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

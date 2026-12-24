@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-find-space-taken-by-old-files]]
+=== Finding Space Taken by Old Files
+
+==== Problem
+
+You want to know how much space is taken by files nobody has touched lately.
+
+==== Solution
+
+Count only the files that are at least a year old, with `--min-age 1y`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--min-age 1y` leaves out every file changed within the last year. An age is a number and a unit, such as `30d` or `2h30m`. A number alone exits 1, and the message shows what is expected.
+
+The age is the time since a file was last changed. Reading a file does not change it, so a document that people open every day can still be old by this measure.
+
+`--min-size 1` keeps the total honest. When a filter leaves a folder with no files, `snip` still gives that folder a small size of its own, and it goes into the total. `--min-size 1` drops such folders. When no file at all is old enough, a small total remains, not 0.
+
+`-s` prints the total alone. Leave it out to see which folders hold the old files, or use `-t` with a number in its place to list the files themselves, largest first.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files, not the space they take on disk.
+
+For a fixed date, use `--until 2020-12-31`, which counts files last changed on that day or before. `--max-age` is the other way round: it counts what is new.
+
+Old is not the same as unwanted. A copied or unpacked file may also carry an old date. Read the list before you delete anything.
+
+A folder that does not exist exits 1. If you want the names and not the space, use <<find-files-not-changed-for-a-year>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-not-changed-for-a-year>> for the names of old files.
+* <<disk-measure-one-kind-of-file>> for choosing by extension.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

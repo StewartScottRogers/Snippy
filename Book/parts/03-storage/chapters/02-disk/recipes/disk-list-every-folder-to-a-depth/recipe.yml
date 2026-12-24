@@ -1,0 +1,114 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-list-every-folder-to-a-depth
+title: Listing Sizes to a Given Depth
+protocols: [disk]
+tier: storage
+snip-options: [-n, -p, -a, --depth, --min-size, -s, --interactive]
+exit-codes: [0, 1, 2]
+references: [gdu]
+
+fixtures:
+  work/web/img/hero.jpg: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  work/web/css/main.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  work/api/src/deep/core.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  work/api/docs/guide.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  work/todo.txt: |
+    012345678901234567890123456789012345678
+
+# Paths are absolute, so only their endings are matched. Folder sizes are matched by pattern.
+cases:
+  - id: solution
+    role: solution
+    claim: The folder is listed, then what is in it to two levels, each folder followed by its own contents; the files on the third level are counted but not listed.
+    run: snip disk -npa --depth 2 work
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) [^\n]*[\\/]work\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]work[\\/]web\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web[\\/]img\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web[\\/]css\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]work[\\/]api\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api[\\/]src\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api[\\/]docs\n +40 B [^\n]*[\\/]work[\\/]todo\.txt\n\Z'
+
+  - id: one-level
+    claim: With --depth 1 the list stops at the first level.
+    run: snip disk -npa --depth 1 work
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) [^\n]*[\\/]work\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api\n +40 B [^\n]*[\\/]todo\.txt\n\Z'
+
+  - id: three-levels
+    claim: With --depth 3 the files inside the second level appear too.
+    run: snip disk -npa --depth 3 work/web
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) [^\n]*[\\/]web\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]img\n +1\.2 KiB [^\n]*[\\/]hero\.jpg\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]css\n +320 B [^\n]*[\\/]main\.txt\n\Z'
+
+  - id: zero-is-the-plain-list
+    claim: With --depth 0 the option is ignored, and the plain list with short names comes back.
+    run: snip disk -npa --depth 0 work
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) /web\n +[\d.]+ (?:B|KiB) /api\n +40 B todo\.txt\n\Z'
+
+  - id: only-large-things
+    claim: The option --min-size leaves out files below a number of bytes, and folders with nothing else in them.
+    run: snip disk -npa --depth 2 --min-size 1000 work
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) [^\n]*[\\/]work\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]img\n\Z'
+
+  - id: depth-wins-over-the-total
+    claim: With -s as well, the levels are still listed.
+    run: snip disk -npas --depth 1 work
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) [^\n]*[\\/]work\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api\n +40 B [^\n]*[\\/]todo\.txt\n\Z'
+
+  - id: a-depth-is-a-number
+    claim: Without a number, --depth takes the folder's name for one and exits 1.
+    run: snip disk -npa --depth work
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "invalid argument \"work\" for \"--depth\" flag"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1, with a message that names it.
+    run: snip disk -npa --depth 2 missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing: "
+
+  - id: the-screen-is-not-ported
+    claim: Asking for gdu's own screen with --interactive exits 2.
+    run: snip disk --interactive work
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from gdu"

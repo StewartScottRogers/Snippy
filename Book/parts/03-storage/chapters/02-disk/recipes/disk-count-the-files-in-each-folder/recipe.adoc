@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-count-the-files-in-each-folder]]
+=== Counting the Files in Each Folder
+
+==== Problem
+
+You want to know which folder holds the most files, whatever their size.
+
+==== Solution
+
+Add `-C` for a column of counts, and look for the highest one:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-C` adds the middle column: the size comes first, then the count, then the name. The folder `thumbs` is near the bottom of the list and has the highest count, 5. The largest folder, `video`, holds one file.
+
+The list is ordered by size, not by count, so read the whole column. The folder you want may be the last one.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` shows the lengths of the files, not the space they take on disk.
+
+The count covers everything below a folder at every depth, and the folders inside it count too. `docs` shows 3 for two files, because its folder `old` is the third. When folders hold mostly files, the difference is small. A file on its own line counts 1.
+
+With `-T` only files with the extension you name are counted: `thumbs` holds four `jpg` files.
+
+The column belongs to this one kind of list. With `-s` or `--depth` it is left out without a message. To count one level further down, run the command on that folder.
+
+A folder that does not exist exits 1.
+
+If it is the space you care about and not the number, use <<disk-see-what-fills-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-see-what-fills-a-folder>> for the same list without the counts.
+* <<find-empty-files-and-folders>> for folders with nothing in them.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

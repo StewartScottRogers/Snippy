@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-list-the-largest-files]]
+=== Listing the Largest Files Under a Folder
+
+==== Problem
+
+You want the ten largest files anywhere under a folder.
+
+==== Solution
+
+Ask `snip disk` for the top ten with `-t 10`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-t` turns the usual list of folders into a list of files. Every file under `share` is compared with every other, however deep it is, and the number says how many to print. Here two of the twelve files are left out, the two smallest.
+
+The largest comes first. Each line has the size and the full path, so you can copy the path straight into another command.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` compares the files by their length. Without it they are compared by the space they take on disk, which depends on the file system.
+
+If there are fewer files than you asked for, you get all of them. If you forget the number, `-t` takes the next word for it, and the command exits 1.
+
+`-T jpg` looks only at files with that extension. `--no-prefix` prints bytes instead of rounded sizes.
+
+A folder that does not exist exits 1.
+
+Many small files can fill a disk without one of them reaching this list. When the top ten do not explain the total, use <<disk-see-what-fills-a-folder>>. For the files of one folder only, <<list-the-largest-files-first>> is enough.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-see-what-fills-a-folder>> for the folders that take the space.
+* <<gdu>>, the utility whose options and results `snip disk` follows.
+* <<snip-readme>> for the other `snip` commands.

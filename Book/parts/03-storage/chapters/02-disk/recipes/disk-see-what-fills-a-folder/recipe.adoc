@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-see-what-fills-a-folder]]
+=== Seeing What Fills a Folder
+
+==== Problem
+
+A folder is large and you want to know which of the things in it take the space.
+
+==== Solution
+
+Give `snip disk` the folder, with `-npa`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Each line is one thing directly inside `home`: its size, then its name. A slash before the name marks a folder, and its size counts everything below it. The largest comes first, so the answer is at the top.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` shows apparent sizes, which are the lengths of the files. Without it you get the space they take on disk. That depends on the file system, so two computers can disagree about the same files.
+
+To follow the space down, run the command again on the largest folder. `snip disk -npa home/photos` lists the two pictures in it.
+
+Hidden folders, whose names start with a dot, are counted: `.mail` is in the list. `-H` leaves them out. Keep them in when you are looking for lost space, since a folder you do not see is a good place to lose it.
+
+`--reverse-sort` puts the smallest first, which leaves the largest next to your prompt when the list is long.
+
+A folder that does not exist exits 1.
+
+This recipe looks one level down. To see more levels at once, use <<disk-list-every-folder-to-a-depth>>. To go straight to the big files, wherever they are, use <<disk-list-the-largest-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-list-the-largest-files>> for the largest files at any depth.
+* <<gdu>>, the utility whose options and results `snip disk` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,124 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-list-the-largest-files
+title: Listing the Largest Files Under a Folder
+protocols: [disk]
+tier: storage
+snip-options: [-n, -p, -a, -t, --no-prefix, -T, --interactive]
+exit-codes: [0, 1, 2]
+references: [gdu, snip-readme]
+
+fixtures:
+  share/video/talk.mov: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  share/video/intro.mov: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  share/music/song.mp3: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  share/photos/lake.jpg: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  share/photos/beach.jpg: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  share/music/bell.mp3: |
+    01234567890123456789012345678901234567890123456789012345678901234567890123456
+  share/docs/plan.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789
+  share/docs/letter.txt: |
+    012345678901234567890123456789012345678901234567890123456789012
+  share/photos/cat.jpg: |
+    01234567890123456789012345678901234567890123456789012345
+  share/docs/list.txt: |
+    0123456789012345678901234567890123456789012345678
+  share/music/note.txt: |
+    012345678901234567890123456789012345678901
+  share/readme.txt: |
+    01234567890123456789012345678901234
+
+# -t prints absolute paths, which belong to the machine: only their endings are matched.
+cases:
+  - id: solution
+    role: solution
+    claim: The ten largest of the twelve files are printed, largest first, whatever folder they are in, each with its full path.
+    run: snip disk -npa -t 10 share
+    expect:
+      exit: 0
+      stdout-matches: '\A +1\.2 KiB [^\n]*[\\/]share[\\/]video[\\/]talk\.mov\n +560 B [^\n]*[\\/]share[\\/]video[\\/]intro\.mov\n +320 B [^\n]*[\\/]share[\\/]music[\\/]song\.mp3\n +240 B [^\n]*[\\/]share[\\/]photos[\\/]lake\.jpg\n +160 B [^\n]*[\\/]share[\\/]photos[\\/]beach\.jpg\n +78 B [^\n]*[\\/]share[\\/]music[\\/]bell\.mp3\n +71 B [^\n]*[\\/]share[\\/]docs[\\/]plan\.txt\n +64 B [^\n]*[\\/]share[\\/]docs[\\/]letter\.txt\n +57 B [^\n]*[\\/]share[\\/]photos[\\/]cat\.jpg\n +50 B [^\n]*[\\/]share[\\/]docs[\\/]list\.txt\n\Z'
+
+  - id: another-number
+    claim: The number after -t is how many files to list.
+    run: snip disk -npa -t 3 share
+    expect:
+      exit: 0
+      stdout-matches: '\A +1\.2 KiB [^\n]*[\\/]share[\\/]video[\\/]talk\.mov\n +560 B [^\n]*[\\/]share[\\/]video[\\/]intro\.mov\n +320 B [^\n]*[\\/]share[\\/]music[\\/]song\.mp3\n\Z'
+
+  - id: more-than-there-are
+    claim: A number larger than the number of files lists them all.
+    run: snip disk -npa -t 100 share
+    expect:
+      exit: 0
+      stdout-matches: '\A([^\n]+\n){11} +36 B [^\n]*[\\/]readme\.txt\n\Z'
+
+  - id: sizes-in-bytes
+    claim: The option --no-prefix prints each size as a plain number of bytes.
+    run: snip disk -npa -t 2 --no-prefix share
+    expect:
+      exit: 0
+      stdout-matches: '\A +1200 [^\n]*[\\/]share[\\/]video[\\/]talk\.mov\n +560 [^\n]*[\\/]share[\\/]video[\\/]intro\.mov\n\Z'
+
+  - id: one-kind-of-file
+    claim: The option -T limits the list to files with the extension it names.
+    run: snip disk -npa -t 10 -T jpg share
+    expect:
+      exit: 0
+      stdout-matches: '\A +240 B [^\n]*[\\/]share[\\/]photos[\\/]lake\.jpg\n +160 B [^\n]*[\\/]share[\\/]photos[\\/]beach\.jpg\n +57 B [^\n]*[\\/]share[\\/]photos[\\/]cat\.jpg\n\Z'
+
+  - id: the-number-is-required
+    claim: Without a number, -t takes the folder's name for one and exits 1.
+    run: snip disk -npa -t share
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "invalid argument \"share\" for \"-t, --top\" flag"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1, with a message that names it.
+    run: snip disk -npa -t 10 missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing: "
+
+  - id: the-screen-is-not-ported
+    claim: Asking for gdu's own screen with --interactive exits 2.
+    run: snip disk --interactive share
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from gdu"

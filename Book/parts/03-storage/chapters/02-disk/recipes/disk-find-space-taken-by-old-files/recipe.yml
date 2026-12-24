@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-find-space-taken-by-old-files
+title: Finding Space Taken by Old Files
+protocols: [disk]
+tier: storage
+snip-options: [-n, -p, -a, -s, --min-age, --min-size, -t, --until, --max-age, --interactive]
+exit-codes: [0, 1, 2]
+references: [gdu]
+
+fixtures:
+  team/scans/contract.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  team/scans/new.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  team/tax/2021.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  team/current/plan.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+
+fixture-times:
+  team/scans/contract.txt: "2020-01-15 12:00"
+  team/tax/2021.txt: "2021-06-15 12:00"
+
+# The two files without a time of their own are as new as the run. No fixed time is near a boundary a case tests.
+cases:
+  - id: solution
+    role: solution
+    claim: One total is printed, for the files last changed a year ago or more.
+    run: snip disk -npas --min-age 1y --min-size 1 team
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) team\n\Z'
+
+  - id: which-files
+    claim: With -t, the two old files are listed, and the two new ones are not.
+    run: snip disk -npa -t 10 --min-age 1y team
+    expect:
+      exit: 0
+      stdout-matches: '\A +1\.2 KiB [^\n]*[\\/]contract\.txt\n +480 B [^\n]*[\\/]2021\.txt\n\Z'
+
+  - id: which-folders
+    claim: Without -s, each folder is listed with the size of the old files in it, and a folder with none is left out.
+    run: snip disk -npa --min-age 1y --min-size 1 team
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) /scans\n +[\d.]+ (?:B|KiB) /tax\n\Z'
+
+  - id: empty-folders-count-without-min-size
+    claim: Without --min-size 1, the folder with no old files is still listed, with a size of its own.
+    run: snip disk -npa --min-age 1y team
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]* [1-9]\d* B /current\n)( +[\d.]+ (?:B|KiB) /\w+\n){3}\Z'
+
+  - id: before-a-date
+    claim: The option --until counts files last changed on or before a date.
+    run: snip disk -npa -t 10 --until 2020-12-31 team
+    expect:
+      exit: 0
+      stdout-matches: '\A +1\.2 KiB [^\n]*[\\/]contract\.txt\n\Z'
+
+  - id: the-new-files
+    claim: The option --max-age counts the files changed within the time it is given.
+    run: snip disk -npa -t 10 --max-age 30d team
+    expect:
+      exit: 0
+      stdout-matches: '\A +320 B [^\n]*[\\/]plan\.txt\n +160 B [^\n]*[\\/]new\.txt\n\Z'
+
+  - id: an-age-needs-a-unit
+    claim: An age without a unit exits 1, and the message shows the form.
+    run: snip disk -npas --min-age 1 team
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Use combinations like 7d, 2h30m, 1y2mo"
+
+  - id: a-total-of-nothing-is-not-zero
+    claim: When no file is old enough, the total is a small size, not 0.
+    run: snip disk -npas --min-age 100y --min-size 1 team
+    expect:
+      exit: 0
+      stdout-matches: '\A +[1-9]\d* B team\n\Z'
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1, with a message that names it.
+    run: snip disk -npas --min-age 1y missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing: "
+
+  - id: the-screen-is-not-ported
+    claim: Asking for gdu's own screen with --interactive exits 2.
+    run: snip disk --interactive team
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from gdu"

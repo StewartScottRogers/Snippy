@@ -1,0 +1,135 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-save-a-scan-and-read-it-later
+title: Saving a Scan and Reading It Later
+protocols: [disk]
+tier: storage
+snip-options: [-n, -p, -a, -o, -f, -s, -t, -T, --interactive]
+exit-codes: [0, 1, 2]
+references: [gdu, snip-readme]
+
+fixtures:
+  photos/trips/lake.jpg: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  photos/pets/cat.jpg: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  photos/list.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  server.json: |
+    [1,2,{"progname":"gdu","progver":"v6.0.0","timestamp":1767268800},
+    [{"name":"/srv/site","mtime":1767268800},
+    {"name":"index.html","asize":2048,"dsize":4096,"mtime":1767268800},
+    [{"name":"media","mtime":1767268800},
+    {"name":"intro.mp4","asize":7340032,"dsize":7340032,"mtime":1767268800},
+    {"name":"logo.png","asize":20480,"dsize":20480,"mtime":1767268800}],
+    [{"name":"data","mtime":1767268800},
+    {"name":"orders.csv","asize":3145728,"dsize":3145728,"mtime":1767268800}]]]
+
+setup:
+  - snip disk -np -o scan.json photos
+
+# server.json is a scan as -o writes it, shortened to the attributes snip needs. Its sizes come from the file, so they are exact everywhere.
+cases:
+  - id: solution
+    role: solution
+    claim: The scan saved in scan.json is listed as if the folder had been scanned again.
+    run: snip disk -npa -f scan.json
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) /trips\n +[\d.]+ (?:B|KiB) /pets\n +80 B list\.txt\n\Z'
+
+  - id: the-folder-is-not-needed
+    claim: A scan made on another computer can be read, although its folder does not exist here.
+    run: snip disk -npa -f server.json
+    expect:
+      exit: 0
+      stdout: "    7.0 MiB /media\n    3.0 MiB /data\n    2.0 KiB index.html\n"
+
+  - id: another-question
+    claim: A saved scan can be asked for its largest files.
+    run: snip disk -npa -t 2 -f server.json
+    expect:
+      exit: 0
+      stdout-matches: '\A +7\.0 MiB \S+intro\.mp4\n +3\.0 MiB \S+orders\.csv\n\Z'
+
+  - id: the-total
+    claim: A saved scan can be asked for its total.
+    run: snip disk -npas -f server.json
+    expect:
+      exit: 0
+      stdout: " 10.0 MiB site\n"
+
+  - id: saving-prints-no-list
+    claim: Saving writes the file and prints nothing.
+    run: snip disk -np -o second.json photos
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        second.json: null
+
+  - id: a-total-is-not-saved
+    claim: The options -s and -o together exit 2.
+    run: snip disk -nps -o total.json photos
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from gdu"
+
+  - id: filters-belong-to-the-scan
+    claim: 'A filter given with -f has no effect: every file of the saved scan is counted.'
+    run: snip disk -npa -T png -f server.json
+    expect:
+      exit: 0
+      stdout: "    7.0 MiB /media\n    3.0 MiB /data\n    2.0 KiB index.html\n"
+
+  - id: filter-while-saving
+    claim: A filter given with -o is applied, and -o - prints the scan, with each file's length (asize) and its space on disk (dsize).
+    run: snip disk -np -T jpg -o - photos
+    expect:
+      exit: 0
+      stdout-matches: '\A\[1,2,(?![\s\S]*list\.txt)(?=[\s\S]*"name":"lake\.jpg","asize":1200,"dsize":\d+)'
+
+  - id: a-missing-scan-fails
+    claim: A saved scan that does not exist exits 1.
+    run: snip disk -npa -f missing.json
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "opening input file: open missing.json: "
+
+  - id: not-a-scan-fails
+    claim: A file that is not a saved scan exits 1.
+    run: snip disk -npa -f photos/list.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "reading analysis: "
+
+  - id: the-screen-is-not-ported
+    claim: Asking for gdu's own screen with --interactive exits 2.
+    run: snip disk --interactive photos
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from gdu"

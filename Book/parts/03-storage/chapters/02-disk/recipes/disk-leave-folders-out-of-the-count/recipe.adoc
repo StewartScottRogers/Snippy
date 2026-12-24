@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-leave-folders-out-of-the-count]]
+=== Leaving Folders out of the Count
+
+==== Problem
+
+You want to measure a project without its build output or its dependencies.
+
+==== Solution
+
+Name the folders to leave out with `-i`, separated by commas:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The two folders are gone from the list, and what is in them is not counted. Without `-i` they are the two largest things in `shop`.
+
+`-i` takes paths, not names. Write each one as you would to reach it from where you are, starting with the folder you scan: `shop/target`. The bare name `target` matches nothing here, and `snip` does not warn you. Look at the list before you trust it.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files, not the space they take on disk.
+
+`-I` takes a pattern, a regular expression that must match the whole path. `".*/target"` leaves out every folder named `target`, at any depth. `--depth 2` in that example lists two levels, to show that the one inside `src` is gone too.
+
+`-G` reads the list from a file with a folder to a line, in the style of a `.gitignore`. Use it when the list is long or shared. If the file does not exist the command exits 1.
+
+These options leave out folders only. A file named with `-i` is still counted.
+
+Add `-s` for the total alone, once the list looks right.
+
+To count one kind of file instead of leaving folders out, see <<disk-measure-one-kind-of-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-get-the-total-size-of-a-folder>> for the total alone.
+* <<disk-measure-one-kind-of-file>> for choosing by extension.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

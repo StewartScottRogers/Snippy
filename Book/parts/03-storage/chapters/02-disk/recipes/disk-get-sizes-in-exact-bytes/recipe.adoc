@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-get-sizes-in-exact-bytes]]
+=== Getting Sizes in Exact Bytes
+
+==== Problem
+
+A script needs sizes as plain numbers, not as rounded amounts with units.
+
+==== Solution
+
+Add `--no-prefix`, and every size is a number of bytes:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Without `--no-prefix` the sizes are made for people: `orders.csv` is `1.2 KiB`. A KiB (kibibyte) is 1,024 bytes, and the 1,200 bytes in the file cannot be worked out from the rounded figure. With the option the number is `1200`.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` matters for a script too. It gives the lengths of the files. Without it the numbers are the space taken on disk, and they change with the file system.
+
+Each line starts with spaces, so that the numbers line up on the right. A script must skip them. After the number comes one space, then the name, with a slash before it if it is a folder. Split at that first space only, since a name may contain more.
+
+Two options look similar and do something else. `-k` shows every size in KiB, and `--si` counts in units of 1,000 bytes. Both still round. `--si` and `--no-prefix` contradict each other and exit 1.
+
+With `-s` you get one number, the total.
+
+A folder that does not exist exits 1 and prints nothing on standard output, so check the exit code before you use the number.
+
+If the script also needs dates or the whole tree, save the scan as data instead: <<disk-save-a-scan-and-read-it-later>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-get-the-total-size-of-a-folder>> for one number.
+* <<list-exact-sizes-and-dates>> for the files of one folder with their dates.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

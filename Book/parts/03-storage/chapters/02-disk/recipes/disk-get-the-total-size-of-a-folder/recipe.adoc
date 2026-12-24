@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-get-the-total-size-of-a-folder]]
+=== Getting the Total Size of a Folder
+
+==== Problem
+
+You want one number: how much a folder holds.
+
+==== Solution
+
+Add `-s` to print the total and nothing else:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-s` stands for summarize. Instead of a line for each thing in `project`, there is one line for all of it, with everything below it counted at every depth.
+
+The other letters are three more options. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files. Without it the total is the space they take on disk, which depends on the file system. Use `-a` to compare copies on two computers, and leave it out to learn what the folder costs this one.
+
+Hidden folders are part of the total. `-H` leaves them out.
+
+For a script, `--no-prefix` prints the number of bytes with no unit. The folder's name still follows it on the line.
+
+Name several folders and you still get one number, for all of them together, under the name `(multiple)`. To get a number for each, leave out `-s`.
+
+A folder and another inside it are refused, because the inner one would be counted twice. That exits 1, and so does a folder that does not exist.
+
+One number does not say what is in it. For that, see <<disk-see-what-fills-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-see-what-fills-a-folder>> for what the total is made of.
+* <<disk-get-sizes-in-exact-bytes>> for sizes a script can add up.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

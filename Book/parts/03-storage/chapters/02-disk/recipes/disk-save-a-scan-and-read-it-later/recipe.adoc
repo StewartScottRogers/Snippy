@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-save-a-scan-and-read-it-later]]
+=== Saving a Scan and Reading It Later
+
+==== Problem
+
+Scanning takes a while, and you want to keep the result and look at it again.
+
+==== Solution
+
+Save the scan to a file with `-o`, then list that file with `-f` as often as you like:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-o` scans the folder and writes what it found to `scan.json`, in JSON (JavaScript Object Notation). It prints no list. `-f` reads that file instead of a folder, and the disk is not scanned again.
+
+Keep the file outside the folder you scan, or the next scan will count it.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` shows the lengths of the files. It matters when you read, not when you save: the file holds both the length of each file and the space it takes on disk.
+
+You can ask a saved scan new questions. `-t 2` lists its two largest files, and `-s` prints its total. Ask when you read, not when you save: `-s` with `-o` is not ported, and exits 2.
+
+Filters are different. Options such as `-T`, which counts one kind of file, work while a folder is scanned. With `-f` they are accepted and do nothing, so give them when you save. In place of a file name, `-o -` prints the scan, which is a way to check it.
+
+The folder does not have to be there. `server.json` was made on another computer, and it can be read on this one. The file does hold the name of every file it counted, so think before you send it to anyone.
+
+A saved scan shows the folder as it was. A file that is missing, or is not a saved scan, exits 1.
+
+If the scan is quick, do not save it: <<disk-see-what-fills-a-folder>> is one command and always current.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-see-what-fills-a-folder>> for scanning and listing in one step.
+* <<gdu>>, the utility whose options and results `snip disk` follows.
+* <<snip-readme>> for the other `snip` commands.

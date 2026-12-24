@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-count-the-files-in-each-folder
+title: Counting the Files in Each Folder
+protocols: [disk]
+tier: storage
+snip-options: [-n, -p, -a, -C, -T, -s, --interactive]
+exit-codes: [0, 1, 2]
+references: [gdu]
+
+fixtures:
+  home/video/trip.mov: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  home/thumbs/1.jpg: |
+    012345678901234567890123456789012345678
+  home/thumbs/2.jpg: |
+    012345678901234567890123456789012345678
+  home/thumbs/3.jpg: |
+    012345678901234567890123456789012345678
+  home/thumbs/4.jpg: |
+    012345678901234567890123456789012345678
+  home/thumbs/notes.txt: |
+    01234567890123456789012345678
+  home/docs/plan.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  home/docs/old/plan.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  home/readme.txt: |
+    0123456789012345678
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'Each line has a count after the size: thumbs holds five files, far more than the larger video folder.'
+    run: snip disk -npaC home
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB)  +1 /video\n +[\d.]+ (?:B|KiB)  +3 /docs\n +[\d.]+ (?:B|KiB)  +5 /thumbs\n +20 B +1 readme\.txt\n\Z'
+
+  - id: a-folder-counts-too
+    claim: 'The docs folder counts 3: two files, and the folder old that one of them is in.'
+    run: snip disk -npaC home/docs
+    expect:
+      exit: 0
+      stdout-matches: '\A +240 B +1 plan\.txt\n +[\d.]+ (?:B|KiB)  +1 /old\n\Z'
+
+  - id: one-kind-of-file
+    claim: With -T only the files with that extension are counted.
+    run: snip disk -npaC -T jpg home
+    expect:
+      exit: 0
+      stdout-matches: '(?=[\s\S]* 4 /thumbs\n)[\s\S]* 0 /video\n'
+
+  - id: no-count-with-a-total
+    claim: With -s there is a size and no count.
+    run: snip disk -npasC home
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) home\n\Z'
+
+  - id: no-count-with-a-depth
+    claim: With --depth there is no count either.
+    run: snip disk -npaC --depth 1 home/video
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) [^\n]*[\\/]video\n +1\.2 KiB [^\n]*[\\/]trip\.mov\n\Z'
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1, with a message that names it.
+    run: snip disk -npaC missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing: "
+
+  - id: the-screen-is-not-ported
+    claim: Asking for gdu's own screen with --interactive exits 2.
+    run: snip disk --interactive home
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from gdu"

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-measure-one-kind-of-file]]
+=== Measuring One Kind of File
+
+==== Problem
+
+You want to know how much space the images, or the logs, take on their own.
+
+==== Solution
+
+Name the extensions with `-T`, and ask for the total with `-s`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-T` counts only files with the extensions you list, separated by commas. Write `jpg`, not `*.jpg`: a wildcard matches nothing, and nothing warns you. Capital letters make no difference, so `logo.PNG` is counted.
+
+`--min-size 1` is there for a reason. When a filter leaves a folder with no files, `snip` still gives that folder a small size of its own, and it goes into the total. `--min-size 1` drops such folders. In a tree with many folders they add up.
+
+`-s` prints the total alone. Leave it out to see which folders the images are in.
+
+`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+
+`-a` counts the lengths of the files, not the space they take on disk.
+
+To check what was counted, use `-t` in place of `-s`. It lists the files themselves, largest first, up to the number you give.
+
+`-E` is the opposite of `-T`: it counts everything except the extensions it names.
+
+If there is no file of that kind, the list is empty and the exit code is still 0. The total does not say so: it shows the small size `snip` gives the folder itself. Ask for the list when you are not sure. A folder that does not exist exits 1.
+
+The extension is all that is looked at. A picture saved without one is not counted. To list files by extension without measuring them, see <<find-files-by-extension>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-extension>> for the names alone.
+* <<disk-leave-folders-out-of-the-count>> for leaving out whole folders.
+* <<gdu>>, the utility whose options and results `snip disk` follows.
