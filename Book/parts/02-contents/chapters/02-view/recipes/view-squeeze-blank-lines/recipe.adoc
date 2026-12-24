@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-squeeze-blank-lines]]
+=== Squeezing Runs of Blank Lines
+
+==== Problem
+
+A file is full of blank lines and you want at most one in a row.
+
+==== Solution
+
+Squeeze them with `-s`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-s` prints one blank line for every run of them. A single blank line stays as it is, and a run at the start of the file is squeezed like any other.
+
+Only empty lines count. The two lines between `third` and `fourth` hold spaces, so both are kept. If a file does not get shorter, look for such lines with `-A`, as in <<view-invisible-characters>>.
+
+`--squeeze-limit` sets how many blank lines may stay in a row. With 0 there are none left. It works only together with `-s`; alone it does nothing.
+
+With `-n` the lines keep the numbers they have in the file, so a jump in the numbers shows where lines were left out.
+
+The file itself is not changed. To keep the result, send it to a new file with `>`. Never name the file you are reading: the shell empties it before `snip` starts.
+
+With no file, `snip view` squeezes what arrives on standard input. A limit that is not a number exits 2, and a file that does not exist exits 1.
+
+The other `snip` commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-invisible-characters>> to see why a line that looks blank is not.
+* <<view-some-lines-of-a-file>> for only a part of the file.
+* <<bat>>, the utility whose options and results `snip view` follows.

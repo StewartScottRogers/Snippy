@@ -1,0 +1,120 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-put-a-file-on-one-line
+title: Putting a JSON File on One Line
+protocols: [json]
+tier: data
+snip-options: [-c, -j, -r, -a]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  job.json: |
+    {
+      "name": "nightly copy",
+      "note": "first line\nsecond line",
+      "steps": [
+        {"run": "copy"},
+        {"run": "check"}
+      ]
+    }
+  two.json: |
+    {
+      "a": 1
+    }
+    {
+      "b": 2
+    }
+  name.json: |
+    {
+      "name": "Zo\u00eb"
+    }
+  broken.json: |
+    {
+      "name": "nightly copy",
+    }
+
+cases:
+  - id: solution
+    role: solution
+    claim: The document is printed on one line, the spaces and the escaped line break inside its texts stay, and the file is not changed.
+    run: snip json -c . job.json
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"nightly copy","note":"first line\nsecond line","steps":[{"run":"copy"},{"run":"check"}]}
+      files:
+        job.json: |
+          {
+            "name": "nightly copy",
+            "note": "first line\nsecond line",
+            "steps": [
+              {"run": "copy"},
+              {"run": "check"}
+            ]
+          }
+
+  - id: several-documents
+    claim: A file that holds two documents gives two lines.
+    run: snip json -c . two.json
+    expect:
+      exit: 0
+      stdout: |
+        {"a":1}
+        {"b":2}
+
+  - id: one-line-for-each-item
+    claim: A filter that walks a list gives one line for each item.
+    run: snip json -c ".steps[]" job.json
+    expect:
+      exit: 0
+      stdout: |
+        {"run":"copy"}
+        {"run":"check"}
+
+  - id: no-final-line-break
+    claim: With -j there is no line break at the end, so two documents run together.
+    run: snip json -c -j . two.json
+    expect:
+      exit: 0
+      stdout: "{\"a\":1}{\"b\":2}"
+
+  - id: j-prints-plain-text
+    claim: A result that is only text loses its quotation marks with -r.
+    run: snip json -r .name job.json
+    expect:
+      exit: 0
+      stdout: |
+        nightly copy
+
+  - id: j-drops-quotes-too
+    claim: With -j a result that is only text is printed without quotation marks and without a line break.
+    run: snip json -j .name job.json
+    expect:
+      exit: 0
+      stdout: "nightly copy"
+
+  - id: as-text-in-another-document
+    claim: The filter tojson gives the document as one JSON text, with its quotation marks escaped.
+    run: snip json ".steps[0] | tojson" job.json
+    expect:
+      exit: 0
+      stdout: |
+        "{\"run\":\"copy\"}"
+
+  - id: plain-ascii
+    claim: With -a a character outside ASCII is written as an escape.
+    run: snip json -c -a . name.json
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"Zo\u00eb"}
+
+  - id: broken-json-fails
+    claim: A file that is not valid JSON exits 5.
+    run: snip json -c . broken.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "parse error"

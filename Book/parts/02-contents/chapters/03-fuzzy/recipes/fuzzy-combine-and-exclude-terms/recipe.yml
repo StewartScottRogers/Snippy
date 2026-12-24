@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-combine-and-exclude-terms
+title: Combining and Excluding Search Terms
+protocols: [fuzzy]
+tier: contents
+snip-options: [-e, -f]
+exit-codes: [0, 1]
+references: [fzf, snip-readme]
+
+fixtures:
+  jobs.txt: |
+    deploy web staging ok
+    deploy web production failed
+    deploy api production ok
+    backup api production failed
+    backup db staging ok
+    backup db production ok
+    test web production ok
+
+cases:
+  - id: solution
+    role: solution
+    claim: The lines printed have deploy or backup, have production, and do not have failed.
+    run: snip view jobs.txt | snip fuzzy -e -f "deploy | backup production !failed"
+    expect:
+      exit: 0
+      stdout: "backup db production ok\ndeploy api production ok\n"
+
+  - id: all-of-them
+    claim: Terms with only a space between them must all match.
+    run: snip view jobs.txt | snip fuzzy -e -f "deploy production"
+    expect:
+      exit: 0
+      stdout: "deploy api production ok\ndeploy web production failed\n"
+
+  - id: one-of-two
+    claim: Terms with a bar between them match when either does.
+    run: snip view jobs.txt | snip fuzzy -e -f "deploy | backup"
+    expect:
+      exit: 0
+      stdout: "backup db staging ok\ndeploy web staging ok\nbackup db production ok\ndeploy api production ok\ndeploy web production failed\nbackup api production failed\n"
+
+  - id: the-bar-needs-spaces
+    claim: Without spaces around it, the bar is an ordinary character.
+    run: snip view jobs.txt | snip fuzzy -e -f "deploy|backup"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: only-exclude
+    claim: A query can consist of an excluded term alone.
+    run: snip view jobs.txt | snip fuzzy -e -f "!production"
+    expect:
+      exit: 0
+      stdout: "deploy web staging ok\nbackup db staging ok\n"
+
+  - id: exclude-two
+    claim: Each excluded term has its own exclamation mark.
+    run: snip view jobs.txt | snip fuzzy -e -f "deploy !failed !staging"
+    expect:
+      exit: 0
+      stdout: "deploy api production ok\n"
+
+  - id: at-the-start
+    claim: A caret matches a term at the start of the line only.
+    run: snip view jobs.txt | snip fuzzy -e -f "^backup db"
+    expect:
+      exit: 0
+      stdout: "backup db staging ok\nbackup db production ok\n"
+
+  - id: a-capital-is-exact
+    claim: A term with a capital letter matches only in the case typed, so excluding Failed excludes nothing here.
+    run: snip view jobs.txt | snip fuzzy -e -f "deploy !Failed"
+    expect:
+      exit: 0
+      stdout: "deploy web staging ok\ndeploy api production ok\ndeploy web production failed\n"
+
+  - id: no-match
+    claim: When no line passes, nothing is printed and the exit code is 1.
+    run: snip view jobs.txt | snip fuzzy -e -f "test backup"
+    expect:
+      exit: 1
+      stdout: ""

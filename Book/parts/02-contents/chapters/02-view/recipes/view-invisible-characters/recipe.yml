@@ -1,0 +1,86 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-invisible-characters
+title: Showing Tabs and Other Invisible Characters
+protocols: [view]
+tier: contents
+snip-options: [-A, -n, -r, --nonprintable-notation]
+exit-codes: [0, 1, 2]
+references: [bat, snip-readme]
+
+fixtures:
+  build-steps.txt: "all: one two\none:\n\tcompile one\ntwo:\r\n    compile two  \n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Tabs, spaces, carriage returns and line feeds are each drawn as a visible mark.
+    run: snip view -A build-steps.txt
+    expect:
+      exit: 0
+      stdout: "all:·one·two␊\none:␊\n├──┤compile·one␊\ntwo:␍␊\n····compile·two··␊\n"
+
+  - id: without-a
+    claim: Without -A the characters are printed as they are, and the differences do not show.
+    run: snip view -r 3 -r 5 build-steps.txt
+    expect:
+      exit: 0
+      stdout: "\tcompile one\n    compile two  \n"
+
+  - id: with-line-numbers
+    claim: With -n and -r, the marked lines carry their numbers in the file.
+    run: snip view -A -n -r 4:5 build-steps.txt
+    expect:
+      exit: 0
+      stdout: "   4 two:␍␊\n   5 ····compile·two··␊\n"
+
+  - id: caret-notation
+    claim: With --nonprintable-notation caret, a line feed is ^J and a carriage return ^M.
+    run: snip view -A --nonprintable-notation caret -r 4 build-steps.txt
+    expect:
+      exit: 0
+      stdout: "two:^M^J\n"
+
+  - id: a-no-break-space
+    claim: A no-break space, which looks like a space, is shown as its code.
+    fixtures:
+      price.txt: "10\u00a0000 euro\n"
+    run: snip view -A price.txt
+    expect:
+      exit: 0
+      stdout: "10\\u{a0}000·euro␊\n"
+
+  - id: an-escape-code
+    claim: An escape character, which starts a colour code, is shown as a mark.
+    fixtures:
+      colour.txt: "\u001b[31mred\u001b[0m\n"
+    run: snip view -A colour.txt
+    expect:
+      exit: 0
+      stdout: "␛[31mred␛[0m␊\n"
+
+  - id: no-line-feed-at-the-end
+    claim: A last line that does not end in a line feed has no mark at its end.
+    fixtures:
+      short.txt: "one\ntwo"
+    run: snip view -A short.txt
+    expect:
+      exit: 0
+      stdout: "one␊\ntwo"
+
+  - id: an-unknown-notation-fails
+    claim: A notation other than unicode or caret exits 2.
+    run: snip view -A --nonprintable-notation hex build-steps.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "[possible values: unicode, caret]"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -A missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "

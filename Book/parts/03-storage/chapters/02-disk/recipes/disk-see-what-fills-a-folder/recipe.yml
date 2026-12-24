@@ -77,11 +77,21 @@ cases:
       stdout-matches: '\A +[\d.]+ (?:B|KiB) /videos\n +[\d.]+ (?:B|KiB) /photos\n +80 B notes\.txt\n\Z'
 
   - id: space-on-disk
-    claim: Without -a the same four entries are listed with the space they take on disk.
+    claim: Without -a the same four entries are listed, in an order and with sizes that depend on the platform and the file system.
     run: snip disk -np home
     expect:
       exit: 0
       stdout-matches: '\A(?=[\s\S]*/videos\n)(?=[\s\S]*/photos\n)(?=[\s\S]*/\.mail\n)(?=[\s\S]* notes\.txt\n)( +[\d.]+ (?:B|KiB) \S+\n){4}\Z'
+
+  - id: no-space-on-disk-on-windows
+    platforms: [windows]
+    claim: On Windows gdu, and snip with it, reports a file's length as its space on disk, so without -a the sizes are the same.
+    run: snip disk -np home/photos
+    expect:
+      exit: 0
+      stdout: |2
+              480 B lake.jpg
+              240 B beach.jpg
 
   - id: a-missing-folder-fails
     claim: A folder that does not exist exits 1, with a message that names it.

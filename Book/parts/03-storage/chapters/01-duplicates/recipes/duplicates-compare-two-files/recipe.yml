@@ -1,0 +1,73 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-compare-two-files
+title: Checking Whether Two Files Are Identical
+protocols: [duplicates]
+tier: storage
+snip-options: [-f, -z]
+exit-codes: [0]
+references: [duff, snip-readme]
+
+fixtures:
+  report.txt: "Sales rose in March.\n"
+  report-copy.txt: "Sales rose in March.\n"
+  report-edited.txt: "Sales fell in March.\n"
+  empty-1.txt: ""
+  empty-2.txt: ""
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+cases:
+  - id: solution
+    role: solution
+    claim: The two files have the same contents, so both are listed under a heading.
+    run: snip duplicates report.txt report-copy.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(21 bytes, digest [0-9a-f]{40}\)\n(report\.txt\nreport-copy\.txt\n|report-copy\.txt\nreport\.txt\n)\Z'
+
+  - id: different-files
+    claim: The two files have the same size and different contents, so nothing is printed, and the exit code is 0.
+    run: snip duplicates report.txt report-edited.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-word-instead-of-a-heading
+    claim: With -f, the heading is the text you give.
+    run: snip duplicates -f identical report.txt report-copy.txt
+    expect:
+      exit: 0
+      stdout-matches: '\Aidentical\n(report\.txt\nreport-copy\.txt\n|report-copy\.txt\nreport\.txt\n)\Z'
+
+  - id: line-endings-count
+    claim: Two files with the same words and different line endings are not identical.
+    fixtures:
+      unix.txt: "one\ntwo\n"
+      windows.txt: "one\r\ntwo\r\n"
+    run: snip duplicates unix.txt windows.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: empty-files-are-identical
+    claim: Two empty files are identical.
+    run: snip duplicates empty-1.txt empty-2.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(0 bytes, digest [0-9a-f]{40}\)\n(empty-1\.txt\nempty-2\.txt\n|empty-2\.txt\nempty-1\.txt\n)\Z'
+
+  - id: z-ignores-empty-files
+    claim: With -z, empty files are left out and nothing is printed.
+    run: snip duplicates -z empty-1.txt empty-2.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-looks-like-a-difference
+    claim: When one file does not exist, nothing is printed on standard output and the exit code is 0; the message is on standard error.
+    run: snip duplicates report.txt missing.txt
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "missing.txt: No such file or directory"

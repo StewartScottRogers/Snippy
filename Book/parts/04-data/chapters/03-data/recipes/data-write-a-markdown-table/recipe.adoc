@@ -1,0 +1,27 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-write-a-markdown-table]]
+=== Writing a Markdown Table
+
+==== Problem
+
+You want to paste a table of data into a README or an issue.
+
+==== Solution
+
+One sentence saying what the commands do:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<OTHER-data-write-a-markdown-table>> for a related recipe.
+* <<CITATION-data-write-a-markdown-table>> from the bibliography.

@@ -1,0 +1,11 @@
+<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
+# Review: disk-count-the-files-in-each-folder
+
+Verdict: accept
+
+Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. The author has not decided yet. Verified on Windows against Snippy.Snip 0.1.0-preview.2: 7 of 7 cases pass. Linux and macOS were not run in this review.
+
+## Findings
+
+1. Fixed, Truth (4): the prose did not say what happens without `-n` in a terminal. It now says the command exits 2 there. Checked by hand in a console window; the case uses `--interactive`, since a case has no terminal.
+2. Reader (8): the note that Windows reports lengths with or without `-a` is in `disk-see-what-fills-a-folder`, not here.

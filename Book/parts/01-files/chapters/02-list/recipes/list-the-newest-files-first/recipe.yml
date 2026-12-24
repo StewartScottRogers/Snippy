@@ -1,0 +1,88 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-the-newest-files-first
+title: Listing the Newest Files First
+protocols: [list]
+tier: files
+snip-options: [-l, -f, -s, -r, --time-style, --no-permissions, --no-user]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/notes.txt: "notes\n"
+  project/report.txt: "report\n"
+  project/todo.txt: "todo\n"
+  project/drafts/outline.txt: "outline\n"
+
+fixture-times:
+  project/report.txt: "2026-03-10 09:30"
+  project/notes.txt: "2026-02-01 14:00"
+  project/todo.txt: "2025-11-20 16:45"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The files are listed by modification time, the newest first, and the folder drafts is left out.
+    run: snip list -l -f -s age project
+    expect:
+      exit: 0
+      stdout-matches: '\A[^\n]* report\.txt\n[^\n]* notes\.txt\n[^\n]* todo\.txt\n\Z'
+
+  - id: dates-in-full
+    claim: With --time-style long-iso each line has the full date and time, and without the permissions and user columns only the size is left beside it.
+    run: snip list -l -f -s age --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout: "7 2026-03-10 09:30 report.txt\n6 2026-02-01 14:00 notes.txt\n5 2025-11-20 16:45 todo.txt\n"
+
+  - id: oldest-first
+    claim: Sorting by date puts the oldest file first.
+    run: snip list -1 -f -s date project
+    expect:
+      exit: 0
+      stdout: "todo.txt\nnotes.txt\nreport.txt\n"
+
+  - id: date-reversed
+    claim: Sorting by date with -r gives the same order as sorting by age.
+    run: snip list -1 -f -s date -r project
+    expect:
+      exit: 0
+      stdout: "report.txt\nnotes.txt\ntodo.txt\n"
+
+  - id: newest-means-newest-last
+    claim: The sort name newest is another word for date, and puts the newest file last.
+    run: snip list -1 -f -s newest project
+    expect:
+      exit: 0
+      stdout: "todo.txt\nnotes.txt\nreport.txt\n"
+
+  - id: folders-have-dates-too
+    claim: Without -f, the folder drafts, made during this run, comes before the older files.
+    run: snip list -1 -s age project
+    expect:
+      exit: 0
+      stdout: "drafts\nreport.txt\nnotes.txt\ntodo.txt\n"
+
+  - id: only-the-newest
+    claim: Piped to snip view with -r :1, only the newest file is printed.
+    run: snip list -1 -f -s age project | snip view -r :1
+    expect:
+      exit: 0
+      stdout: "report.txt\n"
+
+  - id: an-unknown-sort-fails
+    claim: A sort name that does not exist gives exit 2.
+    run: snip list -l -f -s recent project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'recent' for '--sort <FIELD>'"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -l -f -s age missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

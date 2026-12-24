@@ -21,7 +21,7 @@ The two folders are gone from the list, and what is in them is not counted. With
 
 `-i` takes paths, not names. Write each one as you would to reach it from where you are, starting with the folder you scan: `shop/target`. The bare name `target` matches nothing here, and `snip` does not warn you. Look at the list before you trust it.
 
-`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
 
 `-a` counts the lengths of the files, not the space they take on disk.
 
@@ -29,7 +29,7 @@ The two folders are gone from the list, and what is in them is not counted. With
 
 `-G` reads the list from a file with a folder to a line, in the style of a `.gitignore`. Use it when the list is long or shared. If the file does not exist the command exits 1.
 
-These options leave out folders only. A file named with `-i` is still counted.
+These options leave out folders only. A file named with `-i`, or matched by `-I`, is still counted.
 
 Add `-s` for the total alone, once the list looks right.
 

@@ -1,0 +1,88 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-use-a-default-for-a-missing-value
+title: Using a Default for a Missing Value
+protocols: [json]
+tier: data
+snip-options: [-c, -f, -r]
+exit-codes: [0]
+references: [jq, snip-readme]
+
+fixtures:
+  products.json: |
+    [
+      {"name": "lamp", "stock": 4, "sale": false},
+      {"name": "desk", "label": "writing desk"},
+      {"name": "sofa", "stock": null, "sale": true}
+    ]
+  sale.jq: |
+    map(if has("sale") then . else .sale = true end)
+  label.jq: |
+    .[] | .label // "no label"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The records without a stock, and the one whose stock is null, get 0, and the other keeps its value.
+    run: snip json -c ".[].stock //= 0" products.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"lamp","stock":4,"sale":false},{"name":"desk","label":"writing desk","stock":0},{"name":"sofa","stock":0,"sale":true}]
+
+  - id: read-with-a-default
+    claim: The operator // gives the value, or the default where there is none, for each record.
+    run: snip json ".[] | .stock // 0" products.json
+    expect:
+      exit: 0
+      stdout: |
+        4
+        0
+        0
+
+  - id: without-the-pipe-records-are-lost
+    claim: Without the pipe, the default is not used for each record, and only the values that exist are printed.
+    run: snip json ".[].stock // 0" products.json
+    expect:
+      exit: 0
+      stdout: |
+        4
+
+  - id: false-counts-as-missing
+    claim: A default of true replaces a value that is false.
+    run: snip json -c ".[] | .sale // true" products.json
+    expect:
+      exit: 0
+      stdout: |
+        true
+        true
+        true
+
+  - id: keep-false-with-has
+    claim: A filter that tests with has sets the default only where the field is absent, and false stays.
+    run: snip json -c -f sale.jq products.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"lamp","stock":4,"sale":false},{"name":"desk","label":"writing desk","sale":true},{"name":"sofa","stock":null,"sale":true}]
+
+  - id: another-field-as-default
+    claim: The default can be another field of the record.
+    run: snip json -r ".[] | .label // .name" products.json
+    expect:
+      exit: 0
+      stdout: |
+        lamp
+        writing desk
+        sofa
+
+  - id: a-text-as-default
+    claim: A filter file can give a text as the default.
+    run: snip json -r -f label.jq products.json
+    expect:
+      exit: 0
+      stdout: |
+        no label
+        writing desk
+        no label

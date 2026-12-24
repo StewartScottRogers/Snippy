@@ -1,0 +1,11 @@
+<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
+# Review: find-files-that-git-ignores
+
+Verdict: accept
+
+Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-24. The author has not decided yet. Verified on Windows against Snippy.Snip 0.1.0-preview.2: 11 of 11 cases pass.
+
+## Findings
+
+1. Fixed, truth (4): that `--hidden` opens the `.git` folder was claimed, and the case showed only the folder. It now finds `HEAD` inside it.
+2. Reader: the Solution's setup needs Git, and `run.sh` makes a repository in `project`. Running it inside another checkout leaves a nested repository there.

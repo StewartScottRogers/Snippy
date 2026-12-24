@@ -21,7 +21,9 @@ A file must pass both tests (<<fd>>). `--changed-within` with a date means "sinc
 
 For the end, give the first day you do not want. The month of March is `2026-03-01` to `2026-04-01`.
 
-`--type f` keeps files and drops folders, and `--extension csv` keeps one kind of file. The dot is a pattern that matches every name.
+`--type f` keeps files and drops folders, which have a modification time of their own, and `--extension csv` keeps one kind of file. The dot is a pattern that matches every name.
+
+`march.bak` is from March too, but `.ignore` excludes it. `--no-ignore` brings it back.
 
 A date can carry a time of day, as in `"2026-03-10 08:00"`. The quotes keep the two parts together.
 

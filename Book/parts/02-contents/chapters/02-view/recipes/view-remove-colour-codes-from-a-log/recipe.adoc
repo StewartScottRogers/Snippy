@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-remove-colour-codes-from-a-log]]
+=== Removing Colour Codes from a Log
+
+==== Problem
+
+A saved log is littered with terminal colour codes and you want the plain text.
+
+==== Solution
+
+Strip the codes with `--strip-ansi always`, and add the two options that make it work in a pipe:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A terminal takes its colours from short codes inside the text, each one started by an escape character. They are named ANSI codes, after the American National Standards Institute. A program that writes them to a file leaves them there. `-A` alone shows them, with `␛` for the escape character.
+
+`--strip-ansi always` removes them. Codes that do other things, such as set the title of the window, are removed as well.
+
+`--decorations always` is needed when the output goes to a pipe or a file. Without it the text is passed on as it is, codes and all, and no message says so.
+
+`--style plain` then keeps the decorations themselves out: no names, numbers or frame. A long line stays in one piece.
+
+`--sanitize always` is a different option. It replaces the escape character and leaves the rest of the code behind, such as `[1;31m`.
+
+The log itself is not changed. To keep the plain text, send it to a new file with `>`, never to the file you are reading: the shell empties that before `snip` starts.
+
+With no file, the command reads standard input. A value other than `auto`, `always` or `never` exits 2, and a missing file exits 1.
+
+The other `snip` commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-invisible-characters>> for finding what else a file hides.
+* <<view-the-last-lines-of-a-file>> for the end of a log.
+* <<bat>>, the utility whose options and results `snip view` follows.

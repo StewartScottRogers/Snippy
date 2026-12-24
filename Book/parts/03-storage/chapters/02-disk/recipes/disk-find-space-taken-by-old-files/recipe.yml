@@ -50,11 +50,11 @@ fixture-times:
 cases:
   - id: solution
     role: solution
-    claim: One total is printed, for the files last changed a year ago or more.
+    claim: One total is printed, for the files last changed a year ago or more; all four files would come to more than 2 KiB.
     run: snip disk -npas --min-age 1y --min-size 1 team
     expect:
       exit: 0
-      stdout-matches: '\A +[\d.]+ (?:B|KiB) team\n\Z'
+      stdout-matches: '\A +1\.\d KiB team\n\Z'
 
   - id: which-files
     claim: With -t, the two old files are listed, and the two new ones are not.

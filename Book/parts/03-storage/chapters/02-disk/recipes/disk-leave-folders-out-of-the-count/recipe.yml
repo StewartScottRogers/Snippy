@@ -74,7 +74,7 @@ cases:
     run: snip disk -npas -i "shop/target,shop/vendor" shop
     expect:
       exit: 0
-      stdout-matches: '\A +[\d.]+ (?:B|KiB) shop\n\Z'
+      stdout-matches: '\A +\d{3} B shop\n\Z'
 
   - id: a-bare-name-does-nothing
     claim: A name without its path matches nothing here, and there is no warning.
@@ -108,6 +108,13 @@ cases:
   - id: files-stay
     claim: Naming a file with -i does not leave it out.
     run: snip disk -npa -i shop/readme.txt shop
+    expect:
+      exit: 0
+      stdout-matches: '\n +80 B readme\.txt\n\Z'
+
+  - id: files-stay-with-a-pattern
+    claim: A pattern after -I that matches a file does not leave it out.
+    run: snip disk -npa -I ".*readme.txt" shop
     expect:
       exit: 0
       stdout-matches: '\n +80 B readme\.txt\n\Z'

@@ -19,9 +19,9 @@ include::.generated/solution.adoc[]
 
 `-s` stands for summarize. Instead of a line for each thing in `project`, there is one line for all of it, with everything below it counted at every depth.
 
-The other letters are three more options. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+The other letters are three more options. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
 
-`-a` counts the lengths of the files. Without it the total is the space they take on disk, which depends on the file system. Use `-a` to compare copies on two computers, and leave it out to learn what the folder costs this one.
+`-a` counts the lengths of the files. Without it the total is the space they take on disk, which depends on the file system. Use `-a` to compare copies on two computers, and leave it out to learn what the folder costs this one. On Windows `snip` gives the lengths either way.
 
 Hidden folders are part of the total. `-H` leaves them out.
 

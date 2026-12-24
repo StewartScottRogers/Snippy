@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-match-exact-words]]
+=== Matching Exact Words
+
+==== Problem
+
+Fuzzy matching finds too much, and you want only the lines that contain the words as typed.
+
+==== Solution
+
+Add `-e`, for exact, and put the words in quotation marks:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Without `-e` the letters of a word may be spread over the line. `update invoice` then finds "unpaid items to date, in voice mail" too. With `-e` each word must be there as you typed it.
+
+The words are separate terms. All of them must match, in any order. For the phrase as a whole, with its space, add `+x`, which turns off the special meaning of spaces and signs.
+
+Exact means the same letters, not the whole word: `voice` finds `invoice`, and `invoice` finds `invoices`. Put a term between single quotes, inside the double ones, to match it as a word of its own.
+
+To make only one term exact, leave out `-e` and put one single quote in front of that term.
+
+Small letters match capitals as well. One capital in a term makes the whole term keep to the case you typed, unless you add `-i`.
+
+The best match still comes first. To keep the order of the list, see <<fuzzy-keep-the-original-order>>.
+
+The exit code is 1 when no line matches. `snip fuzzy` works on a list sent to it, with `-f`; the interactive screen of fzf is not there yet. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-combine-and-exclude-terms>> for one word or another, and for words to leave out.
+* <<fuzzy-search-one-column>> for looking in one field only.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

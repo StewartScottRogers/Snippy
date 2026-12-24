@@ -1,0 +1,102 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-exact-sizes-and-dates
+title: Showing Exact Sizes and Dates
+protocols: [list]
+tier: files
+snip-options: [-l, -f, -B, -b, --time-style, --no-permissions, --no-user, --no-time, -h, -s]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/prices.csv: "pen,2.50\ncup,7.25\n"
+  project/readme.md: "read me\n"
+  project/raw/prices.txt: "pen 2.50\n"
+
+fixture-times:
+  project/prices.csv: "2026-02-05 19:07"
+  project/readme.md: "2025-03-05 09:07"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each line has the size in bytes, the date as year-month-day with the time, and the name.
+    run: snip list -l -f -B --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout: "18 2026-02-05 19:07 prices.csv\n 8 2025-03-05 09:07 readme.md\n"
+
+  - id: sorted-by-date
+    claim: With -s date, the lines are in order of date, oldest first.
+    run: snip list -l -f -B --time-style long-iso --no-permissions --no-user -s date project
+    expect:
+      exit: 0
+      stdout: " 8 2025-03-05 09:07 readme.md\n18 2026-02-05 19:07 prices.csv\n"
+
+  - id: with-headings
+    claim: With -h, a heading names each column.
+    run: snip list -l -f -B --time-style long-iso --no-permissions --no-user -h project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize Date Modified +Name\n +18 2026-02-05 19:07 +prices\.csv\n +8 2025-03-05 09:07 +readme\.md\n\Z'
+
+  - id: the-usual-date-drops-the-time
+    claim: Without --time-style, a file from an earlier year has its date and no time of day.
+    run: snip list -l --no-permissions --no-user project/readme.md
+    expect:
+      exit: 0
+      stdout-matches: '\A8 +5 Mar +2025 project[\\/]readme\.md\n\Z'
+
+  - id: to-the-second
+    claim: With --time-style full-iso, the time has seconds with nine decimals and the offset from UTC.
+    run: snip list -l -f -B --time-style full-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\A18 2026-02-05 19:07:00\.000000000 [+-]\d{4} prices\.csv\n 8 2025-03-05 09:07:00\.000000000 [+-]\d{4} readme\.md\n\Z'
+
+  - id: sizes-are-rounded-without-b
+    claim: Without -B, a file of 1,234 bytes is shown as 1.2k.
+    fixtures:
+      archive/customers.csv: "customer,city,amount\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nBob,Rome,7.2\n"
+    run: snip list -l --no-permissions --no-user --no-time archive
+    expect:
+      exit: 0
+      stdout: "1.2k customers.csv\n"
+
+  - id: commas-in-large-sizes
+    claim: With -B, a size of a thousand bytes or more is printed with commas.
+    run: snip list -l -B --no-permissions --no-user --no-time archive
+    expect:
+      exit: 0
+      stdout: "1,234 customers.csv\n"
+
+  - id: binary-units
+    claim: With -b in lower case, the size is rounded in units of 1,024 bytes.
+    run: snip list -l -b --no-permissions --no-user --no-time archive
+    expect:
+      exit: 0
+      stdout: "1.2Ki customers.csv\n"
+
+  - id: folders-have-no-size
+    claim: Without -f, the folder raw is listed with a dash for its size.
+    run: snip list -l -B --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "18 prices.csv\n - raw\n 8 readme.md\n"
+
+  - id: an-unknown-style-fails
+    claim: A time style that does not exist gives exit 2.
+    run: snip list -l --time-style iso-long project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'iso-long' for '--time-style <STYLE>'"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -l -B missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

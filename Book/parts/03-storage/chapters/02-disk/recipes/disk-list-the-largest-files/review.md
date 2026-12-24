@@ -1,0 +1,11 @@
+<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
+# Review: disk-list-the-largest-files
+
+Verdict: accept
+
+Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. The author has not decided yet. Verified on Windows against Snippy.Snip 0.1.0-preview.2: 9 of 9 cases pass. Linux and macOS were not run in this review.
+
+## Findings
+
+1. Fixed, Truth (5): the prose said that without `-a` the sizes are the space taken on disk. On Windows they are not: gdu, and `snip` with it, reports the length either way. The prose says so now, and a Windows case shows it.
+2. Fixed, Truth (4): the prose did not say what happens without `-n` in a terminal. It now says the command exits 2 there. Checked by hand in a console window; the case uses `--interactive`, since a case has no terminal.

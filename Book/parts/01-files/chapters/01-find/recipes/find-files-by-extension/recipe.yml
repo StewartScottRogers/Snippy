@@ -5,7 +5,7 @@ key: find-files-by-extension
 title: Finding Files by Extension
 protocols: [find]
 tier: files
-snip-options: [--extension, -e]
+snip-options: [--extension, -e, --type, --hidden, --no-ignore]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -16,6 +16,10 @@ fixtures:
   project/src/app.cs: "// app\n"
   project/src/Legacy.CS: "// legacy\n"
   project/src/app.csproj: "<Project />\n"
+  archive/samples.cs/about.txt: "a folder with an extension\n"
+  archive/.hidden.cs: "// hidden\n"
+  archive/unused.cs: "// unused\n"
+  archive/.ignore: "unused.cs\n"
 
 # snip prints each path with the platform's own separator, so each pattern takes \ or /.
 cases:
@@ -54,6 +58,20 @@ cases:
     expect:
       exit: 0
       stdout: ""
+
+  - id: a-folder-can-have-an-extension
+    claim: A folder whose name ends in the extension is listed; a hidden file and an ignored one are not.
+    run: snip find -e cs . archive
+    expect:
+      exit: 0
+      stdout-matches: '\Aarchive[\\/]samples\.cs[\\/]\n\Z'
+
+  - id: every-file-and-no-folder
+    claim: With --type f the folder is left out, and with --hidden and --no-ignore the other two files are listed.
+    run: snip find -e cs --type f --hidden --no-ignore . archive
+    expect:
+      exit: 0
+      stdout-matches: '\Aarchive[\\/]\.hidden\.cs\narchive[\\/]unused\.cs\n\Z'
 
   - id: the-pattern-comes-first
     claim: Without the dot, project is taken as the name pattern and nothing matches.

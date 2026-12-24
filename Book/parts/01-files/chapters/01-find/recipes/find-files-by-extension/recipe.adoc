@@ -19,11 +19,15 @@ include::.generated/solution.adoc[]
 
 A file is listed if it has any one of the extensions (<<fd>>). The whole extension must match, so `app.csproj` is not a `cs` file. Capital letters make no difference: `Legacy.CS` is found.
 
-The dot after the options is the name pattern, and it matches every name. The folder to search comes after it. Leave the dot out and `project` is read as the pattern: `snip` then searches the folder you are in for names containing "project", and here it finds nothing.
+The dot after the options is the name pattern, and it matches every name. The folder to search comes after it. Leave the dot out and `project` is read as the pattern: `snip` then searches the folder you are in for C# files with "project" in the name, and here it finds nothing.
 
 `-e` is the short form of `--extension`. The extension may be written with its own dot, as `.cs`, with the same result.
 
 Repeat the option for each extension. A list with commas, such as `cs,md`, is read as one odd extension. It matches nothing, and there is no warning.
+
+A folder can have an extension too, and `archive/samples.cs` is listed. Add `--type f` to keep files only.
+
+Hidden files and files that an ignore file excludes are left out. For truly every file, add `--hidden` and `--no-ignore`: see <<find-hidden-files>> and <<find-files-that-git-ignores>>.
 
 A pattern in place of the dot narrows the search. `snip find -e cs app project` lists the C# files with "app" in the name.
 

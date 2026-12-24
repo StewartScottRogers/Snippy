@@ -260,7 +260,8 @@ def run_bounded(cmd, shell, root, timeout, env):
     is killed: killing only the shell leaves its curl holding the output pipe, and the read then
     waits for ever (Windows), which stalled whole verify runs."""
     p = subprocess.Popen(cmd, shell=shell, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         text=True, start_new_session=not WINDOWS,
+                         text=True, encoding="utf-8", errors="replace",   # what snip prints, whatever the code page
+                         start_new_session=not WINDOWS,
                          creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if WINDOWS else 0)
     try:
         out, err = p.communicate(timeout=timeout)
@@ -502,6 +503,8 @@ def check_one(recipe, spec, bins, tool_versions, today):
 
 def main():
     import argparse
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")   # a failure may quote any character
     parser = argparse.ArgumentParser(description="Run every case of the named recipes (all when none is named).")
     parser.add_argument("keys", nargs="*", help="recipe keys")
     parser.add_argument("-j", "--jobs", type=int, default=int(os.environ.get("SNIPPY_JOBS", "1")),

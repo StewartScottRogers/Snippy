@@ -26,7 +26,7 @@ printed as typed: `project/web` gives `project/web\parts` on Windows.
 - `.gitignore` counts only when a `.git` folder is there; `.ignore` always does, also one in a folder above. A `.gitignore` fixture would hide its
   neighbours from this repository's commits: put it in the solution case's own `fixtures:`, which are not written beside the recipe.
 - An ignored or hidden folder is searched when it is named as the folder to search.
-- An empty folder cannot be a fixture: make it with `setup: mkdir "a/b"`, one level a line, in quotes for cmd.exe.
+- An empty folder cannot be a fixture: make it with `setup: mkdir "a/b" || cd .`, one level a line, in quotes for cmd.exe; the `|| cd .` lets the script run twice.
 - PowerShell turns a bare `{}` into nothing: write `"{}"`. Quote `";"` too.
 - Without a folder argument, `-x` gets paths that start with `./`.
 

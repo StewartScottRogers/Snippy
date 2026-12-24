@@ -5,7 +5,7 @@ key: find-files-by-part-of-the-name
 title: Finding Files by Part of the Name
 protocols: [find]
 tier: files
-snip-options: [--type]
+snip-options: [--type, --hidden, --no-ignore]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -15,6 +15,9 @@ fixtures:
   docs/2025/my-invoices.csv: "number,total\n"
   docs/invoices/january.txt: "Total 40\n"
   docs/letter.txt: "Dear Ada\n"
+  docs/.invoice-draft.txt: "Total 0\n"
+  docs/invoice.bak: "Total 110\n"
+  docs/.ignore: "*.bak\n"
   docs/a+b.txt: "A plus sign.\n"
   docs/aab.txt: "No plus sign.\n"
 
@@ -34,6 +37,13 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Adocs[\\/]2025[\\/]my-invoices\.csv\ndocs[\\/]Invoice-old\.txt\ndocs[\\/]invoice-2026\.txt\ndocs[\\/]invoices[\\/]\n\Z'
+
+  - id: hidden-and-ignored-files
+    claim: With --hidden and --no-ignore, the file whose name starts with a dot and the one that .ignore excludes are listed too.
+    run: snip find --type f --hidden --no-ignore invoice docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]\.invoice-draft\.txt\ndocs[\\/]2025[\\/]my-invoices\.csv\ndocs[\\/]Invoice-old\.txt\ndocs[\\/]invoice-2026\.txt\ndocs[\\/]invoice\.bak\n\Z'
 
   - id: a-capital-makes-it-exact
     claim: A capital letter in the pattern makes capitals count.

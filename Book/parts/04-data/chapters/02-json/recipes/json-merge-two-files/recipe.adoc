@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-merge-two-files]]
+=== Merging Two JSON Files
+
+==== Problem
+
+You have default settings and your own, each in JSON (JavaScript Object Notation), and want one document.
+
+==== Solution
+
+Read both files into one list with `-s`, and multiply the first by the second, defaults first:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-s` puts the documents of all the files in one list, in the order you name them, so `.[0]` is the defaults and `.[1]` is yours. `*` merges two objects (<<jq>>). Where both have a value, the one on the right wins.
+
+The merge goes into nested objects. Your file sets only the port of `server`, and the `host` comes from the defaults. `+` does not do that: it takes your `server` whole, and the host is lost.
+
+The order matters. With the files the other way round, the defaults win.
+
+A list is not merged. Yours replaces the default one, as `plugins` shows. To have both, add the lists yourself, after the merge.
+
+A `null` in your file wins too, and hides the default. The filter in `skip-null.jq`, named with `-f`, drops the `null` values from your file before it merges.
+
+`-c` prints the result on one line.
+
+If your settings file is empty, there is no second document, and the merge exits 5. A file that does not exist exits 2.
+
+Two files that each hold a list of records cannot be multiplied. Join them with `add` in place of the multiplication. To match records by a field they share, convert them to tables and see <<csv-join-two-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-change-a-value>> for setting one value.
+* <<csv-join-two-files>> for matching records by a shared field.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,101 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-keep-some-fields-of-each-record
+title: Keeping Some Fields of Each Record
+protocols: [json]
+tier: data
+snip-options: [-c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  users.json: |
+    [
+      {"id": 7, "name": "Ada", "email": "ada@example.com", "address": {"city": "Paris"}},
+      {"id": 8, "name": "Bob", "address": {"city": "Rome"}}
+    ]
+  page.json: |
+    {"page": 1, "users": [{"id": 7, "name": "Ada"}, {"id": 8, "name": "Bob"}]}
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each record is printed with only its name and email, and a record without an email gets null, and the file is not changed.
+    run: snip json "map({name, email})" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [
+          {
+            "name": "Ada",
+            "email": "ada@example.com"
+          },
+          {
+            "name": "Bob",
+            "email": null
+          }
+        ]
+      files:
+        users.json: |
+          [
+            {"id": 7, "name": "Ada", "email": "ada@example.com", "address": {"city": "Paris"}},
+            {"id": 8, "name": "Bob", "address": {"city": "Rome"}}
+          ]
+
+  - id: your-order-on-one-line
+    claim: The fields come out in the order they are named, and -c puts the list on one line.
+    run: snip json -c "map({email, name})" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"email":"ada@example.com","name":"Ada"},{"email":null,"name":"Bob"}]
+
+  - id: leave-nulls-out
+    claim: With map_values(values), a field that is null is left out.
+    run: snip json -c "map({name, email} | map_values(values))" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Ada","email":"ada@example.com"},{"name":"Bob"}]
+
+  - id: a-misspelled-field
+    claim: A misspelled field is null in every record, and the exit code is 0.
+    run: snip json -c "map({nmae})" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"nmae":null},{"nmae":null}]
+
+  - id: rename-and-lift
+    claim: A new name and a path rename a field and bring a nested one up.
+    run: 'snip json -c "map({user: .name, city: .address.city})" users.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"user":"Ada","city":"Paris"},{"user":"Bob","city":"Rome"}]
+
+  - id: a-list-inside-an-object
+    claim: With |= the list is cut down where it is, and the fields around it stay.
+    run: snip json -c ".users |= map({name})" page.json
+    expect:
+      exit: 0
+      stdout: |
+        {"page":1,"users":[{"name":"Ada"},{"name":"Bob"}]}
+
+  - id: map-on-the-object-fails
+    claim: Using map on the object that holds the list exits 5.
+    run: snip json -c "map({name})" page.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "Cannot index number"
+
+  - id: one-record-at-a-time
+    claim: With .[] and a pipe in place of map, each record is a result of its own.
+    run: snip json -c ".[] | {name}" users.json
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"Ada"}
+        {"name":"Bob"}

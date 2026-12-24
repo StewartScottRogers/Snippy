@@ -82,3 +82,20 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: 'Search path "missing" is not a directory'
+
+  # Last, because it changes app.txt. The attribute exists on Windows only.
+  - id: the-hidden-attribute
+    platforms: [windows]
+    claim: On Windows, a file with the hidden attribute is left out without --hidden.
+    run: attrib +h "project/app.txt" && snip find app project
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-hidden-attribute-with-hidden
+    platforms: [windows]
+    claim: On Windows, --hidden lists a file with the hidden attribute.
+    run: attrib +h "project/app.txt" && snip find --hidden --glob app.txt project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.txt\n\Z'

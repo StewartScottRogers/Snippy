@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-some-lines-of-a-file]]
+=== Showing Some Lines of a File
+
+==== Problem
+
+You want lines 20 to 40 of a long file and nothing else.
+
+==== Solution
+
+Give `snip view` the first and last line with `-r`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-r` takes a range of lines, counted from 1. Both ends are included, so `20:40` is 21 lines.
+
+Leave out the second number to read to the end of the file, or the first to start at line 1. A single number is one line. `20:+2` is line 20 and the two after it, for when you know how many lines you want and not where they stop.
+
+Repeat `-r` for several ranges. The lines come out in the order of the file, whatever the order of the options.
+
+`-n` numbers the lines. The numbers are those of the file, so line 20 is still 20.
+
+A range that does not fit is not an error. One that starts past the end prints nothing, and so does one written backwards, such as `40:20`. The exit code is 0 in both cases, so a script must test the output.
+
+A range that is not made of numbers exits 1, and so does a file that does not exist.
+
+For lines counted from the end, see <<view-the-last-lines-of-a-file>>. When you know what a line says and not where it is, see <<fuzzy-match-exact-words>>. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-the-last-lines-of-a-file>> for a range counted from the end.
+* <<view-a-file-with-line-numbers>> to find the numbers to ask for.
+* <<bat>>, the utility whose options and results `snip view` follows.

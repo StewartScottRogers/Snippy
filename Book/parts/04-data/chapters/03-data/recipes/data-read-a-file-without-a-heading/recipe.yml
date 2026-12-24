@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Executable specification. key MUST equal the folder name and never changes once published.
+schema: 3
+key: data-read-a-file-without-a-heading
+title: Reading Records Without a Heading
+protocols: [data]      # the snip command, e.g. find
+tier: data                # files | contents | storage | data | composition
+snip-options: []           # every option the cases use; each explained in the Discussion
+exit-codes: [0]
+references: []
+
+fixtures: {}               # path: content, written before anything runs
+
+fixture-times: {}          # path: "YYYY-MM-DD HH:MM", for a fixture that must look old
+
+cases:                     # one per claim the book makes; exactly one has role: solution
+  - id: solution
+    role: solution
+    claim: What this proves, in one sentence.
+    run: snip PROTOCOL OPTIONS
+    expect:
+      exit: 0
+      stdout: "EXPECTED OUTPUT\n"     # exact; or stdout-matches: REGEX (a path may use \ or /); stderr-contains: TEXT

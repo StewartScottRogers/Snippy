@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-test-for-a-match-in-a-script]]
+=== Testing for a Match in a Script
+
+==== Problem
+
+A script must take one path when a list holds a match and another when it does not.
+
+==== Solution
+
+Let the exit code of `snip fuzzy` decide: the command after `&&` runs on a match, the one after `||` when there is none:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip fuzzy` exits 0 when at least one line matches and 1 when none does. `&&` and `||` act on that, in `sh`, in `cmd.exe` and in PowerShell 7. Put your own commands in place of the two `snip view` commands.
+
+`> found.txt` keeps the matching lines out of the script's output, and saves them for later. After a run without a match the file is empty.
+
+A script needs a strict test. `-f` alone is fuzzy, and `web-02` matches `web-012`. `-e` asks for the letters as typed, but still finds `web-01` in `web-012`. The single quotes inside the double ones ask for a whole word.
+
+Do not take the second path for proof that the list was searched. If `hosts.txt` is missing, `snip view` says so, and `snip fuzzy` then gets an empty list and exits 1, the same as for no match. Check that the file exists first.
+
+A mistake in the options exits 2, and `||` treats that like 1. If the difference matters, test the exit code itself.
+
+The second command also runs if the first one after `&&` fails. Use your shell's `if` when that could do harm.
+
+The interactive screen of fzf is not there yet, so `-f` is always needed. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-match-exact-words>> for how strict each form is.
+* <<fuzzy-search-one-column>> for testing one field of each line.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

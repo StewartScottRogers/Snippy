@@ -5,7 +5,7 @@ key: disk-get-sizes-in-exact-bytes
 title: Getting Sizes in Exact Bytes
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, --no-prefix, -k, --si, -s, --interactive]
+snip-options: [-n, -p, -a, --no-prefix, -T, -k, --si, -s, --interactive]
 exit-codes: [0, 1, 2]
 references: [gdu]
 
@@ -91,6 +91,22 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "--no-prefix and --si cannot be used at once"
+
+  - id: a-folder-with-nothing-counted
+    claim: With -a a folder in which no file is counted shows 512 bytes; here -T txt leaves nothing in old.
+    run: snip disk -npa --no-prefix -T txt data
+    expect:
+      exit: 0
+      stdout-matches: '\A +512 /old\n +47 notes\.txt\n\Z'
+
+  - id: no-space-on-disk-on-windows
+    platforms: [windows]
+    claim: On Windows gdu, and snip with it, reports a file's length as its space on disk, so without -a the sizes are the same.
+    run: snip disk -np --no-prefix data/old
+    expect:
+      exit: 0
+      stdout: |2
+                 80 orders.csv
 
   - id: a-missing-folder-fails
     claim: A folder that does not exist exits 1, with a message that names it.

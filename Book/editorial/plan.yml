@@ -326,7 +326,7 @@ recipes:
   batch: view
   status: drafted
 - key: view-wrap-long-lines
-  title: Wrapping or Cutting Long Lines
+  title: Wrapping Long Lines
   part: 02-contents
   chapter: 02-view
   surface: console
@@ -1403,7 +1403,7 @@ recipes:
   - json
   task: You have a JSON (JavaScript Object Notation) file you did not write and want to know what is in it.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-find-a-value-anywhere
   title: Finding a Field Anywhere in a File
   part: 04-data
@@ -1413,7 +1413,7 @@ recipes:
   - json
   task: You know the name of a field but not where it sits in a deep JSON (JavaScript Object Notation) document.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-get-the-first-few-records
   title: Getting the First Few Records
   part: 04-data
@@ -1423,7 +1423,7 @@ recipes:
   - json
   task: You want a look at the first records of a long JSON (JavaScript Object Notation) list, or the last.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-list-the-unique-values
   title: Listing the Unique Values of a Field
   part: 04-data
@@ -1433,7 +1433,7 @@ recipes:
   - json
   task: You want each city once, from a JSON (JavaScript Object Notation) list where it appears many times.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-rename-a-field
   title: Renaming a Field in Every Record
   part: 04-data
@@ -1443,7 +1443,7 @@ recipes:
   - json
   task: A program expects another name for a field in your JSON (JavaScript Object Notation) records.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-add-a-calculated-field
   title: Adding a Calculated Field to JSON Records
   part: 04-data
@@ -1453,7 +1453,7 @@ recipes:
   - json
   task: You want each JSON (JavaScript Object Notation) record to carry a value worked out from its other fields.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-get-the-total-and-average
   title: Getting a Total and an Average
   part: 04-data
@@ -1463,7 +1463,7 @@ recipes:
   - json
   task: You want the sum, the average, the smallest and the largest of a number in a JSON (JavaScript Object Notation) list.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-match-text-with-a-pattern
   title: Matching Text with a Pattern
   part: 04-data
@@ -1473,7 +1473,7 @@ recipes:
   - json
   task: You want the JSON (JavaScript Object Notation) records whose text begins with, contains or follows a pattern.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-turn-an-object-into-a-list
   title: Turning an Object into a List
   part: 04-data
@@ -1483,7 +1483,7 @@ recipes:
   - json
   task: The names you want to search are the keys of a JSON (JavaScript Object Notation) object, not values in a list.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-read-one-record-per-line
   title: Reading One JSON Record per Line
   part: 04-data
@@ -1493,7 +1493,7 @@ recipes:
   - json
   task: A log holds one JSON (JavaScript Object Notation) record on each line, and you want to query it as a whole.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-write-one-record-per-line
   title: Splitting a JSON List into Lines
   part: 04-data
@@ -1503,7 +1503,7 @@ recipes:
   - json
   task: You want each record of a JSON (JavaScript Object Notation) list on a line of its own, for a log or a loader.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-compare-two-files
   title: Comparing Two JSON Files
   part: 04-data
@@ -1514,7 +1514,7 @@ recipes:
   task: Two JSON (JavaScript Object Notation) files are laid out differently and you want to know whether they say the same
     thing.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-convert-text-to-numbers
   title: Converting Text to Numbers
   part: 04-data
@@ -1524,7 +1524,7 @@ recipes:
   - json
   task: Numbers in a JSON (JavaScript Object Notation) file were saved as text, and sorting or adding them goes wrong.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-convert-dates
   title: Converting Dates in a JSON File
   part: 04-data
@@ -1534,7 +1534,7 @@ recipes:
   - json
   task: A JSON (JavaScript Object Notation) file holds times as seconds since 1970 and you want dates a person can read.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-flatten-nested-lists
   title: Flattening Nested Lists
   part: 04-data
@@ -1544,7 +1544,7 @@ recipes:
   - json
   task: Each JSON (JavaScript Object Notation) record holds a list of its own, and you want one line for each item.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-put-the-keys-in-order
   title: Putting the Keys in Order
   part: 04-data
@@ -1555,7 +1555,7 @@ recipes:
   task: You keep a JSON (JavaScript Object Notation) file in version control and want its keys in a fixed order, so that changes
     are easy to see.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-join-two-lists
   title: Joining Two JSON Lists
   part: 04-data
@@ -1566,7 +1566,7 @@ recipes:
   task: One JSON (JavaScript Object Notation) list holds orders and another the customers, and you want the names beside the
     orders.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-change-many-values-at-once
   title: Changing Many Values at Once
   part: 04-data
@@ -1576,7 +1576,7 @@ recipes:
   - json
   task: You want the same change made to every matching value in a JSON (JavaScript Object Notation) document.
   batch: json-2
-  status: planned
+  status: drafted
 - key: json-keep-your-filters-in-a-library
   title: Keeping Your Filters in a Library
   part: 04-data
@@ -1586,7 +1586,7 @@ recipes:
   - json
   task: You use the same few JSON (JavaScript Object Notation) filters in many scripts and want them in one place.
   batch: json-2
-  status: planned
+  status: drafted
 - key: data-turn-rows-into-columns
   title: Turning Rows into Columns
   part: 04-data
@@ -1596,7 +1596,7 @@ recipes:
   - data
   task: You have one record for each month and want one column for each month instead.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-join-two-files
   title: Joining Two Files of Records
   part: 04-data
@@ -1606,7 +1606,7 @@ recipes:
   - data
   task: Two files share a field, and you want matching records together and the rest set apart.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-split-a-file-by-a-field
   title: Splitting a File by a Field
   part: 04-data
@@ -1616,7 +1616,7 @@ recipes:
   - data
   task: You want one file for each region out of a single file that holds them all.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-make-records-uniform
   title: Giving Every Record the Same Fields
   part: 04-data
@@ -1626,7 +1626,7 @@ recipes:
   - data
   task: Records in a JSON (JavaScript Object Notation) file have different fields, and a table needs them all alike.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-split-a-list-in-a-field
   title: Splitting a List Held in One Field
   part: 04-data
@@ -1636,7 +1636,7 @@ recipes:
   - data
   task: One field holds several values with semicolons between them, and you want a record for each.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-get-medians-and-percentiles
   title: Getting Medians and Percentiles
   part: 04-data
@@ -1646,7 +1646,7 @@ recipes:
   - data
   task: An average hides the slow requests, and you want the median and the 95th percentile.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-convert-timestamps-to-dates
   title: Converting Timestamps to Dates
   part: 04-data
@@ -1656,7 +1656,7 @@ recipes:
   - data
   task: A file holds seconds since 1970 and you want dates and times.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-read-a-file-without-a-heading
   title: Reading Records Without a Heading
   part: 04-data
@@ -1666,7 +1666,7 @@ recipes:
   - data
   task: A file has no line of column names, and you want to supply them.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-read-key-value-log-lines
   title: Reading Log Lines of Keys and Values
   part: 04-data
@@ -1676,7 +1676,7 @@ recipes:
   - data
   task: Each line of a log is a row of name=value pairs, and you want to query it like a table.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-remove-duplicate-records
   title: Removing Duplicate Records
   part: 04-data
@@ -1686,7 +1686,7 @@ recipes:
   - data
   task: A file holds some records twice, and you want each one once.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-clean-up-text-in-a-field
   title: Cleaning Up Text in a Field
   part: 04-data
@@ -1696,7 +1696,7 @@ recipes:
   - data
   task: A field has stray spaces, mixed capitals or the wrong separator, and you want it uniform.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-write-a-markdown-table
   title: Writing a Markdown Table
   part: 04-data
@@ -1706,7 +1706,7 @@ recipes:
   - data
   task: You want to paste a table of data into a README or an issue.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-take-the-first-records-of-each-group
   title: Taking the First Records of Each Group
   part: 04-data
@@ -1716,7 +1716,7 @@ recipes:
   - data
   task: You want the first two records for each customer, in the order they stand in the file.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-add-several-columns-together
   title: Adding Several Columns Together
   part: 04-data
@@ -1726,7 +1726,7 @@ recipes:
   - data
   task: You want the sum or the largest of several columns within each record.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-compare-each-record-with-the-last
   title: Comparing Each Record with the Last
   part: 04-data
@@ -1736,7 +1736,7 @@ recipes:
   - data
   task: You want to see how much a number changed from one record to the next.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-skip-comment-lines
   title: Skipping Comment Lines
   part: 04-data
@@ -1746,7 +1746,7 @@ recipes:
   - data
   task: A data file has comment lines in it, and they must not be read as records.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-find-the-line-through-the-points
   title: Fitting a Line Through Two Columns
   part: 04-data
@@ -1756,7 +1756,7 @@ recipes:
   - data
   task: You want to know whether two columns rise together, and by how much.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-label-records-by-a-condition
   title: Labelling Records by a Condition
   part: 04-data
@@ -1766,7 +1766,7 @@ recipes:
   - data
   task: You want each record marked small, medium or large by one of its numbers.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-write-your-own-function
   title: Writing Your Own Function
   part: 04-data
@@ -1776,7 +1776,7 @@ recipes:
   - data
   task: You use the same calculation on several fields and want to write it once.
   batch: data-2
-  status: planned
+  status: drafted
 - key: data-set-your-own-defaults
   title: Setting Your Own Defaults for Records
   part: 04-data
@@ -1786,7 +1786,7 @@ recipes:
   - data
   task: You give the same format flags every time and want them written down once.
   batch: data-2
-  status: planned
+  status: drafted
 - key: pipelines-find-lines-that-contain-a-word
   title: Finding Lines That Contain a Word
   part: 05-composition

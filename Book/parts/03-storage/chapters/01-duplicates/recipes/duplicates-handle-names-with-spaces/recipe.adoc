@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-handle-names-with-spaces]]
+=== Handling Names with Spaces and Newlines
+
+==== Problem
+
+Your file names contain spaces or stranger characters and must reach the next program whole.
+
+==== Solution
+
+Add `-0`, which ends each name with a null character instead of a new line; here `snip view -A` stands in for the next program and makes the characters visible:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A null character is a byte with the value 0. No file name can contain one, on any system, so it marks the end of a name beyond doubt (<<duff>>). `snip view -A` shows it as `␀`, and each space as `·`.
+
+The usual output has one name to a line. Spaces are safe there, as long as the next program takes the whole line as the name. A new line inside a name is not: it would cut the name in two. Linux and macOS allow such names; Windows does not.
+
+The next program must be told to expect the null character. `snip fuzzy` has `--read0` for that. Look for a similar option in whatever program you use.
+
+The heading ends with a null character too, so the next program would take it for a name. `-e` leaves the headings out, and with them one file of each group.
+
+`-0` works in both directions. When `snip duplicates` reads names from a pipe, it expects a null character after each. `snip find -0` writes them that way. Both sides must agree.
+
+`-r` searches the folders below, as usual.
+
+Names you type yourself are a matter for the shell. Put quotation marks around `"my photos"`, or it becomes two names, neither of which exists.
+
+If you only read the result yourself, leave `-0` out.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-full-paths-for-another-program>> for handing over what `snip find` finds.
+* <<duplicates-check-files-from-a-list>> for more about reading names.
+* <<duplicates-list-only-the-extra-copies>> for more about `-e`.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

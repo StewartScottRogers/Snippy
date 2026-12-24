@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-several-files-with-their-names
+title: Showing Several Files with Their Names
+protocols: [view]
+tier: contents
+snip-options: [--style, --decorations, -X]
+exit-codes: [0, 1]
+references: [bat, snip-readme]
+
+fixtures:
+  notes/monday.txt: "call the bank\n"
+  notes/tuesday.txt: |
+    send the invoice
+    book the train
+  notes/friday.txt: ""
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each file is printed under its name, with a blank line between files.
+    run: snip view --decorations always --style header notes/monday.txt notes/tuesday.txt
+    expect:
+      exit: 0
+      stdout: "File: notes/monday.txt\ncall the bank\n\nFile: notes/tuesday.txt\nsend the invoice\nbook the train\n"
+
+  - id: without-the-options
+    claim: Without the options, piped output is the contents one after the other, with no names.
+    run: snip view notes/monday.txt notes/tuesday.txt
+    expect:
+      exit: 0
+      stdout: "call the bank\nsend the invoice\nbook the train\n"
+
+  - id: decorations-are-off-in-a-pipe
+    claim: With --style header alone, piped output has no names.
+    run: snip view --style header notes/monday.txt notes/tuesday.txt
+    expect:
+      exit: 0
+      stdout: "call the bank\nsend the invoice\nbook the train\n"
+
+  - id: with-numbers
+    claim: The style header,numbers adds line numbers, which start at 1 for each file.
+    run: snip view --decorations always --style header,numbers notes/monday.txt notes/tuesday.txt
+    expect:
+      exit: 0
+      stdout: "     File: notes/monday.txt\n   1 call the bank\n\n     File: notes/tuesday.txt\n   1 send the invoice\n   2 book the train\n"
+
+  - id: with-a-rule
+    claim: The style header,rule draws a line between files, as wide as --terminal-width.
+    run: snip view --decorations always --style header,rule --terminal-width 30 notes/monday.txt notes/tuesday.txt
+    expect:
+      exit: 0
+      stdout: "File: notes/monday.txt\ncall the bank\n──────────────────────────────\nFile: notes/tuesday.txt\nsend the invoice\nbook the train\n"
+
+  - id: an-empty-file
+    claim: An empty file is listed and marked as empty.
+    run: snip view --decorations always --style header notes/friday.txt notes/monday.txt
+    expect:
+      exit: 0
+      stdout: "File: notes/friday.txt   <EMPTY>\n\nFile: notes/monday.txt\ncall the bank\n"
+
+  - id: every-file-in-a-folder
+    claim: With snip find and -X, every matching file in the folder is printed under its name.
+    run: snip find -e txt . notes -X snip view --decorations always --style header
+    expect:
+      exit: 0
+      stdout-matches: '\AFile: notes[\\/]friday\.txt +<EMPTY>\n\nFile: notes[\\/]monday\.txt\ncall the bank\n\nFile: notes[\\/]tuesday\.txt\nsend the invoice\nbook the train\n\Z'
+
+  - id: no-wildcards-on-windows
+    claim: On Windows neither cmd.exe nor snip view expands a wildcard, and the exit code is 1.
+    platforms: [windows]
+    run: snip view --decorations always --style header notes/*day.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'notes/*day.txt'"
+
+  - id: the-shell-expands-wildcards
+    claim: On Linux and macOS the shell expands the wildcard, and every file is printed.
+    platforms: [linux, macos]
+    run: snip view --decorations always --style header notes/*day.txt
+    expect:
+      exit: 0
+      stdout: "File: notes/friday.txt   <EMPTY>\n\nFile: notes/monday.txt\ncall the bank\n\nFile: notes/tuesday.txt\nsend the invoice\nbook the train\n"
+
+  - id: a-missing-file-does-not-stop-it
+    claim: A missing file gets a message, the others are still printed, and the exit code is 1.
+    run: snip view --decorations always --style header notes/monday.txt missing.txt notes/tuesday.txt
+    expect:
+      exit: 1
+      stdout: "File: notes/monday.txt\ncall the bank\n\nFile: notes/tuesday.txt\nsend the invoice\nbook the train\n"
+      stderr-contains: "'missing.txt': "

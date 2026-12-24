@@ -1,0 +1,120 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-get-a-nested-value
+title: Getting a Nested Value
+protocols: [json]
+tier: data
+snip-options: [-r, -f, -c, -e]
+exit-codes: [0, 1, 3, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  settings.json: |
+    {
+      "server": {
+        "host": "db.example.com",
+        "port": 5432,
+        "tls-mode": "strict"
+      },
+      "replicas": [
+        {"host": "db1.example.com"},
+        {"host": "db2.example.com"}
+      ]
+    }
+  tls-mode.jq: |
+    .server["tls-mode"]
+
+cases:
+  - id: solution
+    role: solution
+    claim: The value of host inside server is printed as plain text.
+    run: snip json -r .server.host settings.json
+    expect:
+      exit: 0
+      stdout: |
+        db.example.com
+
+  - id: by-position
+    claim: A number in square brackets takes one item of a list, counting from 0.
+    run: snip json -r ".replicas[1].host" settings.json
+    expect:
+      exit: 0
+      stdout: |
+        db2.example.com
+
+  - id: the-last-item
+    claim: The position -1 is the last item.
+    run: snip json -r ".replicas[-1].host" settings.json
+    expect:
+      exit: 0
+      stdout: |
+        db2.example.com
+
+  - id: every-item
+    claim: Empty brackets take the value from every item of the list.
+    run: snip json -r ".replicas[].host" settings.json
+    expect:
+      exit: 0
+      stdout: |
+        db1.example.com
+        db2.example.com
+
+  - id: find-the-way
+    claim: The filter paths(scalars) prints the path to each single value, one to a line with -c.
+    run: snip json -c "paths(scalars)" settings.json
+    expect:
+      exit: 0
+      stdout: |
+        ["server","host"]
+        ["server","port"]
+        ["server","tls-mode"]
+        ["replicas",0,"host"]
+        ["replicas",1,"host"]
+
+  - id: a-name-with-a-hyphen
+    claim: A name with a hyphen, in quotation marks and brackets in a filter file, is found.
+    run: snip json -r -f tls-mode.jq settings.json
+    expect:
+      exit: 0
+      stdout: |
+        strict
+
+  - id: a-bare-hyphen-fails
+    claim: The same name written after a dot exits 3.
+    run: snip json .server.tls-mode settings.json
+    expect:
+      exit: 3
+      stdout: ""
+      stderr-contains: "mode/0 is not defined"
+
+  - id: a-missing-name-is-null
+    claim: A path that does not exist gives null and exits 0.
+    run: snip json .server.login.user settings.json
+    expect:
+      exit: 0
+      stdout: |
+        null
+
+  - id: e-reports-a-missing-name
+    claim: With -e the same path exits 1.
+    run: snip json -e .server.login.user settings.json
+    expect:
+      exit: 1
+      stdout: |
+        null
+
+  - id: a-field-of-a-text-fails
+    claim: Asking a text for a field exits 5.
+    run: snip json .server.host.name settings.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "Cannot index string"
+
+  - id: a-question-mark-hides-the-error
+    claim: With a question mark after the name, the same request prints nothing and exits 0.
+    run: snip json ".server.host.name?" settings.json
+    expect:
+      exit: 0
+      stdout: ""

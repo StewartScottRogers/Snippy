@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-sort-the-records]]
+=== Sorting JSON Records
+
+==== Problem
+
+You want the records of a JSON (JavaScript Object Notation) list in order of one field.
+
+==== Solution
+
+Pass the list through `sort_by` with the field to sort on, and end with `.[]` to print one record to a line:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`sort_by(.age)` gives back the list with the smallest value first (<<jq>>). `.[]` takes the sorted list apart and `-c` prints each record on one line. Leave out `.[]` when the next program wants a list.
+
+A record without the field comes first, because its value counts as `null`, which sorts before any number. Records with equal values keep the order they had in the file.
+
+For the largest first, add `reverse` after the sort. It turns the whole list around, records with equal values included.
+
+Name a second field after a comma to settle ties.
+
+Text is sorted by character code, where capital letters come before small ones, so `Dee` comes before `ada`. `sort_by(.name | ascii_downcase)` ignores that difference.
+
+A number stored as text is sorted as text, which puts `"10"` before `"9"`. `tonumber` sorts by the value and leaves the records as they are.
+
+When the list is inside an object, use `|=` to sort it where it is. Sorting the object itself exits 5.
+
+A misspelled field is not an error. Every record then has the same value, `null`, and the order does not change.
+
+For records in several formats, or a different direction for each field, see <<data-sort-by-several-fields>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-sort-by-several-fields>> for a direction for each field.
+* <<csv-sort-by-a-column>> for the same task on a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -98,8 +98,8 @@ cases:
       stdout: ""
 
   - id: hidden-too
-    claim: With --hidden as well, they are listed, the .git folder among them.
-    run: snip find --no-ignore --hidden "^[.]git" project
+    claim: With --hidden as well, they are listed, and the search goes into the .git folder.
+    run: snip find --no-ignore --hidden "^([.]git|HEAD)" project
     expect:
       exit: 0
-      stdout-matches: '\Aproject[\\/]\.git[\\/]\nproject[\\/]\.gitignore\n\Z'
+      stdout-matches: '\Aproject[\\/]\.git[\\/]\nproject[\\/]\.git[\\/]HEAD\nproject[\\/]\.gitignore\n\Z'

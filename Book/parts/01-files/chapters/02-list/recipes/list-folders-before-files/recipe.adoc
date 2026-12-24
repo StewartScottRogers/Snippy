@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-folders-before-files]]
+=== Listing Folders Before Files
+
+==== Problem
+
+You want the folders grouped together ahead of the files.
+
+==== Solution
+
+Add `--group-directories-first`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip list` sorts folders and files together by name (<<eza>>). In a folder with many entries, that scatters the folders through the list. `--group-directories-first` puts them at the top and sorts each group by itself.
+
+`-1` prints one name to a line, and is here only to make the order plain to see.
+
+`--group-directories-last` does the opposite, which suits a terminal, where the end of a long list is what stays on the screen.
+
+The grouping is stronger than the sort. `-r` reverses the names within each group, and the folders stay in front.
+
+With `-T`, which draws a tree, the folders come first at every level.
+
+The option has no short form, and part of the name is not enough: `--group-directories` is refused with exit 2. A folder that does not exist also gives exit 2.
+
+If you want the folders and nothing else, `-D` leaves the files out. To list the folders at every level as plain paths, see <<find-folders-only>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-folders-only>> for every folder under a folder.
+* <<list-a-folder-as-a-tree>> for more about `-T`.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

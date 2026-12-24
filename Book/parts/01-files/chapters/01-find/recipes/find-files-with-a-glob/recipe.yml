@@ -5,7 +5,7 @@ key: find-files-with-a-glob
 title: Finding Files with a Glob Pattern
 protocols: [find]
 tier: files
-snip-options: [--glob, -g]
+snip-options: [--glob, -g, --no-ignore]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -17,6 +17,8 @@ fixtures:
   project/reports/q10.txt: "not a quarter\n"
   project/reports/q1.txt.old: "an old copy\n"
   project/reports/total.csv: "total\n"
+  project/spare.txt: "spare\n"
+  project/.ignore: "spare.txt\n"
 
 # snip prints each path with the platform's own separator, so each pattern takes \ or /.
 cases:
@@ -76,6 +78,13 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Aproject[\\/]reports[\\/]q1\.txt\nproject[\\/]reports[\\/]q10\.txt\nproject[\\/]reports[\\/]q2\.txt\n\Z'
+
+  - id: ignored-files-need-no-ignore
+    claim: With --no-ignore, a file that .ignore excludes is listed too.
+    run: snip find -g "*.txt" --no-ignore project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]App-Notes\.TXT\nproject[\\/]app\.txt\nproject[\\/]reports[\\/]q1\.txt\nproject[\\/]reports[\\/]q10\.txt\nproject[\\/]reports[\\/]q2\.txt\nproject[\\/]spare\.txt\n\Z'
 
   - id: without-glob-it-fails
     claim: Without --glob the same pattern is read as a regular expression, which it is not, and the exit code is 1.

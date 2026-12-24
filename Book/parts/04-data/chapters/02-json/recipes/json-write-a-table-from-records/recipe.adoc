@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-write-a-table-from-records]]
+=== Writing CSV from JSON Records
+
+==== Problem
+
+You want to choose and order the columns yourself when turning JSON (JavaScript Object Notation) into a table.
+
+==== Solution
+
+Build a list of the columns for each record, pass it to `@csv`, and print with `-r`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`[.customer, .amount]` is one row, with the columns you choose in the order you choose. `@csv` turns the row into a line of comma-separated values (CSV), and `-r` prints that line as it is (<<jq>>). Without `-r` each line is a JSON string, in quotation marks and full of backslashes.
+
+`@csv` puts every text in quotation marks and doubles a quotation mark inside one, so a comma in a name does no harm. Numbers stay as they were written.
+
+There is no heading unless you write one. It is one more row, sent through `@csv` before the others. Its names need quotation marks, which shells treat differently, so the filter is in a file named with `-f`.
+
+`@tsv` gives tab-separated values (TSV) instead. It uses no quotation marks, and writes a tab inside a text as `\t`.
+
+A nested value takes its path, such as `.address.city`. A field that is missing leaves an empty cell, and so does a misspelled one, with exit code 0.
+
+A cell holds one value. A whole list or object in a row exits 5. For a list of texts, `join` makes one text of it.
+
+When every field should become a column, and any order will do, `snip csv` writes the heading and the rows for you: see <<csv-convert-json-to-csv>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-convert-json-to-csv>> for a table of every field.
+* <<data-convert-between-formats>> for other formats.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

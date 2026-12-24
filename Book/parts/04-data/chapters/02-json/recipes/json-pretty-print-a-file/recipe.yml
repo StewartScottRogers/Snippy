@@ -1,0 +1,128 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-pretty-print-a-file
+title: Pretty-Printing a JSON File
+protocols: [json]
+tier: data
+snip-options: [--tab, --indent, -S]
+exit-codes: [0, 2, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  order.json: |
+    {"order":12345678901234567890,"customer":{"name":"Ada","city":"Paris"},"price":10.50,"tags":["new","gift"]}
+  twice.json: |
+    {"port":8080,"port":9090}
+  broken.json: |
+    {"order":17,"price":}
+
+cases:
+  - id: solution
+    role: solution
+    claim: The document is printed with each field and list item on its own line, indented by two spaces a level, with the fields in their order and the numbers as written.
+    run: snip json . order.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "order": 12345678901234567890,
+          "customer": {
+            "name": "Ada",
+            "city": "Paris"
+          },
+          "price": 10.50,
+          "tags": [
+            "new",
+            "gift"
+          ]
+        }
+      files:
+        order.json: |
+          {"order":12345678901234567890,"customer":{"name":"Ada","city":"Paris"},"price":10.50,"tags":["new","gift"]}
+
+  - id: one-part
+    claim: A filter that names a field prints only that part.
+    run: snip json .customer order.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "name": "Ada",
+          "city": "Paris"
+        }
+
+  - id: four-spaces
+    claim: The option --indent 4 indents each level by four spaces.
+    run: snip json --indent 4 .customer order.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+            "name": "Ada",
+            "city": "Paris"
+        }
+
+  - id: indent-has-a-limit
+    claim: An indent of more than 7 exits 2.
+    run: snip json --indent 8 . order.json
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "--indent takes a number between -1 and 7"
+
+  - id: tabs
+    claim: The option --tab indents with one tab a level.
+    run: snip json --tab .customer order.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+        	"name": "Ada",
+        	"city": "Paris"
+        }
+
+  - id: sorted-fields
+    claim: With -S the fields of every object come out in order of name.
+    run: snip json -S . order.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "customer": {
+            "city": "Paris",
+            "name": "Ada"
+          },
+          "order": 12345678901234567890,
+          "price": 10.50,
+          "tags": [
+            "new",
+            "gift"
+          ]
+        }
+
+  - id: a-field-named-twice
+    claim: When an object names a field twice, only the last value is printed.
+    run: snip json . twice.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "port": 9090
+        }
+
+  - id: broken-json-fails
+    claim: A file that is not valid JSON exits 5 with the line and column where reading stopped.
+    run: snip json . broken.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "at line 1, column 21"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 2.
+    run: snip json . missing.json
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Could not open file missing.json"

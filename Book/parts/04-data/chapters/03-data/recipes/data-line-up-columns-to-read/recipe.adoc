@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `--icsv` names the format of the file and `--opprint` the format to print. The verb `cat` passes every record through unchanged. `--c2p` is short for the two options together.
 
-Each column is as wide as its widest value. An empty value shows as `-`, which keeps the columns countable. The file itself is only read.
+Each column is as wide as its widest value, or its heading if that is wider. An empty value shows as `-`, which keeps the columns countable. The file itself is only read.
 
 `--barred` draws lines around the cells. Use it when values contain spaces, as `Bob, Jr.` does, and it is hard to see where one ends. An empty cell stays blank there.
 

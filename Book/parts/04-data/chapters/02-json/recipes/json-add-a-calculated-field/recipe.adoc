@@ -1,0 +1,27 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-add-a-calculated-field]]
+=== Adding a Calculated Field to JSON Records
+
+==== Problem
+
+You want each JSON (JavaScript Object Notation) record to carry a value worked out from its other fields.
+
+==== Solution
+
+One sentence saying what the commands do:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<OTHER-json-add-a-calculated-field>> for a related recipe.
+* <<CITATION-json-add-a-calculated-field>> from the bibliography.

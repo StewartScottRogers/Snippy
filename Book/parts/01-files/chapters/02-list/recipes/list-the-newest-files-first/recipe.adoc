@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-the-newest-files-first]]
+=== Listing the Newest Files First
+
+==== Problem
+
+You want the most recently modified files at the top of the listing.
+
+==== Solution
+
+Sort the long listing by age with `-s age`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-s age` sorts by how long ago each file was modified, the shortest time first (<<eza>>). `-l` is the long listing, which shows the date beside each name.
+
+`-s date` is the opposite order, oldest first. Adding `-r` reverses it, so `-s date -r` and `-s age` agree.
+
+Beware of `-s newest`. It is another word for `date`, and puts the newest file last. That suits a terminal, where the end of a long list is what you see, but it is not what the name suggests.
+
+`-f` keeps only files. A folder has a modification time of its own, and without `-f` it takes its place among the files. Here `drafts` would come first.
+
+The usual date is short, and its form depends on the year. `--time-style long-iso` prints year, month, day, hour and minute for every file, in your local time. `--no-permissions` and `--no-user` remove columns you may not need.
+
+To act on the newest file alone, print names only with `-1` and keep the first line with `snip view -r :1`.
+
+An unknown sort name and a folder that does not exist both give exit 2.
+
+The listing covers one folder and every age. To find what changed lately in the folders below too, see <<find-files-changed-in-the-last-24-hours>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-changed-in-the-last-24-hours>> for recent files anywhere under a folder.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-get-a-nested-value]]
+=== Getting a Nested Value
+
+==== Problem
+
+You want one value from deep inside a JSON (JavaScript Object Notation) document.
+
+==== Solution
+
+Write the names on the way to the value, each after a dot, and add `-r` for plain text:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`.server.host` takes the field `server` of the document, and then the field `host` of that (<<jq>>). `-r` prints a text without its quotation marks.
+
+A list is entered by position, in square brackets. Counting starts at 0, so `.replicas[1]` is the second item, and `[-1]` is the last. Empty brackets take every item.
+
+When you do not know the way, `paths(scalars)` lists the path to every single value, as a list of names and positions. `-c` puts each path on one line.
+
+A name with a hyphen or a space needs quotation marks and brackets: `.server["tls-mode"]`. Shells disagree about quotation marks inside a filter, so put it in a file and name the file with `-f`. Written plainly, `.server.tls-mode` is read as a subtraction and exits 3.
+
+A name that is not there gives `null` and exit code 0, at any depth, so a misspelling can pass unnoticed. With `-e` the exit code is 1 when the value is `null`.
+
+Asking a text or a number for a field is an error, and exits 5. A `?` after the name turns that into no output.
+
+To take a field from the records that meet a condition, see <<json-get-one-field-from-matching-records>>. To print something else when the value is missing, see <<json-use-a-default-for-a-missing-value>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-get-one-field-from-matching-records>> for choosing among records.
+* <<json-change-a-value>> for setting the value instead.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

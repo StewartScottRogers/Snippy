@@ -21,9 +21,9 @@ include::.generated/solution.adoc[]
 
 The largest comes first. Each line has the size and the full path, so you can copy the path straight into another command.
 
-`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
 
-`-a` compares the files by their length. Without it they are compared by the space they take on disk, which depends on the file system.
+`-a` compares the files by their length. Without it, Linux and macOS compare them by the space they take on disk, which depends on the file system. On Windows `snip` uses the length either way.
 
 If there are fewer files than you asked for, you get all of them. If you forget the number, `-t` takes the next word for it, and the command exits 1.
 

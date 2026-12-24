@@ -1,0 +1,114 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-sort-the-records
+title: Sorting JSON Records
+protocols: [json]
+tier: data
+snip-options: [-c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  people.json: |
+    [
+      {"name": "Cleo", "age": 41, "room": "9"},
+      {"name": "ada", "age": 36, "room": "10"},
+      {"name": "Bob", "age": 41, "room": "100"},
+      {"name": "Dee", "room": "20"}
+    ]
+  page.json: |
+    {"page": 1, "people": [{"name": "Bob"}, {"name": "Ada"}]}
+
+cases:
+  - id: solution
+    role: solution
+    claim: The records are printed in order of age, the one without an age first and equal ages in the order of the file.
+    run: snip json -c "sort_by(.age) | .[]" people.json
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"Dee","room":"20"}
+        {"name":"ada","age":36,"room":"10"}
+        {"name":"Cleo","age":41,"room":"9"}
+        {"name":"Bob","age":41,"room":"100"}
+
+  - id: as-a-list
+    claim: Without .[] the result is one list.
+    run: snip json -c ".people | sort_by(.name)" page.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Ada"},{"name":"Bob"}]
+
+  - id: largest-first
+    claim: With reverse the order is turned around, equal ages included.
+    run: snip json -c "sort_by(.age) | reverse | map(.name)" people.json
+    expect:
+      exit: 0
+      stdout: |
+        ["Bob","Cleo","ada","Dee"]
+
+  - id: a-second-field
+    claim: A second field decides the order of records whose first field is equal.
+    run: snip json -c "sort_by(.age, .name) | map(.name)" people.json
+    expect:
+      exit: 0
+      stdout: |
+        ["Dee","ada","Bob","Cleo"]
+
+  - id: capitals-come-first
+    claim: Names that start with a capital letter come before those that do not.
+    run: snip json -c "sort_by(.name) | map(.name)" people.json
+    expect:
+      exit: 0
+      stdout: |
+        ["Bob","Cleo","Dee","ada"]
+
+  - id: ignore-capitals
+    claim: With ascii_downcase, capital and small letters are sorted together.
+    run: snip json -c "sort_by(.name | ascii_downcase) | map(.name)" people.json
+    expect:
+      exit: 0
+      stdout: |
+        ["ada","Bob","Cleo","Dee"]
+
+  - id: numbers-stored-as-text
+    claim: Numbers stored as text are sorted as text.
+    run: snip json -c "sort_by(.room) | map(.room)" people.json
+    expect:
+      exit: 0
+      stdout: |
+        ["10","100","20","9"]
+
+  - id: sort-text-by-value
+    claim: With tonumber they are sorted by value, and stay text in the result.
+    run: snip json -c "sort_by(.room | tonumber) | map(.room)" people.json
+    expect:
+      exit: 0
+      stdout: |
+        ["9","10","20","100"]
+
+  - id: a-list-inside-an-object
+    claim: With |= the list is sorted where it is, and the fields around it stay.
+    run: snip json -c ".people |= sort_by(.name)" page.json
+    expect:
+      exit: 0
+      stdout: |
+        {"page":1,"people":[{"name":"Ada"},{"name":"Bob"}]}
+
+  - id: sorting-an-object-fails
+    claim: Sorting the object that holds the list exits 5.
+    run: snip json -c "sort_by(.name)" page.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "Cannot index number"
+
+  - id: a-misspelled-field
+    claim: With a field that no record has, the order does not change and the exit code is 0.
+    run: snip json -c "sort_by(.agee) | map(.name)" people.json
+    expect:
+      exit: 0
+      stdout: |
+        ["Cleo","ada","Bob","Dee"]

@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-search-one-column]]
+=== Searching One Column Only
+
+==== Problem
+
+You want to match against one field of each line and ignore the others.
+
+==== Solution
+
+Say what separates the fields with `-d`, and which one to search with `-n`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-d` is the separator, a comma here, and `-n` the number of the field, counted from 1. The user called `paris` lives in Oslo, so that line is not printed.
+
+A line that matches is printed whole. `--accept-nth` prints one field of it instead, for example the names of the people in Paris.
+
+`-n 1,3` searches two fields. `-n -1` is the last one, for lines that do not all have the same number.
+
+Without `-d` the fields are whatever stands between spaces, and any number of spaces counts as one gap. That suits a table that is lined up. For anything else a missing `-d` shows as no match at all, because the line is one single field.
+
+Matching is fuzzy within the field, as it is without `-n`. Add `-e` for the word as typed; see <<fuzzy-match-exact-words>>.
+
+Every comma splits, even one within quotation marks. For a real CSV (comma-separated values) file, use <<csv-keep-rows-that-match-a-value>>.
+
+A field number that no line has matches nothing, and the exit code is 1. A 0 exits 2. `snip fuzzy` works on a list sent to it, with `-f`; the interactive screen of fzf is not there yet. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-rows-that-match-a-value>> for a file with quoted values.
+* <<fuzzy-rank-file-paths>> for paths, whose fields are folders.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

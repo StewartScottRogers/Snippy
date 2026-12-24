@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-exact-sizes-and-dates]]
+=== Showing Exact Sizes and Dates
+
+==== Problem
+
+You want each file's size in bytes and its date in a form that sorts and compares.
+
+==== Solution
+
+Ask the long listing for bytes with `-B` and for full dates with `--time-style long-iso`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` is the long listing. Its usual form is made for a quick look: 1,234 bytes becomes `1.2k`, and a file from an earlier year loses its time of day (<<eza>>).
+
+`-B` prints every byte. Mind the capital: `-b` is a different option, which rounds in units of 1,024.
+
+Sizes of a thousand bytes or more have commas, as in `1,234`. A script must remove them before it treats the size as a number.
+
+`--time-style long-iso` writes the date as year, month, day, hour and minute. Dates in that form sort correctly as text. `-s date` has `snip` sort the lines by date for you.
+
+The time is your local time. To compare listings from two computers, use `full-iso`, which adds seconds and the offset from UTC (Coordinated Universal Time).
+
+`--no-permissions` and `--no-user` drop columns this task does not need, and which differ between systems. `--no-time` drops the date in the same way. `-h` adds a heading for each column.
+
+`-f` keeps only files. A folder has a dash instead of a size, whatever the units.
+
+An unknown time style and a folder that does not exist both give exit 2.
+
+To add up what a folder holds, see <<disk-get-the-total-size-of-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-the-largest-files-first>> for sorting by size.
+* <<disk-get-the-total-size-of-a-folder>> for the size of a folder.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

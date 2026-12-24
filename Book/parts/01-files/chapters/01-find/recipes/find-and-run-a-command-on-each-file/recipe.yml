@@ -62,8 +62,8 @@ cases:
       stderr-contains: "unrecognized arguments: data"
 
   - id: a-failure-does-not-stop-the-rest
-    claim: When the command fails for one file it still runs for the other, and snip exits 1.
-    run: snip find --extension csv . data -x snip csv csvcut -c date
+    claim: When the command fails for the first file it still runs for the second, and snip exits 1.
+    run: snip find --extension csv . data -j 1 -x snip csv csvcut -c date
     expect:
       exit: 1
       stdout: "date\n2026-01-05\n"

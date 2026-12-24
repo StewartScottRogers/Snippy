@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-count-the-records]]
+=== Counting the Records in a JSON File
+
+==== Problem
+
+You want to know how many records a JSON (JavaScript Object Notation) list holds, or how many match.
+
+==== Solution
+
+Point at the list and pipe it to `length`; for the records that match, put `map` and `select` between them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`.orders` is the list, and `length` counts its items (<<jq>>). When the whole file is a list, `length` alone is enough.
+
+To count the records that match, `map(select(.paid))` first keeps those whose `paid` is true. When none match the answer is 0.
+
+Keep the list together until you count. `.orders[]` takes it apart, and `length` then answers for each record: the number of fields in it.
+
+`length` counts whatever it is given, and that may not be your records. For the whole object here it is 2, the number of fields.
+
+A misspelled name gives 0, not an error, because the length of nothing is 0. Treat an unexpected 0 as a reason to check the name. A value that is true or false has no length, and exits 5.
+
+Some files hold one record after another, with no list around them. `-s` gathers them into one list, so `length` counts the records.
+
+For a count per customer, use `group_by`, which makes a list of records for each value, and take the length of each. `-c` prints the result on one line. For sums, see <<json-group-and-total>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-group-and-total>> for a sum for each group.
+* <<data-count-distinct-values>> for counting each value of a field.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

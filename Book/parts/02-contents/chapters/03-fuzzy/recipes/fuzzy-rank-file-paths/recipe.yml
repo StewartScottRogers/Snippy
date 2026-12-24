@@ -1,0 +1,90 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-rank-file-paths
+title: Ranking File Paths
+protocols: [fuzzy]
+tier: contents
+snip-options: [--scheme, -d, -n]
+exit-codes: [0, 1, 2]
+references: [fzf, snip-readme]
+
+fixtures:
+  paths.txt: |
+    config/old/readme.txt
+    src/app/config.yml
+    config/a.txt
+    src/config/loader/main.cs
+    docs/my-config.md
+    lib/main.cs
+
+cases:
+  - id: solution
+    role: solution
+    claim: The path with config at the start of its file name comes first, before those that have it as a folder.
+    run: snip view paths.txt | snip fuzzy --scheme path -f config
+    expect:
+      exit: 0
+      stdout: "src/app/config.yml\nconfig/a.txt\nconfig/old/readme.txt\nsrc/config/loader/main.cs\ndocs/my-config.md\n"
+
+  - id: the-default-ranking
+    claim: Without --scheme, the shorter paths come first, and a folder name counts as much as a file name.
+    run: snip view paths.txt | snip fuzzy -f config
+    expect:
+      exit: 0
+      stdout: "config/a.txt\nconfig/old/readme.txt\nsrc/app/config.yml\nsrc/config/loader/main.cs\ndocs/my-config.md\n"
+
+  - id: file-names-only
+    claim: With -d "/" and -n -1 only the last part of each path is searched.
+    run: snip view paths.txt | snip fuzzy -d "/" -n -1 -f config
+    expect:
+      exit: 0
+      stdout: "src/app/config.yml\ndocs/my-config.md\n"
+
+  - id: folder-and-file
+    claim: Two terms can name a folder and a file, in any order.
+    run: snip view paths.txt | snip fuzzy --scheme path -f "main config"
+    expect:
+      exit: 0
+      stdout: "src/config/loader/main.cs\n"
+
+  - id: windows-separators
+    claim: On Windows a path with backslashes is ranked in the same way.
+    platforms: [windows]
+    fixtures:
+      windows-paths.txt: |
+        config\old\readme.txt
+        src\app\config.yml
+        config\a.txt
+        src\config\loader\main.cs
+        docs\my-config.md
+        lib\main.cs
+    run: snip view windows-paths.txt | snip fuzzy --scheme path -f config
+    expect:
+      exit: 0
+      stdout: "src\\app\\config.yml\nconfig\\a.txt\nconfig\\old\\readme.txt\nsrc\\config\\loader\\main.cs\ndocs\\my-config.md\n"
+
+  - id: from-snip-find
+    claim: The paths can come from snip find.
+    fixtures:
+      src/config/main.cs: "// main\n"
+      src/app/config.yml: "port: 80\n"
+    run: snip find -t f . src | snip fuzzy --scheme path -f config
+    expect:
+      exit: 0
+      stdout-matches: '\Asrc[\\/]app[\\/]config\.yml\nsrc[\\/]config[\\/]main\.cs\n\Z'
+
+  - id: no-match
+    claim: When no path matches, nothing is printed and the exit code is 1.
+    run: snip view paths.txt | snip fuzzy --scheme path -f xyz
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: an-unknown-scheme-fails
+    claim: A scheme that does not exist exits 2.
+    run: snip view paths.txt | snip fuzzy --scheme file -f config
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid scoring scheme: file (expected: default|path|history)"

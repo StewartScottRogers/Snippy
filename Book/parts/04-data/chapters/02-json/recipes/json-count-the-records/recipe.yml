@@ -1,0 +1,112 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-count-the-records
+title: Counting the Records in a JSON File
+protocols: [json]
+tier: data
+snip-options: [-c, -s]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  orders.json: |
+    {
+      "next": null,
+      "orders": [
+        {"id": 1, "customer": "Ada", "paid": true},
+        {"id": 2, "customer": "Bob", "paid": false},
+        {"id": 3, "customer": "Ada", "paid": true}
+      ]
+    }
+  list.json: |
+    [{"id": 1}, {"id": 2}]
+  lines.json: |
+    {"id": 1}
+    {"id": 2}
+    {"id": 3}
+    {"id": 4}
+
+cases:
+  - id: solution
+    role: solution
+    claim: The number of records in the list is printed.
+    run: snip json ".orders | length" orders.json
+    expect:
+      exit: 0
+      stdout: |
+        3
+
+  - id: only-those-that-match
+    claim: With select inside map, only the records that match are counted.
+    run: snip json ".orders | map(select(.paid)) | length" orders.json
+    expect:
+      exit: 0
+      stdout: |
+        2
+
+  - id: no-match-is-zero
+    claim: When no record matches, the count is 0.
+    run: snip json ".orders | map(select(.id > 9)) | length" orders.json
+    expect:
+      exit: 0
+      stdout: |
+        0
+
+  - id: the-file-is-the-list
+    claim: For a file that is a list, length alone counts the records.
+    run: snip json length list.json
+    expect:
+      exit: 0
+      stdout: |
+        2
+
+  - id: one-answer-per-record
+    claim: After .orders[], length gives the number of fields of each record.
+    run: snip json ".orders[] | length" orders.json
+    expect:
+      exit: 0
+      stdout: |
+        3
+        3
+        3
+
+  - id: the-whole-object
+    claim: For an object, length is the number of fields.
+    run: snip json length orders.json
+    expect:
+      exit: 0
+      stdout: |
+        2
+
+  - id: a-misspelled-name-is-zero
+    claim: A name that does not exist counts as 0, and the exit code is 0.
+    run: snip json ".order | length" orders.json
+    expect:
+      exit: 0
+      stdout: |
+        0
+
+  - id: true-has-no-length
+    claim: Asking for the length of a true or false value exits 5.
+    run: snip json ".orders[0].paid | length" orders.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "boolean (true) has no length"
+
+  - id: records-without-a-list
+    claim: With -s, records that follow one another are counted together.
+    run: snip json -s length lines.json
+    expect:
+      exit: 0
+      stdout: |
+        4
+
+  - id: a-count-for-each-customer
+    claim: With group_by, each customer is printed with the number of orders.
+    run: 'snip json -c ".orders | group_by(.customer) | map({customer: .[0].customer, orders: length})" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"customer":"Ada","orders":2},{"customer":"Bob","orders":1}]

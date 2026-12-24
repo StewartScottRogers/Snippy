@@ -1,0 +1,81 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-remove-a-field
+title: Removing a Field from a JSON File
+protocols: [json]
+tier: data
+snip-options: [-c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  users.json: |
+    [
+      {"name": "Ada", "password": "pw-1", "login": {"password": "pw-2", "host": "a.example.com"}},
+      {"name": "Bob", "token": "t-3"}
+    ]
+
+cases:
+  - id: solution
+    role: solution
+    claim: Every field named password is gone, at the top of a record and inside login, the rest stays, and the file is not changed.
+    run: snip json -c "del(.. | .password?)" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Ada","login":{"host":"a.example.com"}},{"name":"Bob","token":"t-3"}]
+      files:
+        users.json: |
+          [
+            {"name": "Ada", "password": "pw-1", "login": {"password": "pw-2", "host": "a.example.com"}},
+            {"name": "Bob", "token": "t-3"}
+          ]
+
+  - id: one-place-only
+    claim: Naming the place removes the field there and leaves the one inside login.
+    run: snip json -c "del(.[].password)" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Ada","login":{"password":"pw-2","host":"a.example.com"}},{"name":"Bob","token":"t-3"}]
+
+  - id: several-fields
+    claim: Paths separated by commas are all removed.
+    run: snip json -c "del(.[].login, .[].password, .[].token)" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Ada"},{"name":"Bob"}]
+
+  - id: the-wrong-name-removes-nothing
+    claim: A name with a different capital letter removes nothing, and the exit code is 0.
+    run: snip json -c "del(.. | .Password?)" users.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Ada","password":"pw-1","login":{"password":"pw-2","host":"a.example.com"}},{"name":"Bob","token":"t-3"}]
+
+  - id: without-the-brackets-it-fails
+    claim: Asking the list itself for the field exits 5.
+    run: snip json -c "del(.password)" users.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "Cannot index array"
+
+  - id: check-the-result
+    claim: A second snip json counts the passwords left in the result, and finds none.
+    run: snip json -c "del(.. | .password?)" users.json | snip json "[.. | .password? // empty] | length"
+    expect:
+      exit: 0
+      stdout: |
+        0
+
+  - id: the-check-finds-what-is-left
+    claim: The same check after removing the field in one place only finds the other.
+    run: snip json -c "del(.[].password)" users.json | snip json "[.. | .password? // empty] | length"
+    expect:
+      exit: 0
+      stdout: |
+        1

@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-group-and-total]]
+=== Grouping and Totalling JSON Records
+
+==== Problem
+
+You want a total for each customer, or each city, from a JSON (JavaScript Object Notation) list.
+
+==== Solution
+
+Group the records with `group_by`, then build one record for each group with the sum of its amounts:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`group_by(.customer)` makes a list for each customer, holding that customer's records, and `[]` takes the lists one at a time. All records in a group have the same customer, so `.[0].customer` reads it from the first. `map(.amount) | add` collects the amounts and adds them (<<jq>>).
+
+The groups come out in order of the value they were grouped by, not in the order of the file. `-c` prints each on one line.
+
+To put the largest total first, gather the results in square brackets, then use `sort_by(.total)` and `reverse`.
+
+For a total for each customer in each city, group by both: `group_by([.customer, .city])`.
+
+A missing amount adds nothing. When every amount in a group is missing the total is `null`, and `add // 0` turns that into 0.
+
+Amounts stored as text are joined, not added: `"10"` and `"5"` give `"105"`, with no error. Convert them first with `tonumber`.
+
+Sums are made in binary floating point, so 0.1 and 0.2 give 0.30000000000000004. Keep money in whole cents, or round when you show it.
+
+The file must be a list. An object that holds the list exits 5: put the path first, as in `.orders | group_by(.customer)`. For a file with one record after another, add `-s`.
+
+For tables, see <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-count-the-records>> for a count for each group.
+* <<data-total-a-field-for-each-group>> for the same task on a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

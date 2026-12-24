@@ -31,6 +31,8 @@ A command line has a maximum length, which depends on the platform. According to
 
 When no file is found, nothing runs and the exit code is 0. When the command fails or does not exist, the exit code is 1.
 
+The command gets every file at once. If it changes or deletes files, run the search alone first, without `-X`, and read the list.
+
 If the command accepts only one file, use `-x` instead: see <<find-and-run-a-command-on-each-file>>.
 
 include::.generated/claims.adoc[]

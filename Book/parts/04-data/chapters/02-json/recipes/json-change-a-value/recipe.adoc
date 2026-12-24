@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-change-a-value]]
+=== Changing a Value in a JSON File
+
+==== Problem
+
+You want to set one value in a JSON (JavaScript Object Notation) document and leave the rest alone.
+
+==== Solution
+
+Write the path to the value, an equals sign and the new value:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`=` gives back the whole document with that one value replaced (<<jq>>). The rest keeps its order and its values: `30.0` is still `30.0`.
+
+The layout is not kept. The document is printed afresh, two spaces a level, so `server`, which was on one line, is now spread over five. `-c` prints it on one line instead.
+
+The result is printed, and `settings.json` is not changed. To keep the result, send it to a new file with `>`, check it, and then rename it. Never name the file you are reading: the shell empties it before `snip` starts.
+
+To set a text, put the filter in a file, name the file with `-f`, and pass the value with `--arg`. A bare word is taken for a function and exits 3.
+
+`|=` works from the old value, which is `.` on its right: `.server.port |= . + 1` adds one.
+
+A path that does not exist is created. That is useful for a new setting, but a misspelled name adds a field and leaves the old one as it was, with exit code 0. A path that goes through a single value, such as a number, exits 5.
+
+To change the value only in some records, choose them with `select` and put the path in parentheses before the equals sign.
+
+To apply many changes at once, keep them in a file of their own: see <<json-merge-two-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-merge-two-files>> for many changes at once.
+* <<json-pass-a-shell-value-safely>> for more on `--arg`.
+* <<json-remove-a-field>> for taking a field out.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

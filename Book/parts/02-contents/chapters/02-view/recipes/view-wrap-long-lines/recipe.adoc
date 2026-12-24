@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-wrap-long-lines]]
+=== Wrapping Long Lines
+
+==== Problem
+
+A file has very long lines and you want them to fit a given width.
+
+==== Solution
+
+Give the width with `--terminal-width`, and break the lines between words with `--wrap word`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--wrap word` breaks a line at the last space that fits. A word longer than the width, such as the address here, is cut where the width ends.
+
+`--wrap character` cuts every long line at exactly the width, in the middle of a word if it falls there. It suits text without spaces.
+
+`--terminal-width` is the width to fit, 20 here. `--decorations always` is needed when the output goes to a pipe or a file: without it nothing is wrapped.
+
+`--style plain` leaves out the frame, the file name and the numbers. With `--style numbers` instead, the numbers use up part of the width. The rest of a wrapped line then has no number, so you can tell it from a new line.
+
+Nothing here shortens a line and drops the rest. `-S`, whose long name is `--chop-long-lines`, does not do it: it prints the lines whole, as `--wrap never` does, and leaves the cutting to a program that shows them.
+
+The breaks are real line breaks once you save the output, so do not do this to data or code. For a table with too many columns, see <<csv-keep-some-columns-of-a-file>>.
+
+With no file, the command reads standard input. An unknown mode exits 2, and a missing file exits 1. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-some-columns-of-a-file>> for making a wide table narrower.
+* <<view-a-file-with-line-numbers>> for the numbers alone.
+* <<bat>>, the utility whose options and results `snip view` follows.

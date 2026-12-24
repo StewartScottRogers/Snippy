@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-check-that-a-file-is-valid]]
+=== Checking That a File Is Valid JSON
+
+==== Problem
+
+A script must stop when a file is not valid JSON (JavaScript Object Notation).
+
+==== Solution
+
+Run `snip json` with the filter `empty`, and let the script test the exit code:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The filter `empty` prints nothing, so all that is left is the exit code. It is 0 when the whole file could be read as JSON, 5 when it could not, and 2 when the file could not be opened (<<jq>>).
+
+On failure a message on standard error gives the line and column where reading stopped. A comma after the last field is the usual mistake.
+
+In a script, `&&` between two commands runs the second only when the first exits 0. It works in `cmd.exe`, in a POSIX (Portable Operating System Interface) shell and in PowerShell 7.
+
+An empty file passes, because it holds nothing that is wrong. So does a file with two documents one after the other.
+
+To insist on exactly one document, use the filter `length == 1` with `-s` and `-e`. `-s` gathers the documents into one list, and `-e` makes the exit code 1 when the answer is `false`.
+
+`snip json` accepts some things that JSON does not allow, such as the bare word `NaN`, which stands for "not a number". A stricter program may still refuse a file that passes here.
+
+Valid is not the same as complete. `-e .user` exits 1 here, because the document has no `user`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-pretty-print-a-file>> for reading a file that passes.
+* <<csv-find-broken-rows>> for the same check on a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

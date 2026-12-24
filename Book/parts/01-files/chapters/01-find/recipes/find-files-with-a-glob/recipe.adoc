@@ -31,6 +31,8 @@ The glob is compared with the name, not with the path, so `"reports/*.txt"` find
 
 To search one folder, name it at the end: `snip find -g "*.txt" project/reports`.
 
+`spare.txt` is missing because `.ignore` excludes it, and `--no-ignore` brings it back. Log files are often excluded the same way, by `.gitignore`: see <<find-files-that-git-ignores>>.
+
 An unfinished glob, such as `q[1`, exits 1. For an extension alone, `--extension` in <<find-files-by-extension>> needs no quotes.
 
 include::.generated/claims.adoc[]

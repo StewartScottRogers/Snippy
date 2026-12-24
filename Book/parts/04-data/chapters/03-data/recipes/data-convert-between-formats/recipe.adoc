@@ -29,7 +29,11 @@ JSON distinguishes numbers from text, and CSV does not, so `snip` decides from t
 
 The other way, `--ijson` reads JSON and `--ocsv` writes CSV. A table has no place for an object inside an object, so `home` becomes the columns `home.city` and `home.floor`. `--flatsep` puts another character in place of the dot.
 
-JSON records need not have the same fields; rows of a table do. Here `--ijsonl` reads two records that differ, and the conversion stops at the second with exit 1. The first is already written, so check the exit code. The verb `unsparsify` fills the gaps with empty values instead.
+JSON records need not have the same fields; rows of a table do. Here `--ijsonl` reads two records, one with a `phone` and one with an `email`, and the conversion stops at the second with exit 1. The first is already written, so check the exit code.
+
+Two differences pass with exit 0. A record that lacks the last field gets an empty cell, which is harmless. A record with an extra field at the end gets a row longer than the heading, and nothing says what the extra value is.
+
+When records may differ, use the verb `unsparsify` in place of `cat`. It gives every record all the fields, empty where it had none.
 
 A file that does not exist exits 1. To read the records on the screen instead of passing them on, see <<data-line-up-columns-to-read>>.
 

@@ -1,0 +1,120 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-group-and-total
+title: Grouping and Totalling JSON Records
+protocols: [json]
+tier: data
+snip-options: [-c, -s]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  orders.json: |
+    [
+      {"customer": "Bob", "city": "Rome", "amount": 20},
+      {"customer": "Ada", "city": "Paris", "amount": 5.5},
+      {"customer": "Bob", "city": "Oslo", "amount": 30},
+      {"customer": "Ada", "city": "Paris", "amount": 4.5},
+      {"customer": "Cleo", "city": "Rome"}
+    ]
+  text.json: |
+    [{"customer": "Ada", "amount": "10"}, {"customer": "Ada", "amount": "5"}]
+  prices.json: |
+    [0.1, 0.2]
+  page.json: |
+    {"page": 1, "orders": [{"customer": "Ada", "amount": 3}, {"customer": "Ada", "amount": 4}]}
+  lines.json: |
+    {"customer": "Ada", "amount": 3}
+    {"customer": "Ada", "amount": 4}
+
+cases:
+  - id: solution
+    role: solution
+    claim: One record for each customer is printed, in order of customer, with the sum of the amounts, which is null when there are none.
+    run: 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Ada","total":10}
+        {"customer":"Bob","total":50}
+        {"customer":"Cleo","total":null}
+
+  - id: largest-first
+    claim: Gathered in a list, the totals can be sorted and turned around.
+    run: 'snip json -c "[group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}] | sort_by(.total) | reverse | .[]" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Bob","total":50}
+        {"customer":"Ada","total":10}
+        {"customer":"Cleo","total":null}
+
+  - id: by-two-fields
+    claim: Grouping by a list of two fields gives a total for each pair.
+    run: 'snip json -c "group_by([.customer, .city])[] | {customer: .[0].customer, city: .[0].city, total: (map(.amount) | add)}" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Ada","city":"Paris","total":10}
+        {"customer":"Bob","city":"Oslo","total":30}
+        {"customer":"Bob","city":"Rome","total":20}
+        {"customer":"Cleo","city":"Rome","total":null}
+
+  - id: zero-for-an-empty-total
+    claim: With add // 0 a group without amounts has the total 0.
+    run: 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add // 0)}" orders.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Ada","total":10}
+        {"customer":"Bob","total":50}
+        {"customer":"Cleo","total":0}
+
+  - id: text-is-joined
+    claim: Amounts stored as text are joined end to end.
+    run: 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Ada","total":"105"}
+
+  - id: convert-text-first
+    claim: With tonumber the same amounts are added.
+    run: 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount | tonumber) | add)}" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Ada","total":15}
+
+  - id: sums-are-binary
+    claim: The sum of 0.1 and 0.2 shows the rounding of binary floating point.
+    run: snip json add prices.json
+    expect:
+      exit: 0
+      stdout: |
+        0.30000000000000004
+
+  - id: an-object-fails
+    claim: A file that is an object with the list inside exits 5.
+    run: 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" page.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "Cannot index number"
+
+  - id: the-path-to-the-list
+    claim: With the path to the list first, the same grouping works.
+    run: 'snip json -c ".orders | group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" page.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Ada","total":7}
+
+  - id: records-without-a-list
+    claim: With -s, records that follow one another are grouped and totalled.
+    run: 'snip json -c -s "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" lines.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"customer":"Ada","total":7}

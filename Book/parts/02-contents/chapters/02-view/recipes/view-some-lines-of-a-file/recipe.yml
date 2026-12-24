@@ -1,0 +1,139 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-some-lines-of-a-file
+title: Showing Some Lines of a File
+protocols: [view]
+tier: contents
+snip-options: [-r, -n]
+exit-codes: [0, 1]
+references: [bat, snip-readme]
+
+fixtures:
+  long.txt: |
+    line 1
+    line 2
+    line 3
+    line 4
+    line 5
+    line 6
+    line 7
+    line 8
+    line 9
+    line 10
+    line 11
+    line 12
+    line 13
+    line 14
+    line 15
+    line 16
+    line 17
+    line 18
+    line 19
+    line 20
+    line 21
+    line 22
+    line 23
+    line 24
+    line 25
+    line 26
+    line 27
+    line 28
+    line 29
+    line 30
+    line 31
+    line 32
+    line 33
+    line 34
+    line 35
+    line 36
+    line 37
+    line 38
+    line 39
+    line 40
+    line 41
+    line 42
+    line 43
+    line 44
+    line 45
+
+cases:
+  - id: solution
+    role: solution
+    claim: Lines 20 to 40 are printed, both ends included, and nothing else.
+    run: snip view -r 20:40 long.txt
+    expect:
+      exit: 0
+      stdout: "line 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\n"
+
+  - id: numbers-of-the-file
+    claim: With -n each line carries its number in the file, not in the range.
+    run: snip view -n -r 20:22 long.txt
+    expect:
+      exit: 0
+      stdout: "  20 line 20\n  21 line 21\n  22 line 22\n"
+
+  - id: to-the-end
+    claim: A range with no second number runs to the end of the file.
+    run: 'snip view -r 43: long.txt'
+    expect:
+      exit: 0
+      stdout: "line 43\nline 44\nline 45\n"
+
+  - id: from-the-start
+    claim: A range with no first number starts at line 1.
+    run: snip view -r :3 long.txt
+    expect:
+      exit: 0
+      stdout: "line 1\nline 2\nline 3\n"
+
+  - id: one-line
+    claim: A single number prints that line.
+    run: snip view -r 20 long.txt
+    expect:
+      exit: 0
+      stdout: "line 20\n"
+
+  - id: a-count
+    claim: A plus sign makes the second number a count of further lines.
+    run: snip view -r 20:+2 long.txt
+    expect:
+      exit: 0
+      stdout: "line 20\nline 21\nline 22\n"
+
+  - id: two-ranges
+    claim: The option -r can be repeated, and the lines come out in the order of the file.
+    run: snip view -r 44:45 -r 1:2 long.txt
+    expect:
+      exit: 0
+      stdout: "line 1\nline 2\nline 44\nline 45\n"
+
+  - id: past-the-end
+    claim: A range past the end of the file prints nothing and exits 0.
+    run: snip view -r 60:70 long.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: backwards
+    claim: A range whose first number is the larger prints nothing and exits 0.
+    run: snip view -r 40:20 long.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: not-a-number
+    claim: A range that is not made of numbers exits 1.
+    run: snip view -r abc long.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "invalid digit found in string"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -r 20:40 missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "

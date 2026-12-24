@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-print-a-heading-a-script-can-read
+title: Printing Headings a Script Can Read
+protocols: [duplicates]
+tier: storage
+snip-options: [-r, -f, -t, -e, -d]
+exit-codes: [0, 1]
+references: [duff, snip-readme]
+
+fixtures:
+  photos/beach.jpg: "sand and sea\n"
+  photos/lake.jpg: "still water\n"
+  photos/phone/img-0042.jpg: "sand and sea\n"
+  photos/old/lake.jpg: "still water, at dusk\n"
+  photos/old/lake 2.jpg: "still water\n"
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+cases:
+  - id: solution
+    role: solution
+    claim: Each group starts with a line of five fields separated by commas, the word group, the number of the group, the number of files, the size of each in bytes, and the digest.
+    run: snip duplicates -r -f "group,%i,%n,%s,%d" photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*group,[12],2,13,[0-9a-f]{40}\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n))(?=[\s\S]*group,[12],2,12,[0-9a-f]{40}\n(photos/lake\.jpg\nphotos/old/lake 2\.jpg\n|photos/old/lake 2\.jpg\nphotos/lake\.jpg\n))([^\n]+\n){6}\Z'
+
+  - id: the-usual-heading
+    claim: Without -f, the heading is a sentence.
+    run: snip duplicates -r photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*2 files in cluster [12] \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n))(?=[\s\S]*2 files in cluster [12] \(12 bytes, digest [0-9a-f]{40}\)\n(photos/lake\.jpg\nphotos/old/lake 2\.jpg\n|photos/old/lake 2\.jpg\nphotos/lake\.jpg\n))([^\n]+\n){6}\Z'
+
+  - id: no-heading
+    claim: With empty text, there is no heading and nothing separates the groups.
+    run: snip duplicates -r -f "" photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(photos/[^\n]+\.jpg\n){4}\Z'
+
+  - id: a-percent-sign
+    claim: Two percent signs print one.
+    run: snip duplicates -r -f "100%% the same" photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*100% the same\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n))(?=[\s\S]*100% the same\n(photos/lake\.jpg\nphotos/old/lake 2\.jpg\n|photos/old/lake 2\.jpg\nphotos/lake\.jpg\n))([^\n]+\n){6}\Z'
+
+  - id: a-longer-digest
+    claim: With -d sha256, the digest in the heading has 64 hexadecimal digits.
+    run: snip duplicates -r -d sha256 -f "group,%d" photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*group,[0-9a-f]{64}\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n))(?=[\s\S]*group,[0-9a-f]{64}\n(photos/lake\.jpg\nphotos/old/lake 2\.jpg\n|photos/old/lake 2\.jpg\nphotos/lake\.jpg\n))([^\n]+\n){6}\Z'
+
+  - id: byte-by-byte-has-no-digest
+    claim: With -t, a heading that asks for %d is refused with exit 1.
+    run: snip duplicates -r -t -f "group,%i,%n,%s,%d" photos
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Digest (%d) is not calculated in thorough mode (-t)"
+
+  - id: byte-by-byte-without-the-digest
+    claim: With -t and no %d, the heading is printed.
+    run: snip duplicates -r -t -f "group,%i,%n,%s" photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*group,[12],2,13\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n))(?=[\s\S]*group,[12],2,12\n(photos/lake\.jpg\nphotos/old/lake 2\.jpg\n|photos/old/lake 2\.jpg\nphotos/lake\.jpg\n))([^\n]+\n){6}\Z'
+
+  - id: e-prints-no-heading
+    claim: With -e, no heading is printed, even one set with -f.
+    run: snip duplicates -r -e -f "group,%i" photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(photos/[^\n]+\.jpg\n){2}\Z'
+
+  - id: no-groups-no-headings
+    claim: When no two files match, nothing is printed and the exit code is 0.
+    run: snip duplicates -f "group,%i,%n,%s,%d" photos/beach.jpg photos/lake.jpg
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: doubled-in-a-batch-file
+    claim: In a Windows batch file each percent sign is written twice. Other systems have no batch files.
+    platforms: [windows]
+    fixtures:
+      groups.cmd: "@snip duplicates -r -f \"group,%%i,%%n\" photos\r\n"
+    run: cmd /c call "./groups.cmd"
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*group,[12],2\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n))(?=[\s\S]*group,[12],2\n(photos/lake\.jpg\nphotos/old/lake 2\.jpg\n|photos/old/lake 2\.jpg\nphotos/lake\.jpg\n))([^\n]+\n){6}\Z'

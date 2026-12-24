@@ -52,7 +52,7 @@ cases:
     run: snip disk -npa --depth 2 work
     expect:
       exit: 0
-      stdout-matches: '\A +[\d.]+ (?:B|KiB) [^\n]*[\\/]work\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]work[\\/]web\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web[\\/]img\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web[\\/]css\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]work[\\/]api\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api[\\/]src\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api[\\/]docs\n +40 B [^\n]*[\\/]work[\\/]todo\.txt\n\Z'
+      stdout-matches: '\A +2\.\d KiB [^\n]*[\\/]work\n +1\.\d KiB [^\n]*[\\/]work[\\/]web\n +1\.\d KiB [^\n]*[\\/]web[\\/]img\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]web[\\/]css\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]work[\\/]api\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api[\\/]src\n +[\d.]+ (?:B|KiB) [^\n]*[\\/]api[\\/]docs\n +40 B [^\n]*[\\/]work[\\/]todo\.txt\n\Z'
 
   - id: one-level
     claim: With --depth 1 the list stops at the first level.

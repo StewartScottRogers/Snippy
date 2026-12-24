@@ -21,7 +21,7 @@ A file is empty when it holds no bytes at all, and a folder when it holds no ent
 
 `old` is not listed, although there is no file anywhere in it. It holds the folder `2024`, and only `2024` is empty. If you remove `2024`, search again: `old` is empty then.
 
-A hidden file counts as content. `kept` holds only `.keep`, and is not reported as empty. `.keep` itself is empty and starts with a dot, so `--hidden` is needed to show it.
+A hidden file counts as content. `kept` holds only `.placeholder`, and is not reported as empty. `.placeholder` itself is empty and starts with a dot, so `--hidden` is needed to show it. `spare.bak` is empty too, but `.ignore` excludes it, and `--no-ignore` brings it back.
 
 Adding a second type narrows the answer: `--type empty --type f` lists only files, and `--type empty --type d` only folders.
 
@@ -29,7 +29,9 @@ The dot is a pattern that matches every name. Put a part of a name there to look
 
 Finding nothing exits 0. A type that does not exist exits 2, and the message lists those that do.
 
-Read the list before you delete anything. An empty file may be there on purpose, as `.keep` is.
+The `|| cd .` after each `mkdir` is there for a second run. `mkdir` then complains that the folder exists, and the script goes on.
+
+Read the list before you delete anything. An empty file may be there on purpose, as `.placeholder` is.
 
 include::.generated/claims.adoc[]
 

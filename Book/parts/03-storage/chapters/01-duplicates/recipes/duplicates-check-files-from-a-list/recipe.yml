@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-check-files-from-a-list
+title: Checking a List of Files for Duplicates
+protocols: [duplicates]
+tier: storage
+snip-options: [-r, "-0"]
+exit-codes: [0]
+references: [duff, snip-readme]
+
+fixtures:
+  photos/beach.jpg: "sand and sea\n"
+  photos/lake.jpg: "still water\n"
+  photos/phone/img-0042.jpg: "sand and sea\n"
+  photos/old/lake.jpg: "still water, at dusk\n"
+  photos/readme.txt: "sand and sea\n"
+  wanted.txt: "photos/beach.jpg\nphotos/lake.jpg\nphotos/phone/img-0042.jpg\n"
+  stale.txt: "photos/beach.jpg\nphotos/gone.jpg\nphotos/phone/img-0042.jpg\n"
+  folder.txt: "photos\n"
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+cases:
+  - id: solution
+    role: solution
+    claim: Only the files whose names arrive are compared, so readme.txt, which has the same contents and is not in the list, is not reported.
+    run: snip find -e jpg . photos | snip duplicates
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos[\\/]beach\.jpg\nphotos[\\/]phone[\\/]img-0042\.jpg|photos[\\/]phone[\\/]img-0042\.jpg\nphotos[\\/]beach\.jpg)\n\Z'
+
+  - id: a-list-in-a-file
+    claim: A list saved in a file works the same way when snip view prints it into the pipe.
+    run: snip view wanted.txt | snip duplicates
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n)\Z'
+
+  - id: a-name-that-is-gone
+    claim: A name in the list with no file behind it gets a message on standard error, the others are compared, and the exit code is 0.
+    run: snip view stale.txt | snip duplicates
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n)\Z'
+      stderr-contains: "photos/gone.jpg: No such file or directory"
+
+  - id: a-folder-in-the-list
+    claim: A folder in the list is skipped with a warning.
+    run: snip view folder.txt | snip duplicates
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "photos is a directory; skipping"
+
+  - id: a-folder-with-r
+    claim: With -r, a folder in the list is searched, and here the copy readme.txt is found too.
+    run: snip view folder.txt | snip duplicates -r
+    expect:
+      exit: 0
+      stdout-matches: '\A3 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\nphotos/readme\.txt\n|photos/beach\.jpg\nphotos/readme\.txt\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\nphotos/readme\.txt\n|photos/phone/img-0042\.jpg\nphotos/readme\.txt\nphotos/beach\.jpg\n|photos/readme\.txt\nphotos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/readme\.txt\nphotos/phone/img-0042\.jpg\nphotos/beach\.jpg\n)\Z'
+
+  - id: names-on-the-command-line-win
+    claim: When a file is named on the command line, the list is not read.
+    run: snip view wanted.txt | snip duplicates photos/lake.jpg photos/old/lake.jpg
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: null-separated-names
+    claim: With -0 on both sides, the names travel with a null character after each, and the result comes back the same way.
+    run: snip find -0 -e jpg . photos | snip duplicates -0 | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\A2·files·in·cluster·1·[^␀\n]*␀(photos[^␀\n]+\.jpg␀){2}\n?\Z'

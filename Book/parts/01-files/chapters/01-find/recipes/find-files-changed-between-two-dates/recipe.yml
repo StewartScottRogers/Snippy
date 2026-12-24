@@ -5,7 +5,7 @@ key: find-files-changed-between-two-dates
 title: Finding Files Changed Between Two Dates
 protocols: [find]
 tier: files
-snip-options: [--changed-within, --changed-before, --type, --extension]
+snip-options: [--changed-within, --changed-before, --type, --extension, --no-ignore]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -15,12 +15,15 @@ fixtures:
   reports/march-end.csv: "late March\n"
   reports/april.txt: "April\n"
   reports/today.txt: "today\n"
+  reports/march.bak: "a March backup\n"
+  reports/.ignore: "*.bak\n"
 
 fixture-times:             # every other file is as new as the run
   reports/february.txt: "2026-02-15 12:00"
   reports/march-start.txt: "2026-03-05 12:00"
   reports/march-end.csv: "2026-03-25 12:00"
   reports/april.txt: "2026-04-15 12:00"
+  reports/march.bak: "2026-03-15 12:00"
 
 # snip prints each path with the platform's own separator, so each pattern takes \ or /.
 cases:
@@ -66,6 +69,20 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Areports[\\/]march-end\.csv\n\Z'
+
+  - id: folders-have-a-time-too
+    claim: Without --type f, a folder modified in the period is listed as well.
+    run: snip find --changed-within 1d reports .
+    expect:
+      exit: 0
+      stdout-matches: '\A(\.[\\/])?reports[\\/]\n\Z'
+
+  - id: ignored-files-need-no-ignore
+    claim: A file from March that .ignore excludes is listed only with --no-ignore.
+    run: snip find --changed-within 2026-03-01 --changed-before 2026-04-01 --type f --no-ignore . reports
+    expect:
+      exit: 0
+      stdout-matches: '\Areports[\\/]march-end\.csv\nreports[\\/]march-start\.txt\nreports[\\/]march\.bak\n\Z'
 
   - id: dates-the-wrong-way-round
     claim: With the later date as the start, nothing can match, and snip prints nothing and exits 0.

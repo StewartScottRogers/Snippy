@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-combine-and-exclude-terms]]
+=== Combining and Excluding Search Terms
+
+==== Problem
+
+You want lines that match several terms at once, or one of two, and not a third.
+
+==== Solution
+
+Write all the terms in one query: a space for "and", a bar for "or", and an exclamation mark for "not". At a bash or zsh prompt, use single quotes around the query in place of the double ones:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The query reads: `deploy` or `backup`, and `production`, and not `failed`.
+
+A space means that both sides must match. A bar joins only the two terms beside it, so `production` is asked for whether the line has `deploy` or `backup`. The bar needs a space on each side. Without them it is an ordinary character to look for.
+
+An exclamation mark before a term drops the lines that contain it. Give each term to exclude its own mark. A query may hold nothing but such terms.
+
+The exclamation mark is why the quotation marks matter. At their prompt, bash and zsh take it for a command from your history, even between double quotes. Single quotes stop that. A script does not have the problem. `cmd.exe` on Windows knows only the double ones.
+
+`-e` makes the terms exact, so that `deploy` is looked for as typed and not as letters spread over the line. A caret, as in `+^backup+`, matches at the start of a line only.
+
+Small letters match capitals as well, but a term with a capital keeps to the case you typed: `!Failed` excludes nothing here.
+
+`-f` is the only way to run `snip fuzzy` for now; the interactive screen of fzf is not there yet. The exit code is 1 when no line passes. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-match-exact-words>> for what `-e` matches.
+* <<fuzzy-search-one-column>> for looking in one field only.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

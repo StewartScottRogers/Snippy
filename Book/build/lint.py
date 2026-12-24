@@ -124,6 +124,8 @@ def main():
     bib = bibliography_keys()
     pins = pinned_packages()
     only = set(sys.argv[1:])      # lint only these recipes
+    if only - keys:
+        sys.exit(f"no recipe with the key: {', '.join(sorted(only - keys))}")
     for _, _, recipe, spec in recipes(only or None):
         raw = (recipe / "recipe.yml").read_text(encoding="utf-8")
         for n, line in enumerate(raw.splitlines(), 1):

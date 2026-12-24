@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-print-a-heading-a-script-can-read]]
+=== Printing Headings a Script Can Read
+
+==== Problem
+
+You want each group of duplicates introduced by a line your own script can split.
+
+==== Solution
+
+Set the heading with `-f`, starting with a word your script can look for:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-f` replaces the usual heading, which is a sentence for people (<<duff>>). Four codes are filled in: `%i` is the number of the group, `%n` the number of files in it, `%s` the size of each file in bytes, and `%d` the digest.
+
+A digest is a short number computed from the contents, the same for every file in the group. The usual one is SHA-1 (Secure Hash Algorithm 1); `-d` chooses another, such as `sha256`.
+
+The commas and the word `group` are plain text, printed as they are. Your script splits the heading at the commas.
+
+The word at the start tells a heading from a name. With `-r` every name begins with the folder you searched, here `photos/`, so a line that begins with `group,` is a heading.
+
+Do not leave the heading empty. The names are then printed one after another, and nothing shows where a group ends.
+
+To print a percent sign, write `%%`. In a Windows batch file, double every percent sign, codes included.
+
+`-t` compares files byte by byte and computes no digest. A heading with `%d` is then refused with exit 1; leave `%d` out.
+
+`-e` lists the extra copies only, and prints no headings at all.
+
+With no duplicates there are no headings, and the exit code is 0. If your script needs only the names of the spare files, use <<duplicates-list-only-the-extra-copies>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-list-only-the-extra-copies>> for names without headings.
+* <<duplicates-handle-names-with-spaces>> for names a line cannot hold.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

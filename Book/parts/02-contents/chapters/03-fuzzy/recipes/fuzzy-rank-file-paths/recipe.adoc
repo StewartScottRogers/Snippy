@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-rank-file-paths]]
+=== Ranking File Paths
+
+==== Problem
+
+You are matching paths and want a hit in the file's name to count for more than one in a folder's.
+
+==== Solution
+
+Rank the lines as paths with `--scheme path`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--scheme path` tells `snip fuzzy` that the lines are paths. Of two matches that are equally good, the one in the file's name now comes first. So `src/app/config.yml` moves above the files in folders called `config`.
+
+Without it the lines are ranked as any other text. Equal matches are ordered by length, and the short path `config/a.txt` wins.
+
+The quality of the match still comes before its place. A match at the start of a name beats one in the middle, and here `docs/my-config.md` is last although `config` is in the file's name.
+
+If folders should not count at all, search only the last part of each path: `-d "/"` splits at the slashes, and `-n -1` takes the last piece. That needs paths written with `/`.
+
+A second term narrows the list. One may match a folder and the other the file.
+
+On Windows, `snip find` prints paths with a backslash. `--scheme path` ranks those in the same way there.
+
+The exit code is 1 when no path matches, and 2 for a scheme that does not exist. `snip fuzzy` works on a list sent to it, with `-f`; the interactive screen of fzf is not there yet. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-part-of-the-name>> for files that contain the letters as typed.
+* <<fuzzy-search-one-column>> for more about `-d` and `-n`.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

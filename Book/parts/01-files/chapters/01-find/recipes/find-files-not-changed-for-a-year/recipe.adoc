@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--changed-before 1y` keeps what was last modified more than a year before now (<<fd>>). `--type f` drops folders, which have a modification time of their own. The dot matches every name, and `files` is the folder to search, with everything below it.
+`--changed-before 1y` keeps what was last modified more than a year before now (<<fd>>). `--type f` drops folders, which have a modification time of their own: `photos` is new, and the file in it is old. The dot matches every name, and `files` is the folder to search, with everything below it.
 
 The unit can be written in full, as `1year`. Write months in full too: `12months` works, and `1M` exits 1.
 
@@ -25,9 +25,11 @@ For a fixed limit give a date. `--changed-before 2025-01-01` lists what was last
 
 `--extension csv` limits the list to one kind of file.
 
-An old file whose name starts with a dot is left out. Add `--hidden` before you treat the list as complete.
+Two old files are left out: `.settings`, because its name starts with a dot, and `ledger.bak`, because `.ignore` excludes it. Add `--hidden` and `--no-ignore` before you treat the list as complete.
 
 The test is when the contents were last changed, as the file system recorded it. It says nothing about reading: a file nobody has edited for years may be opened every day. Ask before you move it.
+
+`--changed-within 1y` asks the opposite question, and lists what was modified during the last year.
 
 Finding nothing exits 0, and a folder that does not exist exits 1.
 

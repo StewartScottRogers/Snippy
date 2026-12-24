@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-the-largest-files-first]]
+=== Listing the Largest Files First
+
+==== Problem
+
+You want to see which files in a folder are biggest.
+
+==== Solution
+
+Sort the long listing by size with `-s size`, and turn it round with `-r`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` is the long listing: one file to a line, with its size and other details in front. The other details differ between Windows and other systems.
+
+`-s size` sorts by size, smallest first (<<eza>>). `-r` reverses the order, which puts the largest at the top. Without `-r` the largest is at the bottom, which is handy at a terminal when the list is long.
+
+`-f` keeps only files. A folder shows a dash instead of a size, since `snip list` does not add up what is in it. Without `-f`, folders land among the files in a place that depends on the file system.
+
+To see sizes and names alone, leave out the other columns with `--no-permissions`, `--no-user` and `--no-time`.
+
+Large sizes are rounded: 1,234 bytes is shown as `1.2k`. For the exact number, see <<list-exact-sizes-and-dates>>.
+
+When only the top of the list matters, pipe it to `snip view -r :2`, which prints the first two lines. There `-r` is an option of `snip view`, and means a range of lines.
+
+A folder that does not exist gives exit 2.
+
+Only files directly in the folder are listed; `outline.txt`, in `drafts`, is not. To search the folders below as well, see <<disk-list-the-largest-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-list-the-largest-files>> for the largest files in a whole tree of folders.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

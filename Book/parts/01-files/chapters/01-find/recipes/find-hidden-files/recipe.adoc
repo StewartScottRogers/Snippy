@@ -19,6 +19,8 @@ include::.generated/solution.adoc[]
 
 A file whose name starts with a dot counts as hidden, and so does everything in a folder whose name does (<<fd>>). `--hidden` includes both: here `.app.yml` and the `app.json` inside `.config`. The short form is `-H`.
 
+On Windows a file with the hidden attribute counts as hidden too, whatever its name.
+
 Typing the full name is not enough. `snip find --glob .app.yml project` prints nothing, and nothing in the output says why. Add `-H` and the file is there. `--glob` asks for the exact name.
 
 To list only what is hidden by its own name, match the dot: `"^[.]"`. The `^` is the start of the name, and the brackets make the dot an ordinary dot.

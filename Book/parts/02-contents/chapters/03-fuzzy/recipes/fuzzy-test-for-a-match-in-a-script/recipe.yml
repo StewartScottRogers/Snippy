@@ -1,0 +1,91 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-test-for-a-match-in-a-script
+title: Testing for a Match in a Script
+protocols: [fuzzy]
+tier: contents
+snip-options: [-e, -f]
+exit-codes: [0, 1, 2]
+references: [fzf, snip-readme]
+
+fixtures:
+  hosts.txt: |
+    web-01
+    web-012
+    web-102
+    db-01
+  known.txt: "on the list\n"
+  unknown.txt: "not on the list\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The list holds web-01, so the command after && runs, and the match is in found.txt.
+    run: snip view hosts.txt | snip fuzzy -e -f "'web-01'" > found.txt && snip view known.txt || snip view unknown.txt
+    expect:
+      exit: 0
+      stdout: "on the list\n"
+      files:
+        found.txt: "web-01\n"
+
+  - id: the-other-path
+    claim: The list does not hold web-02, so the command after || runs, and found.txt is empty.
+    run: snip view hosts.txt | snip fuzzy -e -f "'web-02'" > found.txt && snip view known.txt || snip view unknown.txt
+    expect:
+      exit: 0
+      stdout: "not on the list\n"
+      files:
+        found.txt: ""
+
+  - id: a-match-exits-0
+    claim: When something matches, the lines are printed and the exit code is 0.
+    run: snip view hosts.txt | snip fuzzy -e -f "'web-01'"
+    expect:
+      exit: 0
+      stdout: "web-01\n"
+
+  - id: no-match-exits-1
+    claim: When nothing matches, nothing is printed and the exit code is 1.
+    run: snip view hosts.txt | snip fuzzy -e -f "'web-02'"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: fuzzy-says-yes-too-often
+    claim: Without -e and the single quotes, web-02 matches two other names.
+    run: snip view hosts.txt | snip fuzzy -f web-02
+    expect:
+      exit: 0
+      stdout: "web-012\nweb-102\n"
+
+  - id: part-of-a-name
+    claim: With -e and no single quotes, web-01 also matches web-012.
+    run: snip view hosts.txt | snip fuzzy -e -f web-01
+    expect:
+      exit: 0
+      stdout: "web-01\nweb-012\n"
+
+  - id: a-missing-list-looks-like-no-match
+    claim: When the list does not exist, the exit code is 1 as well, with a message on standard error.
+    run: snip view missing.txt | snip fuzzy -e -f web-01
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "
+
+  - id: a-mistake-exits-2
+    claim: An unknown option exits 2.
+    run: snip view hosts.txt | snip fuzzy --exat -f web-01
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown option: --exat"
+
+  - id: a-mistake-takes-the-second-path
+    claim: An error takes the path after || too.
+    run: snip view hosts.txt | snip fuzzy --exat -f web-01 > found.txt && snip view known.txt || snip view unknown.txt
+    expect:
+      exit: 0
+      stdout: "not on the list\n"
+      stderr-contains: "unknown option: --exat"

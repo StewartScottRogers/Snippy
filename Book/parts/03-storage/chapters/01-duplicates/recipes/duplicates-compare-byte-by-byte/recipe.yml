@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-compare-byte-by-byte
+title: Comparing Files Byte by Byte
+protocols: [duplicates]
+tier: storage
+snip-options: [-t, -r, -d, -f, -e]
+exit-codes: [0, 1]
+references: [duff, snip-readme]
+
+fixtures:
+  photos/beach.jpg: "sand and sea\n"
+  photos/old/seaside.jpg: "sand and sea\n"
+  photos/old/beach.jpg: "sand and tea\n"
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+cases:
+  - id: solution
+    role: solution
+    claim: With -t, the two files are compared byte by byte and reported as identical; the heading has no digest.
+    run: snip duplicates -t photos/beach.jpg photos/old/seaside.jpg
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes\)\n(photos/beach\.jpg\nphotos/old/seaside\.jpg\n|photos/old/seaside\.jpg\nphotos/beach\.jpg\n)\Z'
+
+  - id: one-byte-is-enough
+    claim: Two files of the same size that differ in one byte are not reported.
+    run: snip duplicates -t photos/beach.jpg photos/old/beach.jpg
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-usual-way-is-a-digest
+    claim: Without -t, the heading shows the digest the files share.
+    run: snip duplicates photos/beach.jpg photos/old/seaside.jpg
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/old/seaside\.jpg\n|photos/old/seaside\.jpg\nphotos/beach\.jpg\n)\Z'
+
+  - id: a-longer-digest
+    claim: With -d sha256, the digest is 64 hexadecimal digits long instead of 40.
+    run: snip duplicates -d sha256 photos/beach.jpg photos/old/seaside.jpg
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{64}\)\n(photos/\S+\n){2}\Z'
+
+  - id: a-whole-folder
+    claim: With -r, every file under the folder is compared in the same way.
+    run: snip duplicates -t -r photos
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes\)\n(photos/beach\.jpg\nphotos/old/seaside\.jpg\n|photos/old/seaside\.jpg\nphotos/beach\.jpg\n)\Z'
+
+  - id: extra-copies
+    claim: With -e, one of the two names is listed and there is no heading.
+    run: snip duplicates -t -r -e photos
+    expect:
+      exit: 0
+      stdout-matches: '\Aphotos/(beach|old/seaside)\.jpg\n\Z'
+
+  - id: no-digest-to-print
+    claim: A heading that asks for the digest with %d is refused with -t, and the exit code is 1.
+    run: snip duplicates -t -f "%d" photos/beach.jpg photos/old/seaside.jpg
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Digest (%d) is not calculated in thorough mode (-t)"
+
+  - id: an-unknown-digest-fails
+    claim: A digest that is not supported gives exit 1.
+    run: snip duplicates -d md5 photos/beach.jpg photos/old/seaside.jpg
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "md5 is not a supported digest function"
+
+  - id: a-missing-file-is-not-a-difference
+    claim: When a file does not exist, nothing is reported and the exit code is 0; the message is on standard error.
+    run: snip duplicates -t photos/beach.jpg missing.jpg
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "missing.jpg: No such file or directory"

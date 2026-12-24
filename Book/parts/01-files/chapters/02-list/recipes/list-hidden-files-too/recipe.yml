@@ -1,0 +1,87 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-hidden-files-too
+title: Listing Hidden Files Too
+protocols: [list]
+tier: files
+snip-options: [-a, "-1", -f, -T]
+exit-codes: [0, 2, 3]
+references: [eza, snip-readme]
+
+fixtures:
+  project/.env: "mode=test\n"
+  project/.settings/editor.ini: "tabs=no\n"
+  project/app.js: "run()\n"
+  project/readme.md: "read me\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -a, the hidden file .env and the hidden folder .settings are listed along with the rest.
+    run: snip list -1 -a project
+    expect:
+      exit: 0
+      stdout: ".env\n.settings\napp.js\nreadme.md\n"
+
+  - id: hidden-without-a
+    claim: Without -a, names that start with a dot are left out.
+    run: snip list -1 project
+    expect:
+      exit: 0
+      stdout: "app.js\nreadme.md\n"
+
+  - id: a-twice-adds-dot-entries
+    claim: Given twice, -a also lists the folder itself as . and its parent as ..
+    run: snip list -1 -aa project
+    expect:
+      exit: 0
+      stdout: ".\n..\n.env\n.settings\napp.js\nreadme.md\n"
+
+  - id: hidden-files-not-folders
+    claim: With -f as well, the hidden folder is left out and the hidden file stays.
+    run: snip list -1 -a -f project
+    expect:
+      exit: 0
+      stdout: ".env\napp.js\nreadme.md\n"
+
+  - id: inside-hidden-folders
+    claim: In a tree, -a also shows what is in the hidden folder.
+    run: snip list -T -a project
+    expect:
+      exit: 0
+      stdout: "project\n├── .env\n├── .settings\n│   └── editor.ini\n├── app.js\n└── readme.md\n"
+
+  - id: naming-a-hidden-folder
+    claim: A hidden folder that is named is listed without -a.
+    run: snip list -1 project/.settings
+    expect:
+      exit: 0
+      stdout: "editor.ini\n"
+
+  - id: windows-hidden-attribute
+    claim: On Windows a file with the hidden attribute is left out, whatever its name. Other systems have no such attribute.
+    platforms: [windows]
+    fixtures:
+      marked/plan.txt: "plan\n"
+      marked/notes.txt: "notes\n"
+    run: cd marked && attrib +h plan.txt && snip list -1 .
+    expect:
+      exit: 0
+      stdout: "notes.txt\n"
+
+  - id: windows-hidden-attribute-with-a
+    claim: On Windows, -a lists a file with the hidden attribute.
+    platforms: [windows]
+    run: snip list -1 -a marked
+    expect:
+      exit: 0
+      stdout: "notes.txt\nplan.txt\n"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 -a missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

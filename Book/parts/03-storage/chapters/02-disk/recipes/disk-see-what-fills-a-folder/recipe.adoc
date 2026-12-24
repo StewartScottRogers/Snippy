@@ -19,9 +19,9 @@ include::.generated/solution.adoc[]
 
 Each line is one thing directly inside `home`: its size, then its name. A slash before the name marks a folder, and its size counts everything below it. The largest comes first, so the answer is at the top.
 
-`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
 
-`-a` shows apparent sizes, which are the lengths of the files. Without it you get the space they take on disk. That depends on the file system, so two computers can disagree about the same files.
+`-a` shows apparent sizes, which are the lengths of the files. Without it, Linux and macOS give the space they take on disk. That comes in whole blocks and depends on the file system, so two computers can disagree about the same files. On Windows `snip` gives the lengths either way.
 
 To follow the space down, run the command again on the largest folder. `snip disk -npa home/photos` lists the two pictures in it.
 

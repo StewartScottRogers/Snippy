@@ -5,7 +5,7 @@ key: find-empty-files-and-folders
 title: Finding Empty Files and Folders
 protocols: [find]
 tier: files
-snip-options: [--type, --hidden]
+snip-options: [--type, --hidden, --no-ignore]
 exit-codes: [0, 2]
 references: [fd]
 
@@ -13,12 +13,15 @@ fixtures:
   project/notes.txt: ""
   project/plan.txt: "a plan\n"
   project/blank-line.txt: "\n"
-  project/kept/.keep: ""
+  project/kept/.placeholder: ""   # not .keep: the build shows a .keep as its folder only
+  project/spare.bak: ""
+  project/.ignore: "*.bak\n"
 
+# mkdir fails on a folder that exists; "|| cd ." lets a second run go on, in cmd.exe and in sh.
 setup:
-  - mkdir "project/incoming"
-  - mkdir "project/old"
-  - mkdir "project/old/2024"
+  - mkdir "project/incoming" || cd .
+  - mkdir "project/old" || cd .
+  - mkdir "project/old/2024" || cd .
 
 # snip prints each path with the platform's own separator, so each pattern takes \ or /.
 cases:
@@ -49,7 +52,14 @@ cases:
     run: snip find --type empty --hidden --type f . project
     expect:
       exit: 0
-      stdout-matches: '\Aproject[\\/]kept[\\/]\.keep\nproject[\\/]notes\.txt\n\Z'
+      stdout-matches: '\Aproject[\\/]kept[\\/]\.placeholder\nproject[\\/]notes\.txt\n\Z'
+
+  - id: ignored-empty-files
+    claim: An empty file that .ignore excludes is listed only with --no-ignore.
+    run: snip find --type empty --no-ignore --type f . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]notes\.txt\nproject[\\/]spare\.bak\n\Z'
 
   - id: with-a-name
     claim: A pattern in place of the dot must match the name as well.

@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-list-only-the-extra-copies
+title: Listing Only the Extra Copies
+protocols: [duplicates]
+tier: storage
+snip-options: [-r, -z, -e, "-0"]
+exit-codes: [0]
+references: [duff, snip-readme]
+
+fixtures:
+  photos/beach.jpg: "sand and sea\n"
+  photos/lake.jpg: "still water\n"
+  photos/phone/img-0042.jpg: "sand and sea\n"
+  photos/old/lake.jpg: "still water, at dusk\n"
+  photos/old/seaside.jpg: "sand and sea\n"
+  photos/empty-1.txt: ""
+  photos/empty-2.txt: ""
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+cases:
+  - id: solution
+    role: solution
+    claim: Of the three files with the same contents, two are listed, with no heading.
+    run: snip duplicates -r -z -e photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?!(\S+)\n\1\n)(photos/(beach|phone/img-0042|old/seaside)\.jpg\n){2}\Z'
+
+  - id: the-whole-group
+    claim: Without -e, all three files are listed under a heading.
+    run: snip duplicates -r -z photos
+    expect:
+      exit: 0
+      stdout-matches: '\A3 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\nphotos/old/seaside\.jpg\n|photos/beach\.jpg\nphotos/old/seaside\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\nphotos/old/seaside\.jpg\n|photos/phone/img-0042\.jpg\nphotos/old/seaside\.jpg\nphotos/beach\.jpg\n|photos/old/seaside\.jpg\nphotos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/old/seaside\.jpg\nphotos/phone/img-0042\.jpg\nphotos/beach\.jpg\n)\Z'
+
+  - id: empty-files-count-without-z
+    claim: Without -z, one of the two empty files is listed as an extra copy too.
+    run: snip duplicates -r -e photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*photos/empty-[12]\.txt\n)(photos/\S+\n){3}\Z'
+
+  - id: two-files
+    claim: With one copy of a file, one of the two names is listed.
+    run: snip duplicates -e photos/beach.jpg photos/phone/img-0042.jpg
+    expect:
+      exit: 0
+      stdout-matches: '\Aphotos/(beach|phone/img-0042)\.jpg\n\Z'
+
+  - id: null-after-each-name
+    claim: With -0, each name ends with a null character, which snip view -A shows as ␀.
+    run: snip duplicates -r -z -e -0 photos | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\A(photos/[^␀\n]+\.jpg␀){2}\n?\Z'
+
+  - id: no-extra-copies
+    claim: When no two files match, nothing is printed and the exit code is 0.
+    run: snip duplicates -e photos/beach.jpg photos/lake.jpg
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder-is-only-a-warning
+    claim: A folder that does not exist gets a message on standard error, and the exit code is still 0.
+    run: snip duplicates -r -z -e missing
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "missing: No such file or directory"

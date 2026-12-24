@@ -113,7 +113,7 @@ cases:
         2,,bob@example.com
 
   - id: uneven-records-fail
-    claim: Without unsparsify, a record whose fields have other names than the first stops the CSV output with exit 1, after the first record is written.
+    claim: Without unsparsify, a record with another field name in the same place as the first record's stops the CSV output with exit 1, after the first record is written.
     run: snip data --ijsonl --ocsv cat uneven.jsonl
     expect:
       exit: 1
@@ -121,6 +121,22 @@ cases:
         id,phone
         1,555-0100
       stderr-contains: "CSV schema change: first keys \"id,phone\"; current keys \"id,email\""
+
+  - id: some-uneven-records-pass
+    claim: A record that lacks the last field gets an empty cell, and one with an extra field at the end gets a row longer than the heading; the exit code is 0.
+    fixtures:
+      near.jsonl: |
+        {"id": 1, "phone": "555-0100"}
+        {"id": 2}
+        {"id": 3, "phone": "555-0103", "email": "eve@example.com"}
+    run: snip data --ijsonl --ocsv cat near.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        id,phone
+        1,555-0100
+        2,
+        3,555-0103,eve@example.com
 
   - id: the-verb-is-required
     claim: Without a verb the file name is taken for one, and the exit code is 1.

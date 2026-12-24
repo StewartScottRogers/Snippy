@@ -136,7 +136,7 @@ def fixture_lines_sh(files, shown=()):
             lines.append(f"# save {path}, shown in this recipe, here")
         elif content == "":
             lines.append(f": > {target}")
-        elif content.endswith("\r\n") and "\r" not in content.replace("\r\n", ""):
+        elif content.endswith("\r\n") and not set("\r\n") & set(content.replace("\r\n", "")):
             # Every line ends CRLF (mail): the lines as they read, and awk adds each CR as it writes.
             body = content[:-2].split("\r\n")
             end = "EOF"

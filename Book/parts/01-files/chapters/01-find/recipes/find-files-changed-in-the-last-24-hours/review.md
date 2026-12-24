@@ -11,3 +11,12 @@ Checked by the AI that wrote it, against `REVIEW.md`; no separate reviewer run w
 2. Truth (4): two sentences have no case. That `1d` equals `24h` is claimed only for this folder. That a checkout sets modification times of its own is about Git, not `snip`.
 3. Program: error messages from `snip find` are labelled `[fd error]` and point at `fd --help`, and `snip find --help` is not ported yet. The Discussion says why the name appears.
 4. Reader (13): the Discussion sends a reader who wants changes since a commit to Git.
+
+## Independent review
+
+Verdict: accept
+
+Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-24. The author has not decided on this review yet. Verified on Windows against Snippy.Snip 0.1.0-preview.2: 10 of 10 cases pass. Nothing was changed.
+
+1. The four findings above stand, and none needs a change.
+2. Reader: the commands of `run.sh` and `run.ps1` were run in one folder, `run.sh` twice, and each run printed the expected list.

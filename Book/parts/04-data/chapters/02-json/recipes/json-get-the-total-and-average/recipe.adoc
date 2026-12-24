@@ -1,0 +1,27 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-get-the-total-and-average]]
+=== Getting a Total and an Average
+
+==== Problem
+
+You want the sum, the average, the smallest and the largest of a number in a JSON (JavaScript Object Notation) list.
+
+==== Solution
+
+One sentence saying what the commands do:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Why it works, what each option does, what can go wrong, and what the exit codes mean. When this recipe is the wrong choice, say so and link the right one. Short paragraphs, one idea each. Every claim here has a case in recipe.yml; the build prints them below.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<OTHER-json-get-the-total-and-average>> for a related recipe.
+* <<CITATION-json-get-the-total-and-average>> from the bibliography.

@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-pretty-print-a-file]]
+=== Pretty-Printing a JSON File
+
+==== Problem
+
+You have JSON (JavaScript Object Notation) on one long line and want to read it.
+
+==== Solution
+
+Give `snip json` the filter `.`, which stands for the whole document:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The filter `.` changes nothing. The new layout comes from `snip json` itself, which prints each field and each list item on a line of its own, indented by two spaces for every level (<<jq>>).
+
+Only the layout changes. The fields keep their order, and numbers stay as they were written: `10.50` keeps its last zero, and the long order number keeps every digit.
+
+The result is printed, and the file is left as it was.
+
+To read one part of a large document, name that part in the filter: `.customer` prints only the customer.
+
+`--indent` sets the number of spaces, up to 7, and more than that exits 2. `--tab` indents with tabs.
+
+`-S` sorts the fields of every object by name. That makes it easier to compare two documents whose fields are in different orders.
+
+One thing can be lost. When an object names the same field twice, only the last value is printed, with no warning.
+
+A file that is not valid JSON exits 5, and the message gives the line and column where reading stopped. A file that does not exist exits 2.
+
+To go the other way, see <<json-put-a-file-on-one-line>>. A list of flat records is easier to read as a table: see <<data-line-up-columns-to-read>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-put-a-file-on-one-line>> for the reverse.
+* <<json-check-that-a-file-is-valid>> for a test with no output to read.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

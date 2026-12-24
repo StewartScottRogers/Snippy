@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-files-one-per-line]]
+=== Listing Files One per Line
+
+==== Problem
+
+You want a plain list of the names in a folder, one to a line, for a script or a note.
+
+==== Solution
+
+Name the folder, with `-1` for one name per line and `--no-quotes` for the names as they are:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-1` is the digit one. At a terminal, `snip list` otherwise arranges the names in columns to fill the width (<<eza>>). `-w` sets a width by hand, and shows the same effect here.
+
+`--no-quotes` matters as soon as a name contains a space. Without it, `meeting notes.txt` is printed in single quotation marks. They help a person see where a name ends, but a script would take them for part of the name.
+
+The list holds everything in the folder that is not hidden, folders included. `-f` keeps only the files.
+
+To keep the list, send it to a file with `>`. Save it outside the folder you are listing, or it may appear in its own list.
+
+Name one folder at a time. With two, each list gets a heading and a blank line comes between them, so the result is no longer a plain list of names.
+
+Always name the folder in a script. With no folder and input from a pipe, `snip` reads the folders to list from that input instead of listing the current one.
+
+A folder that does not exist gives exit 2, so a script can tell it from an empty one.
+
+These are names, not paths, and only those directly in the folder. When another program must open the files, use <<find-full-paths-for-another-program>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-full-paths-for-another-program>> for paths instead of names.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

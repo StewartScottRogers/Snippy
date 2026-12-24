@@ -27,7 +27,7 @@ the like are short forms. With no input format the default is `key=value` text, 
 ## Output
 Lines end in LF everywhere. No records means no output at all: no CSV heading, and no `[ ]` for CSV to JSON.
 `--opprint` shows an empty value as `-` (`--barred` leaves it blank). `--oxtab` leaves trailing spaces after an empty value.
-CSV output stops with exit 1 at a record whose field names differ; `unsparsify` first.
+CSV output stops with exit 1 at a record with other field names; `unsparsify` first. A JSON record with an extra last field may instead give a row longer than the heading, with exit 0.
 CSV to JSON: `24.50` stays as written, `0042` becomes text, `0x1F` becomes 31.
 
 ## Exit codes

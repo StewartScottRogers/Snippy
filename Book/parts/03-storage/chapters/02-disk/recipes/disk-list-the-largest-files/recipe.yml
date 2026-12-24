@@ -107,6 +107,14 @@ cases:
       stdout: ""
       stderr-contains: "invalid argument \"share\" for \"-t, --top\" flag"
 
+  - id: no-space-on-disk-on-windows
+    platforms: [windows]
+    claim: On Windows gdu, and snip with it, reports a file's length as its space on disk, so without -a the sizes are the same.
+    run: snip disk -np -t 2 --no-prefix share
+    expect:
+      exit: 0
+      stdout-matches: '\A +1200 [^\n]*talk\.mov\n +560 [^\n]*intro\.mov\n\Z'
+
   - id: a-missing-folder-fails
     claim: A folder that does not exist exits 1, with a message that names it.
     run: snip disk -npa -t 10 missing

@@ -76,6 +76,16 @@ cases:
         ticket: 4410
         installed: 2025-03-14
 
+  - id: one-character-is-repeated
+    claim: A separator of one character is repeated until the values line up.
+    run: snip data --icsv --oxtab --ops . cut -f host,memory_gb,disk_gb then head -n 1 servers.csv
+    expect:
+      exit: 0
+      stdout: |
+        host......web-1
+        memory_gb.16
+        disk_gb...200
+
   - id: values-to-the-right
     claim: With --xvright the values line up on the right.
     run: snip data --icsv --oxtab --xvright cut -f host,memory_gb,disk_gb servers.csv

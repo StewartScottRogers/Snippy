@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-the-largest-files-first
+title: Listing the Largest Files First
+protocols: [list]
+tier: files
+snip-options: [-l, -f, -s, -r, --no-permissions, --no-user, --no-time]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/notes.txt: "Ask Ada about the April costs.\n"
+  project/report.txt: "Sales rose in March.\nCosts fell in April.\nThe year looks good.\nMore in the next report.\n"
+  project/todo.txt: "call Bob\n"
+  project/drafts/outline.txt: "an old outline\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The files are listed with their sizes, the largest first, and the folder drafts is left out.
+    run: snip list -l -f -s size -r project
+    expect:
+      exit: 0
+      stdout-matches: '\A[^\n]* 88 [^\n]* report\.txt\n[^\n]* 31 [^\n]* notes\.txt\n[^\n]* 9 [^\n]* todo\.txt\n\Z'
+
+  - id: sizes-and-names-only
+    claim: Without the columns for permissions, user and time, only the size and the name are left.
+    run: snip list -l -f -s size -r --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "88 report.txt\n31 notes.txt\n 9 todo.txt\n"
+
+  - id: smallest-first-without-r
+    claim: Without -r, the smallest file comes first.
+    run: snip list -1 -f -s size project
+    expect:
+      exit: 0
+      stdout: "todo.txt\nnotes.txt\nreport.txt\n"
+
+  - id: folders-have-no-size
+    claim: Without -f, the folder is listed too, with a dash for its size. Its place among the files depends on the file system.
+    run: snip list -l -s size -r --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=(?:[^\n]*\n){4}\Z)(?=.* - drafts\n)(?: - drafts\n)?88 report\.txt\n(?: - drafts\n)?31 notes\.txt\n(?: - drafts\n)? 9 todo\.txt\n(?: - drafts\n)?\Z'
+
+  - id: only-the-top-two
+    claim: Piped to snip view with -r :2, only the first two lines are printed.
+    run: snip list -1 -f -s size -r project | snip view -r :2
+    expect:
+      exit: 0
+      stdout: "report.txt\nnotes.txt\n"
+
+  - id: sizes-are-rounded
+    claim: A file of 1,234 bytes is shown as 1.2k.
+    fixtures:
+      archive/customers.csv: "customer,city,amount\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nAda,Paris,10.50\nBob,Rome,7.2\n"
+    run: snip list -l -f --no-permissions --no-user --no-time archive
+    expect:
+      exit: 0
+      stdout: "1.2k customers.csv\n"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -l -f -s size -r missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

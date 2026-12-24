@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-find-a-line-from-a-few-letters]]
+=== Finding a Line from a Few Letters
+
+==== Problem
+
+You remember a few letters of a name, in order, and want the best matches from a list.
+
+==== Solution
+
+Send the list to `snip fuzzy`, and give it the letters with `-f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A line matches when it holds your letters in the order you typed them, whatever stands between them. `rdm` finds `ReadModel.cs` and `roadmap.md`, and does not find `notes.txt`.
+
+The best match comes first. Letters that stand together or at the start of a word count for more, and a capital inside a name starts a word.
+
+If the list is still long, add a letter: `rdmd` leaves three names. The order counts, so `mdr` finds nothing. You can also type a second group of letters after a space, in quotation marks. Both groups must match, in either order.
+
+Small letters match capitals as well. One capital in a term makes the whole term keep to the case you typed, unless you add `-i`.
+
+`snip fuzzy` reads the list from standard input, not from a file it is given. `snip view` sends it a file, and any command that prints lines will do, such as `snip find`.
+
+If you know fzf, you may expect a list that narrows as you type. `snip` does not have that yet: without `-f` it exits 2.
+
+The exit code is 0 when something matches and 1 when nothing does. If you get too much, see <<fuzzy-match-exact-words>>. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-match-exact-words>> when fuzzy matching finds too much.
+* <<fuzzy-rank-file-paths>> when the lines are paths.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

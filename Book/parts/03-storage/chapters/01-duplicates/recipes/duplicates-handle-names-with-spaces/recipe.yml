@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-handle-names-with-spaces
+title: Handling Names with Spaces and Newlines
+protocols: [duplicates]
+tier: storage
+snip-options: [-r, "-0", -e]
+exit-codes: [0]
+references: [duff, snip-readme]
+
+fixtures:
+  my photos/beach 1.jpg: "sand and sea\n"
+  my photos/phone/it's  sunny.jpg: "sand and sea\n"
+  my photos/lake.jpg: "still water\n"
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+cases:
+  - id: solution
+    role: solution
+    claim: The heading and each name end with a null character, shown as ␀, and the spaces in the names, shown as ·, are all there.
+    run: snip duplicates -r -0 "my photos" | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\A2·files·in·cluster·1·\(13·bytes,·digest·[0-9a-f]{40}\)␀(my·photos/beach·1\.jpg␀my·photos/phone/it''s··sunny\.jpg␀|my·photos/phone/it''s··sunny\.jpg␀my·photos/beach·1\.jpg␀)\n?\Z'
+
+  - id: names-only
+    claim: With -e as well there is no heading, only a name and a null character for each extra copy.
+    run: snip duplicates -r -0 -e "my photos" | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\Amy·photos/(beach·1|phone/it''s··sunny)\.jpg␀\n?\Z'
+
+  - id: names-in-and-out
+    claim: With -0, names are also read with a null character after each, as snip find -0 writes them.
+    run: snip find -0 -e jpg . "my photos" | snip duplicates -0 | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\A2·files·in·cluster·1·[^␀\n]*␀(my·photos[^␀\n]+\.jpg␀){2}\n?\Z'
+
+  - id: into-another-program
+    claim: The program that receives the names must expect the null character; snip fuzzy does with --read0.
+    run: snip duplicates -r -0 "my photos" | snip fuzzy --read0 -f sunny
+    expect:
+      exit: 0
+      stdout: "my photos/phone/it's  sunny.jpg\n"
+
+  - id: spaces-survive-without-0
+    claim: Without -0, each name is on a line of its own, with its spaces and without quotation marks.
+    run: snip duplicates -r "my photos"
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(my photos/beach 1\.jpg\nmy photos/phone/it''s  sunny\.jpg\n|my photos/phone/it''s  sunny\.jpg\nmy photos/beach 1\.jpg\n)\Z'
+
+  - id: quote-names-you-type
+    claim: A name typed without quotation marks is split at the space, and neither part is found.
+    run: snip duplicates my photos/lake.jpg
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "my: No such file or directory"

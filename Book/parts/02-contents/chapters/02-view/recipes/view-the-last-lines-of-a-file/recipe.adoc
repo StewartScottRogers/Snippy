@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-the-last-lines-of-a-file]]
+=== Showing the Last Lines of a File
+
+==== Problem
+
+You want the end of a log file, where the latest entries are.
+
+==== Solution
+
+Give `snip view` a line range that starts with a minus and ends with a colon:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--line-range` chooses the lines to print. A minus counts from the end, so `-3:` means from the third line before the end to the end.
+
+The equals sign matters. With a space instead, `snip` takes `-3` for an option, and exits 2. The short form `-r` needs it too. The quotation marks are for PowerShell, which can read the colon as syntax of its own.
+
+If the file has fewer lines than you ask for, you get all of it.
+
+`-n` numbers the lines as they are numbered in the file, which tells you how long the file is.
+
+With several files, you get the last lines of each, one after the other, with nothing between them. To see which lines came from where, add the names as in <<view-several-files-with-their-names>>.
+
+With no file, `snip view` reads standard input, so the last lines of another command's output work the same way. Repeat `--line-range` to add another part of the file, such as its first line.
+
+The command prints what is in the file now, and ends. It does not wait for new lines. A file that does not exist exits 1.
+
+The other `snip` commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-some-lines-of-a-file>> for a range counted from the start.
+* <<view-remove-colour-codes-from-a-log>> when the log is full of colour codes.
+* <<bat>>, the utility whose options and results `snip view` follows.

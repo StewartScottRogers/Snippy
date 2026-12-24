@@ -21,9 +21,9 @@ include::.generated/solution.adoc[]
 
 Keep the file outside the folder you scan, or the next scan will count it.
 
-`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
 
-`-a` shows the lengths of the files. It matters when you read, not when you save: the file holds both the length of each file and the space it takes on disk.
+`-a` shows the lengths of the files. It matters when you read, not when you save: the file holds both the length of each file and the space it takes on disk. In a scan made on Windows the two are equal.
 
 You can ask a saved scan new questions. `-t 2` lists its two largest files, and `-s` prints its total. Ask when you read, not when you save: `-s` with `-o` is not ported, and exits 2.
 

@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-keep-some-fields-of-each-record]]
+=== Keeping Some Fields of Each Record
+
+==== Problem
+
+You want a smaller JSON (JavaScript Object Notation) file whose records hold only the fields you name.
+
+==== Solution
+
+Name the fields in braces inside `map`, which builds a new record from each one in the list:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`map` applies a filter to every item of a list and gives back a list. `+{name, email}+` builds an object with those two fields, so everything else is left behind (<<jq>>). `users.json` itself is not changed.
+
+The fields come out in the order you name them. `-c` leaves out the line breaks, which makes the result smaller still.
+
+A record without one of the fields gets it as `null`, as `Bob` does here. A misspelled name does the same in every record, without an error. Pipe each record through `map_values(values)` to leave the `null` fields out.
+
+To rename a field, or to lift one out of a nested object, write the new name, a colon and the path: `+{user: .name, city: .address.city}+`.
+
+When the list is inside an object, point at it and use `|=`, which updates it in place. `+.users |= map({name})+` keeps the fields around the list. `map` on the whole object is wrong there, and exits 5.
+
+For the fields one record at a time rather than as a list, use `.[]` and a pipe in place of `map`: `+.[] | {name}+`.
+
+Naming the fields to keep is the safe choice for data you share, because a new field stays out until you name it. To drop one field and keep the rest, see <<json-remove-a-field>>. For a table, see <<json-write-a-table-from-records>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-remove-a-field>> for naming what goes instead of what stays.
+* <<csv-keep-some-columns-of-a-file>> for the same cut from a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

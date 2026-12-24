@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-check-files-from-a-list]]
+=== Checking a List of Files for Duplicates
+
+==== Problem
+
+You have a list of file names from another command and want to look for duplicates among those only.
+
+==== Solution
+
+Pipe the names into `snip duplicates`, and name no file on its command line:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With no file on its command line, `snip duplicates` reads names from standard input, one to a line (<<duff>>). It compares those files and no others. Here `readme.txt` is a copy as well, and it is not reported because its name was never sent.
+
+Here `snip find -e jpg` supplies the names of the files that end in `.jpg`. Any command that prints one plain name per line will do.
+
+If the list is already in a file, `snip view` sends it down the pipe. The names must make sense from the folder where you run the command.
+
+Lists go out of date. A name with no file behind it gets a message on standard error, and the rest are compared. The exit code is 0 all the same.
+
+A folder in the list is skipped with a warning. Add `-r` to search it, which also finds files the list did not name.
+
+Do not mix the two ways of naming files. When there is a file on the command line, the list from the pipe is ignored without a message.
+
+`-0` uses a null character between names instead of a new line, for names that a line cannot hold. Give it to both commands or to neither: see <<duplicates-handle-names-with-spaces>>.
+
+To check everything under a folder, no list is needed: see <<duplicates-find-identical-files-under-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-find-identical-files-under-a-folder>> for a whole folder.
+* <<pipelines-find-duplicates-among-recent-files>> for a list chosen by date.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -76,6 +76,22 @@ cases:
         Rome  5          5          5
         Oslo  30         100        100
 
+  - id: median-of-four
+    claim: Of four values, the median is the larger of the middle two.
+    fixtures:
+      four.csv: |
+        amount
+        40
+        10
+        30
+        20
+    run: snip data --icsv --opprint stats1 -a median -f amount four.csv
+    expect:
+      exit: 0
+      stdout: |
+        amount_median
+        30
+
   - id: words-are-counted-but-not-added
     claim: A word in the column is counted, but left out of the sum and the mean, so the mean is not the sum divided by the count.
     fixtures:

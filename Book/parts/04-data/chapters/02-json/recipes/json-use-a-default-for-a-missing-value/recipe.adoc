@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-use-a-default-for-a-missing-value]]
+=== Using a Default for a Missing Value
+
+==== Problem
+
+Some records in a JSON (JavaScript Object Notation) file lack a field and you want a default in its place.
+
+==== Solution
+
+Give every record the field with `//=`, which sets a value only where there is none:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`.[].stock` is the `stock` of each record in the list, and `//= 0` sets it to 0 where it is missing (<<jq>>). `lamp` keeps its 4. `-c` prints the result on one line.
+
+A field that is there but holds `null` gets the default too, as `sofa` shows.
+
+To read the values and leave the records alone, use `//` without the equals sign: `.[] | .stock // 0` prints one number for each record.
+
+Keep the `|` in that filter. In `.[].stock // 0` the default stands in for the whole list of values, not for each one, and the records without a stock are dropped.
+
+`//` treats `false` as missing. A default of `true` would therefore overwrite every `false`. For a field that holds true or false, ask whether the field is there with `has`, as `sale.jq` does.
+
+The default can be another field, as in `.label // .name`.
+
+A default that is a text needs quotation marks, which shells treat differently on the command line. Put such a filter in a file and name it with `-f`. `-r` prints texts without quotation marks.
+
+If a record without the field should be left out instead, see <<json-get-one-field-from-matching-records>>. For empty cells in a table, see <<data-fill-in-empty-values>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-fill-in-empty-values>> for the same task in a table.
+* <<json-get-a-nested-value>> for the path to a value.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

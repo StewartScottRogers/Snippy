@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-pass-a-shell-value-safely]]
+=== Passing a Value into a JSON Filter
+
+==== Problem
+
+You want to use a value from your script in a JSON (JavaScript Object Notation) filter without quoting trouble.
+
+==== Solution
+
+Give the value a name with `--arg`, and use that name with a `$` in a filter kept in a file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`+--arg name "Miles O'Brien"+` sets `$name` inside the filter (<<jq>>). In a script, the value in quotation marks is your own variable. The filter is in a file, named with `-f`, because most shells would take `$name` on the command line for a variable of theirs.
+
+The value is data, and never becomes part of the filter. A value that looks like filter code, such as `) or (true`, is compared as text and matches nobody. Pasted into the filter itself, it could have changed what the filter does.
+
+`--arg` always gives a text. The text `2` is not equal to the number 2, so a search by number finds nothing and still exits 0. `--argjson` reads the value as JSON, which makes it a number. It takes a list as well.
+
+A value for `--argjson` that is not JSON exits 2. A `$name` that no option has set exits 3.
+
+The same options build a new document. `-n` runs the filter without reading any input, so the values are all the document holds. `-c` prints the document on one line.
+
+For any number of values, end the command with `--args` and the values. The filter finds them in the list `$ARGS.positional`.
+
+`-r` prints a text without its quotation marks. A condition whose values never change needs none of this: see <<json-get-one-field-from-matching-records>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-get-one-field-from-matching-records>> for conditions with fixed values.
+* <<json-change-a-value>> for setting a field to a value you pass.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

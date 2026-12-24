@@ -110,6 +110,14 @@ cases:
       exit: 0
       stdout-matches: '\A\[1,2,(?![\s\S]*list\.txt)(?=[\s\S]*"name":"lake\.jpg","asize":1200,"dsize":\d+)'
 
+  - id: no-space-on-disk-on-windows
+    platforms: [windows]
+    claim: On Windows gdu, and snip with it, reports a file's length as its space on disk, so asize and dsize are equal.
+    run: snip disk -np -o - photos/trips
+    expect:
+      exit: 0
+      stdout-matches: '"name":"lake\.jpg","asize":1200,"dsize":1200,'
+
   - id: a-missing-scan-fails
     claim: A saved scan that does not exist exits 1.
     run: snip disk -npa -f missing.json

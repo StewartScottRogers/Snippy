@@ -5,7 +5,7 @@ key: find-files-not-changed-for-a-year
 title: Finding Files Not Changed for a Year
 protocols: [find]
 tier: files
-snip-options: [--changed-before, --type, --extension, --hidden]
+snip-options: [--changed-before, --type, --extension, --hidden, --no-ignore, --changed-within]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -15,12 +15,15 @@ fixtures:
   files/plan.txt: "the current plan\n"
   files/photos/list.txt: "a list of photos\n"
   files/.settings: "old settings\n"
+  files/ledger.bak: "an old ledger\n"
+  files/.ignore: "*.bak\n"
 
 fixture-times:             # every other file is as new as the run
   files/report-2024.txt: "2024-03-10 12:00"
   files/budget-2025.csv: "2025-06-10 12:00"
   files/photos/list.txt: "2020-01-10 12:00"
   files/.settings: "2020-01-10 12:00"
+  files/ledger.bak: "2020-01-10 12:00"
 
 # snip prints each path with the platform's own separator, so each pattern takes \ or /.
 cases:
@@ -53,19 +56,26 @@ cases:
       exit: 0
       stdout-matches: '\Afiles[\\/]budget-2025\.csv\n\Z'
 
-  - id: hidden-files-need-hidden
-    claim: An old file whose name starts with a dot is listed only with --hidden.
-    run: snip find --changed-before 1y --type f --hidden settings files
+  - id: folders-have-a-time-of-their-own
+    claim: The folder photos is new although the file in it is old, so without --type f it is listed among the recent items.
+    run: snip find --changed-within 1y . files
     expect:
       exit: 0
-      stdout-matches: '\Afiles[\\/]\.settings\n\Z'
+      stdout-matches: '\Afiles[\\/]photos[\\/]\nfiles[\\/]plan\.txt\n\Z'
 
-  - id: hidden-files-are-left-out
-    claim: Without --hidden, that file is left out.
-    run: snip find --changed-before 1y --type f settings files
+  - id: hidden-files-need-hidden
+    claim: With --hidden, the old file whose name starts with a dot is listed too.
+    run: snip find --changed-before 1y --type f --hidden . files
     expect:
       exit: 0
-      stdout: ""
+      stdout-matches: '\Afiles[\\/]\.settings\nfiles[\\/]budget-2025\.csv\nfiles[\\/]photos[\\/]list\.txt\nfiles[\\/]report-2024\.txt\n\Z'
+
+  - id: ignored-files-need-no-ignore
+    claim: With --no-ignore as well, the old file that .ignore excludes is listed too.
+    run: snip find --changed-before 1y --type f --hidden --no-ignore . files
+    expect:
+      exit: 0
+      stdout-matches: '\Afiles[\\/]\.settings\nfiles[\\/]budget-2025\.csv\nfiles[\\/]ledger\.bak\nfiles[\\/]photos[\\/]list\.txt\nfiles[\\/]report-2024\.txt\n\Z'
 
   - id: a-month-is-not-a-capital-m
     claim: The unit 1M is not accepted, and exits 1.

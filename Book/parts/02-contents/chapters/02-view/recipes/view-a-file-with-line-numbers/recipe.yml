@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-a-file-with-line-numbers
+title: Showing a File with Line Numbers
+protocols: [view]
+tier: contents
+snip-options: [-n, -b, -r, --decorations]
+exit-codes: [0, 1]
+references: [bat, snip-readme]
+
+fixtures:
+  settings.txt: "[server]\nhost = local\n\nport = 80\n"
+  extra.txt: |
+    [client]
+    retries = 3
+
+cases:
+  - id: solution
+    role: solution
+    claim: Every line is printed after its number, blank lines included.
+    run: snip view -n settings.txt
+    expect:
+      exit: 0
+      stdout: "   1 [server]\n   2 host = local\n   3 \n   4 port = 80\n"
+
+  - id: skip-blank-lines
+    claim: With -b only the lines that are not blank are counted and numbered.
+    run: snip view -b settings.txt
+    expect:
+      exit: 0
+      stdout: "   1 [server]\n   2 host = local\n     \n   3 port = 80\n"
+
+  - id: only-some-lines
+    claim: With -r the chosen lines keep their numbers in the file.
+    run: snip view -n -r 4 settings.txt
+    expect:
+      exit: 0
+      stdout: "   4 port = 80\n"
+
+  - id: each-file-starts-at-1
+    claim: With two files, the numbers start again at 1 for the second.
+    run: snip view -n settings.txt extra.txt
+    expect:
+      exit: 0
+      stdout: "   1 [server]\n   2 host = local\n   3 \n   4 port = 80\n   1 [client]\n   2 retries = 3\n"
+
+  - id: from-a-pipe
+    claim: With no file, the lines of standard input are numbered.
+    run: snip view settings.txt | snip view -n
+    expect:
+      exit: 0
+      stdout: "   1 [server]\n   2 host = local\n   3 \n   4 port = 80\n"
+
+  - id: without-n
+    claim: Without -n, output sent to a pipe or a file has no numbers.
+    run: snip view settings.txt
+    expect:
+      exit: 0
+      stdout: "[server]\nhost = local\n\nport = 80\n"
+
+  - id: a-rule-beside-the-numbers
+    claim: With --decorations always, the default style draws a frame with the file name, and the numbers in a column.
+    run: snip view --decorations always --terminal-width 30 extra.txt
+    expect:
+      exit: 0
+      stdout: "─────┬────────────────────────\n     │ File: extra.txt\n─────┼────────────────────────\n   1 │ [client]\n   2 │ retries = 3\n─────┴────────────────────────\n"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -n missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "

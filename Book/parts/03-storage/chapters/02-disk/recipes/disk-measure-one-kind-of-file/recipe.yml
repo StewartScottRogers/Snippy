@@ -57,11 +57,11 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: One total is printed, for the images alone.
+    claim: One total is printed, for the images alone; all six files would come to 2.9 KiB.
     run: snip disk -npas -T jpg,png --min-size 1 site
     expect:
       exit: 0
-      stdout-matches: '\A +[\d.]+ (?:B|KiB) site\n\Z'
+      stdout-matches: '\A +2\.[2-6] KiB site\n\Z'
 
   - id: folder-by-folder
     claim: Without -s, each folder is listed with the size of the images in it, and a folder with none is left out.

@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-hidden-files-too]]
+=== Listing Hidden Files Too
+
+==== Problem
+
+You want a folder's hidden files in the listing along with the rest.
+
+==== Solution
+
+Add `-a` to the listing:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A name that starts with a dot is hidden, and `snip list` leaves it out until you ask (<<eza>>). `-a` puts hidden files and folders in the listing with everything else. `-1` prints one name to a line, and is here only to keep the output plain.
+
+On Windows a file can also be hidden by an attribute, whatever its name. `snip` leaves such a file out too, and `-a` brings it back.
+
+Give `-a` once. Given twice, as `-aa`, it also lists `.` and `..`, which stand for the folder and its parent.
+
+`-f` keeps only files. The hidden folder `.settings` then goes, and the hidden file `.env` stays.
+
+`-a` shows that a hidden folder is there, not what it holds. `-T` draws the listing as a tree, and with `-a` the tree opens hidden folders as well.
+
+You do not need `-a` to look inside one hidden folder. Name it, and its contents are listed.
+
+A folder that does not exist gives exit 2.
+
+This lists hidden files among the others. To get the hidden ones alone, or to search the folders below, see <<find-hidden-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-hidden-files>> for hidden files anywhere under a folder.
+* <<list-a-folder-as-a-tree>> for more about `-T`.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

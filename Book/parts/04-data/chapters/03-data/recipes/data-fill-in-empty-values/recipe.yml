@@ -99,7 +99,7 @@ cases:
         South,Bari,8
 
   - id: a-leaves-empty-cells-alone
-    claim: With -a only a field that is absent is filled, so the empty cells stay empty.
+    claim: With -a an empty cell does not count as missing, so the empty cells stay empty.
     run: snip data --csv fill-down -a -f region sales.csv
     expect:
       exit: 0

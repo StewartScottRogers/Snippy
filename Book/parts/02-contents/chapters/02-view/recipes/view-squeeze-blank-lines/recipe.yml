@@ -1,0 +1,80 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-squeeze-blank-lines
+title: Squeezing Runs of Blank Lines
+protocols: [view]
+tier: contents
+snip-options: [-s, --squeeze-limit, -n]
+exit-codes: [0, 1, 2]
+references: [bat, snip-readme]
+
+fixtures:
+  draft.txt: "\n\nfirst\n\n\n\nsecond\n\nthird\n  \n  \nfourth\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Every run of blank lines becomes one blank line, at the start of the file too.
+    run: snip view -s draft.txt
+    expect:
+      exit: 0
+      stdout: "\nfirst\n\nsecond\n\nthird\n  \n  \nfourth\n"
+
+  - id: without-s
+    claim: Without -s the file is printed as it is.
+    run: snip view draft.txt
+    expect:
+      exit: 0
+      stdout: "\n\nfirst\n\n\n\nsecond\n\nthird\n  \n  \nfourth\n"
+
+  - id: two-in-a-row
+    claim: With --squeeze-limit 2, runs are cut to two blank lines.
+    run: snip view -s --squeeze-limit 2 draft.txt
+    expect:
+      exit: 0
+      stdout: "\n\nfirst\n\n\nsecond\n\nthird\n  \n  \nfourth\n"
+
+  - id: none-at-all
+    claim: With --squeeze-limit 0, blank lines are removed altogether.
+    run: snip view -s --squeeze-limit 0 draft.txt
+    expect:
+      exit: 0
+      stdout: "first\nsecond\nthird\n  \n  \nfourth\n"
+
+  - id: the-limit-needs-s
+    claim: Without -s the limit has no effect.
+    run: snip view --squeeze-limit 0 draft.txt
+    expect:
+      exit: 0
+      stdout: "\n\nfirst\n\n\n\nsecond\n\nthird\n  \n  \nfourth\n"
+
+  - id: numbers-show-the-gaps
+    claim: With -n the lines keep their numbers in the file, so the numbers jump where lines were left out.
+    run: snip view -s -n draft.txt
+    expect:
+      exit: 0
+      stdout: "   1 \n   3 first\n   4 \n   7 second\n   8 \n   9 third\n  10   \n  11   \n  12 fourth\n"
+
+  - id: from-a-pipe
+    claim: With no file, standard input is squeezed.
+    run: snip view draft.txt | snip view -s
+    expect:
+      exit: 0
+      stdout: "\nfirst\n\nsecond\n\nthird\n  \n  \nfourth\n"
+
+  - id: a-bad-limit-fails
+    claim: A limit that is not a number exits 2.
+    run: snip view -s --squeeze-limit few draft.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Requires a non-negative number"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -s missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "

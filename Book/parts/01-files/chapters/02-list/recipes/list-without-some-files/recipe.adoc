@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-without-some-files]]
+=== Leaving Files out of a Listing
+
+==== Problem
+
+You want a listing without the files you do not care about, such as logs and temporary files.
+
+==== Solution
+
+Name what to leave out with `-I`, as patterns separated by a bar:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-I` takes patterns in which `*` stands for any characters (<<eza>>). `*.log` matches every name that ends in `.log`. The file `logbook.txt` does not, so it stays. `-1` prints one name to a line, and is here only to keep the output plain.
+
+Keep the quotation marks. Without them the shell takes the bar for a pipe.
+
+Put all the patterns in one `-I`. If you give the option twice, the last one wins and the first is forgotten without a word.
+
+Leave no spaces around the bar. A space becomes part of the pattern, which then matches nothing, again without a warning.
+
+Capital letters count: `*.LOG` does not match `server.log`. List both forms if you have both.
+
+A pattern without a star must be the whole name. `log` leaves out nothing here, while `cache` leaves out the folder of that name.
+
+With `-T`, which draws a tree, the patterns apply at every level: `page.tmp`, in `cache`, is gone as well.
+
+The exit code is 0 even when nothing is left to list. A folder that does not exist gives exit 2.
+
+If you know what you want to see, asking for it is shorter than leaving out the rest: see <<find-files-by-extension>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-extension>> for keeping only some kinds of file.
+* <<find-files-that-git-ignores>> for the files that Git leaves out.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

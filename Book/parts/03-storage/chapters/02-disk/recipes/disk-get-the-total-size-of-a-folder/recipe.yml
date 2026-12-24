@@ -58,7 +58,7 @@ cases:
     run: snip disk -npas project
     expect:
       exit: 0
-      stdout-matches: '\A +[\d.]+ (?:B|KiB) project\n\Z'
+      stdout-matches: '\A +2\.\d KiB project\n\Z'
 
   - id: a-plain-number
     claim: With --no-prefix the total is a number of bytes.
@@ -97,11 +97,20 @@ cases:
       stderr-contains: "scanning both would count it twice"
 
   - id: space-on-disk
-    claim: Without -a the total is the space taken on disk.
+    claim: Without -a there is one total too, which depends on the platform and the file system.
     run: snip disk -nps project
     expect:
       exit: 0
       stdout-matches: '\A +[\d.]+ (?:B|KiB) project\n\Z'
+
+  - id: no-space-on-disk-on-windows
+    platforms: [windows]
+    claim: On Windows gdu, and snip with it, reports a file's length as its space on disk, so without -a the total is still that of the lengths.
+    run: snip disk -nps --no-prefix project
+    expect:
+      exit: 0
+      stdout: |2
+             2240 project
 
   - id: a-missing-folder-fails
     claim: A folder that does not exist exits 1, with a message that names it.

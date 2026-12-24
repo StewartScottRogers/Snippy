@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-match-exact-words
+title: Matching Exact Words
+protocols: [fuzzy]
+tier: contents
+snip-options: [-e, -i, +x]
+exit-codes: [0, 1]
+references: [fzf, snip-readme]
+
+fixtures:
+  tasks.txt: |
+    update the invoice template
+    upload data entry
+    update invoices for March
+    invoice Ada, update later
+    unpaid items to date, in voice mail
+    Invoice archive
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the lines that contain both words are printed, whatever their order.
+    run: snip view tasks.txt | snip fuzzy -e -f "update invoice"
+    expect:
+      exit: 0
+      stdout: "update invoices for March\ninvoice Ada, update later\nupdate the invoice template\n"
+
+  - id: without-e
+    claim: Without -e, a line that holds the letters far apart matches as well.
+    run: snip view tasks.txt | snip fuzzy -f "update invoice"
+    expect:
+      exit: 0
+      stdout: "update invoices for March\ninvoice Ada, update later\nupdate the invoice template\nunpaid items to date, in voice mail\n"
+
+  - id: part-of-a-word
+    claim: A word also matches inside a longer one, so voice finds invoice.
+    run: snip view tasks.txt | snip fuzzy -e -f voice
+    expect:
+      exit: 0
+      stdout: "unpaid items to date, in voice mail\nInvoice archive\nupdate invoices for March\ninvoice Ada, update later\nupdate the invoice template\n"
+
+  - id: a-whole-word
+    claim: A term between single quotes matches only as a whole word.
+    run: snip view tasks.txt | snip fuzzy -e -f "'voice'"
+    expect:
+      exit: 0
+      stdout: "unpaid items to date, in voice mail\n"
+
+  - id: a-phrase
+    claim: With +x the query is one phrase, matched with its space.
+    run: snip view tasks.txt | snip fuzzy -e +x -f "update invoice"
+    expect:
+      exit: 0
+      stdout: "update invoices for March\n"
+
+  - id: one-exact-term
+    claim: Without -e, a single quote before a term makes that term exact.
+    run: snip view tasks.txt | snip fuzzy -f "'invoice"
+    expect:
+      exit: 0
+      stdout: "Invoice archive\nupdate invoices for March\ninvoice Ada, update later\nupdate the invoice template\n"
+
+  - id: a-capital-is-exact
+    claim: A term with a capital letter matches only in the case typed.
+    run: snip view tasks.txt | snip fuzzy -e -f Invoice
+    expect:
+      exit: 0
+      stdout: "Invoice archive\n"
+
+  - id: any-case
+    claim: With -i, a query with a capital matches small letters too.
+    run: snip view tasks.txt | snip fuzzy -e -i -f Invoice
+    expect:
+      exit: 0
+      stdout: "Invoice archive\nupdate invoices for March\ninvoice Ada, update later\nupdate the invoice template\n"
+
+  - id: no-match
+    claim: When no line matches, nothing is printed and the exit code is 1.
+    run: snip view tasks.txt | snip fuzzy -e -f receipt
+    expect:
+      exit: 1
+      stdout: ""

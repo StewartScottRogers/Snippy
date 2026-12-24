@@ -1,0 +1,45 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-a-folder-as-a-tree]]
+=== Showing a Folder as a Tree
+
+==== Problem
+
+You want to see how a folder is laid out, two or three levels deep.
+
+==== Solution
+
+Draw the tree with `-T`, and set how many levels to show with `-L`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-T` starts with the folder you name and indents what is in it, level by level (<<eza>>).
+
+`-L` limits the depth. The entries directly in `project` are level 1, so `-L 2` also shows what is in `docs` and `src`. The folder `web` is on level 2: you see that it is there, and not what it holds. `-L 3` opens it.
+
+Without `-L` the tree goes all the way down, which can be a long way.
+
+`-L` works on a tree. In a plain listing it changes nothing, and `snip` does not warn you.
+
+`-D` shows only the folders, which is often enough to see how a project is laid out.
+
+`-I` leaves out the names it is given. When it matches a folder, everything in that folder goes too. Use it for the one large folder that hides the rest.
+
+`-a` adds hidden files. Give it once: `-aa` also asks for the entries `.` and `..`, which make no sense in a tree, and `snip` refuses with exit 3.
+
+A folder that does not exist gives exit 2.
+
+A tree is for reading. For a list another program can use, one path to a line, see <<find-without-going-too-deep>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-without-going-too-deep>> for the same limit on depth, with plain paths.
+* <<list-without-some-files>> for more about `-I`.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-remove-a-field]]
+=== Removing a Field from a JSON File
+
+==== Problem
+
+You want to drop a field, such as a password, before sharing a JSON (JavaScript Object Notation) file.
+
+==== Solution
+
+Delete the field at every depth with `del`, using `..` to visit every part of the document:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`del` gives back the document without the paths named in it. `..` stands for the document and everything inside it, and `.password?` takes the password of each part that has one (<<jq>>). The `?` passes over texts and numbers, which have no fields.
+
+`-c` prints the result on one line. The result is printed, and `users.json` still holds the passwords: share the output, not the file.
+
+To remove the field in one place only, name that place. `del(.[].password)` takes it out of each record and leaves the one inside `login`, which is easy to miss.
+
+Separate several paths with commas to remove several fields.
+
+`del` says nothing when it finds nothing. A misspelled name, or one with a different capital letter, removes nothing and exits 0. Leaving out the `[]` for a list is an error, and exits 5.
+
+So check the result. Pipe it to a second `snip json` with the filter `[.. | .password? // empty] | length`, which counts the passwords left: the answer must be 0.
+
+This removes the fields you thought of. A secret under another name stays, such as the `token` here. For a file that leaves your hands, naming the fields to keep is safer: see <<json-keep-some-fields-of-each-record>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-keep-some-fields-of-each-record>> for naming what stays instead.
+* <<json-change-a-value>> for replacing a value.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

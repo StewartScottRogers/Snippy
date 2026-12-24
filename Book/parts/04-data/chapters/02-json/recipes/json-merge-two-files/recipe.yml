@@ -1,0 +1,126 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-merge-two-files
+title: Merging Two JSON Files
+protocols: [json]
+tier: data
+snip-options: [-s, -c, -f]
+exit-codes: [0, 2, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  defaults.json: |
+    {
+      "theme": "light",
+      "proxy": "proxy.example.com",
+      "server": {"host": "localhost", "port": 8080},
+      "plugins": ["spell", "dates"]
+    }
+  mine.json: |
+    {
+      "theme": "dark",
+      "server": {"port": 9000},
+      "plugins": ["maps"]
+    }
+  no-proxy.json: |
+    {"proxy": null, "theme": "dark"}
+  skip-null.jq: |
+    .[0] * (.[1] | del(.. | nulls))
+  blank.json: ""
+  monday.json: |
+    [{"id": 1}, {"id": 2}]
+  tuesday.json: |
+    [{"id": 3}]
+
+cases:
+  - id: solution
+    role: solution
+    claim: The result holds the second file's values where it has them, inside server too, and the first file's everywhere else.
+    run: snip json -s ".[0] * .[1]" defaults.json mine.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "theme": "dark",
+          "proxy": "proxy.example.com",
+          "server": {
+            "host": "localhost",
+            "port": 9000
+          },
+          "plugins": [
+            "maps"
+          ]
+        }
+
+  - id: plus-does-not-go-inside
+    claim: With + the second file's server replaces the first one whole, and the host is lost.
+    run: snip json -c -s ".[0] + .[1] | .server" defaults.json mine.json
+    expect:
+      exit: 0
+      stdout: |
+        {"port":9000}
+
+  - id: the-order-matters
+    claim: With the files the other way round, the values of the defaults win.
+    run: snip json -c -s ".[0] * .[1] | .server" mine.json defaults.json
+    expect:
+      exit: 0
+      stdout: |
+        {"port":8080,"host":"localhost"}
+
+  - id: both-lists
+    claim: Adding the two lists after the merge keeps the items of both.
+    run: 'snip json -c -s "(.[0] * .[1]) + {plugins: (.[0].plugins + .[1].plugins)} | .plugins" defaults.json mine.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["spell","dates","maps"]
+
+  - id: null-wins
+    claim: A null in the second file replaces the value in the first.
+    run: snip json -c -s ".[0] * .[1] | {theme, proxy}" defaults.json no-proxy.json
+    expect:
+      exit: 0
+      stdout: |
+        {"theme":"dark","proxy":null}
+
+  - id: skip-null
+    claim: A filter that deletes the null values of the second file first lets the default through.
+    run: snip json -c -s -f skip-null.jq defaults.json no-proxy.json
+    expect:
+      exit: 0
+      stdout: |
+        {"theme":"dark","proxy":"proxy.example.com","server":{"host":"localhost","port":8080},"plugins":["spell","dates"]}
+
+  - id: an-empty-file-fails
+    claim: When the second file is empty, the merge exits 5.
+    run: snip json -s ".[0] * .[1]" defaults.json blank.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "cannot be multiplied"
+
+  - id: a-missing-file-fails
+    claim: When the second file does not exist, the exit code is 2.
+    run: snip json -s ".[0] * .[1]" defaults.json missing.json
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Could not open file missing.json"
+
+  - id: lists-cannot-be-multiplied
+    claim: Two files that hold lists exit 5.
+    run: snip json -c -s ".[0] * .[1]" monday.json tuesday.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "cannot be multiplied"
+
+  - id: join-two-lists
+    claim: With add, two lists of records become one.
+    run: snip json -c -s add monday.json tuesday.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1},{"id":2},{"id":3}]

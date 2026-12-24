@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-a-file-with-line-numbers]]
+=== Showing a File with Line Numbers
+
+==== Problem
+
+You want to point someone at a line, so you need the lines numbered.
+
+==== Solution
+
+Number the lines with `-n`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-n` puts the line number in front of each line. Blank lines are counted too, so the numbers agree with those in an editor or an error message.
+
+`-b` counts only the lines that are not blank. Do not use it to point someone at a line: here `port = 80` is line 4 of the file, and `-b` calls it 3.
+
+To send one line and not the whole file, add `-r` with its number. The line keeps the number it has in the file.
+
+With several files, the numbers start again at 1 for each one.
+
+With no file, `snip view` numbers whatever arrives on standard input.
+
+Without `-n`, output that goes to a pipe or a file is the plain text. In a terminal you may see more. `--decorations always` asks for the full dress anywhere: a frame, the name of the file, and the numbers in a column of their own. `--terminal-width` sets how wide the frame is.
+
+The numbers become part of the text when you save or copy the output, so do not save it over a file you still need. A file that does not exist exits 1.
+
+The other `snip` commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-some-lines-of-a-file>> to print only the lines you point at.
+* <<view-several-files-with-their-names>> for the name of each file above its lines.
+* <<bat>>, the utility whose options and results `snip view` follows.

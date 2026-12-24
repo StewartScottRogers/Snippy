@@ -23,7 +23,7 @@ include::.generated/solution.adoc[]
 
 `-s` prints the total alone. Leave it out to see which folders the images are in.
 
-`-npa` is three options in one. `-n` prints the result and ends. In a terminal, gdu opens a screen of its own instead, and `snip` does not have that screen yet: asking for it with `--interactive` exits 2 (<<gdu>>). `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
 
 `-a` counts the lengths of the files, not the space they take on disk.
 

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-invisible-characters]]
+=== Showing Tabs and Other Invisible Characters
+
+==== Problem
+
+A file looks right and does not work, and you suspect tabs, trailing spaces or line endings.
+
+==== Solution
+
+Draw them with `-A`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-A` replaces each character you cannot see with one you can. A space is `·`, a line feed is `␊`, and a tab is an arrow such as `├──┤`.
+
+Here the output shows three faults that the file itself hides. Line 3 starts with a tab and line 5 with four spaces. Line 5 also ends in two spaces. Line 4 ends in `␍␊`, a carriage return and a line feed, which is how Windows ends a line, while the others end in a line feed alone.
+
+Without `-A` the characters are printed as they are, and lines 3 and 5 look alike.
+
+Add `-n` for line numbers and `-r` for the lines you want.
+
+`--nonprintable-notation caret` uses the older signs `+^J+` for a line feed and `+^M+` for a carriage return, for a screen that cannot show the others.
+
+Characters that pass for something else are given away too. A no-break space is shown as its code, `+\u{a0}+`, and the escape character that starts a colour code as `␛`.
+
+A last line without `␊` has no line feed at its end, which some programs mind.
+
+`-A` is for looking: its output is not the file. An unknown notation exits 2, and a missing file exits 1. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-remove-colour-codes-from-a-log>> when the marks turn out to be colour codes.
+* <<view-squeeze-blank-lines>> when the trouble is blank lines.
+* <<bat>>, the utility whose options and results `snip view` follows.

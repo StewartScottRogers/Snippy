@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-compare-two-files]]
+=== Checking Whether Two Files Are Identical
+
+==== Problem
+
+You have two files and want to know whether their contents are the same.
+
+==== Solution
+
+Give both names to `snip duplicates`, which prints them if the files are identical and prints nothing if they are not:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip duplicates` lists files with the same contents in groups (<<duff>>). With two files there is either one group or none.
+
+The names, dates and folders of the files play no part. Here the third file, `report-edited.txt`, has the same size as the first and one word changed, and nothing is printed for that pair.
+
+A script cannot use the exit code, which is 0 for identical and different files alike. Test whether anything was printed.
+
+Check standard error as well. A file that does not exist also leaves the output empty, and only the message tells you that nothing was compared.
+
+`-f` replaces the heading with your own text, such as `identical`, if the usual one says more than you need.
+
+Every byte counts, including those you cannot see. A text file saved with Windows line endings differs from the same text with Unix ones. To look for such a difference, see <<view-invisible-characters>>.
+
+Two empty files are identical, and are reported so. `-z` leaves empty files out.
+
+The usual comparison relies on a digest, a short fingerprint of the contents. To compare the bytes themselves, see <<duplicates-compare-byte-by-byte>>. This recipe tells you whether two files differ, not where.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-compare-byte-by-byte>> for certainty before you delete one.
+* <<view-invisible-characters>> for differences that do not show.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

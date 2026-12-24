@@ -1,0 +1,90 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-the-last-lines-of-a-file
+title: Showing the Last Lines of a File
+protocols: [view]
+tier: contents
+snip-options: [--line-range, -n]
+exit-codes: [0, 1, 2]
+references: [bat, snip-readme]
+
+fixtures:
+  server.txt: |
+    09:00 server started
+    09:05 disk check started
+    09:06 disk check finished
+    09:20 upload received
+    09:21 upload stored
+    09:30 server stopped
+  worker.txt: |
+    08:00 worker started
+    08:10 queue empty
+    08:15 worker stopped
+
+cases:
+  - id: solution
+    role: solution
+    claim: The last three lines are printed, in the order of the file.
+    run: snip view "--line-range=-3:" server.txt
+    expect:
+      exit: 0
+      stdout: "09:20 upload received\n09:21 upload stored\n09:30 server stopped\n"
+
+  - id: short-form
+    claim: The short form is -r, with the equals sign as well.
+    run: snip view "-r=-3:" server.txt
+    expect:
+      exit: 0
+      stdout: "09:20 upload received\n09:21 upload stored\n09:30 server stopped\n"
+
+  - id: a-space-fails
+    claim: With a space in place of the equals sign, the minus is taken for an option and the exit code is 2.
+    run: 'snip view --line-range -3: server.txt'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument '-3' found"
+
+  - id: more-than-there-are
+    claim: Asking for more lines than the file has prints the whole file.
+    run: snip view "--line-range=-10:" worker.txt
+    expect:
+      exit: 0
+      stdout: "08:00 worker started\n08:10 queue empty\n08:15 worker stopped\n"
+
+  - id: numbers-of-the-file
+    claim: With -n the lines keep their numbers in the file.
+    run: snip view -n "--line-range=-3:" server.txt
+    expect:
+      exit: 0
+      stdout: "   4 09:20 upload received\n   5 09:21 upload stored\n   6 09:30 server stopped\n"
+
+  - id: two-files
+    claim: With two files, the last lines of each are printed.
+    run: snip view "--line-range=-1:" server.txt worker.txt
+    expect:
+      exit: 0
+      stdout: "09:30 server stopped\n08:15 worker stopped\n"
+
+  - id: from-a-pipe
+    claim: With no file, the last lines of standard input are printed.
+    run: snip view server.txt | snip view "--line-range=-2:"
+    expect:
+      exit: 0
+      stdout: "09:21 upload stored\n09:30 server stopped\n"
+
+  - id: first-and-last
+    claim: A second range adds the first line.
+    run: snip view "--line-range=1" "--line-range=-1:" server.txt
+    expect:
+      exit: 0
+      stdout: "09:00 server started\n09:30 server stopped\n"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view "--line-range=-3:" missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "

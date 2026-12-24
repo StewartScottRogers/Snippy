@@ -36,7 +36,7 @@ cases:
         Bob      Rome  5
 
   - id: the-order-of-the-options-counts
-    claim: With the options the other way round, the amount decides, and the city would matter only between equal amounts.
+    claim: With the options the other way round, the amount decides the order, and the cities are scattered.
     run: snip data --icsv --opprint sort -nr amount -f city sales.csv
     expect:
       exit: 0

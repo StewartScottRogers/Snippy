@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-list-only-the-extra-copies]]
+=== Listing Only the Extra Copies
+
+==== Problem
+
+You want one file of each set left out, and the names of all the others.
+
+==== Solution
+
+Add `-e` to the search for duplicates:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip duplicates` puts files with the same contents in a group (<<duff>>). `-e` leaves one file of each group out and lists the others, with no headings: here, two of the three copies of the beach. `-r` searches the folder and the folders in it.
+
+`snip` chooses the file it leaves out, and you cannot tell it which. That may be the tidy original or the stray copy, and it may differ on another computer. Read the list before you act on it.
+
+If it matters which copy you keep, run the command without `-e`. It then shows whole groups, and you choose.
+
+The command only lists. Deleting is left to you.
+
+`-z` skips empty files. They all have the same contents, so without it every empty file but one is an extra copy.
+
+`-0` ends each name with a null character instead of a new line. Use it when another program reads the list; see <<duplicates-handle-names-with-spaces>>.
+
+An empty list means there are no extra copies, or that the folder does not exist. The exit code is 0 either way, and only the message on standard error tells them apart.
+
+Before you delete anything, consider <<duplicates-compare-byte-by-byte>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-find-identical-files-under-a-folder>> for the whole groups.
+* <<duplicates-compare-byte-by-byte>> for the most careful comparison.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

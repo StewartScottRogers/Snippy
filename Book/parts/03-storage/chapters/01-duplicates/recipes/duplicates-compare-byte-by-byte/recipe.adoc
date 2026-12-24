@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-compare-byte-by-byte]]
+=== Comparing Files Byte by Byte
+
+==== Problem
+
+You are about to delete something and want certainty that two files match, not a matching digest.
+
+==== Solution
+
+Give both names to `snip duplicates` with `-t`, for thorough, which prints them only if every byte matches:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip duplicates` usually compares digests. A digest is a short number computed from the contents, and the usual one is SHA-1 (Secure Hash Algorithm 1). Two different files could share one, though by accident that is very unlikely (<<duff>>).
+
+`-t` compares the bytes themselves, so nothing is left to chance. The heading has no digest, because none was computed.
+
+One byte is enough to tell two files apart. `photos/old/beach.jpg` has the same name and size as the first file, with one letter changed, and nothing is printed for that pair.
+
+No output means the files differ or could not be compared. A file that does not exist gives a message on standard error and exit 0. Before you delete, look for the two names, not for the absence of an error.
+
+`-r` compares everything under a folder in the same way. `-e` then lists every file of a group but one.
+
+`-f` sets your own heading, in which `%d` stands for the digest. With `-t` there is none, and `snip` refuses with exit 1.
+
+There is a middle way: `-d sha256` uses a longer digest, which you can also write down and compare later. A digest `snip` does not support, such as `md5`, gives exit 1.
+
+If you only want to know what is there, the usual comparison will do: see <<duplicates-compare-two-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-compare-two-files>> for the usual comparison.
+* <<duplicates-list-only-the-extra-copies>> for more about `-e`.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

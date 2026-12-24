@@ -1,0 +1,87 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-find-a-line-from-a-few-letters
+title: Finding a Line from a Few Letters
+protocols: [fuzzy]
+tier: contents
+snip-options: [-f, -i]
+exit-codes: [0, 1, 2]
+references: [fzf, snip-readme]
+
+fixtures:
+  names.txt: |
+    README.md
+    roadmap.md
+    render-image.cs
+    ReadModel.cs
+    random.txt
+    notes.txt
+    zebra.md
+
+cases:
+  - id: solution
+    role: solution
+    claim: The names that hold r, d and m in that order are printed, best match first.
+    run: snip view names.txt | snip fuzzy -f rdm
+    expect:
+      exit: 0
+      stdout: "ReadModel.cs\nREADME.md\nroadmap.md\nrandom.txt\nrender-image.cs\n"
+
+  - id: one-more-letter
+    claim: A further letter leaves fewer names.
+    run: snip view names.txt | snip fuzzy -f rdmd
+    expect:
+      exit: 0
+      stdout: "README.md\nroadmap.md\nReadModel.cs\n"
+
+  - id: order-counts
+    claim: The same letters in another order match nothing here, and the exit code is 1.
+    run: snip view names.txt | snip fuzzy -f mdr
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-capital-is-exact
+    claim: With capitals in the query, only capitals match.
+    run: snip view names.txt | snip fuzzy -f RM
+    expect:
+      exit: 0
+      stdout: "ReadModel.cs\nREADME.md\n"
+
+  - id: any-case
+    claim: With -i, a query with capitals matches small letters too.
+    run: snip view names.txt | snip fuzzy -i -f RM
+    expect:
+      exit: 0
+      stdout: "ReadModel.cs\nREADME.md\nroadmap.md\nrandom.txt\nzebra.md\nrender-image.cs\n"
+
+  - id: two-terms
+    claim: Two terms with a space between them must both match, in any order.
+    run: snip view names.txt | snip fuzzy -f "mod red"
+    expect:
+      exit: 0
+      stdout: "ReadModel.cs\n"
+
+  - id: from-another-command
+    claim: The list can come from another command, such as snip find.
+    run: snip find -e txt | snip fuzzy -f nms
+    expect:
+      exit: 0
+      stdout: "names.txt\n"
+
+  - id: no-interactive-finder
+    claim: Without -f, snip fuzzy exits 2.
+    run: snip view names.txt | snip fuzzy
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from fzf"
+
+  - id: it-reads-no-file
+    claim: A file name on the command line is refused, and the exit code is 2.
+    run: snip fuzzy -f rdm names.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown option: names.txt"

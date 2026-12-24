@@ -1,0 +1,13 @@
+<!-- Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. -->
+# Review: disk-save-a-scan-and-read-it-later
+
+Verdict: accept
+
+Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. The author has not decided yet. Verified on Windows against Snippy.Snip 0.1.0-preview.2: 12 of 12 cases pass. Linux and macOS were not run in this review.
+
+## Findings
+
+1. Fixed, Truth (5): the prose said that the file holds the space each file takes on disk. In a scan made on Windows that figure is the length again. The prose says so now, and a Windows case shows it.
+2. Fixed, Truth (4): the prose did not say what happens without `-n` in a terminal. It now says the command exits 2 there. Checked by hand in a console window; the case uses `--interactive`, since a case has no terminal.
+3. Fitness (1): the save command is a `setup:` line, and the build prints those at the head of the Solution block, so the reader sees both commands in order.
+4. `server.json` is written by hand in the form of a scan, as the comment in `recipe.yml` says. The prose tells it as a scan from another computer.

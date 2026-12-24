@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-put-a-file-on-one-line]]
+=== Putting a JSON File on One Line
+
+==== Problem
+
+You want a JSON (JavaScript Object Notation) document without its line breaks, for a log or a command.
+
+==== Solution
+
+Print the whole document, `.`, with `-c` for compact output:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-c` leaves out the line breaks and the spaces between the parts of the document (<<jq>>). Spaces inside a text stay. So does a line break inside a text, which JSON writes as `\n`: it is two characters, and does not end the line.
+
+The result is printed, and the file is left as it was.
+
+`-c` puts each result on one line. A file that holds several documents gives one line for each, and so does a filter with several results: `.steps[]` prints one line for each item of the list. That is the usual form for a log.
+
+The output ends with a line break. `-j` leaves that out too, along with the quotation marks around a result that is only text, as `-r` does.
+
+To carry the document inside another one, as a text, use the filter `tojson`. It puts the document in quotation marks and escapes the ones inside.
+
+`-a` writes every character outside plain ASCII (American Standard Code for Information Interchange) as an escape such as `\u00eb`, for a log that cannot hold the character.
+
+A file that is not valid JSON exits 5. To read a document that is already on one line, see <<json-pretty-print-a-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-pretty-print-a-file>> for the reverse.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

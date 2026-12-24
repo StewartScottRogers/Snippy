@@ -21,6 +21,8 @@ The part may be anywhere in the name (<<fd>>). Only the name of each file is tes
 
 `--type f` keeps files and drops folders. Without it the folder `invoices` is listed too.
 
+Two files are missing from the answer. `.invoice-draft.txt` is hidden, because its name starts with a dot, and `.ignore` excludes `invoice.bak`. Add `--hidden` and `--no-ignore` to see them.
+
 Capital letters are ignored as long as you type none. One capital in the pattern makes them count, so `Invoice` finds only `Invoice-old.txt`.
 
 If you remember two parts, put `.*` between them, which stands for anything: `"invoice.*txt"`. A `^` in front ties the pattern to the start of the name. Keep such patterns in double quotes, so that the shell leaves them alone.
@@ -29,7 +31,7 @@ The pattern is a regular expression, so some characters have a meaning of their 
 
 The pattern comes first and the folder second. The other way round, `snip` looks for a folder called `invoice` and exits 1. A pattern it cannot read also exits 1. Finding nothing exits 0.
 
-To search what is in the files, this is the wrong command. When you remember only a few scattered letters of the name, see <<fuzzy-rank-file-paths>>.
+To search what is in a file, this is the wrong command: see <<fuzzy-find-a-line-from-a-few-letters>>. When you remember only a few scattered letters of the name, see <<fuzzy-rank-file-paths>>.
 
 include::.generated/claims.adoc[]
 
