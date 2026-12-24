@@ -11,3 +11,33 @@ recipes:
   task: You want a list of the files under a folder that were modified in the last 24 hours, to see what a build, a script or a day of editing touched.
   batch: part-1
   status: accepted
+- key: duplicates-find-identical-files-under-a-folder
+  title: Finding Identical Files Under a Folder
+  part: 03-storage
+  chapter: 01-duplicates
+  surface: console
+  protocols:
+  - duplicates
+  task: You want to know which files under a folder are copies of each other, whatever they are called, before you decide what to clean up.
+  batch: part-3
+  status: drafted
+- key: json-get-one-field-from-matching-records
+  title: Getting One Field from Matching JSON Records
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You have a JSON (JavaScript Object Notation) file that holds a list of records, and you want one field from the records that match a condition, as plain lines of text.
+  batch: part-4
+  status: drafted
+- key: csv-keep-some-columns-of-a-file
+  title: Keeping Some Columns of a CSV File
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You have a CSV (comma-separated values) file with more columns than you need, and you want a smaller one that holds only the columns you name.
+  batch: part-4
+  status: drafted

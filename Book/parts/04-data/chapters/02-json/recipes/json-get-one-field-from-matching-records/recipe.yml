@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-get-one-field-from-matching-records
+title: Getting One Field from Matching JSON Records
+protocols: [json]
+tier: data
+snip-options: [-r, -c, -e, -f, --arg]
+exit-codes: [0, 2, 3, 4, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  users.json: |
+    {
+      "users": [
+        {"name": "Ada", "city": "Paris", "active": true},
+        {"name": "Bob", "city": "Rome", "active": false},
+        {"name": "Cleo", "city": "Oslo", "active": true},
+        {"name": "Dee", "city": "Rome"}
+      ]
+    }
+  in-city.jq: ".users[] | select(.city == $city) | .name\n"
+  broken.json: "{\"users\": [\n"
+
+# Filters are in double quotes, which cmd.exe, PowerShell and a POSIX shell all accept. One that
+# holds $ or a double quote of its own is in a file, because the shells disagree about those.
+cases:
+  - id: solution
+    role: solution
+    claim: The name of each record whose active field is true is printed, one to a line and without quotation marks.
+    run: snip json -r ".users[] | select(.active) | .name" users.json
+    expect:
+      exit: 0
+      stdout: "Ada\nCleo\n"
+
+  - id: without-r-the-quotes-stay
+    claim: Without -r each name is printed as a JSON string, in quotation marks.
+    run: snip json ".users[] | select(.active) | .name" users.json
+    expect:
+      exit: 0
+      stdout: "\"Ada\"\n\"Cleo\"\n"
+
+  - id: as-one-array
+    claim: With square brackets around the filter the names come out as one JSON array, which -c prints on one line.
+    run: snip json -c "[.users[] | select(.active) | .name]" users.json
+    expect:
+      exit: 0
+      stdout: "[\"Ada\",\"Cleo\"]\n"
+
+  - id: compare-with-a-value
+    claim: A filter read from a file with -f selects the records whose city equals the value given by --arg.
+    run: snip json -r --arg city Rome -f in-city.jq users.json
+    expect:
+      exit: 0
+      stdout: "Bob\nDee\n"
+
+  - id: a-missing-field-is-null
+    claim: A record that does not have the field gives null, and the exit code is 0.
+    run: snip json ".users[] | .active" users.json
+    expect:
+      exit: 0
+      stdout: "true\nfalse\ntrue\nnull\n"
+
+  - id: no-match-is-success
+    claim: When no record matches, snip prints nothing and exits 0.
+    run: snip json -r ".users[] | select(.admin) | .name" users.json
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: e-reports-no-match
+    claim: With -e, the same filter exits 4 because there was no output.
+    run: snip json -e -r ".users[] | select(.admin) | .name" users.json
+    expect:
+      exit: 4
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 2.
+    run: snip json -r ".users[] | .name" missing.json
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Could not open file missing.json"
+
+  - id: a-broken-filter-fails
+    claim: A filter with a syntax error exits 3.
+    run: snip json -r ".users[" users.json
+    expect:
+      exit: 3
+      stdout: ""
+      stderr-contains: "syntax error"
+
+  - id: broken-json-fails
+    claim: A file that is not complete JSON exits 5.
+    run: snip json -r ".users[] | .name" broken.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "parse error"
+
+  - id: the-wrong-shape-fails
+    claim: Asking the list itself for a field, without the square brackets, exits 5.
+    run: snip json -r ".users.name" users.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "Cannot index array"

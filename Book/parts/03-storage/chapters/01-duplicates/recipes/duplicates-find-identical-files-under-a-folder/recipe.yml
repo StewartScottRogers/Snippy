@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-find-identical-files-under-a-folder
+title: Finding Identical Files Under a Folder
+protocols: [duplicates]
+tier: storage
+snip-options: [-r, -z, -a, -e, -t, -f]
+exit-codes: [0, 1]
+references: [duff, snip-readme]
+
+fixtures:
+  photos/beach.jpg: "sand and sea\n"
+  photos/lake.jpg: "still water\n"
+  photos/phone/img-0042.jpg: "sand and sea\n"
+  photos/phone/lake.jpg: "still water, at dusk\n"
+  photos/.trash/beach.jpg: "sand and sea\n"
+  photos/empty-1.txt: ""
+  photos/empty-2.txt: ""
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+cases:
+  - id: solution
+    role: solution
+    claim: With -r and -z, the two files with the same contents are reported as one group although their names differ, and the two files named lake.jpg, whose contents differ, are not.
+    run: snip duplicates -r -z photos
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest a279ffa2263e2d024dc777d24741ccc11b42ec33\)\n(photos/phone/img-0042\.jpg\nphotos/beach\.jpg|photos/beach\.jpg\nphotos/phone/img-0042\.jpg)\n\Z'
+
+  - id: empty-files-match-each-other
+    claim: Without -z, the empty files are reported as a group of their own.
+    run: snip duplicates -r photos
+    expect:
+      exit: 0
+      stdout-matches: '2 files in cluster \d \(0 bytes, digest [0-9a-f]{40}\)\n(photos/empty-1\.txt\nphotos/empty-2\.txt|photos/empty-2\.txt\nphotos/empty-1\.txt)\n'
+
+  - id: hidden-files-need-a
+    claim: With -a, the copy in the hidden folder .trash joins the group.
+    run: snip duplicates -r -z -a photos
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*\nphotos/\.trash/beach\.jpg\n)3 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/\S+\n){3}\Z'
+
+  - id: byte-by-byte
+    claim: With -t the files are compared byte by byte, and the group's heading has no digest.
+    run: snip duplicates -r -z -t photos
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes\)\n(photos/\S+\n){2}\Z'
+
+  - id: extra-copies-only
+    claim: With -e, all but one file of the group are listed, with no heading.
+    run: snip duplicates -r -z -e photos
+    expect:
+      exit: 0
+      stdout-matches: '\Aphotos/(phone/img-0042|beach)\.jpg\n\Z'
+
+  - id: a-heading-of-your-own
+    claim: The option -f sets the heading, where %n is the number of files and %s the size of each in bytes.
+    run: snip duplicates -r -z -f "%n copies of %s bytes" photos
+    expect:
+      exit: 0
+      stdout-matches: '\A2 copies of 13 bytes\n(photos/\S+\n){2}\Z'
+
+  - id: no-duplicates-is-success
+    claim: When no two files match, snip prints nothing and exits 0.
+    run: snip duplicates photos/beach.jpg photos/lake.jpg
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-folder-needs-r
+    claim: Without -r a folder is skipped with a warning, and the exit code is still 0.
+    run: snip duplicates photos
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "photos is a directory; skipping"
+
+  - id: a-missing-folder-is-only-a-warning
+    claim: A folder that does not exist gets a message on standard error, and the exit code is still 0.
+    run: snip duplicates -r missing
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "missing: No such file or directory"
+
+  - id: an-unknown-option-fails
+    claim: An unknown option stops the command with exit 1.
+    run: snip duplicates -r -x photos
+    expect:
+      exit: 1
+      stderr-contains: "invalid option -- 'x'"

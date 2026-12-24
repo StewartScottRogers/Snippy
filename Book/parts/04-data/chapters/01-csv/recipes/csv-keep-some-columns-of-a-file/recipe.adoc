@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-keep-some-columns-of-a-file]]
+=== Keeping Some Columns of a CSV File
+
+==== Problem
+
+You have a CSV (comma-separated values) file with more columns than you need, and you want a smaller one that holds only the columns you name.
+
+==== Solution
+
+Name the columns to keep with `-c`, separated by commas and no spaces:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip csv` is a set of tools, and the word after it picks one. `csvcut` is the one that chooses columns. Its name is written in full: `snip csv cut` exits 2 (<<csvkit>>).
+
+The result is printed, and `sales.csv` is only read. To keep the result, send it to a new file with `>`. Never name the file you are reading: the shell empties it before `snip` starts.
+
+The values pass through as text. `10.50` keeps its last zero and `020` its first. `"Bob, Jr."` holds a comma, so it stays in quotation marks and remains one value. Splitting the lines at every comma would have broken it in two.
+
+The columns come out in the order you name them, so `-c` also rearranges a file.
+
+When you do not know the names, `-n` lists them with their numbers. The numbers work in `-c` as well, counting from 1, and `2-4` stands for a range.
+
+`-C` turns the choice around, and keeps everything except the columns it names.
+
+Prefer names to numbers in a script. If someone adds a column to the file, a number may point at different data without any error, while a name still finds its column.
+
+Names must match exactly, capital letters included. `Customer` is not found here: the message lists the names there are, and the exit code is 1. A number past the last column and a file that does not exist also exit 1.
+
+`csvcut` chooses columns, not rows. For records in JSON (JavaScript Object Notation), see <<json-get-one-field-from-matching-records>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-get-one-field-from-matching-records>> for the same kind of cut from a JSON file.
+* <<csvkit>>, the tools whose options and results `snip csv` follows.
+* <<snip-readme>> for the other `snip` commands.

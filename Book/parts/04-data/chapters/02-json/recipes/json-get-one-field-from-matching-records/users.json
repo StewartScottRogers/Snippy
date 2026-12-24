@@ -1,0 +1,8 @@
+{
+  "users": [
+    {"name": "Ada", "city": "Paris", "active": true},
+    {"name": "Bob", "city": "Rome", "active": false},
+    {"name": "Cleo", "city": "Oslo", "active": true},
+    {"name": "Dee", "city": "Rome"}
+  ]
+}

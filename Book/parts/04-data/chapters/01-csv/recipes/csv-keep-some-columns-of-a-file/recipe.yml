@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-keep-some-columns-of-a-file
+title: Keeping Some Columns of a CSV File
+protocols: [csv]
+tier: data
+snip-options: [-c, -C, -n]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  sales.csv: |
+    date,customer,city,amount
+    2026-01-05,Ada,Paris,10.50
+    2026-01-06,"Bob, Jr.",Rome,020
+    2026-01-07,Cleo,Oslo,7
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the customer and amount columns are printed, heading included, with each value as it was in the file.
+    run: snip csv csvcut -c customer,amount sales.csv
+    expect:
+      exit: 0
+      stdout: "customer,amount\nAda,10.50\n\"Bob, Jr.\",020\nCleo,7\n"
+
+  - id: the-order-is-yours
+    claim: The columns come out in the order they are named.
+    run: snip csv csvcut -c amount,customer sales.csv
+    expect:
+      exit: 0
+      stdout: "amount,customer\n10.50,Ada\n020,\"Bob, Jr.\"\n7,Cleo\n"
+
+  - id: list-the-columns
+    claim: The option -n lists the columns with their numbers and prints no data.
+    run: snip csv csvcut -n sales.csv
+    expect:
+      exit: 0
+      stdout: "  1: date\n  2: customer\n  3: city\n  4: amount\n"
+
+  - id: by-number
+    claim: Columns can be given by number, counting from 1.
+    run: snip csv csvcut -c 2,4 sales.csv
+    expect:
+      exit: 0
+      stdout: "customer,amount\nAda,10.50\n\"Bob, Jr.\",020\nCleo,7\n"
+
+  - id: a-range
+    claim: A range of numbers keeps every column in it.
+    run: snip csv csvcut -c 2-4 sales.csv
+    expect:
+      exit: 0
+      stdout: "customer,city,amount\nAda,Paris,10.50\n\"Bob, Jr.\",Rome,020\nCleo,Oslo,7\n"
+
+  - id: all-but-one
+    claim: The option -C keeps every column except those it names.
+    run: snip csv csvcut -C city sales.csv
+    expect:
+      exit: 0
+      stdout: "date,customer,amount\n2026-01-05,Ada,10.50\n2026-01-06,\"Bob, Jr.\",020\n2026-01-07,Cleo,7\n"
+
+  - id: names-are-case-sensitive
+    claim: A name in the wrong case is not found; the message lists the names there are, and the exit code is 1.
+    run: snip csv csvcut -c Customer sales.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'Customer' is invalid. It is neither an integer nor a column name. Column names are: 'date', 'customer', 'city', 'amount'"
+
+  - id: a-number-too-high-fails
+    claim: A number past the last column exits 1.
+    run: snip csv csvcut -c 9 sales.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 9 is invalid"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip csv csvcut -c customer missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"
+
+  - id: the-tool-is-csvcut
+    claim: The tool is named csvcut in full; cut alone exits 2.
+    run: snip csv cut -c customer sales.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid choice: 'cut'"

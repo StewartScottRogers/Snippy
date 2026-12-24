@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-get-one-field-from-matching-records]]
+=== Getting One Field from Matching JSON Records
+
+==== Problem
+
+You have a JSON (JavaScript Object Notation) file that holds a list of records, and you want one field from the records that match a condition, as plain lines of text.
+
+==== Solution
+
+Give `snip json` a filter that walks the list, keeps the matching records and takes the field, with `-r` for plain text:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The filter has three steps joined by `|`, each fed by the one before. `.users[]` takes the records out of the list one at a time, `select(.active)` lets through those whose `active` is true, and `.name` takes the field (<<jq>>).
+
+`Dee` has no `active` field. A missing field counts as `null`, which `select` treats like false, so that record is left out.
+
+`-r` prints text as it is. Without it each name is a JSON string and keeps its quotation marks, which is right for another JSON program and wrong for most scripts.
+
+To hand the result on as JSON, put square brackets around the whole filter. That collects the names into one array, and `-c` prints it on one line.
+
+To compare with a value, put the filter in a file and name it with `-f`. `--arg city Rome` sets `$city` inside it. Shells disagree about `$` and nested quotation marks on the command line, and a file avoids the question.
+
+A misspelled field is not an error. It gives `null` for each record, or nothing at all inside `select`, and the exit code is 0 either way.
+
+`-e` lets a script notice. With it, a filter that prints nothing exits 4.
+
+The other failures have codes of their own: 2 for a file that cannot be opened, 3 for a filter with a syntax error, and 5 when the file is not valid JSON or does not have the shape the filter expects. Leaving out the square brackets, as in `.users.name`, is the usual cause of the last one.
+
+The messages on standard error are labelled `jq`, after the utility `snip json` follows.
+
+For a table of comma-separated values, see <<csv-keep-some-columns-of-a-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-some-columns-of-a-file>> for choosing columns from a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

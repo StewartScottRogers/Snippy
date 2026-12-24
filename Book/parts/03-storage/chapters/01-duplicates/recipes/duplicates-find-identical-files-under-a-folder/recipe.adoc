@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-find-identical-files-under-a-folder]]
+=== Finding Identical Files Under a Folder
+
+==== Problem
+
+You want to know which files under a folder are copies of each other, whatever they are called, before you decide what to clean up.
+
+==== Solution
+
+Give `snip duplicates` the folder with `-r`, and leave empty files out with `-z`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Files are grouped by what is in them, not by what they are called. `beach.jpg` and `img-0042.jpg` hold the same bytes, so they form a group. The two files named `lake.jpg` differ inside, so they are not reported.
+
+Each group starts with a heading: the number of files, the size of each one, and a digest, which is a short fingerprint computed from the contents. The names follow, one to a line. Do not rely on their order.
+
+`-r` searches the folder and every folder in it. Without it a folder is skipped with a warning.
+
+`-z` leaves out empty files. All empty files have the same contents, so without `-z` they are reported as copies of each other, which is true and rarely useful.
+
+Files and folders whose names start with a dot are left out. `-a` includes them, and here it finds a third copy in `.trash`.
+
+`-t` compares the files byte by byte instead of by digest, for when a matching fingerprint is not proof enough. The heading then has no digest to show.
+
+`-f` replaces the heading. In it `%n` stands for the number of files and `%s` for the size in bytes.
+
+`-e` lists the extra copies: every file of a group but one, with no headings. Read that list before you act on it. `snip` picks the file it leaves out, and it may not be the one you want to keep.
+
+The exit code does not tell you whether anything was found. It is 0 with duplicates, without them, and even when the folder does not exist; only the message on standard error shows that. A script must test the output. An unknown option exits 1.
+
+Photos that look alike are not found: a resized or edited copy has different bytes. To find files by name or age instead, see <<find-files-changed-in-the-last-24-hours>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-changed-in-the-last-24-hours>> for choosing files by the time they changed.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<snip-readme>> for the other `snip` commands.

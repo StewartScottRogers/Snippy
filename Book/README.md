@@ -4,7 +4,7 @@ Copyright © 2026 Stewart Rogers. The prose is under Creative Commons Attributio
 
 Published under the **Oh Really Media** imprint. The title, subtitle, author and imprint are set in `book.yml` and nowhere else (Surly's ADR-0002, carried over).
 
-A cookbook in the Problem / Solution / Discussion form. Every recipe will show one task done with `snip`: as a command, as a C# program, or as an AI agent. The first recipe is written (ADR-0005); every chapter under `parts/` without one is planned.
+A cookbook in the Problem / Solution / Discussion form. Every recipe will show one task done with `snip`: as a command, as a C# program, or as an AI agent. The first recipes are written (ADR-0005); every chapter under `parts/` without one is planned.
 
 | Where | What |
 |---|---|

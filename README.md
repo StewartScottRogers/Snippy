@@ -21,7 +21,14 @@
 
 ## In the works
 
-Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. The first is [finding files changed in the last 24 hours](Book/parts/01-files/chapters/01-find/recipes/find-files-changed-in-the-last-24-hours/recipe.adoc), with `snip find`. Every other chapter is planned.
+Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. Written so far:
+
+- [Finding files changed in the last 24 hours](Book/parts/01-files/chapters/01-find/recipes/find-files-changed-in-the-last-24-hours/recipe.adoc), with `snip find`
+- [Finding identical files under a folder](Book/parts/03-storage/chapters/01-duplicates/recipes/duplicates-find-identical-files-under-a-folder/recipe.adoc), with `snip duplicates`
+- [Getting one field from matching JSON records](Book/parts/04-data/chapters/02-json/recipes/json-get-one-field-from-matching-records/recipe.adoc), with `snip json`
+- [Keeping some columns of a CSV file](Book/parts/04-data/chapters/01-csv/recipes/csv-keep-some-columns-of-a-file/recipe.adoc), with `snip csv`
+
+Every other chapter is planned.
 
 The program is being built in the open at **[StewartScottRogers/Snip](https://github.com/StewartScottRogers/Snip)**.
 
