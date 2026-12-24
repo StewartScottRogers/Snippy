@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: agents-tell-nothing-found-from-a-failure
+title: Telling Nothing Found from a Failure
+protocols: [find, fuzzy, json]
+tier: composition
+snip-options: [-e, -f]
+exit-codes: [0, 1, 2, 4, 5]
+references: [snip-readme]
+
+fixtures:
+  project/readme.md: "# Shop\n"
+  hosts.txt: |
+    mail-one
+    web-one
+  people.json: "[ { \"name\": \"Ann\", \"active\": true } ]\n"
+  broken.json: "[ { \"name\": \n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The folder was searched and holds no such file, so there is no output, no message, and the exit code is 0.
+    run: snip find -e cs . project
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: find-failed
+    claim: The folder does not exist, so there is no output either, but there is a message, and the exit code is 1.
+    run: snip find -e cs . projct
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "projct" is not a directory.'
+
+  - id: find-failed-in-part
+    claim: When one of two folders does not exist, the exit code is 0, and only the message shows it.
+    run: snip find -e cs . project projct
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: 'Search path "projct" is not a directory.'
+
+  - id: fuzzy-found-nothing
+    claim: For snip fuzzy, exit code 1 with no message means that nothing matched.
+    run: snip view hosts.txt | snip fuzzy -f zebra
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: fuzzy-failed
+    claim: For snip fuzzy, a wrong option gives exit code 2.
+    run: snip view hosts.txt | snip fuzzy --exat -f web
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown option: --exat"
+
+  - id: the-pipe-hides-it
+    claim: When the file before the pipe does not exist, the exit code is 1, as for no match, and only the message shows it.
+    run: snip view host.txt | snip fuzzy -f web
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'host.txt': "
+
+  - id: json-found-nothing
+    claim: For snip json, no result is exit code 0.
+    run: snip json ".[] | select(.active | not)" people.json
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: json-found-nothing-with-e
+    claim: With -e, no result is exit code 4.
+    run: snip json -e ".[] | select(.active | not)" people.json
+    expect:
+      exit: 4
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: json-could-not-open
+    claim: A file that cannot be opened is exit code 2.
+    run: snip json -e ".[] | select(.active | not)" person.json
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "person.json"
+
+  - id: json-could-not-read
+    claim: A file that is not valid JSON is exit code 5.
+    run: snip json -e ".[] | select(.active | not)" broken.json
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "parse error"

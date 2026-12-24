@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-count-the-errors-in-a-coloured-log]]
+=== Counting the Errors in a Coloured Log
+
+==== Problem
+
+A saved log has colour codes in it, and you want the number of lines at each level.
+
+==== Solution
+
+Take the colour codes out with `snip view`, and count the lines by their second word with `snip data`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A program that writes its log in colour puts short codes around the words. In the file, a red `ERROR` and a bold red `ERROR` are then different words, and neither is `ERROR`. Counted as they are, they get a line each.
+
+`snip view` (<<bat>>) removes the codes with `--strip-ansi always`. `--decorations always` is needed as well: without it the codes stay, and nothing says so. `--style plain` keeps line numbers and a frame out of the text.
+
+`snip data` (<<miller>>) reads the lines with `--inidx`, which splits them at spaces and numbers the pieces from 1. In this log the time is 1 and the level is 2, so `count-distinct` with `-f 2` counts the levels. Change the 2 for a log in another form.
+
+`label level` replaces the name of the column, which would be `2`. `--opprint` prints the table.
+
+The word is looked for in its own place, so the last line, which mentions `ERROR` in its text, counts as `INFO`.
+
+The levels are in the order in which they first appear. Add `then sort -nr count` for the most frequent first.
+
+A line that is not an entry, such as a line of a stack trace, is counted too, here under `at`. An unexpected row in the table is a sign of that. An empty line is not counted.
+
+If the file does not exist, there is a message and no table, and the exit code is 0: it is that of `snip data`, which had nothing to count.
+
+The log is not changed. To read the lines themselves, see <<view-remove-colour-codes-from-a-log>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-remove-colour-codes-from-a-log>> for the log without its codes.
+* <<data-count-distinct-values>> for a file with named fields.

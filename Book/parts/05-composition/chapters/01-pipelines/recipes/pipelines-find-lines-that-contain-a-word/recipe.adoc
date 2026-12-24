@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-find-lines-that-contain-a-word]]
+=== Finding Lines That Contain a Word
+
+==== Problem
+
+You want the lines of a file that hold a word, and the search command is not ported yet.
+
+==== Solution
+
+Send the file to `snip fuzzy`, and ask for the word as typed with `--exact` and the order of the file with `--no-sort`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The command made for this is `snip search`, and it only prints a message that it is not ported yet. Until it is, `snip view` (<<bat>>) and `snip fuzzy` (<<fzf>>) do the work for one file.
+
+`snip fuzzy` ranks matches, which is not what you want here. `--exact` stops it from accepting letters that stand apart. `--no-sort` keeps the lines in the order of the file. `-f` gives the word.
+
+Capitals do not matter as long as you type none. `DEADLINE` finds only that spelling, unless you add `-i`.
+
+The word is also found inside a longer one, such as `deadlines`. For the whole word alone, put single quotes around it, inside the double ones.
+
+A space does not search for a space. Two words find the lines that hold both, wherever they stand. There are no regular expressions either.
+
+`-n` on `snip view` adds line numbers. These are then searched too, which matters when you look for a number. `-n 2..` on `snip fuzzy` starts the search after them.
+
+The exit code is 0 for a match and 1 for none. It is also 1 when the file cannot be read, so look for a message on standard error.
+
+Do not send several files this way: nothing says which file a line came from. In Windows PowerShell 5.1, a word with accents is not found, because the pipe turns its letters into question marks. PowerShell 7.4 and later find it.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-match-exact-words>> for more about words and phrases.
+* <<view-the-lines-around-a-line>> for the lines around the one you found.
+* <<agents-recognise-a-part-not-yet-ported>> for telling such commands from a mistake.

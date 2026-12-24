@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-search-saved-command-history]]
+=== Searching Saved Command History
+
+==== Problem
+
+You ran a long command last week, remember a scrap of it, and want the latest match first.
+
+==== Solution
+
+Send the history file to `snip fuzzy`, and read it from the end with `--tac` and `+s`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A history file has the oldest command first. `--tac` turns the list around. `+s` switches off the ranking, so that the order stays that of time. You need both: with `--tac` alone the best match is first, and that may be an old one.
+
+Give `-f` any scraps you remember, with a space between them. Each must be in the command, in any order. The letters of a scrap may be scattered: `dkrn` finds `docker run`. If that finds too much, `-e` asks for the letters together.
+
+To have the latest match alone, send the result to `snip view -r 1`. A command you ran three times is in the history three times, and is printed three times.
+
+`--tail 3` looks at the last three commands only. A larger number keeps a long history out of the way.
+
+fzf has a setting for this work, `--scheme history`. It still puts a better match before a later one, so it does not replace `+s`.
+
+Where the file is depends on your shell. Bash keeps it in `.bash_history` in your home folder and usually writes it when the shell closes, so today{apos}s commands may be missing. In PowerShell, `(Get-PSReadLineOption).HistorySavePath` prints the path.
+
+The exit code is 1 when nothing matches, and also when the file cannot be read. The list does not narrow as you type, as it does in fzf: that part is not in `snip` yet.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-keep-the-original-order>> for more about `+s` and `--tac`.
+* <<fuzzy-combine-and-exclude-terms>> for leaving commands out.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

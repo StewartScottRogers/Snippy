@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-count-the-errors-in-a-coloured-log
+title: Counting the Errors in a Coloured Log
+protocols: [view, data]
+tier: composition
+snip-options: [--decorations, --style, --strip-ansi, --inidx, --opprint, -f]
+exit-codes: [0]
+references: [bat, miller]
+
+fixtures:
+  saved.txt: "09:00 \e[32mINFO\e[0m started\n09:01 \e[31mERROR\e[0m disk full\n09:02 \e[33mWARN\e[0m slow answer\n09:03 \e[1;31mERROR\e[0m no route\n09:04 \e[32mINFO\e[0m stopped after ERROR\n"
+  trace.txt: "09:01 \e[31mERROR\e[0m disk full\n  at save in disk.c\n\n09:02 \e[32mINFO\e[0m stopped\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each level is printed with the number of its lines.
+    run: snip view --decorations always --style plain --strip-ansi always saved.txt | snip data --inidx --opprint count-distinct -f 2 then label level
+    expect:
+      exit: 0
+      stdout: "level count\nINFO  2\nERROR 2\nWARN  1\n"
+
+  - id: with-the-codes-left-in
+    claim: With the codes left in, the two ERROR lines, which are coloured differently, are counted apart.
+    run: snip data --inidx --ojson count-distinct -f 2 then label level saved.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=.*"level": "\\u001b\[31mERROR\\u001b\[0m",\n +"count": 1\n)(?=.*"level": "\\u001b\[1;31mERROR\\u001b\[0m",\n +"count": 1\n)'
+
+  - id: decorations-are-needed
+    claim: Without --decorations always, the codes stay although --strip-ansi always is given, and no message says so.
+    run: snip view --strip-ansi always saved.txt | snip data --inidx --ojson count-distinct -f 2 then label level
+    expect:
+      exit: 0
+      stdout-matches: '"level": "\\u001b\[1;31mERROR\\u001b\[0m",\n +"count": 1\n'
+      stderr-matches: '\A\Z'
+
+  - id: most-frequent-first
+    claim: A sort by count puts the largest number first.
+    run: snip view --decorations always --style plain --strip-ansi always saved.txt | snip data --inidx --opprint count-distinct -f 2 then label level then sort -nr count then head -n 2
+    expect:
+      exit: 0
+      stdout: "level count\nINFO  2\nERROR 2\n"
+
+  - id: lines-that-are-not-entries
+    claim: An indented line that is not an entry is counted under its first word, and an empty line is not counted.
+    run: snip view --decorations always --style plain --strip-ansi always trace.txt | snip data --inidx --opprint count-distinct -f 2 then label level
+    expect:
+      exit: 0
+      stdout: "level count\nERROR 1\nat    1\nINFO  1\n"
+
+  - id: a-missing-file-exits-0
+    claim: When the file does not exist, there is a message and no table, and the exit code is 0.
+    run: snip view --decorations always --style plain --strip-ansi always missing.txt | snip data --inidx --opprint count-distinct -f 2 then label level
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "'missing.txt': "

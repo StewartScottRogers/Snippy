@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-print-one-field-of-the-match
+title: Printing One Field of the Match
+protocols: [fuzzy]
+tier: contents
+snip-options: [-d, -n, --accept-nth, -f]
+exit-codes: [0, 1, 2]
+references: [fzf]
+
+fixtures:
+  staff.txt: |
+    17,Ann Lee,Leeds
+    23,Bo Mandel,Oslo
+    31,Annika Berg,Bergen
+    44,Leeda Ross,Paris
+  table.txt: |
+    17   Ann      Leeds
+    23   Bo       Oslo
+
+cases:
+  - id: solution
+    role: solution
+    claim: The name is searched and the number of the matching line is printed.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f mandel
+    expect:
+      exit: 0
+      stdout: "23\n"
+
+  - id: every-match-gives-a-number
+    claim: Each line that matches gives a number, and the best match is first.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f ann
+    expect:
+      exit: 0
+      stdout: "17\n31\n"
+
+  - id: only-the-best
+    claim: Sending the result to snip view -r 1 keeps the best match.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f ann | snip view -r 1
+    expect:
+      exit: 0
+      stdout: "17\n"
+
+  - id: without-n
+    claim: Without -n the whole line is searched, so a city gives a number too.
+    run: snip view staff.txt | snip fuzzy -d "," --accept-nth 1 -f leed
+    expect:
+      exit: 0
+      stdout: "17\n44\n"
+
+  - id: with-n
+    claim: With -n 2, the same letters are found in the name only.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f leed
+    expect:
+      exit: 0
+      stdout: "44\n"
+
+  - id: from-the-end
+    claim: A field number of -1 prints the last field.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth -1 -f mandel
+    expect:
+      exit: 0
+      stdout: "Oslo\n"
+
+  - id: a-range-of-fields
+    claim: A range prints the fields with the commas between them.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1..2 -f mandel
+    expect:
+      exit: 0
+      stdout: "23,Bo Mandel\n"
+
+  - id: fields-between-spaces
+    claim: Without -d, the fields are what stands between spaces.
+    run: snip view table.txt | snip fuzzy -n 2 --accept-nth 1 -f bo
+    expect:
+      exit: 0
+      stdout: "23\n"
+
+  - id: a-field-that-is-not-there
+    claim: A field number past the last one prints an empty line, and the exit code is 0.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 7 -f mandel
+    expect:
+      exit: 0
+      stdout: "\n"
+
+  - id: no-match
+    claim: When nothing matches, nothing is printed, and the exit code is 1.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f zed
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: fields-count-from-one
+    claim: A field number of 0 exits 2.
+    run: snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 0 -f mandel
+    expect:
+      exit: 2
+      stdout: ""

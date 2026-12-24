@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-search-saved-command-history
+title: Searching Saved Command History
+protocols: [fuzzy]
+tier: contents
+snip-options: [-f, --tac, +s, -e, --tail, --scheme]
+exit-codes: [0, 1]
+references: [fzf]
+
+fixtures:
+  history.txt: |
+    dotnet test
+    docker run --rm -p 8080:80 web:1.4
+    git push origin main
+    docker run --rm -p 8080:80 web:1.5
+    docker ps
+    git show latest
+    dotnet run
+
+cases:
+  - id: solution
+    role: solution
+    claim: The commands that match both scraps are printed, the latest first.
+    run: snip view history.txt | snip fuzzy --tac +s -f "dock 8080"
+    expect:
+      exit: 0
+      stdout: "docker run --rm -p 8080:80 web:1.5\ndocker run --rm -p 8080:80 web:1.4\n"
+
+  - id: only-the-latest
+    claim: The first line alone is the latest match.
+    run: snip view history.txt | snip fuzzy --tac +s -f "dock 8080" | snip view -r 1
+    expect:
+      exit: 0
+      stdout: "docker run --rm -p 8080:80 web:1.5\n"
+
+  - id: without-tac
+    claim: Without --tac, the oldest match is first.
+    run: snip view history.txt | snip fuzzy +s -f "dock 8080"
+    expect:
+      exit: 0
+      stdout: "docker run --rm -p 8080:80 web:1.4\ndocker run --rm -p 8080:80 web:1.5\n"
+
+  - id: tac-is-not-enough
+    claim: With --tac alone the best match is first, here an older command.
+    run: snip view history.txt | snip fuzzy --tac -f test
+    expect:
+      exit: 0
+      stdout: "dotnet test\ngit show latest\n"
+
+  - id: latest-although-worse
+    claim: With --tac and +s, the later command is first although it is the worse match.
+    run: snip view history.txt | snip fuzzy --tac +s -f test
+    expect:
+      exit: 0
+      stdout: "git show latest\ndotnet test\n"
+
+  - id: the-history-scheme
+    claim: With --scheme history in place of +s, the better match is still first.
+    run: snip view history.txt | snip fuzzy --tac --scheme history -f test
+    expect:
+      exit: 0
+      stdout: "dotnet test\ngit show latest\n"
+
+  - id: scattered-letters
+    claim: The letters of a scrap may be scattered, so dkrn finds docker run.
+    run: snip view history.txt | snip fuzzy --tac +s -f dkrn
+    expect:
+      exit: 0
+      stdout: "docker run --rm -p 8080:80 web:1.5\ndocker run --rm -p 8080:80 web:1.4\n"
+
+  - id: as-typed
+    claim: With -e, the letters must stand together, and dkrn finds nothing; the exit code is 1.
+    run: snip view history.txt | snip fuzzy --tac +s -e -f dkrn
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: the-last-lines-only
+    claim: With --tail 3, only the last three commands are searched.
+    run: snip view history.txt | snip fuzzy --tac +s --tail 3 -f docker
+    expect:
+      exit: 0
+      stdout: "docker ps\n"
+
+  - id: a-missing-file
+    claim: When the history file does not exist, there is a message, and the exit code is 1, as for no match.
+    run: snip view histroy.txt | snip fuzzy --tac +s -f docker
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'histroy.txt': "

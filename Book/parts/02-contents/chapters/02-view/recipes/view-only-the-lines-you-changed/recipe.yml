@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-only-the-lines-you-changed
+title: Showing Only the Lines You Changed
+protocols: [view]
+tier: contents
+snip-options: [-d, --diff-context, -n, --decorations, --style]
+exit-codes: [0, 1]
+references: [bat, snip-readme]
+
+fixtures:
+  project/recipe.txt: |
+    Bread
+    500 g flour
+    300 g water
+    10 g salt
+    5 g yeast
+
+    Mix the flour and the water.
+    Wait 20 minutes.
+    Add the salt and the yeast.
+    Knead for 10 minutes.
+    Bake at 450 degrees.
+  edited.txt: |
+    Bread
+    500 g flour
+    350 g water
+    10 g salt
+    5 g yeast
+
+    Mix the flour and the water.
+    Add the salt and the yeast.
+    Knead for 10 minutes.
+    Bake at 450 degrees.
+    Let it cool.
+  project/new.txt: "not added yet\n"
+  loose.txt: "outside the repository\n"
+
+setup:
+  - git init -q project
+  - git -C project add recipe.txt
+  - snip view edited.txt > project/recipe.txt
+
+cases:
+  - id: solution
+    role: solution
+    claim: The changed line and the added line are printed with their numbers, and so is the line before the place where one was removed.
+    run: snip view -n -d --diff-context 0 project/recipe.txt
+    expect:
+      exit: 0
+      stdout: "   3 350 g water\n   7 Mix the flour and the water.\n  11 Let it cool.\n"
+
+  - id: two-lines-around
+    claim: Without --diff-context, two lines on either side of each change are printed too.
+    run: snip view -n -d project/recipe.txt
+    expect:
+      exit: 0
+      stdout: "   1 Bread\n   2 500 g flour\n   3 350 g water\n   4 10 g salt\n   5 5 g yeast\n   6 \n   7 Mix the flour and the water.\n   8 Add the salt and the yeast.\n   9 Knead for 10 minutes.\n  10 Bake at 450 degrees.\n  11 Let it cool.\n"
+
+  - id: what-kind-of-change
+    claim: With the style changes, a mark shows what happened, ~ for a changed line, _ for lines removed below it and + for an added line.
+    run: snip view -d --diff-context 0 --decorations always --style changes,numbers project/recipe.txt
+    expect:
+      exit: 0
+      stdout: "   3 ~ 350 g water\n   7 _ Mix the flour and the water.\n  11 + Let it cool.\n"
+
+  - id: the-old-text
+    claim: Git shows the text that was removed, which snip view does not.
+    run: git -C project diff -U0 recipe.txt
+    expect:
+      exit: 0
+      stdout-matches: '\n-300 g water\n\+350 g water\n.*\n-Wait 20 minutes\.\n'
+
+  - id: a-new-file
+    claim: A file that was never added to Git prints nothing, and the exit code is 0.
+    run: snip view -n -d project/new.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: not-in-a-repository
+    claim: A file outside a repository prints nothing, and the exit code is 0.
+    run: snip view -n -d loose.txt
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -n -d project/missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing.txt': "
+
+  # Keep this one last: it changes the repository.
+  - id: added-lines-are-not-shown
+    claim: Once the edit is added to Git, the same command prints nothing.
+    run: git -C project add recipe.txt && snip view -n -d --diff-context 0 project/recipe.txt
+    expect:
+      exit: 0
+      stdout: ""

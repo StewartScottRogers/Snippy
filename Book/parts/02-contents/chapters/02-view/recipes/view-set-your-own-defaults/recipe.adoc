@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-set-your-own-defaults]]
+=== Setting Your Own Defaults for View
+
+==== Problem
+
+You give the same options every time and want them to apply by themselves.
+
+==== Solution
+
+Write the options in a text file, one on each line, as in `view.conf` here, and save it at the path that `snip view` prints:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--config-file` prints a path and does nothing else. It does not say whether the file exists. The folder is called `bat`, not `snip`: if you use bat, both programs read the same file.
+
+An option is written in the file as you would type it. `view.conf` holds `-n`, for line numbers, and `-s`, which squeezes a run of blank lines into one. A line that starts with `#` is a note to yourself.
+
+You can keep the file elsewhere, for example in a project. Set the environment variable `BAT_CONFIG_PATH` to its path. In PowerShell that is `$env:BAT_CONFIG_PATH = "view.conf"`. The table below has the form for other shells.
+
+If that path is wrong, nothing says so: the file is printed as if you had no defaults. A misspelt option in the file is noticed, and then every `snip view` exits 2 until you correct it.
+
+The settings apply in a pipe as well. With `-n` among them, the numbers go into whatever reads the output. In a script, use `--no-config`, which leaves the settings out for that run.
+
+For options you want once in a while, give them on the command line instead: <<view-a-file-with-line-numbers>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-a-file-with-line-numbers>> for what `-n` does.
+* <<view-squeeze-blank-lines>> for what `-s` does.
+* <<bat>>, the utility whose options and results `snip view` follows.

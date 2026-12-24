@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: agents-list-what-snip-can-do
+title: Listing What Snip Can Do
+protocols: [find]
+tier: composition
+snip-options: [--ai-help, --help]
+exit-codes: [0, 2]
+references: [snip-readme]
+
+cases:
+  - id: solution
+    role: solution
+    claim: Every command is listed with what it does and whether it is ported.
+    run: snip --ai-help
+    expect:
+      exit: 0
+      stdout-matches: '\A# snip --ai-help\n.*\n- `find`: `snip find`, [^\n]+ \(from fd, ported\)\n.*\n- `search`: `snip search`, [^\n]+ \(from ripgrep, not yet ported\)\n'
+
+  - id: ready-commands-only
+    claim: The commands that are ported can be picked out of the list, and search is not among them.
+    run: snip --ai-help | snip fuzzy --exact --no-sort +x -f ", ported)"
+    expect:
+      exit: 0
+      stdout-matches: '\A(?!.*`search`)(- `[a-z]+`: `snip [a-z]+`, [^\n]+, ported\)\n)+\Z'
+
+  - id: the-help-for-people
+    claim: The option --help lists the same commands, but search is there without a word that it is not ported.
+    run: snip --help
+    expect:
+      exit: 0
+      stdout-matches: '\AUsage: snip <command> \[options\]\n(?!.*not yet ported).*\n  search  [^\n]+\(from ripgrep\)\n'
+
+  - id: everything-at-once
+    claim: The word all prints the help for every command, one after the other.
+    run: snip --ai-help all
+    expect:
+      exit: 0
+      stdout-matches: '\n## snip view\n.*\n## snip find\n.*\n## snip search\n'
+
+  - id: what-its-own-exit-codes-mean
+    claim: The category exit-codes says what snip returns itself, and that a ported command returns the codes of its original.
+    run: snip --ai-help exit-codes
+    expect:
+      exit: 0
+      stdout-matches: '\A## Exit codes\n.*upstream.*\n- `0`: [^\n]+\n- `2`: '
+
+  - id: a-command-that-does-not-exist
+    claim: A command that snip does not have exits 2, with a message that names it.
+    run: snip grep todo
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "snip: unknown command 'grep'."
+
+  - id: which-version
+    claim: The version is printed on one line.
+    run: snip --version
+    expect:
+      exit: 0
+      stdout-matches: '\Asnip \d+\.\d+\.\d+\S*\n\Z'

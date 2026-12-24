@@ -1,0 +1,49 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[agents-tell-nothing-found-from-a-failure]]
+=== Telling Nothing Found from a Failure
+
+==== Problem
+
+An AI (artificial intelligence) agent gets an empty answer and must know whether the search failed.
+
+==== Solution
+
+Look at the exit code and at standard error, not at the output. Here a search finds no file, and has not failed:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Two things together say that nothing was found: the exit code that the command uses for it, and an empty standard error. If either is different, the empty answer proves nothing.
+
+The code for "nothing found" is not the same everywhere, because each command keeps the codes of its original:
+
+[cols="2,2,3",options="header"]
+|===
+| Command | Nothing found | Failed
+| `snip find` | 0 | 1 or 2
+| `snip fuzzy` | 1 | 2
+| `snip json` | 0 | 2, 3 or 5
+| `snip json -e` | 4 | 2, 3 or 5
+|===
+
+So the common rule that anything but 0 is a failure is wrong for `snip fuzzy`, where 1 is a normal answer. For `snip json`, add `-e`, and no result has a code of its own.
+
+The exit code is not enough. Given two folders of which one does not exist, `snip find` searches the other, exits 0, and says so only on standard error.
+
+A pipe hides more. The code is that of the last command. If `snip view` cannot open the file, `snip fuzzy` receives nothing to match with the query after `-f`, and exits 1.
+
+As the person who sets the agent up, make sure that it receives three things from each run: the output, standard error and the exit code. Many agents join the first two into one text, and then a message can pass for a result. Ask it to run commands one at a time when an answer comes back empty.
+
+The codes for the other commands are in `snip --ai-help` with the name of the command (<<snip-readme>>).
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<agents-read-the-help-for-one-command>> for the exit codes of a command.
+* <<agents-recognise-a-part-not-yet-ported>> for one kind of failure.
+* <<fuzzy-test-for-a-match-in-a-script>> for `snip fuzzy` in a script.

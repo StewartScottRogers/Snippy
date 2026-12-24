@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-find-lines-that-contain-a-word
+title: Finding Lines That Contain a Word
+protocols: [view, fuzzy]
+tier: composition
+snip-options: [--exact, --no-sort, -f, -n, -i]
+exit-codes: [0, 1, 2]
+references: [bat, fzf]
+
+fixtures:
+  notes.txt: |
+    The deadline moved to Friday.
+    Call the bank.
+    DEADLINE for tax: 15 April.
+    There is no dead end here, line up.
+    Two deadlines, one week.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The lines that hold the word are printed, in the order of the file.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort -f deadline
+    expect:
+      exit: 0
+      stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\nTwo deadlines, one week.\n"
+
+  - id: with-line-numbers
+    claim: With -n on snip view, each line carries its number in the file.
+    run: snip view -n notes.txt | snip fuzzy --exact --no-sort -f deadline
+    expect:
+      exit: 0
+      stdout: "   1 The deadline moved to Friday.\n   3 DEADLINE for tax: 15 April.\n   5 Two deadlines, one week.\n"
+
+  - id: numbers-are-searched-too
+    claim: The line numbers are searched as well, so 5 finds line 5 although its text has no 5.
+    run: snip view -n notes.txt | snip fuzzy --exact --no-sort -f 5
+    expect:
+      exit: 0
+      stdout: "   3 DEADLINE for tax: 15 April.\n   5 Two deadlines, one week.\n"
+
+  - id: numbers-left-out-of-the-search
+    claim: With -n 2.. on snip fuzzy, the search starts at the second field, after the number.
+    run: snip view -n notes.txt | snip fuzzy --exact --no-sort -n 2.. -f 5
+    expect:
+      exit: 0
+      stdout: "   3 DEADLINE for tax: 15 April.\n"
+
+  - id: the-whole-word
+    claim: Single quotes within the double quotes ask for the whole word, which leaves out deadlines.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort -f "'deadline'"
+    expect:
+      exit: 0
+      stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\n"
+
+  - id: without-exact
+    claim: Without --exact, the letters may stand apart, and a line without the word is printed too.
+    run: snip view notes.txt | snip fuzzy --no-sort -f deadline
+    expect:
+      exit: 0
+      stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\nThere is no dead end here, line up.\nTwo deadlines, one week.\n"
+
+  - id: without-no-sort
+    claim: Without --no-sort, the lines come best match first, here the shortest, and not in the order of the file.
+    run: snip view notes.txt | snip fuzzy --exact -f deadline
+    expect:
+      exit: 0
+      stdout: "Two deadlines, one week.\nDEADLINE for tax: 15 April.\nThe deadline moved to Friday.\n"
+
+  - id: a-capital-counts
+    claim: A word with a capital in it is found only as typed.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort -f DEADLINE
+    expect:
+      exit: 0
+      stdout: "DEADLINE for tax: 15 April.\n"
+
+  - id: two-words
+    claim: Two words find the lines that hold both, in any place and order.
+    run: snip view notes.txt | snip fuzzy --exact --no-sort -f "week deadline"
+    expect:
+      exit: 0
+      stdout: "Two deadlines, one week.\n"
+
+  - id: missing-file-looks-like-no-match
+    claim: When the file does not exist, there is a message, and the exit code is 1, the same as for no match.
+    run: snip view missing.txt | snip fuzzy --exact --no-sort -f deadline
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "
+
+  - id: search-is-not-ported
+    claim: The command made for this, snip search, exits 2 and says that it is not ported.
+    run: snip search deadline notes.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "snip search: not yet ported from ripgrep."

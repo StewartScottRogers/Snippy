@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: agents-read-the-help-for-one-command
+title: Reading the Help for One Command
+protocols: [json]
+tier: composition
+snip-options: [--ai-help, --help, -e]
+exit-codes: [0, 2, 4]
+references: [jq, snip-readme]
+
+fixtures:
+  people.json: "[ { \"name\": \"Ann\", \"active\": true } ]\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The help for json has its options, the parts that are not ported, and its exit codes.
+    run: snip --ai-help json
+    expect:
+      exit: 0
+      stdout-matches: '\A## snip json\n.*- `-e`, `--exit-status`: .*\nNot yet ported \(exit 2, .*\nExit codes:\n- 0: .*\n- 4: with `-e`, there was no output\.\n'
+
+  - id: the-exit-code-it-describes
+    claim: As the help says, -e gives exit code 4 when there was no output.
+    run: snip json -e ".[] | select(.active | not)" people.json
+    expect:
+      exit: 4
+      stdout: ""
+
+  - id: the-part-it-says-is-missing
+    claim: As the help says, --run-tests exits 2 with the words not yet ported from jq.
+    run: snip json --run-tests
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not yet ported from jq"
+
+  - id: the-help-of-the-original
+    claim: The command's own --help is the text of jq, which has no list of exit codes and does not say what is missing.
+    run: snip json --help
+    expect:
+      exit: 0
+      stdout-matches: '\Ajq - (?!.*(Exit codes:|not yet ported))'
+
+  - id: some-have-no-help-of-their-own
+    claim: For snip find, --help itself is not ported, and the exit code is 2.
+    run: snip find --help
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "option '--help' is not yet ported from fd"
+
+  - id: after-the-command-it-is-refused
+    claim: Written after the command, --ai-help is an unknown option, and the exit code is 2.
+    run: snip json --ai-help
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Unknown option --ai-help"
+
+  - id: the-name-of-the-original-is-refused
+    claim: The name of the original tool is not accepted, and the exit code is 2.
+    run: snip --ai-help jq
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown --ai-help category 'jq'"
+
+  - id: a-command-that-is-not-ported
+    claim: The help for a command that is not ported says so, with exit code 0.
+    run: snip --ai-help search
+    expect:
+      exit: 0
+      stdout-matches: '\A## snip search\n.*\n- Status: not yet ported\n'

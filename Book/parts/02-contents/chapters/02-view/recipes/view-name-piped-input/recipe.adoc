@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-name-piped-input]]
+=== Giving Piped Input a Name
+
+==== Problem
+
+You are viewing the output of another command and want a heading that says what it is.
+
+==== Solution
+
+Send the output to `snip view`, and name it with `--file-name`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip view` prints what it is sent under the heading you chose. The first line, `name`, is the heading that `snip csv` prints for the column.
+
+`--file-name` does not open a file. It is the text for the heading, and spaces are allowed within quotation marks. Without it, the heading is `STDIN`, for standard input.
+
+`--style header` asks for the name and nothing else. `header,numbers` adds line numbers, which count the lines below the heading.
+
+`--decorations always` keeps the heading when you send the result on to a file or to another program. Without it, the heading is left out there and nothing says so.
+
+To show a file and the piped input together, write a hyphen for the piped input, and give `--file-name` twice, in the same order. One name for two inputs exits 1.
+
+The heading does not prove that the first command worked. When that one fails, you see your heading with `<EMPTY>` beside it, and the exit code is 0. With `-E`, empty input prints no heading.
+
+For files, no name is needed: `snip view` takes it from the file, as in <<view-several-files-with-their-names>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-several-files-with-their-names>> for files that have a name already.
+* <<pipelines-show-the-start-of-each-file-found>> for the files that a search finds.
+* <<bat>>, the utility whose options and results `snip view` follows.

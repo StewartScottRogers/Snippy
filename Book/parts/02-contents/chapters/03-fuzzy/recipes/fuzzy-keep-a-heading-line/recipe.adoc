@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-keep-a-heading-line]]
+=== Keeping a Heading out of the Search
+
+==== Problem
+
+The first line of your list is a heading, and it must not turn up as a match.
+
+==== Solution
+
+Say how many lines at the top are not part of the list, with `--header-lines`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--header-lines 1` takes the first line out of the search. Without it, `name` finds the heading, and here even ranks it first.
+
+The heading is left out of the output too. If you know fzf, you may expect to see it above the list. That belongs to the interactive screen, which `snip` does not have yet; `-f` prints matches and nothing else. To see the heading, run `snip view -r 1` on the same file first.
+
+Some tables have a second line of dashes under the heading. Use `--header-lines 2` for those. If the number is too large, real lines are lost without a word, and a number that covers the whole list always gives no match.
+
+The lines are counted from the top of the input, also with `--tac`, which turns the rest of the list around. If you send two files at once, the heading of the second is searched like any other line.
+
+The exit code is 1 when nothing matches, so letters that are only in the heading count as not found.
+
+In a CSV (comma-separated values) file, <<csv-keep-rows-that-match-a-value>> knows the heading by itself and prints it with the rows.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-search-one-column>> for matching one field of each line.
+* <<csv-keep-rows-that-match-a-value>> for a CSV file, heading included.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

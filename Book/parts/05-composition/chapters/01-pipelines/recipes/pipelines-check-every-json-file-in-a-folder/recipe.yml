@@ -1,0 +1,110 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-check-every-json-file-in-a-folder
+title: Checking Every JSON File in a Folder
+protocols: [find, json]
+tier: composition
+snip-options: [-e, -x, -j, -R, -s, -r, -f, --hidden]
+exit-codes: [0, 1, 5]
+references: [fd, jq]
+
+fixtures:
+  project/settings.json: "{ \"port\": 8080 }\n"
+  project/data/prices.json: "[\n  { \"item\": \"desk\" },\n  { \"item\": \"lamp\", }\n]\n"
+  project/data/people.json: "[ { \"name\": \"Ann\" }\n"
+  project/data/list.json: "[1, 2, 3]\n"
+  clean/a.json: "{ \"a\": 1 }\n"
+  clean/empty.json: ""
+  clean/.local/b.json: "{ \"b\": }\n"
+  two-documents.json: "{ \"a\": 1 }\n{ \"a\": 2 }\n"
+  broken.jq: |
+    # Print the name of the file unless its text can be read as JSON.
+    try (fromjson | empty) catch input_filename
+
+cases:
+  - id: solution
+    role: solution
+    claim: Two of the four files are broken, so the exit code is 1, with a message for each on standard error.
+    run: snip find -e json . project -x snip json empty
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: '\A(?=.*Expected another key-value pair at line 3, column \d+\n)(?=.*Unfinished JSON term at EOF at line 2, column 0\n)'
+
+  - id: nothing-is-broken
+    claim: When every file can be read, nothing is printed, and the exit code is 0.
+    run: snip find -e json . clean -x snip json empty
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: which-files
+    claim: With the filter in broken.jq, the names of the broken files are printed.
+    run: snip find -e json . project -j 1 -x snip json -R -s -r -f broken.jq
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]data[\\/]people\.json\nproject[\\/]data[\\/]prices\.json\n\Z'
+
+  - id: a-pipe-does-not-work
+    claim: With a pipe in place of -x, the list of paths is read as JSON, and that fails although the files are correct.
+    run: snip find -e json . clean | snip json empty
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "jq: parse error: "
+
+  - id: empty-files-pass
+    claim: A file with nothing in it counts as correct.
+    run: snip json empty clean/empty.json
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: an-empty-file-is-named
+    claim: The filter in broken.jq does name a file with nothing in it.
+    run: snip find -e json . clean -j 1 -x snip json -R -s -r -f broken.jq
+    expect:
+      exit: 0
+      stdout-matches: '\Aclean[\\/]empty\.json\n\Z'
+
+  - id: several-documents-pass
+    claim: A file with two documents, one after the other, counts as correct.
+    run: snip json empty two-documents.json
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: several-documents-are-named
+    claim: The filter in broken.jq names a file with two documents.
+    run: snip json -R -s -r -f broken.jq two-documents.json
+    expect:
+      exit: 0
+      stdout: "two-documents.json\n"
+
+  - id: hidden-files-too
+    claim: A broken file in a folder whose name starts with a dot is found only with --hidden.
+    run: snip find --hidden -e json . clean -x snip json empty
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "jq: parse error: "
+
+  - id: no-json-files
+    claim: When the folder has no file with that extension, nothing is printed, and the exit code is 0.
+    run: snip find -e jsonc . project -x snip json empty
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: '\A\Z'
+
+  - id: a-missing-folder-fails
+    claim: When the folder does not exist, the exit code is 1.
+    run: snip find -e json . projct -x snip json empty
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "projct" is not a directory.'

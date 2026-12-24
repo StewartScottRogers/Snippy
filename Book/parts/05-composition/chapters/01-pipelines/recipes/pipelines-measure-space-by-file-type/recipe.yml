@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-measure-space-by-file-type
+title: Measuring Space by File Type
+protocols: [disk, json, data]
+tier: composition
+snip-options: [-n, -p, -o, -c, -f, --ijsonl, --opprint, -T]
+exit-codes: [0]
+references: [gdu, jq, miller]
+
+fixtures:
+  project/readme.md: "1234567890\n"
+  project/LICENSE: "12345\n"
+  project/pages/first.html: "<p>The first page of the site.</p>\n"
+  project/pages/second.HTML: "<p>The second page.</p>\n"
+  project/pages/empty.html: ""
+  project/pages/notes.md: "to do\n"
+  project/data/prices.csv: "item,price\ndesk,120\nlamp,35\nrug,80\n"
+  project/data/prices.old.csv: "item,price\n"
+  project/.hidden: "abc\n"
+  types.jq: |
+    # One line for each file in the scan: its type and its size.
+    .. | objects
+    | select(has("name") and (has("gdu_asize") | not))
+    | {
+        type: (.name | ascii_downcase
+               | if test("[^.][.][^.]+$") then sub(".*[.]"; "") else "none" end),
+        bytes: (.asize // 0)
+      }
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each file type has one line with the number of files and their total size in bytes, the largest first.
+    run: snip disk -np -o - project | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count,sum -f bytes -g type then sort -nr bytes_sum
+    expect:
+      exit: 0
+      stdout: "type bytes_count bytes_sum\nhtml 3           59\ncsv  2           46\nmd   2           17\nnone 2           10\n"
+
+  - id: what-the-middle-command-prints
+    claim: The second command prints one line for each file, with its type in small letters and its size.
+    run: snip disk -np -o - project/pages | snip json -c -f types.jq
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=.*\{"type":"html","bytes":35\}\n)(?=.*\{"type":"html","bytes":24\}\n)(?=.*\{"type":"html","bytes":0\}\n)(?=.*\{"type":"md","bytes":6\}\n)([^\n]*\n){4}\Z'
+
+  - id: only-some-types
+    claim: With -T, only files of the types named are measured.
+    run: snip disk -np -T csv,md -o - project | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count,sum -f bytes -g type then sort -nr bytes_sum
+    expect:
+      exit: 0
+      stdout: "type bytes_count bytes_sum\ncsv  2           46\nmd   2           17\n"
+
+  - id: the-largest-file-of-a-type
+    claim: With max among the results, the size of the largest file of each type is printed too.
+    run: snip disk -np -o - project | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count,sum,max -f bytes -g type then sort -nr bytes_sum
+    expect:
+      exit: 0
+      stdout: "type bytes_count bytes_sum bytes_max\nhtml 3           59        35\ncsv  2           46        35\nmd   2           17        11\nnone 2           10        6\n"
+
+  - id: a-missing-folder-exits-0
+    claim: When the folder does not exist, there is a message on standard error, no table, and the exit code is 0.
+    run: snip disk -np -o - projct | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count,sum -f bytes -g type then sort -nr bytes_sum
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "projct: "
+
+  - id: one-type-without-the-pipe
+    claim: For the names of the files behind a line, snip find lists them by extension.
+    run: snip find -e csv . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]data[\\/]prices\.csv\nproject[\\/]data[\\/]prices\.old\.csv\n\Z'

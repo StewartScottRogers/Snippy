@@ -1,0 +1,131 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-make-a-report-from-json-records
+title: Making a Report from JSON Records
+protocols: [json, data]
+tier: composition
+snip-options: [--ijson, --omd, --opprint, -a, -f, -g]
+exit-codes: [0, 1]
+references: [jq, miller]
+
+fixtures:
+  orders.json: |
+    {
+      "page": 1,
+      "orders": [
+        { "region": "south", "amount": 20, "paid": true },
+        { "region": "north", "amount": 10.50, "paid": true },
+        { "region": "north", "amount": 4.25, "paid": true },
+        { "region": "south", "amount": 300, "paid": false },
+        { "region": "west", "amount": 7, "paid": true }
+      ]
+    }
+  text.json: |
+    {
+      "orders": [
+        { "region": "north", "amount": "10.50" },
+        { "region": "north", "amount": "4.25" }
+      ]
+    }
+  gaps.json: |
+    {
+      "orders": [
+        { "region": "north", "amount": 10 },
+        { "region": "north" },
+        { "amount": 5 }
+      ]
+    }
+  cents.json: "{ \"orders\": [ { \"region\": \"north\", \"amount\": 0.1 }, { \"region\": \"north\", \"amount\": 0.2 } ] }\n"
+  round.mlr: |
+    $amount_sum = fmtnum($amount_sum, "%.2f")
+  comma.json: |
+    {
+      "orders": [
+        { "region": "north", "amount": "1,200.50" }
+      ]
+    }
+
+cases:
+  - id: solution
+    role: solution
+    claim: The paid orders are counted and added up for each region, in a table in Markdown.
+    run: snip json ".orders | map(select(.paid))" orders.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region then sort -f region
+    expect:
+      exit: 0
+      stdout: "| region | amount_count | amount_sum |\n| --- | --- | --- |\n| north | 2 | 14.75 |\n| south | 1 | 20 |\n| west | 1 | 7 |\n"
+
+  - id: every-record
+    claim: Without the condition, the unpaid order is counted too.
+    run: snip json ".orders" orders.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region then sort -f region
+    expect:
+      exit: 0
+      stdout: "| region | amount_count | amount_sum |\n| --- | --- | --- |\n| north | 2 | 14.75 |\n| south | 2 | 320 |\n| west | 1 | 7 |\n"
+
+  - id: columns-lined-up
+    claim: With --opprint, the table is lined up with spaces.
+    run: snip json ".orders | map(select(.paid))" orders.json | snip data --ijson --opprint stats1 -a count,sum -f amount -g region then sort -f region
+    expect:
+      exit: 0
+      stdout: "region amount_count amount_sum\nnorth  2            14.75\nsouth  1            20\nwest   1            7\n"
+
+  - id: amounts-stored-as-text
+    claim: Amounts in quotation marks are counted but not added, there is no message, and the exit code is 0.
+    run: snip json ".orders" text.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region
+    expect:
+      exit: 0
+      stdout: "| region | amount_count | amount_sum |\n| --- | --- | --- |\n| north | 2 | 0 |\n"
+      stderr-matches: '\A\Z'
+
+  - id: text-turned-into-numbers
+    claim: With tonumber in the filter, the same amounts are added up.
+    run: snip json ".orders | map(.amount |= tonumber)" text.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region
+    expect:
+      exit: 0
+      stdout: "| region | amount_count | amount_sum |\n| --- | --- | --- |\n| north | 2 | 14.75 |\n"
+
+  - id: a-comma-in-a-number
+    claim: An amount such as 1,200.50 makes tonumber stop with a message, and there is no table, but the exit code is 0.
+    run: snip json ".orders | map(.amount |= tonumber)" comma.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "cannot be parsed as a number"
+
+  - id: a-long-tail-of-digits
+    claim: The sum of 0.1 and 0.2 is printed as 0.30000000000000004.
+    run: snip json ".orders" cents.json | snip data --ijson --omd stats1 -a sum -f amount -g region
+    expect:
+      exit: 0
+      stdout: "| region | amount_sum |\n| --- | --- |\n| north | 0.30000000000000004 |\n"
+
+  - id: two-decimals
+    claim: With the expression in round.mlr, the sum is printed with two decimals.
+    run: snip json ".orders" cents.json | snip data --ijson --omd stats1 -a sum -f amount -g region then put -f round.mlr
+    expect:
+      exit: 0
+      stdout: "| region | amount_sum |\n| --- | --- |\n| north | 0.30 |\n"
+
+  - id: fields-that-are-missing
+    claim: A record without an amount is not counted, and one without a region is in no group; there is no message.
+    run: snip json ".orders" gaps.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region
+    expect:
+      exit: 0
+      stdout: "| region | amount_count | amount_sum |\n| --- | --- | --- |\n| north | 1 | 10 |\n"
+      stderr-matches: '\A\Z'
+
+  - id: a-missing-file-exits-0
+    claim: When the file does not exist, there is a message and no table, and the exit code is 0.
+    run: snip json ".orders" missing.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "missing.json"
+
+  - id: a-wrong-name-for-the-list
+    claim: A misspelt name for the list stops snip data with exit code 1.
+    run: snip json ".order" orders.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: "

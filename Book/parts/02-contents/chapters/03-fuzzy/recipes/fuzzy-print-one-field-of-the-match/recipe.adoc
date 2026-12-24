@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-print-one-field-of-the-match]]
+=== Printing One Field of the Match
+
+==== Problem
+
+You search by name but the next program needs the number in another column.
+
+==== Solution
+
+Search one field with `-n`, and print another with `--accept-nth`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-d` says what separates the fields, a comma here. `-n 2` looks for the letters in the second field, the name. `--accept-nth 1` prints the first field of the line that matched, and nothing else.
+
+Without `-n` the whole line is searched. `leed` then finds Ann, who lives in Leeds, as well as Leeda.
+
+A wrong number is worse than none, so look at how many come out. Every line that matches gives one, best match first. To pass on the best alone, send the result to `snip view -r 1`. To check by eye, leave out `--accept-nth` and read the whole lines.
+
+`--accept-nth -1` is the last field. `1..2` prints the first two with the comma between them.
+
+Without `-d`, the fields are what stands between spaces. That suits a table that is lined up, as long as no value has a space in it.
+
+Fields count from 1, and a 0 exits 2. A number past the last field prints an empty line with exit code 0, which looks like an answer to the next program. No match at all prints nothing and exits 1.
+
+`snip fuzzy` needs `-f`, since the interactive screen of fzf is not there yet. It splits at every comma, also one within quotation marks. For a CSV (comma-separated values) file that has those, use <<pipelines-search-one-column-of-a-csv>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-search-one-column>> for more about `-d` and `-n`.
+* <<fuzzy-keep-a-heading-line>> when the first line is a heading.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

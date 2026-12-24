@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[agents-read-the-help-for-one-command]]
+=== Reading the Help for One Command
+
+==== Problem
+
+An AI (artificial intelligence) agent is about to use one snip command and needs its options and exit codes.
+
+==== Solution
+
+Name the command after `--ai-help`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The text has a fixed order: what the command is for, the original tool, how to call it, the options, what is not ported, and the exit codes. The last two are what an agent most often gets wrong by guessing.
+
+The order of the words counts. `--ai-help` comes first and the command second. `snip json --ai-help` is refused, because everything after `json` is given to that command. The name is that of the `snip` command, `json`, and not `jq`.
+
+`--help` after a command is no substitute. For `json` it prints the text of jq (<<jq>>), which says nothing about exit codes or about what `snip` lacks. For `find` it is not ported at all and exits 2.
+
+The exit codes differ from command to command, so an agent must read them for each one it uses. For `json`, `-e` makes the code follow the result: 4 means there was no output. Without reading that, an agent takes 4 for a failure.
+
+An exit code of 0 from `--ai-help` does not mean that the command works. The help for `search` exists, and its status line says `not yet ported`.
+
+As the person who sets the agent up, ask it to read this help once for each command before the first use, and not before each run (<<snip-readme>>).
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<agents-list-what-snip-can-do>> for the names of the commands.
+* <<agents-tell-nothing-found-from-a-failure>> for using the exit codes.
+* <<json-check-that-a-file-is-valid>> for a check that rests on exit codes.

@@ -1,0 +1,80 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-keep-a-heading-line
+title: Keeping a Heading out of the Search
+protocols: [fuzzy]
+tier: contents
+snip-options: [--header-lines, -f, --tac]
+exit-codes: [0, 1]
+references: [fzf]
+
+fixtures:
+  hosts.txt: |
+    NAME       ROLE
+    mail-one   mail
+    nameserve  names
+    web-one    web
+
+cases:
+  - id: solution
+    role: solution
+    claim: The heading holds the word but is not a match, and only the line below is printed.
+    run: snip view hosts.txt | snip fuzzy --header-lines 1 -f name
+    expect:
+      exit: 0
+      stdout: "nameserve  names\n"
+
+  - id: without-the-option
+    claim: Without --header-lines, the heading is printed as a match, here as the best one.
+    run: snip view hosts.txt | snip fuzzy -f name
+    expect:
+      exit: 0
+      stdout: "NAME       ROLE\nnameserve  names\n"
+
+  - id: only-the-heading-has-it
+    claim: When the letters are in the heading alone, nothing is printed, and the exit code is 1.
+    run: snip view hosts.txt | snip fuzzy --header-lines 1 -f role
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: two-lines
+    claim: A larger number leaves out that many lines from the top.
+    fixtures:
+      ruled.txt: |
+        NAME       ROLE
+        name-------role
+        nameserve  names
+    run: snip view ruled.txt | snip fuzzy --header-lines 2 -f name
+    expect:
+      exit: 0
+      stdout: "nameserve  names\n"
+
+  - id: a-number-too-large
+    claim: A number that covers the whole list leaves nothing to search, and the exit code is 1.
+    run: snip view hosts.txt | snip fuzzy --header-lines 4 -f name
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: reversed
+    claim: With --tac, the heading is still the first line of the input.
+    run: snip view hosts.txt | snip fuzzy --header-lines 1 --tac -f name
+    expect:
+      exit: 0
+      stdout: "nameserve  names\n"
+
+  - id: print-the-heading
+    claim: The heading alone is printed by snip view.
+    run: snip view -r 1 hosts.txt
+    expect:
+      exit: 0
+      stdout: "NAME       ROLE\n"
+
+  - id: two-files
+    claim: With two files, the heading of the second is a line like any other.
+    run: snip view hosts.txt hosts.txt | snip fuzzy --header-lines 1 -f role
+    expect:
+      exit: 0
+      stdout: "NAME       ROLE\n"

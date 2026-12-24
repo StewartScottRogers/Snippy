@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-measure-space-by-file-type]]
+=== Measuring Space by File Type
+
+==== Problem
+
+You want one table of how much space each kind of file takes.
+
+==== Solution
+
+Scan the folder with `snip disk`, turn the scan into one line for each file with `snip json`, and add the lines up by type with `snip data`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip disk` (<<gdu>>) measures folders, not kinds of file. But `-o -` makes it write its whole scan to standard output as JSON (JavaScript Object Notation). `-n` and `-p`, written here as `-np`, keep its screen and its progress out of the way.
+
+`snip json` (<<jq>>) reads the filter in `types.jq` with `-f`. The filter goes through the scan, leaves out the folders, and takes the type from the end of each name. `-c` puts each result on one line.
+
+`snip data` (<<miller>>) reads those lines with `--ijsonl` and prints a table with `--opprint`. `stats1` computes: `-a` names the results, `-f` the field, and `-g type` asks for one line for each type. `sort -nr` puts the largest total first.
+
+The type is what follows the last dot, in small letters, so `second.HTML` counts as `html`. A name without a dot is under `none`, and so is one with a dot only at the start.
+
+The sizes are the lengths of the files. The space they take on the disk is usually a little more, and is `dsize` in the scan: write `.dsize` for `.asize` in the filter.
+
+Add `max` after `sum` to see whether one large file makes up a total. `-T csv,md` on `snip disk` measures only those types. For the names behind a line, use `snip find -e`.
+
+If the folder does not exist, there is a message and no table, and the exit code is still 0. It belongs to `snip data`, which had nothing to add up. A script must check that a table was printed.
+
+For the largest files whatever their type, <<disk-list-the-largest-files>> is one command.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-measure-one-kind-of-file>> for the total of one type.
+* <<data-total-a-field-for-each-group>> for more about `stats1`.
+* <<disk-save-a-scan-and-read-it-later>> for keeping the scan.

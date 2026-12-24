@@ -1,0 +1,101 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-set-your-own-defaults
+title: Setting Your Own Defaults for View
+protocols: [view]
+tier: contents
+snip-options: [--config-file, -n, -s, --no-config]
+exit-codes: [0, 2]
+references: [bat]
+
+fixtures:
+  view.conf: |
+    # Number the lines
+    -n
+    # and squeeze runs of blank lines into one
+    -s
+  wrong.conf: "--nmuber\n"
+  notes.txt: |
+    first
+
+
+    last
+
+# There is no way to set an environment variable that cmd.exe and sh share, so each of those claims is written twice.
+cases:
+  - id: solution
+    role: solution
+    claim: The path of the settings file is printed.
+    run: snip view --config-file
+    expect:
+      exit: 0
+      stdout-matches: '[\\/]bat[\\/]config\n\Z'
+
+  - id: the-options-apply-on-windows
+    claim: The options in the file named by BAT_CONFIG_PATH apply, and its lines that start with a number sign do nothing.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=view.conf&& snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "   1 first\n   2 \n   4 last\n"
+
+  - id: the-options-apply
+    claim: The options in the file named by BAT_CONFIG_PATH apply, and its lines that start with a number sign do nothing.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=view.conf snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "   1 first\n   2 \n   4 last\n"
+
+  - id: without-the-file-on-windows
+    claim: With --no-config, the settings file is left out for this run.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=view.conf&& snip view --no-config notes.txt
+    expect:
+      exit: 0
+      stdout: "first\n\n\nlast\n"
+
+  - id: without-the-file
+    claim: With --no-config, the settings file is left out for this run.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=view.conf snip view --no-config notes.txt
+    expect:
+      exit: 0
+      stdout: "first\n\n\nlast\n"
+
+  - id: a-file-that-is-not-there-on-windows
+    claim: When the settings file does not exist, the file is printed without them, there is no message, and the exit code is 0.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=vieww.conf&& snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "first\n\n\nlast\n"
+      stderr-matches: '\A\Z'
+
+  - id: a-file-that-is-not-there
+    claim: When the settings file does not exist, the file is printed without them, there is no message, and the exit code is 0.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=vieww.conf snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "first\n\n\nlast\n"
+      stderr-matches: '\A\Z'
+
+  - id: a-wrong-option-on-windows
+    claim: An option in the settings file that does not exist makes snip view exit 2.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=wrong.conf&& snip view notes.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument '--nmuber' found"
+
+  - id: a-wrong-option
+    claim: An option in the settings file that does not exist makes snip view exit 2.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=wrong.conf snip view notes.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument '--nmuber' found"

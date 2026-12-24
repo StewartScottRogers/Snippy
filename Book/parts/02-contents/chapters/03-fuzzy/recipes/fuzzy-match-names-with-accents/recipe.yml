@@ -1,0 +1,84 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-match-names-with-accents
+title: Matching Names with Accents
+protocols: [fuzzy]
+tier: contents
+snip-options: [-f, --literal]
+exit-codes: [0, 1]
+references: [fzf]
+
+fixtures:
+  names.txt: |
+    José Díaz
+    Jose Smith
+    Zoë Bauer
+    Ørjan Dahl
+    Strauß
+  two-spellings.txt: "Jose\u0301 A\nJosé B\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Plain letters find the name with accents and the name without.
+    run: snip view names.txt | snip fuzzy -f jose
+    expect:
+      exit: 0
+      stdout: "José Díaz\nJose Smith\n"
+
+  - id: plain-letters-only
+    claim: With --literal, plain letters find only the name without accents.
+    run: snip view names.txt | snip fuzzy --literal -f jose
+    expect:
+      exit: 0
+      stdout: "Jose Smith\n"
+
+  - id: accents-typed
+    claim: A query with an accent finds only the name that has it.
+    run: snip view names.txt | snip fuzzy -f josé
+    expect:
+      exit: 0
+      stdout: "José Díaz\n"
+
+  - id: other-marks
+    claim: Two dots over a letter are passed over in the same way.
+    run: snip view names.txt | snip fuzzy -f zoe
+    expect:
+      exit: 0
+      stdout: "Zoë Bauer\n"
+
+  - id: a-stroke-through-a-letter
+    claim: The letter Ø is found by a plain o.
+    run: snip view names.txt | snip fuzzy -f orjan
+    expect:
+      exit: 0
+      stdout: "Ørjan Dahl\n"
+
+  - id: one-letter-for-two
+    claim: The letter ß is not found by ss, and the exit code is 1.
+    run: snip view names.txt | snip fuzzy -f strauss
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: the-start-of-the-name
+    claim: The letters before the ß find the name.
+    run: snip view names.txt | snip fuzzy -f strau
+    expect:
+      exit: 0
+      stdout: "Strauß\n"
+
+  - id: two-ways-to-write-e-acute
+    claim: Plain letters find the accented letter written as one character and as a letter with a separate accent.
+    run: snip view two-spellings.txt | snip fuzzy -f jose
+    expect:
+      exit: 0
+      stdout: "José B\nJose\u0301 A\n"
+
+  - id: an-accent-typed-finds-one-of-them
+    claim: A query with the accent as one character finds only the first of those.
+    run: snip view two-spellings.txt | snip fuzzy -f josé
+    expect:
+      exit: 0
+      stdout: "José B\n"

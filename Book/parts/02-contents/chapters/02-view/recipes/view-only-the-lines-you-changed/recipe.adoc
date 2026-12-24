@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-only-the-lines-you-changed]]
+=== Showing Only the Lines You Changed
+
+==== Problem
+
+You edited a file under Git and want to see the changed lines with their numbers.
+
+==== Solution
+
+Ask `snip view` for the changed lines with `-d` and for their numbers with `-n`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The commands before the last one make a small repository in `project`, add a file to Git, and then put an edited copy in its place. In your own repository you need only the last line.
+
+`-n` numbers the lines as they are in the file now. `-d` prints the lines that differ from the version Git holds. `--diff-context 0` leaves out the lines around them. Without it you get two on either side, which can be most of a short file.
+
+A line that was removed cannot be printed. The line before it is printed instead: here line 7, below which `Wait 20 minutes.` is gone.
+
+To see which is which, add `--decorations always` and `--style changes,numbers`. `~` is a changed line, `_` a line below which something was removed, and `+` a new line.
+
+The comparison is with what you last added with `git add`, not with the last commit. Once the edit is added, nothing is printed.
+
+An empty answer has other causes as well. A file that was never added to Git prints nothing, and nor does a file outside a repository. The exit code is 0 in each case, so do not read silence as "no changes". A file that does not exist exits 1.
+
+For the old text beside the new, `git diff` is the right command. The other `snip` commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-the-lines-around-a-line>> when you know the number of the line.
+* <<find-files-changed-in-the-last-24-hours>> for which files were edited.
+* <<bat>>, the utility whose options and results `snip view` follows.

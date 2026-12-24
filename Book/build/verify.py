@@ -286,11 +286,13 @@ OBSERVED_MAX = 1500      # characters of one case's output kept in verified.yml
 
 def observed_text(text, ports, root):
     """What a case printed, as the book shows commands (ADR-0030): the run's free ports become the
-    book's 8080 upward and its temporary folder $PWD. Long output is cut, and says so."""
+    book's 8080 upward, its temporary folder $PWD and the home folder ~. Long output is cut, and says so."""
     shown = book_values()
     for folder in sorted({str(root), root.as_posix(), str(root.resolve()), root.resolve().as_posix(),
                           dir_url_path(root)}, key=len, reverse=True):
         text = text.replace(folder, shown["dir"])
+    for home in {str(Path.home()), Path.home().as_posix()} - {"/"}:   # it holds the user's name
+        text = text.replace(home, "~")
     by_number = {str(number): shown[name] for name, number in ports.items()}
     text = re.sub(r"(?<![\w.])(?:" + "|".join(by_number) + r")(?!\w)", lambda m: by_number[m.group()], text)
     return text if len(text) <= OBSERVED_MAX else text[:OBSERVED_MAX] + "\n[cut]"

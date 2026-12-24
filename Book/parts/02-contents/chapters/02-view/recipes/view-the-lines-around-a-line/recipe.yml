@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-the-lines-around-a-line
+title: Showing the Lines Around a Line
+protocols: [view]
+tier: contents
+snip-options: [-r, -n]
+exit-codes: [0, 1]
+references: [bat]
+
+fixtures:
+  settings.ini: |
+    [server]
+    port = 8080
+    host = localhost
+
+    [database]
+    name = shop
+    timeout = thirty
+    user = shop
+
+    [mail]
+    sender = shop@example.com
+  long-line.txt: |
+    one
+    two
+    three
+
+cases:
+  - id: solution
+    role: solution
+    claim: Line 7 is printed with the two lines before it and the two after it, and each has its number in the file.
+    run: snip view -n -r 7::2 settings.ini
+    expect:
+      exit: 0
+      stdout: "   5 [database]\n   6 name = shop\n   7 timeout = thirty\n   8 user = shop\n   9 \n"
+
+  - id: without-numbers
+    claim: Without -n, the same five lines are printed as they are in the file.
+    run: snip view -r 7::2 settings.ini
+    expect:
+      exit: 0
+      stdout: "[database]\nname = shop\ntimeout = thirty\nuser = shop\n\n"
+
+  - id: more-before-than-after
+    claim: A range with a first and last line can take more lines on one side.
+    run: snip view -n -r 5:8 settings.ini
+    expect:
+      exit: 0
+      stdout: "   5 [database]\n   6 name = shop\n   7 timeout = thirty\n   8 user = shop\n"
+
+  - id: only-after
+    claim: With one colon and a plus sign, the lines after line 7 are printed and none before it.
+    run: snip view -n -r 7:+2 settings.ini
+    expect:
+      exit: 0
+      stdout: "   7 timeout = thirty\n   8 user = shop\n   9 \n"
+
+  - id: near-the-start
+    claim: Near the start of the file, the lines that exist are printed.
+    run: snip view -n -r 1::2 settings.ini
+    expect:
+      exit: 0
+      stdout: "   1 [server]\n   2 port = 8080\n   3 host = localhost\n"
+
+  - id: near-the-end
+    claim: Near the end of the file, the lines that exist are printed.
+    run: snip view -n -r 11::2 settings.ini
+    expect:
+      exit: 0
+      stdout: "   9 \n  10 [mail]\n  11 sender = shop@example.com\n"
+
+  - id: two-places
+    claim: With -r twice, the lines around both places are printed, with nothing between the two groups.
+    run: snip view -n -r 2::1 -r 11::1 settings.ini
+    expect:
+      exit: 0
+      stdout: "   1 [server]\n   2 port = 8080\n   3 host = localhost\n  10 [mail]\n  11 sender = shop@example.com\n"
+
+  - id: past-the-end
+    claim: A line number far past the end of the file prints nothing, and the exit code is 0.
+    run: snip view -n -r 70::2 settings.ini
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -n -r 7::2 missing.ini
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.ini': "

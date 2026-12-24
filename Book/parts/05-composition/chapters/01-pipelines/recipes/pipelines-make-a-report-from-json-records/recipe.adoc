@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-make-a-report-from-json-records]]
+=== Making a Report from JSON Records
+
+==== Problem
+
+You have JSON (JavaScript Object Notation) records and want totals for each group in a table you can paste.
+
+==== Solution
+
+Take the records out of the file with `snip json`, and total them with `snip data`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip json` (<<jq>>) opens the document. `.orders` is the list inside it, and `map(select(.paid))` keeps the records whose `paid` is true. Leave that part out to count every record.
+
+`snip data` (<<miller>>) reads the list with `--ijson`. `stats1` computes: `-a` names the results you want, `-f` the field, and `-g` the field that makes the groups. `then sort -f region` puts the groups in the order of their names.
+
+`--omd` prints the table in Markdown, which many wikis, issue trackers and chat programs turn into a real table. `--opprint` lines the columns up with spaces instead, for an e-mail or a terminal.
+
+Look at how the amounts are stored. In quotation marks, such as `"10.50"`, they are text. `stats1` counts them, adds nothing, and prints a total of 0 without a message. `map(.amount |= tonumber)` turns them into numbers first.
+
+An amount such as `1,200.50` cannot be turned into a number that way. You get a message and no table.
+
+A sum of decimals can end in a tail of digits: 0.1 and 0.2 give 0.30000000000000004. For two decimals, add `then put -f round.mlr` at the end. The file `round.mlr` holds one line: `+$amount_sum = fmtnum($amount_sum, "%.2f")+`.
+
+A record without an amount is not counted, and one without a region is in no group. Neither gives a message, so compare the count with the number of records you expected.
+
+The exit code is that of `snip data`. It is 0 when the file does not exist and the table is missing, so a script must check that a table was printed. A misspelt name for the list exits 1.
+
+When the file is a list of records and you want all of them, `snip data` reads it alone: <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for the same without a first command.
+* <<pipelines-turn-a-query-into-a-table>> for the records themselves in a table.
+* <<pipelines-total-a-filtered-csv>> when the records are in a CSV (comma-separated values) file.

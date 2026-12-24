@@ -1,0 +1,49 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-check-every-json-file-in-a-folder]]
+=== Checking Every JSON File in a Folder
+
+==== Problem
+
+You want to know whether any JSON (JavaScript Object Notation) file in a project is broken.
+
+==== Solution
+
+Find the files with `snip find`, and have it run `snip json` on each of them with a filter that prints nothing:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-e json` finds the files that end in `.json`, in any folder below `project`. `-x` runs what follows it once for each file, with the path added at the end. The filter `empty` prints nothing, so all that is left are complaints: `snip json` (<<jq>>) has to read a file before it can filter it.
+
+The exit code answers the question. It is 0 when every file can be read, and 1 when one or more cannot.
+
+The messages say what is wrong and on which line, but not in which file. For the names, use the filter in `broken.jq`:
+
+[source,shell]
+----
+snip find -e json . project -j 1 -x snip json -R -s -r -f broken.jq
+----
+
+`-R` and `-s` read each file as one piece of text, `-f` names the filter, and `-r` prints the name without quotation marks. `-j 1` checks one file at a time, so the names come in order. This command exits 0 also when it prints names.
+
+Some files are never checked. `snip find` (<<fd>>) passes over what `.gitignore` excludes, and names that start with a dot, unless you add `--hidden`. If no file is found, nothing is printed and the exit code is 0, as if all were well.
+
+The two commands differ on two kinds of file. One with nothing in it, and one with several JSON documents one after the other, pass the first command and are named by the second.
+
+A folder that does not exist gives exit code 1.
+
+Do not send the list through a pipe instead of using `-x`. `snip json` would read the paths themselves, and call them broken JSON.
+
+This checks that the files can be read, not that they hold the right fields.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-check-that-a-file-is-valid>> for one file, and for what the messages mean.
+* <<find-files-by-extension>> for more about `-e`.
+* <<find-files-that-git-ignores>> for files that are passed over.

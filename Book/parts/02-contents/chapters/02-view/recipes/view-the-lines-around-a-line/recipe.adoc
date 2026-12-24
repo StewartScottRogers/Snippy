@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-the-lines-around-a-line]]
+=== Showing the Lines Around a Line
+
+==== Problem
+
+An error message names a line, and you want to see it with a few lines on either side.
+
+==== Solution
+
+Give `snip view` the line number, two colons and the number of lines you want on each side:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With `-r`, `7::2` means line 7 and two lines on either side of it. You do not have to work out the first and the last line yourself.
+
+`-n` puts the line number in front of each line. The number is that of the file, so the line the message named is easy to pick out of the five.
+
+For more lines on one side than on the other, write the range out: `5:8`. `7:+2` is line 7 and the two after it, with one colon and a plus sign.
+
+Near the start or the end of the file you get the lines there are. There is no message about the missing ones.
+
+An error that names two places takes `-r` twice. The two groups are printed one after the other with nothing between them, so keep `-n` to see where the gap is.
+
+If the number is far past the end, nothing is printed and the exit code is 0. That often means that the message is about another version of the file. A file that does not exist exits 1.
+
+When you have a word from the message and no line number, see <<pipelines-find-lines-that-contain-a-word>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-some-lines-of-a-file>> for the other ways to write a range.
+* <<view-a-file-with-line-numbers>> for the whole file.
+* <<bat>>, the utility whose options and results `snip view` follows.

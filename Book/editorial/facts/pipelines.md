@@ -10,6 +10,10 @@ Checked against: the pinned `snip`, 2026-12-24, Windows (cmd.exe, Git Bash, Powe
 - `json -r` with `@csv` `| csv csvlook -I`; or a list of objects `| csv in2csv -f json -I | csv csvlook -I`, which needs no headings in the filter.
 - `csv csvgrep | data --icsv --opprint stats1`.
 - `disk -np -o - DIR | json`: a file has `name` and `asize`; a folder is a list whose first entry has `gdu_asize`, not `asize`.
+- `disk -np -o - DIR | json -c -f FILTER | data --ijsonl ... stats1 -g type`: a file entry has no `gdu_asize`; an empty file has no `asize`.
+- `view FILE | fuzzy --exact --no-sort -f WORD`: in place of `search` for one file. With `view -n`, `fuzzy -n 2..` skips the numbers.
+- `view --decorations always --style plain --strip-ansi always | data --inidx count-distinct -f 2`.
+- `find -e json . DIR -x snip json empty`: exit 1 if any is broken; the messages name no file.
 - `csv csvformat -D ";" | fuzzy -d ";" -n 2`: `fuzzy` cuts quoted values at commas, so change the delimiter first.
 
 ## Exit codes
@@ -23,6 +27,8 @@ With `-X` the code is `find`'s: 1 if the command failed or no folder exists, 0 i
 - `find -0 | duplicates` (no `-0` on the right) ends in an unhandled exception on Windows.
 - `-X` splits a list too long for the command line: `duplicates` then misses copies in different runs, `csvstack` repeats the heading.
 - `X > all.csv` creates `all.csv` before `find` runs: keep it outside the folder searched.
+- `stats1` counts JSON numbers in quotation marks but adds 0 for them, without a message: `map(.amount |= tonumber)` first.
+- `json` output that is not a list of records stops `data` with exit 1.
 - `stats1` on no rows prints nothing, not 0; a misspelt field does the same without a message.
 - `csvstack --filenames` gives the path as found, in a first column named `group`.
 

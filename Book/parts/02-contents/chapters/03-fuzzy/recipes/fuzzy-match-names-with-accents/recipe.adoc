@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-match-names-with-accents]]
+=== Matching Names with Accents
+
+==== Problem
+
+You type plain letters and want names with accents to match, or not to.
+
+==== Solution
+
+Type the plain letters. `snip fuzzy` passes over accents unless told otherwise:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A plain letter in the query matches the same letter with a mark on it. `jose` finds José, `zoe` finds Zoë, and `orjan` finds Ørjan.
+
+To have the accents count, use `--literal`. Then `jose` finds only the name written without one.
+
+An accent that you type counts in any case: `josé` finds José and not Jose.
+
+One letter never stands for two. `strauss` does not find Strauß. Type fewer letters, such as `strau`.
+
+An accented letter can be stored as one character or as a plain letter followed by an accent. The two look the same on the screen. Plain letters find both, and `josé` found only the first kind. If a name you can see is not found, search without the accent.
+
+Windows PowerShell 5.1 turns accented letters into question marks in a pipe. José then is not found, and Jose Smith is, so nothing looks wrong. Use PowerShell 7.4 or later, or `cmd.exe`.
+
+The interactive screen of fzf is not in `snip` yet, so `-f` is needed. The exit code is 1 when nothing matches.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-find-a-line-from-a-few-letters>> for how matches are ranked.
+* <<fuzzy-match-exact-words>> when scattered letters find too much.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

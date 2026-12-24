@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[agents-recognise-a-part-not-yet-ported]]
+=== Recognising a Part Not Yet Ported
+
+==== Problem
+
+An AI (artificial intelligence) agent uses an option the original tool has, and snip does not have it yet.
+
+==== Solution
+
+Look for exit code 2 and the words `not yet ported` on standard error, as this command gives them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip find` follows fd (<<fd>>), and an agent that knows fd reaches for `--size`. `snip` knows the option too, does not have it yet, and says so: `snip find: option '--size' is not yet ported from fd.`
+
+The words matter, since a spelling mistake exits 2 as well. Then the message calls the argument unexpected, and correcting the spelling may help. After `not yet ported`, no other spelling will help.
+
+Do not trust the tip in such a message. For `--sise` it proposes `--size`, an option that is not ported either.
+
+Read which part is meant. `snip search` is missing as a whole. `snip disk --show-disks` gives a message that reads the same way, but only the option is missing and `snip disk` works. Try the command without the option before giving it up.
+
+In a pipe the exit code is lost, because it is that of the last command. The message on standard error is still there.
+
+It is cheaper to ask first. `snip --ai-help` with the name of a command lists what is ported, or what is not. `--help` after a command may be the text of the original tool, with every option it has.
+
+As the person who sets the agent up, tell it what to do next: use another `snip` command, or say that it cannot do the task. For `snip search` there is a way around in <<pipelines-find-lines-that-contain-a-word>>. A later version may have the part (<<snip-readme>>).
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<agents-read-the-help-for-one-command>> for asking first.
+* <<agents-tell-nothing-found-from-a-failure>> for an answer that is empty.
+* <<pipelines-find-lines-that-contain-a-word>> for a way to do without `snip search`.
