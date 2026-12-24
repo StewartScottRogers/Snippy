@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-get-the-top-records-of-each-group]]
+=== Getting the Top Records of Each Group
+
+==== Problem
+
+You want the largest order for each customer, not the largest overall.
+
+==== Solution
+
+Use the verb `top`, with the field to compare after `-f` and the field to group by after `-g`, and add `-a` to see whole records:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns.
+
+`top` compares the values of the field after `-f` within each group that `-g` makes. The records need not be sorted. The groups come out in the order in which each first appears in the file.
+
+`-a` prints all the fields of each record it picks. Without it you get the customer, a rank called `top_idx` and the amount, but not which order it was.
+
+`-n` sets how many records to keep for each group, largest first. A customer with fewer has fewer lines: Bob has one, because his other order has no amount.
+
+Without `-n` one record is kept, even when two are equally large. Cleo has two orders of 60, and only 1005, the later one in the file, is shown. Ask for more with `-n` when a tie matters.
+
+`--min` keeps the smallest instead.
+
+You may know another way: sort downwards with the verb `sort` and `-nr`, then keep one record of each group with `head -n 1 -g`. It differs when a value is empty. Sorted downwards, an empty amount comes first, so that way picks Bob{apos}s empty order. `top` skips it.
+
+Leave out `-g` to get the largest of the whole file.
+
+A field name after `-f` that is not in the file prints nothing and exits 0. No `-f` at all, or a file that does not exist, exits 1.
+
+For the total of each customer instead of the largest order, see <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for one figure computed from each group.
+* <<data-sort-by-several-fields>> for keeping every record, in order.
+* <<miller>>, the utility whose options and results `snip data` follows.

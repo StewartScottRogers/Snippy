@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-turn-columns-into-rows
+title: Turning Columns into Rows
+protocols: [data]
+tier: data
+snip-options: [--csv, -i, -o, -r, -s, -f]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  costs.csv: |
+    item,2026-01,2026-02,2026-03
+    rent,900,900,950
+    food,310,,287
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each record becomes three, one for each month, with the month in one field and the amount in another.
+    run: snip data --csv reshape -i 2026-01,2026-02,2026-03 -o month,amount costs.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        rent,2026-03,950
+        food,2026-01,310
+        food,2026-02,
+        food,2026-03,287
+
+  - id: columns-by-pattern
+    claim: With -r a pattern picks the columns, here all whose names start with 2026.
+    run: snip data --csv reshape -r "^2026" -o month,amount costs.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        rent,2026-03,950
+        food,2026-01,310
+        food,2026-02,
+        food,2026-03,287
+
+  - id: leave-out-the-empty-ones
+    claim: A filter after then drops the month that had no amount.
+    fixtures:
+      has-amount.mlr: "is_not_empty($amount)\n"
+    run: snip data --csv reshape -r "^2026" -o month,amount then filter -f has-amount.mlr costs.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        rent,2026-03,950
+        food,2026-01,310
+        food,2026-03,287
+
+  - id: back-to-columns
+    claim: With -s the rows become columns again.
+    fixtures:
+      long.csv: |
+        item,month,amount
+        rent,2026-01,900
+        rent,2026-02,900
+        food,2026-01,310
+        food,2026-02,295
+    run: snip data --csv reshape -s month,amount long.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02
+        rent,900,900
+        food,310,295
+
+  - id: a-column-not-named-is-repeated
+    claim: A month left out of -i stays a column, and its value is repeated in every new record.
+    run: snip data --csv reshape -i 2026-01,2026-02 -o month,amount costs.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-03,month,amount
+        rent,950,2026-01,900
+        rent,950,2026-02,900
+        food,287,2026-01,310
+        food,287,2026-02,
+
+  - id: no-such-column
+    claim: When none of the columns named exists, the records come out unchanged with exit code 0.
+    run: snip data --csv reshape -i January,February -o month,amount costs.csv
+    expect:
+      exit: 0
+      stdout: |
+        item,2026-01,2026-02,2026-03
+        rent,900,900,950
+        food,310,,287
+
+  - id: o-is-required
+    claim: Without -o the verb reshape exits 1.
+    run: snip data --csv reshape -i 2026-01,2026-02,2026-03 costs.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr reshape: -o is required for wide-to-long"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv reshape -i 2026-01 -o month,amount missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

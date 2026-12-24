@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-fill-in-empty-values]]
+=== Filling In Empty Values
+
+==== Problem
+
+A file leaves a cell empty when it repeats the one above, and you want every record complete.
+
+==== Solution
+
+Name the column after `-f`, for the verb `fill-down`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` says that both the input and the output are CSV (comma-separated values). The file itself is not changed.
+
+`fill-down` remembers the last value it saw in the column and writes it into each empty cell that follows. It carries on over several empty cells in a row. A cell with no value above it stays empty.
+
+Name only the columns where empty means "the same as above". Here the sales of Bergen are also empty, but that means nobody entered them, and they stay empty.
+
+`--all` fills every column, and shows the danger: Bergen gets the sales of Oslo, a figure that nobody reported.
+
+When empty means zero or unknown, use `fill-empty`. It writes one value into every empty cell: the one after `-v`, or `N/A` if you give none. It works on all columns, so run `fill-down` first and `fill-empty` after `then`.
+
+Do not add `-a`. With it, `fill-down` fills a field only when the record does not have it at all. An empty cell is a field with an empty value, so nothing changes.
+
+Fill before you sort or filter. The meaning of an empty cell is in its position, and once the records move, the value above belongs to another one.
+
+A misspelt column name fills nothing and exits 0. Neither `-f` nor `--all`, or a file that does not exist, exits 1.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for totals by region, once every record has one.
+* <<data-sort-by-several-fields>> for sorting the completed records.
+* <<miller>>, the utility whose options and results `snip data` follows.

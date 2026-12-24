@@ -1,0 +1,104 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-rename-and-reorder-fields
+title: Renaming and Reordering Fields
+protocols: [data]
+tier: data
+snip-options: [--csv, -f, -e, -o, -g, -r]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    order,customer,unit price,quantity
+    1001,Ada,24.50,2
+    1002,"Bob, Jr.",180,1
+
+cases:
+  - id: solution
+    role: solution
+    claim: The columns order and customer are called id and client, client comes first and id second, and the others follow as they were.
+    run: snip data --csv rename order,id,customer,client then reorder -f client,id orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        client,id,unit price,quantity
+        Ada,1001,24.50,2
+        "Bob, Jr.",1002,180,1
+
+  - id: some-to-the-end
+    claim: With -e the named column moves to the end.
+    run: snip data --csv reorder -e -f order orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer,unit price,quantity,order
+        Ada,24.50,2,1001
+        "Bob, Jr.",180,1,1002
+
+  - id: exactly-these-columns
+    claim: The verb cut with -o prints the named columns in the order given, and leaves out the rest.
+    run: snip data --csv rename order,id then cut -o -f quantity,id orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        quantity,id
+        2,1001
+        1,1002
+
+  - id: names-by-position
+    claim: The verb label renames the first columns by position.
+    run: snip data --csv label id,client orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        id,client,unit price,quantity
+        1001,Ada,24.50,2
+        1002,"Bob, Jr.",180,1
+
+  - id: spaces-to-underscores
+    claim: With -g and -r every space in the column names becomes an underscore.
+    run: snip data --csv rename -g -r " ,_" orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,unit_price,quantity
+        1001,Ada,24.50,2
+        1002,"Bob, Jr.",180,1
+
+  - id: an-unknown-name-is-ignored
+    claim: Renaming a column that is not there changes nothing and exits 0.
+    run: snip data --csv rename ordre,id orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,unit price,quantity
+        1001,Ada,24.50,2
+        1002,"Bob, Jr.",180,1
+
+  - id: a-name-already-in-use
+    claim: Renaming a column to a name another column has removes that other column.
+    run: snip data --csv rename order,quantity orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer,unit price,quantity
+        Ada,24.50,1001
+        "Bob, Jr.",180,1002
+
+  - id: names-come-in-pairs
+    claim: An odd number of names after rename exits 1.
+    run: snip data --csv rename order,id,customer orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr rename: names string must have even length"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv rename order,id missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

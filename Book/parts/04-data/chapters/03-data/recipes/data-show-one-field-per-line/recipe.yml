@@ -1,0 +1,112 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-show-one-field-per-line
+title: Showing Wide Records One Field per Line
+protocols: [data]
+tier: data
+snip-options: [--icsv, --oxtab, -n, -f, --ops, --xvright, --ojson]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  servers.csv: |
+    host,site,system,memory_gb,disk_gb,owner,ticket,installed
+    web-1,Paris,Linux,16,200,Ada,4410,2025-03-14
+    db-1,Oslo,Linux,128,4000,Cleo,,2024-11-02
+  only-db.mlr: "$host == \"db-1\"\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each field is on a line of its own, name first and then value, with a blank line between the records.
+    run: snip data --icsv --oxtab cat servers.csv
+    expect:
+      exit: 0
+      stdout: "host      web-1\nsite      Paris\nsystem    Linux\nmemory_gb 16\ndisk_gb   200\nowner     Ada\nticket    4410\ninstalled 2025-03-14\n\nhost      db-1\nsite      Oslo\nsystem    Linux\nmemory_gb 128\ndisk_gb   4000\nowner     Cleo\nticket    \ninstalled 2024-11-02\n"
+
+  - id: the-first-record-only
+    claim: The verb head with -n 1 shows the first record, which is a quick way to see what a file holds.
+    run: snip data --icsv --oxtab head -n 1 servers.csv
+    expect:
+      exit: 0
+      stdout: |
+        host      web-1
+        site      Paris
+        system    Linux
+        memory_gb 16
+        disk_gb   200
+        owner     Ada
+        ticket    4410
+        installed 2025-03-14
+
+  - id: one-chosen-record
+    claim: A filter kept in a file shows only the record it matches; the empty ticket field is still listed, by name alone.
+    run: snip data --icsv --oxtab filter -f only-db.mlr servers.csv
+    expect:
+      exit: 0
+      stdout: "host      db-1\nsite      Oslo\nsystem    Linux\nmemory_gb 128\ndisk_gb   4000\nowner     Cleo\nticket    \ninstalled 2024-11-02\n"
+
+  - id: some-of-the-fields
+    claim: The verb cut keeps the named fields of every record.
+    run: snip data --icsv --oxtab cut -f host,memory_gb,disk_gb servers.csv
+    expect:
+      exit: 0
+      stdout: |
+        host      web-1
+        memory_gb 16
+        disk_gb   200
+
+        host      db-1
+        memory_gb 128
+        disk_gb   4000
+
+  - id: a-separator-of-your-own
+    claim: With --ops the text between name and value is the one given, and a separator of more than one character is not repeated to line the values up.
+    run: 'snip data --icsv --oxtab --ops ": " head -n 1 servers.csv'
+    expect:
+      exit: 0
+      stdout: |
+        host: web-1
+        site: Paris
+        system: Linux
+        memory_gb: 16
+        disk_gb: 200
+        owner: Ada
+        ticket: 4410
+        installed: 2025-03-14
+
+  - id: values-to-the-right
+    claim: With --xvright the values line up on the right.
+    run: snip data --icsv --oxtab --xvright cut -f host,memory_gb,disk_gb servers.csv
+    expect:
+      exit: 0
+      stdout: |
+        host      web-1
+        memory_gb    16
+        disk_gb     200
+
+        host      db-1
+        memory_gb  128
+        disk_gb   4000
+
+  - id: json-for-a-program
+    claim: With --ojson the record also has one field on each line, in a form that programs read.
+    run: snip data --icsv --ojson cut -f host,ticket then head -n 1 servers.csv
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "host": "web-1",
+          "ticket": 4410
+        }
+        ]
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --oxtab cat missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

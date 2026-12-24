@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-line-up-columns-to-read]]
+=== Lining Up Columns for Reading
+
+==== Problem
+
+You want to read a file of records on the screen with its columns aligned.
+
+==== Solution
+
+Read the file as CSV (comma-separated values) with `--icsv` and print aligned columns with `--opprint`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` names the format of the file and `--opprint` the format to print. The verb `cat` passes every record through unchanged. `--c2p` is short for the two options together.
+
+Each column is as wide as its widest value. An empty value shows as `-`, which keeps the columns countable. The file itself is only read.
+
+`--barred` draws lines around the cells. Use it when values contain spaces, as `Bob, Jr.` does, and it is hard to see where one ends. An empty cell stays blank there.
+
+`--right-align-numeric` moves the columns of numbers to the right and leaves the others alone. `--right` moves every column.
+
+A file too wide or too long for the screen can be cut down in the same command. `cut` with `-f` keeps the columns you name, and `-o` puts them in the order you gave. After `then`, `head` with `-n` keeps the first records.
+
+Records in JSON (JavaScript Object Notation) need not all have the same fields. `--ijsonl` reads one object from each line, and where the field names change, the output starts a new table with its own heading.
+
+`--omd` prints a Markdown table, to paste into a document.
+
+This layout is for people. A program that splits it at the spaces would break `Bob, Jr.` in two, so give programs a format of their own: <<data-convert-between-formats>>. When even a few columns do not fit, see <<data-show-one-field-per-line>>.
+
+A file that does not exist exits 1.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-show-one-field-per-line>> for records too wide for a table.
+* <<data-convert-between-formats>> for output that a program reads.
+* <<miller>>, the utility whose options and results `snip data` follows.

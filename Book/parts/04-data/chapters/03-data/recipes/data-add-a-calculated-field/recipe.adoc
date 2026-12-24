@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-add-a-calculated-field]]
+=== Adding a Calculated Field
+
+==== Problem
+
+You want a new column worked out from the others, such as price times quantity.
+
+==== Solution
+
+Write the calculation in a file, and give it to the verb `put` with `-f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` says that both the input and the output are CSV (comma-separated values). `put` runs the calculation once for each record, and a field that did not exist is added at the end.
+
+A dollar sign and a name stand for a field. The calculation is in a file because some shells replace `$price` on a command line with a variable of their own. With `-f` it arrives as written, in any shell.
+
+The new values may surprise you: 1.10 times 3 comes out as `3.3000000000000003`. Computers store such fractions in binary, and the last digits show it. For money, write `$total = fmtnum($price * $quantity, "%.2f")`, which gives two decimals.
+
+One file can set several fields, with a semicolon between them. A later one can use an earlier one: `$size = $total > 100 ? "large" : "small"` picks one of two words by the total.
+
+Setting a field that exists replaces its value in the output. The file you read does not change.
+
+Check the data before you trust the result. An empty quantity is not treated as zero: it is left out, and the total is the price alone. A misspelt field name does the same, in every record. Neither gives an error, and both exit 0.
+
+A word where a number belongs gives `(error)` in that field, also with exit 0. An expression that cannot be read, or a data file that does not exist, exits 1.
+
+To add up a column over many records, see <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for totals over records, not across them.
+* <<data-fill-in-empty-values>> for dealing with empty values first.
+* <<miller>>, the utility whose options and results `snip data` follows.

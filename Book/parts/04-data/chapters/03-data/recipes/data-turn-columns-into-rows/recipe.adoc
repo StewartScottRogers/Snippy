@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-turn-columns-into-rows]]
+=== Turning Columns into Rows
+
+==== Problem
+
+You have one column for each month and want one record for each month instead.
+
+==== Solution
+
+List the month columns after `-i`, for the verb `reshape`, and name the two new fields after `-o`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` says that both the input and the output are CSV (comma-separated values). The file itself is not changed.
+
+`reshape` takes the columns after `-i` out of each record and writes one new record for each. `-o` names two fields. The first, `month`, receives the name of the old column, and the second, `amount`, receives its value. Leave `-o` out and the exit code is 1.
+
+Every other column is repeated in each new record, so `item` stays beside each amount. That also happens to a month you forget to list. When you see a month among the headings of the result, look at `-i` again.
+
+Next month the file will have another column. `-r` takes a pattern instead of names: `+^2026+` means every column whose name starts with 2026.
+
+Food had no amount in February. The empty cell becomes a record with an empty amount. To drop such records, add `then filter` with `-f` and a file that holds `is_not_empty($amount)`.
+
+`-s` goes the other way. It takes the field that holds the names and the field that holds the values, and makes one column for each name.
+
+If none of the columns you name exists, the records come out unchanged and the exit code is 0. A file that does not exist exits 1.
+
+One record for each month is what other commands want: a total for each month is then a matter of <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for totals by month from the new records.
+* <<data-filter-records-by-a-condition>> for more about conditions kept in a file.
+* <<miller>>, the utility whose options and results `snip data` follows.

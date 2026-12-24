@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-show-one-field-per-line]]
+=== Showing Wide Records One Field per Line
+
+==== Problem
+
+Your records have too many fields to fit across the screen.
+
+==== Solution
+
+Turn each record on its side with `--oxtab`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` says that the file is CSV (comma-separated values). `--oxtab` prints each field on a line of its own, the name on the left and the value on the right. A blank line separates the records. The verb `cat` passes every record through.
+
+The length of a record is now the number of its fields, so a long file scrolls away. Show fewer records: `head` with `-n 1` prints the first, which is a quick way to see what a file holds.
+
+To see one record in particular, use the verb `filter` with a condition kept in a file. `-f` names the file; here it holds `$host == "db-1"`.
+
+`cut` also takes `-f`, and there it lists the fields to keep.
+
+An empty value is not left out. In the record of `db-1` the name `ticket` stands alone on its line.
+
+`--ops` sets what stands between name and value. A separator of one character is repeated until the values line up, as the spaces are. A longer one, such as a colon and a space, is written once.
+
+`--xvright` lines the values up on the right, which makes numbers easier to compare.
+
+This layout is for reading. For a program, `--ojson` writes JSON (JavaScript Object Notation), which also puts one field on each line. When the fields do fit across the screen, a table is easier to compare: <<data-line-up-columns-to-read>>.
+
+A file that does not exist exits 1.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-line-up-columns-to-read>> for records that fit across the screen.
+* <<data-filter-records-by-a-condition>> for more about choosing records.
+* <<miller>>, the utility whose options and results `snip data` follows.

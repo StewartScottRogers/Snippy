@@ -1,0 +1,139 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-fill-in-empty-values
+title: Filling In Empty Values
+protocols: [data]
+tier: data
+snip-options: [--csv, -f, --all, -v, -a]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  sales.csv: |
+    region,city,sales
+    North,Oslo,5
+    ,Bergen,
+    South,Rome,3
+    ,Bari,8
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each empty region takes the value of the record above it, and the empty sales figure stays empty.
+    run: snip data --csv fill-down -f region sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,sales
+        North,Oslo,5
+        North,Bergen,
+        South,Rome,3
+        South,Bari,8
+
+  - id: several-empty-in-a-row
+    claim: A value is carried down over several empty cells, and an empty cell with no value above it stays empty.
+    fixtures:
+      late.csv: |
+        region,city
+        ,Turku
+        North,Oslo
+        ,Bergen
+        ,Narvik
+    run: snip data --csv fill-down -f region late.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city
+        ,Turku
+        North,Oslo
+        North,Bergen
+        North,Narvik
+
+  - id: every-column
+    claim: With --all every column is filled, so Bergen also gets the sales of Oslo.
+    run: snip data --csv fill-down --all sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,sales
+        North,Oslo,5
+        North,Bergen,5
+        South,Rome,3
+        South,Bari,8
+
+  - id: a-fixed-value
+    claim: The verb fill-empty puts one fixed value, given with -v, in every empty cell.
+    run: snip data --csv fill-empty -v 0 sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,sales
+        North,Oslo,5
+        0,Bergen,0
+        South,Rome,3
+        0,Bari,8
+
+  - id: the-default-value
+    claim: Without -v the value is N/A.
+    run: snip data --csv fill-empty sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,sales
+        North,Oslo,5
+        N/A,Bergen,N/A
+        South,Rome,3
+        N/A,Bari,8
+
+  - id: both-in-turn
+    claim: With both verbs the region is filled from above and the cell still empty gets a zero.
+    run: snip data --csv fill-down -f region then fill-empty -v 0 sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,sales
+        North,Oslo,5
+        North,Bergen,0
+        South,Rome,3
+        South,Bari,8
+
+  - id: a-leaves-empty-cells-alone
+    claim: With -a only a field that is absent is filled, so the empty cells stay empty.
+    run: snip data --csv fill-down -a -f region sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,sales
+        North,Oslo,5
+        ,Bergen,
+        South,Rome,3
+        ,Bari,8
+
+  - id: a-misspelt-field-fills-nothing
+    claim: A field name that is not in the file fills nothing, with exit code 0.
+    run: snip data --csv fill-down -f regoin sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        region,city,sales
+        North,Oslo,5
+        ,Bergen,
+        South,Rome,3
+        ,Bari,8
+
+  - id: a-field-is-required
+    claim: Without -f or --all, fill-down exits 1.
+    run: snip data --csv fill-down sales.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr fill-down: -f field names or --all required"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv fill-down -f region missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

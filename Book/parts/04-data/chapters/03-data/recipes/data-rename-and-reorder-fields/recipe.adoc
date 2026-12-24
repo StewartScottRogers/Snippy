@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-rename-and-reorder-fields]]
+=== Renaming and Reordering Fields
+
+==== Problem
+
+A program expects the same data under other column names, in another order.
+
+==== Solution
+
+Give the verb `rename` the old and new names in pairs, `then` put the columns in order with `reorder`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` says that both the input and the output are CSV (comma-separated values). The values are not touched, and the file you read does not change.
+
+`rename` takes one list, separated by commas: old name, new name, old name, new name. An odd number of names exits 1.
+
+`then` passes the records to the next verb, which sees the new names. `reorder` moves the columns after `-f` to the front, in that order, and the rest follow as they were. `-e` moves columns to the end instead.
+
+If the program wants exactly certain columns and no others, use `cut` in place of `reorder`. With `-o` it prints the columns after `-f` in the order you list them, and drops the rest.
+
+`label` renames by position: the first name goes to the first column, the second to the second. It is shorter when you replace the names from the left, and wrong as soon as the file changes its order.
+
+To change a character in every name, use `rename` with `-r`, which reads the old name as a pattern, and `-g`, which replaces every match. Here each space becomes an underscore.
+
+Two mistakes pass without an error. A misspelt old name renames nothing. A new name that another column already has removes that column and its data. Look at the heading of the result before you use it.
+
+A file that does not exist exits 1. To choose columns without renaming them, see <<csv-keep-some-columns-of-a-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-some-columns-of-a-file>> for choosing columns under the names they have.
+* <<data-convert-between-formats>> for a program that also wants another format.
+* <<miller>>, the utility whose options and results `snip data` follows.

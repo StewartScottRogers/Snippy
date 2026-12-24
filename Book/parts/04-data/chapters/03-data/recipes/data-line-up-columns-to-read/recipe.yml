@@ -1,0 +1,113 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-line-up-columns-to-read
+title: Lining Up Columns for Reading
+protocols: [data]
+tier: data
+snip-options: [--icsv, --opprint, --barred, --right, --right-align-numeric, --omd, --c2p, -o, -f, -n, --ijsonl]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    order,customer,item,price,quantity
+    1001,Ada,lamp,24.50,2
+    1002,"Bob, Jr.",desk,180,1
+    1003,Cleo,,1.25,40
+  events.jsonl: |
+    {"time": "09:00", "user": "ada"}
+    {"time": "09:05", "user": "bob"}
+    {"time": "09:07", "disk": "full"}
+
+cases:
+  - id: solution
+    role: solution
+    claim: The records are printed in aligned columns under their headings, and the empty value shows as a hyphen.
+    run: snip data --icsv --opprint cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer item price quantity
+        1001  Ada      lamp 24.50 2
+        1002  Bob, Jr. desk 180   1
+        1003  Cleo     -    1.25  40
+
+  - id: with-a-border
+    claim: With --barred the table has lines around it and between its columns, and the empty cell is blank.
+    run: snip data --icsv --opprint --barred cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        +-------+----------+------+-------+----------+
+        | order | customer | item | price | quantity |
+        +-------+----------+------+-------+----------+
+        | 1001  | Ada      | lamp | 24.50 | 2        |
+        | 1002  | Bob, Jr. | desk | 180   | 1        |
+        | 1003  | Cleo     |      | 1.25  | 40       |
+        +-------+----------+------+-------+----------+
+
+  - id: numbers-to-the-right
+    claim: With --right-align-numeric the columns of numbers line up on the right and the others on the left.
+    run: snip data --icsv --opprint --right-align-numeric cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer item price quantity
+         1001 Ada      lamp 24.50        2
+         1002 Bob, Jr. desk   180        1
+         1003 Cleo     -     1.25       40
+
+  - id: everything-to-the-right
+    claim: With --right every column lines up on the right.
+    run: snip data --icsv --opprint --right cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer item price quantity
+         1001      Ada lamp 24.50        2
+         1002 Bob, Jr. desk   180        1
+         1003     Cleo    -  1.25       40
+
+  - id: a-part-of-a-wide-file
+    claim: Verbs joined with then choose the columns and the number of records before the table is drawn; --c2p is short for --icsv --opprint.
+    run: snip data --c2p cut -o -f customer,price then head -n 2 orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer price
+        Ada      24.50
+        Bob, Jr. 180
+
+  - id: a-table-for-markdown
+    claim: With --omd the output is a Markdown table.
+    run: snip data --icsv --omd cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        | order | customer | item | price | quantity |
+        | --- | --- | --- | --- | --- |
+        | 1001 | Ada | lamp | 24.50 | 2 |
+        | 1002 | Bob, Jr. | desk | 180 | 1 |
+        | 1003 | Cleo |  | 1.25 | 40 |
+
+  - id: different-fields-start-a-new-table
+    claim: Where the field names change, a blank line and a new heading follow.
+    run: snip data --ijsonl --opprint cat events.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        time  user
+        09:00 ada
+        09:05 bob
+
+        time  disk
+        09:07 full
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --opprint cat missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

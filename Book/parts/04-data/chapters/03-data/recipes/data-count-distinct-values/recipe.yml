@@ -1,0 +1,129 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-count-distinct-values
+title: Counting Distinct Values
+protocols: [data]
+tier: data
+snip-options: [--icsv, --opprint, -f, -nr, -n, -u, -o]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  visits.csv: |
+    customer,city
+    Ada,Paris
+    Bob,Rome
+    Cleo,Paris
+    Dora,Oslo
+    Bob,Oslo
+    Ada,Paris
+    Eve,paris
+    Finn,
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each city is listed once with the number of records that have it; paris in small letters and the empty value are values of their own.
+    run: snip data --icsv --opprint count-distinct -f city visits.csv
+    expect:
+      exit: 0
+      stdout: |
+        city  count
+        Paris 3
+        Rome  1
+        Oslo  2
+        paris 1
+        -     1
+
+  - id: most-frequent-first
+    claim: A second verb after then sorts the values by their count, the largest first.
+    run: snip data --icsv --opprint count-distinct -f city then sort -nr count visits.csv
+    expect:
+      exit: 0
+      stdout: |
+        city  count
+        Paris 3
+        Oslo  2
+        Rome  1
+        paris 1
+        -     1
+
+  - id: how-many-values
+    claim: With -n only the number of different values is printed.
+    run: snip data --icsv --opprint count-distinct -n -f city visits.csv
+    expect:
+      exit: 0
+      stdout: |
+        count
+        5
+
+  - id: combinations-of-two-fields
+    claim: With two names after -f each combination is counted.
+    run: snip data --icsv --opprint count-distinct -f customer,city visits.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  count
+        Ada      Paris 2
+        Bob      Rome  1
+        Cleo     Paris 1
+        Dora     Oslo  1
+        Bob      Oslo  1
+        Eve      paris 1
+        Finn     -     1
+
+  - id: two-fields-apart
+    claim: With -u the values of each field are counted separately.
+    run: snip data --icsv --opprint count-distinct -u -f customer,city visits.csv
+    expect:
+      exit: 0
+      stdout: |
+        field    value count
+        customer Ada   2
+        customer Bob   2
+        customer Cleo  1
+        customer Dora  1
+        customer Eve   1
+        customer Finn  1
+        city     Paris 3
+        city     Rome  1
+        city     Oslo  2
+        city     paris 1
+        city     -     1
+
+  - id: a-name-for-the-count
+    claim: The option -o names the column of counts.
+    run: snip data --icsv --opprint count-distinct -f city -o visits visits.csv
+    expect:
+      exit: 0
+      stdout: |
+        city  visits
+        Paris 3
+        Rome  1
+        Oslo  2
+        paris 1
+        -     1
+
+  - id: a-misspelt-field-prints-nothing
+    claim: A field that is not in the file gives no output and exit code 0.
+    run: snip data --icsv --opprint count-distinct -f town visits.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-field-is-required
+    claim: Without a field to count, count-distinct exits 1.
+    run: snip data --icsv --opprint count-distinct visits.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "field names required"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --opprint count-distinct -f city missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

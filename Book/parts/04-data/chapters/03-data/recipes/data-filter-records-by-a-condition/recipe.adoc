@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-filter-records-by-a-condition]]
+=== Filtering Records by a Condition
+
+==== Problem
+
+You want the records where a number is above a limit, not only equal to a value.
+
+==== Solution
+
+Write the condition in a file, and give it to the verb `filter` with `-f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` says that both the input and the output are CSV (comma-separated values). `filter` tests each record against the condition and prints those for which it is true.
+
+In the condition a field is its name after a dollar sign. The file is there because of that sign: on a command line, some shells replace `$amount` with a variable of their own before `snip` sees it. With `-f` the condition arrives as you wrote it, in any shell.
+
+`$amount > 50` asks for more than 50, so the order of exactly 50 stays out. Use `>=` to let it in.
+
+`is_numeric($amount)` is not decoration. A word compares as greater than a number here, so without that test the order whose amount is `unknown` passes as well.
+
+`&&` means that both sides must be true. Text goes in quotation marks and is compared with two equals signs, as in `$customer == "Ada" && $amount >= 50`. One equals sign would set the field, and `filter` exits 1.
+
+`-x` prints the records that fail the condition. Run both to see where every record went.
+
+When nothing matches, nothing is printed, not even the heading, and the exit code is 0. A misspelt field name looks the same. If you expected records, check the spelling first.
+
+A condition file that does not exist exits 1.
+
+To keep the rows where a column equals a value, no file is needed: <<csv-keep-rows-that-match-a-value>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-rows-that-match-a-value>> for a plain match on one column.
+* <<data-add-a-calculated-field>> for computing a value to filter on.
+* <<miller>>, the utility whose options and results `snip data` follows.

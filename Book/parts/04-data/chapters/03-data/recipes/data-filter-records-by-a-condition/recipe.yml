@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-filter-records-by-a-condition
+title: Filtering Records by a Condition
+protocols: [data]
+tier: data
+snip-options: [--csv, -f, -x]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    order,customer,amount
+    1001,Ada,49
+    1002,Bob,180
+    1003,Cleo,
+    1004,Ada,380
+    1005,Cleo,unknown
+    1006,Bob,50
+  over-limit.mlr: "is_numeric($amount) && $amount > 50\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the two records whose amount is a number above 50 are printed; 50 itself, the empty amount and the word are not.
+    run: snip data --csv filter -f over-limit.mlr orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1002,Bob,180
+        1004,Ada,380
+
+  - id: text-counts-as-above-a-number
+    claim: Without the test is_numeric, the record whose amount is a word passes too.
+    fixtures:
+      careless.mlr: "$amount > 50\n"
+    run: snip data --csv filter -f careless.mlr orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1002,Bob,180
+        1004,Ada,380
+        1005,Cleo,unknown
+
+  - id: the-rest
+    claim: With -x the records that do not meet the condition are printed instead.
+    run: snip data --csv filter -x -f over-limit.mlr orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1001,Ada,49
+        1003,Cleo,
+        1005,Cleo,unknown
+        1006,Bob,50
+
+  - id: two-conditions
+    claim: Conditions can be joined, and text is compared with == and quotation marks.
+    fixtures:
+      big-for-ada.mlr: "$customer == \"Ada\" && $amount >= 50\n"
+    run: snip data --csv filter -f big-for-ada.mlr orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order,customer,amount
+        1004,Ada,380
+
+  - id: nothing-matches
+    claim: When no record matches, nothing is printed, not even the heading, and the exit code is 0.
+    fixtures:
+      over-1000.mlr: "is_numeric($amount) && $amount > 1000\n"
+    run: snip data --csv filter -f over-1000.mlr orders.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-misspelt-field-matches-nothing
+    claim: A field name that is not in the file matches no record and gives no error; the exit code is 0.
+    fixtures:
+      misspelt.mlr: "$amuont > 50\n"
+    run: snip data --csv filter -f misspelt.mlr orders.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: one-equals-sign-fails
+    claim: A single = in the condition sets the field instead of testing it, and filter exits 1.
+    fixtures:
+      one-equals.mlr: "$amount = 50\n"
+    run: snip data --csv filter -f one-equals.mlr orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "filter expression did not evaluate to boolean"
+
+  - id: a-missing-condition-file-fails
+    claim: A condition file that does not exist exits 1.
+    run: snip data --csv filter -f missing.mlr orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "cannot load DSL expression from file \"missing.mlr\""

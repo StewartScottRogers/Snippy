@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-add-a-running-total]]
+=== Adding a Running Total
+
+==== Problem
+
+You want each record to show the total so far.
+
+==== Solution
+
+Use the verb `step` with `-a rsum`, for running sum, and name the field after `-f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns.
+
+`step` computes something from each record and the ones before it. `-a` says what, `rsum` being the running sum, and `-f` names the field to add up. The result is a new field at the end, named after the field and the stepper: `amount_rsum`. To call it something else, add `then rename`.
+
+`-g` keeps a separate total for each value of another field. The records stay in their order, and each shows the balance of its own account.
+
+The total follows the order of the records, not of the dates. If the file is out of order, sort it first in the same command, with `sort -f date then` before `step`. Dates written year first sort correctly as text.
+
+`delta` is another stepper. It gives the difference from the record above, and 0 in the first record. Several steppers go after `-a` with commas between them.
+
+An empty amount leaves the total of that record empty, and the sum goes on after it. To show the total there too, put `fill-empty` with `-v 0` in front.
+
+A word in the column is not skipped. That record and all after it show `(error)`, and the exit code is still 0.
+
+A misspelt field name adds no field and exits 0. An unknown stepper, or a file that does not exist, exits 1.
+
+When you need only the final total, see <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for one total instead of a running one.
+* <<data-sort-by-several-fields>> for putting the records in order first.
+* <<miller>>, the utility whose options and results `snip data` follows.

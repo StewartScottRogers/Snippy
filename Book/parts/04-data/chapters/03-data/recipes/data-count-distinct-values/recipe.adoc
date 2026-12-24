@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-count-distinct-values]]
+=== Counting Distinct Values
+
+==== Problem
+
+You want to know which values a field takes and how often each one appears.
+
+==== Solution
+
+Name the field after `-f`, for the verb `count-distinct`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns.
+
+`count-distinct` goes through the file once and keeps a count for each value it meets. The records need not be sorted. The values are listed in the order in which each first appears.
+
+To see the most frequent value first, add `then sort` with `-nr`, which sorts by number, downwards. The column to sort by is called `count`; `-o` gives it another name.
+
+Values are compared exactly. `Paris` and `paris` are two values here, which makes this command a good way to find spelling that varies in a column.
+
+An empty value is counted too, and the aligned output shows it as `-`. The last line of the result says that one record has no city.
+
+`-n` prints only how many different values there are. The empty one is included in that number.
+
+With two names after `-f`, separated by a comma, each combination is counted: Ada in Paris appears twice. `-u` counts the two fields apart, one after the other, and adds a column that says which field a value belongs to.
+
+A field name that is not in the file prints nothing and exits 0. No field at all, or a file that does not exist, exits 1.
+
+This counts records. To add up a number in them, see <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for sums and averages of each group.
+* <<csv-summarise-the-columns>> for an overview of every column at once.
+* <<miller>>, the utility whose options and results `snip data` follows.

@@ -1,0 +1,112 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-get-the-top-records-of-each-group
+title: Getting the Top Records of Each Group
+protocols: [data]
+tier: data
+snip-options: [--icsv, --opprint, -f, -g, -a, -n, --min, -nr]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    order,customer,amount
+    1001,Ada,49
+    1002,Bob,180
+    1003,Cleo,60
+    1004,Ada,380
+    1005,Cleo,60
+    1006,Bob,
+    1007,Ada,75
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each customer has one record, the one with the largest amount, with all its fields; of two equal amounts, the later record is kept.
+    run: snip data --icsv --opprint top -f amount -g customer -a orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer amount
+        1004  Ada      380
+        1002  Bob      180
+        1005  Cleo     60
+
+  - id: the-top-two
+    claim: With -n 2 there are up to two records for each customer, the largest first.
+    run: snip data --icsv --opprint top -n 2 -f amount -g customer -a orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer amount
+        1004  Ada      380
+        1007  Ada      75
+        1002  Bob      180
+        1005  Cleo     60
+        1003  Cleo     60
+
+  - id: the-smallest
+    claim: With --min the smallest amount of each customer is kept.
+    run: snip data --icsv --opprint top --min -f amount -g customer -a orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer amount
+        1001  Ada      49
+        1002  Bob      180
+        1005  Cleo     60
+
+  - id: without-a
+    claim: Without -a only the customer, the rank and the amount are printed.
+    run: snip data --icsv --opprint top -f amount -g customer orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer top_idx amount_top
+        Ada      1       380
+        Bob      1       180
+        Cleo     1       60
+
+  - id: the-largest-overall
+    claim: Without -g the whole file is one group, and one record is left.
+    run: snip data --icsv --opprint top -f amount -a orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer amount
+        1004  Ada      380
+
+  - id: sorting-first-is-not-the-same
+    claim: Sorting downwards and keeping the first record of each customer picks Bob's empty amount.
+    run: snip data --icsv --opprint sort -nr amount then head -n 1 -g customer orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order customer amount
+        1006  Bob      -
+        1004  Ada      380
+        1003  Cleo     60
+
+  - id: a-misspelt-field-prints-nothing
+    claim: A field after -f that is not in the file gives no output and exit code 0.
+    run: snip data --icsv --opprint top -f amuont -g customer -a orders.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: f-is-required
+    claim: Without -f the verb top exits 1.
+    run: snip data --icsv --opprint top -g customer -a orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr top: -f field names required"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --opprint top -f amount -g customer -a missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

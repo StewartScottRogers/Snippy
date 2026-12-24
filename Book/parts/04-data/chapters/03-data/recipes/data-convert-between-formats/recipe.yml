@@ -1,0 +1,139 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-convert-between-formats
+title: Converting Between CSV, TSV and JSON
+protocols: [data]
+tier: data
+snip-options: [--icsv, --ojson, --otsv, --c2t, --ojsonl, --ijson, --ocsv, --flatsep, --jvquoteall, --ijsonl]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    order,customer,price
+    0042,Ada,24.50
+    0043,"Bob, Jr.",180
+  people.json: |
+    [
+      {"id": 1, "name": "Ada", "home": {"city": "Paris", "floor": 3}},
+      {"id": 2, "name": "Cleo", "home": {"city": "Oslo", "floor": 1}}
+    ]
+  uneven.jsonl: |
+    {"id": 1, "phone": "555-0100"}
+    {"id": 2, "email": "bob@example.com"}
+
+cases:
+  - id: solution
+    role: solution
+    claim: The CSV file comes out as a JSON list with one object for each record; 24.50 is written as a number with its last zero, and 0042 as text.
+    run: snip data --icsv --ojson cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "order": "0042",
+          "customer": "Ada",
+          "price": 24.50
+        },
+        {
+          "order": "0043",
+          "customer": "Bob, Jr.",
+          "price": 180
+        }
+        ]
+
+  - id: csv-to-tsv
+    claim: With --otsv the same records come out separated by tabs, and the value with a comma no longer needs quotation marks.
+    run: snip data --icsv --otsv cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order	customer	price
+        0042	Ada	24.50
+        0043	Bob, Jr.	180
+
+  - id: the-short-form
+    claim: The option --c2t is short for --icsv --otsv and gives the same output.
+    run: snip data --c2t cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        order	customer	price
+        0042	Ada	24.50
+        0043	Bob, Jr.	180
+
+  - id: one-object-per-line
+    claim: With --ojsonl each record is one JSON object on a line of its own, with no list around them.
+    run: snip data --icsv --ojsonl cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        {"order": "0042", "customer": "Ada", "price": 24.50}
+        {"order": "0043", "customer": "Bob, Jr.", "price": 180}
+
+  - id: every-value-as-text
+    claim: With --jvquoteall every JSON value is written in quotation marks, numbers included.
+    run: snip data --icsv --ojsonl --jvquoteall cat orders.csv
+    expect:
+      exit: 0
+      stdout: |
+        {"order": "0042", "customer": "Ada", "price": "24.50"}
+        {"order": "0043", "customer": "Bob, Jr.", "price": "180"}
+
+  - id: nested-json-to-csv
+    claim: From JSON to CSV, a nested object becomes one column for each value inside it, named with a dot.
+    run: snip data --ijson --ocsv cat people.json
+    expect:
+      exit: 0
+      stdout: |
+        id,name,home.city,home.floor
+        1,Ada,Paris,3
+        2,Cleo,Oslo,1
+
+  - id: another-joining-character
+    claim: The option --flatsep sets what joins the parts of such a name.
+    run: snip data --ijson --ocsv --flatsep _ cat people.json
+    expect:
+      exit: 0
+      stdout: |
+        id,name,home_city,home_floor
+        1,Ada,Paris,3
+        2,Cleo,Oslo,1
+
+  - id: uneven-records-need-unsparsify
+    claim: The verb unsparsify gives every record the fields of all the others, empty where it had none.
+    run: snip data --ijsonl --ocsv unsparsify uneven.jsonl
+    expect:
+      exit: 0
+      stdout: |
+        id,phone,email
+        1,555-0100,
+        2,,bob@example.com
+
+  - id: uneven-records-fail
+    claim: Without unsparsify, a record whose fields have other names than the first stops the CSV output with exit 1, after the first record is written.
+    run: snip data --ijsonl --ocsv cat uneven.jsonl
+    expect:
+      exit: 1
+      stdout: |
+        id,phone
+        1,555-0100
+      stderr-contains: "CSV schema change: first keys \"id,phone\"; current keys \"id,email\""
+
+  - id: the-verb-is-required
+    claim: Without a verb the file name is taken for one, and the exit code is 1.
+    run: snip data --icsv --ojson orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "verb \"orders.csv\" not found"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --icsv --ojson cat missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.csv: "

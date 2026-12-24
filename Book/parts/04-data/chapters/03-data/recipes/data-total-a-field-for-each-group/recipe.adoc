@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-total-a-field-for-each-group]]
+=== Totalling a Field for Each Group
+
+==== Problem
+
+You want the sum, the count and the average of a column for each value of another.
+
+==== Solution
+
+Use the verb `stats1`, with the statistics after `-a`, the column after `-f` and the grouping column after `-g`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns.
+
+`-a` lists the statistics, `-f` the column to compute them on, and `-g` the column whose values make the groups. The average is called `mean`; `average` is not known and exits 1. Each result is named after the column and the statistic, as in `amount_sum`.
+
+The records do not have to be sorted first. The two Oslo records are together here, but Paris is spread over the file, and its amounts still make one group. The groups come out in the order in which each first appears.
+
+To put the largest total first, add `then sort` with `-nr`, which sorts by number, downwards.
+
+An empty amount is not a zero. The last Paris record has none, so the count for Paris is 2 and the mean is 13.5. If empty should mean zero, fill it in first: <<data-fill-in-empty-values>>.
+
+A word in the column is worse. It is counted, but it is not added and does not enter the mean. When the mean is not the sum divided by the count, look for text among the numbers.
+
+Leave out `-g` to total the whole file. Give it two names, separated by a comma, for one line per combination.
+
+`min`, `max` and `median` go after `-a` like the others. With an even number of values, `median` gives the larger of the middle two and not their average: for Oslo, with 30 and 100, it is 100.
+
+A misspelt name after `-g` prints nothing and exits 0. A file that does not exist exits 1.
+
+When you need only the number of records in each group, see <<data-count-distinct-values>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-count-distinct-values>> for counting without adding.
+* <<data-add-a-running-total>> for the total so far, beside each record.
+* <<miller>>, the utility whose options and results `snip data` follows.

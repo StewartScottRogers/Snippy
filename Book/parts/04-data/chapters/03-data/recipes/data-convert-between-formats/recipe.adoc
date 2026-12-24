@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-convert-between-formats]]
+=== Converting Between CSV, TSV and JSON
+
+==== Problem
+
+You have records in one format and a program that reads another.
+
+==== Solution
+
+Name the input format with `--icsv` and the output format with `--ojson`, and let the verb `cat` pass every record through unchanged:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip data` reads records in one format and writes them in another. The two choices are separate: `--icsv` names the input, and `--ojson` the output. CSV is comma-separated values, TSV is tab-separated values, and JSON is JavaScript Object Notation.
+
+For TSV, use `--otsv`. The common pairs also have a short form: `--c2t` means CSV to TSV.
+
+Between the formats and the file comes a verb, the work to do on the records. `cat` changes nothing. It cannot be left out: without it, `orders.csv` is taken for a verb and the exit code is 1.
+
+JSON distinguishes numbers from text, and CSV does not, so `snip` decides from the look of each value. `24.50` becomes a number and keeps its last zero. `0042` stays text, which suits an order number. `--jvquoteall` writes every value as text.
+
+`--ojsonl` writes JSON Lines: one object to a line, with no list around them. Choose it for a program that reads a record at a time.
+
+The other way, `--ijson` reads JSON and `--ocsv` writes CSV. A table has no place for an object inside an object, so `home` becomes the columns `home.city` and `home.floor`. `--flatsep` puts another character in place of the dot.
+
+JSON records need not have the same fields; rows of a table do. Here `--ijsonl` reads two records that differ, and the conversion stops at the second with exit 1. The first is already written, so check the exit code. The verb `unsparsify` fills the gaps with empty values instead.
+
+A file that does not exist exits 1. To read the records on the screen instead of passing them on, see <<data-line-up-columns-to-read>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-line-up-columns-to-read>> for output meant for a person.
+* <<csv-convert-to-json>> for the same conversion with `snip csv`.
+* <<miller>>, the utility whose options and results `snip data` follows.

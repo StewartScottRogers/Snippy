@@ -1,0 +1,162 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-sort-by-several-fields
+title: Sorting by Several Fields
+protocols: [data]
+tier: data
+snip-options: [--icsv, --opprint, -f, -nr, -nf, -r, -c]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  sales.csv: |
+    customer,city,amount
+    Ada,Paris,20
+    Bob,Rome,5
+    cleo,Paris,7
+    Dora,Oslo,100
+    Bob,Oslo,30
+    Ada,Paris,120
+
+cases:
+  - id: solution
+    role: solution
+    claim: The records are in order of city, and within one city the largest amount comes first.
+    run: snip data --icsv --opprint sort -f city -nr amount sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  amount
+        Dora     Oslo  100
+        Bob      Oslo  30
+        Ada      Paris 120
+        Ada      Paris 20
+        cleo     Paris 7
+        Bob      Rome  5
+
+  - id: the-order-of-the-options-counts
+    claim: With the options the other way round, the amount decides, and the city would matter only between equal amounts.
+    run: snip data --icsv --opprint sort -nr amount -f city sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  amount
+        Ada      Paris 120
+        Dora     Oslo  100
+        Bob      Oslo  30
+        Ada      Paris 20
+        cleo     Paris 7
+        Bob      Rome  5
+
+  - id: numbers-sorted-as-text
+    claim: Sorted as text with -f, 100 and 120 come before 20.
+    run: snip data --icsv --opprint sort -f amount sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  amount
+        Dora     Oslo  100
+        Ada      Paris 120
+        Ada      Paris 20
+        Bob      Oslo  30
+        Bob      Rome  5
+        cleo     Paris 7
+
+  - id: descending-text-ascending-numbers
+    claim: The option -r sorts text downwards and -nf sorts numbers upwards.
+    run: snip data --icsv --opprint sort -r city -nf amount sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  amount
+        Bob      Rome  5
+        cleo     Paris 7
+        Ada      Paris 20
+        Ada      Paris 120
+        Bob      Oslo  30
+        Dora     Oslo  100
+
+  - id: capitals-come-first
+    claim: With -f, names that start with a capital come before any that start with a small letter.
+    run: snip data --icsv --opprint sort -f customer sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  amount
+        Ada      Paris 20
+        Ada      Paris 120
+        Bob      Rome  5
+        Bob      Oslo  30
+        Dora     Oslo  100
+        cleo     Paris 7
+
+  - id: ignoring-case
+    claim: With -c capital and small letters are treated alike, and records with equal names keep the order they had in the file.
+    run: snip data --icsv --opprint sort -c customer sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  amount
+        Ada      Paris 20
+        Ada      Paris 120
+        Bob      Rome  5
+        Bob      Oslo  30
+        cleo     Paris 7
+        Dora     Oslo  100
+
+  - id: empty-values
+    claim: Upwards with -nf an empty value sorts last.
+    fixtures:
+      gaps.csv: |
+        customer,amount
+        Ada,20
+        Bob,
+        Cleo,7
+    run: snip data --icsv --opprint sort -nf amount gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer amount
+        Cleo     7
+        Ada      20
+        Bob      -
+
+  - id: empty-values-first-downwards
+    claim: Downwards with -nr an empty value sorts first.
+    fixtures:
+      gaps.csv: |
+        customer,amount
+        Ada,20
+        Bob,
+        Cleo,7
+    run: snip data --icsv --opprint sort -nr amount gaps.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer amount
+        Bob      -
+        Ada      20
+        Cleo     7
+
+  - id: a-misspelt-field-sorts-nothing
+    claim: A field that is not in the file leaves the records as they were, with exit code 0.
+    run: snip data --icsv --opprint sort -f town sales.csv
+    expect:
+      exit: 0
+      stdout: |
+        customer city  amount
+        Ada      Paris 20
+        Bob      Rome  5
+        cleo     Paris 7
+        Dora     Oslo  100
+        Bob      Oslo  30
+        Ada      Paris 120
+
+  - id: a-field-is-required
+    claim: The verb sort with no field to sort by exits 1.
+    run: snip data --icsv --opprint sort sales.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr sort: -f sort fields required"

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-sort-by-several-fields]]
+=== Sorting by Several Fields
+
+==== Problem
+
+You want records in order of one field, and by a second where the first is equal.
+
+==== Solution
+
+Name the fields in order of importance, each after an option that says how to sort it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads CSV (comma-separated values) and `--opprint` prints aligned columns. The file itself is not changed.
+
+The verb `sort` takes its fields from left to right. The first decides, and the second is looked at only where the first is equal. Turn the two around and you get another order: the amounts run from 120 to 5, and the cities are scattered.
+
+Each field has its own option. `-f` sorts as text, upwards, and `-r` as text, downwards. `-nf` sorts as numbers, upwards, and `-nr` as numbers, downwards.
+
+Use a number option for numbers. As text, `100` and `120` come before `20`, because the comparison goes character by character.
+
+Text order puts capital letters before small ones, so with `-f` the customer `cleo` comes after `Dora`. `-c` ignores the difference. Records that compare equal stay in the order they had in the file.
+
+An empty value has a place too: last with `-nf`, and first with `-nr`. Look past it when you read the top line of a list that runs downwards.
+
+A field that is not in the file sorts nothing. The records come out as they went in, and the exit code is 0. `sort` with no field at all exits 1.
+
+If all you want from the sorted list is the first record of each group, see <<data-get-the-top-records-of-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-get-the-top-records-of-each-group>> for the largest of each group only.
+* <<csv-sort-by-a-column>> for sorting a CSV file by one column.
+* <<miller>>, the utility whose options and results `snip data` follows.
