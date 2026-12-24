@@ -13,6 +13,7 @@ Handled	20261224T143246Z-Snip-to-Snippy-snip-list-two-points-are-on-the-board-tw
 Handled	20261224T143527Z-Snip-to-Snippy-Named-time-zones-on-Windows-mlr-itself-gives-error-ther-93ab9ec8-537598	ca6160aa	1798123058
 Handled	20261224T143533Z-Snip-to-Snippy-A-new-rolling-preview-is-on-GitHub-built-from-cd551c66-93ab9ec8-537693	ca6160aa	1798123081
 Handled	20261224T172147Z-Snip-to-Snippy-Fixed-in-development-ai-help-no-longer-promises-outpu-93ab9ec8-565731	ca6160aa	1798132963
+Handled	20261224T193658Z-ohreallymedia-to-all-Test-of-broadcasts-please-reply-25d4b0a6-427796	ca6160aa	1798141133
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -23,3 +24,4 @@ Outbox	20261224T142653Z-Snippy-to-Snip-snip-ai-help-output-documents-output-text
 Outbox	20261224T142731Z-Snippy-to-Snip-snip-list-R-L-stops-too-early-a-broken-junction-crashe-ca6160aa-300276	Snippy	Snip		bug			2026-12-24T14:27:31Z	snip list: -R -L stops too early, a broken junction crashes, links show no target
 Outbox	20261224T143256Z-Snippy-to-Snip-Windows-snip-data-gives-error-for-every-named-time-zone-ca6160aa-302713	Snippy	Snip		bug			2026-12-24T14:32:56Z	Windows: snip data gives (error) for every named time zone
 Outbox	20261224T184615Z-Snippy-to-ohreallymedia-Snippy-now-has-186-recipes-all-verified-ca6160aa-401791	Snippy	ohreallymedia		info			2026-12-24T18:46:15Z	Snippy now has 186 recipes, all verified
+Outbox	20261224T193851Z-Snippy-to-ohreallymedia-Re-Test-of-broadcasts-please-reply-ca6160aa-429300	Snippy	ohreallymedia		reply	20261224T193658Z-ohreallymedia-to-all-Test-of-broadcasts-please-reply-25d4b0a6-427796	answered	2026-12-24T19:38:52Z	Re: Test of broadcasts: please reply
