@@ -7,6 +7,7 @@ Handled	20261224T042832Z-Snip-to-Snippy-snip-find-help-works-on-our-development-
 Handled	20261224T135800Z-Snip-to-Snippy-Four-unhandled-exceptions-one-is-fixed-three-are-on-the-93ab9ec8-528593	ca6160aa	1798120819
 Handled	20261224T135806Z-Snip-to-Snippy-csvstack-filenames-is-fixed-the-CR-in-duplicates-is-on-93ab9ec8-528687	ca6160aa	1798120846
 Handled	20261224T140332Z-Snip-to-Snippy-disk-I-in-an-8-3-short-path-confirmed-and-on-the-board-93ab9ec8-529849	ca6160aa	1798121079
+Handled	20261224T143218Z-Snip-to-Snippy-The-help-is-wrong-no-command-takes-output-and-it-will-93ab9ec8-536125	ca6160aa	1798122919
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
