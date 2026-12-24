@@ -2,7 +2,7 @@
 
 Monorepo for *Snippy: The Snip Cookbook*, the sibling of Surly. `Book/` and `Factory/` are active; `Snip/` is a placeholder: the program lives in https://github.com/StewartScottRogers/Snip.
 
-- Status: four recipes are written (find, duplicates, json, csv), against the preview packages on nuget.org (ADR-0005). Every other chapter is planned.
+- Status: 186 recipes are written, reviewed and accepted, against the preview packages on nuget.org (ADR-0005): find, list, view, fuzzy, duplicates, disk, csv, json, data, pipelines and AI agents. The search chapter waits for `snip search` to be ported. `python Book/build/plan.py status` counts them.
 - Working on the book: read `Book/AI.md` first. It is the whole method.
 - Running or working as the factory: `Factory/README.md` and `Factory/Policy/`.
 - Decisions and their reasons: `Documentation/Planning/Decisions/README.md`. Surly's decisions are inherited in `Decisions/Surly/` (ADR-0001).

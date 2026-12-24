@@ -1,6 +1,6 @@
 # Snippy - The Snip Cookbook
 
-> Recipes for snip, one C# console for finding, searching and transforming files and data. In the works: the first recipes are written, and the other chapters are planned. Do not read the whole book: read the index, then one recipe.
+> Recipes for snip, one C# console for finding, searching and transforming files and data. In the works: 186 recipes are written; the search chapter and the C# and MCP recipes are planned. Do not read the whole book: read the index, then one recipe.
 
 - The packages every recipe will use, on nuget.org (snip as the .NET tool Snippy.Snip, the C# library Snippy.Snip.Api, the MCP host Snippy.Snip.Mcp, one library per ported utility): https://www.nuget.org/packages?q=Snippy.&includeComputedFrameworks=true&prerel=true . The first three are published as previews; build/packages.yml pins them.
 - How this book is written and maintained: AI.md

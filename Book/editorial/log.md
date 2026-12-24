@@ -10,3 +10,5 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-22 | `find-files-changed-in-the-last-24-hours`, the first recipe, with `fixture-times` (ADR-0005) | Accepted | Self-review only, no separate reviewer; publish once Linux, macOS and Windows pass |
 | 2026-12-23 | `duplicates-find-identical-files-under-a-folder`, `json-get-one-field-from-matching-records`, `csv-keep-some-columns-of-a-file` | Accepted | Self-review only, no separate reviewer; publish once Linux, macOS and Windows pass |
 | 2026-12-23 | The duplicates, JSON and CSV recipes, before macOS has run | Publish | Windows and Linux pass; the website shows them as drafts until macOS has passed |
+| 2026-12-24 | The plan for 100 more recipes, then a wider one: 182 in all, ten chapters and a new one on AI agents (`plan.yml`) | Go | "do more recipes if needed. be complet and thoughtful in the coverage." |
+| 2026-12-24 | All 182 new recipes, each reviewed by an AI that did not write it | Accepted | Verified on Windows, Linux and macOS before the decision; publish |
