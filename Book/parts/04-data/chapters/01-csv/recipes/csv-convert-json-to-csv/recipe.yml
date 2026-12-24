@@ -1,0 +1,97 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-convert-json-to-csv
+title: Converting JSON to CSV
+protocols: [csv]
+tier: data
+snip-options: [-k, -I, --blanks, -f]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  people.json: |
+    [
+      {"name": "Ada", "city": "Paris", "amount": 10.5, "active": true},
+      {"name": "Bob, Jr.", "city": null, "amount": 7, "active": false, "note": "late"}
+    ]
+  report.json: |
+    {"count": 2, "people": [
+      {"name": "Ada", "address": {"city": "Paris"}, "tags": ["new", "vip"]},
+      {"name": "Cleo", "address": {"city": "Oslo"}, "tags": []}
+    ]}
+  codes.json: |
+    [{"code": "020", "added": "1/2/2026"}, {"code": "007", "added": "2/3/2026", "note": "N/A"}]
+  people.ndjson: |
+    {"name": "Ada", "amount": 10.5}
+    {"name": "Cleo", "amount": 7}
+  broken.json: |
+    [{"name": "Ada",}]
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each record becomes a row; a field that a record lacks, or that is null, is left empty, and a value with a comma is quoted.
+    run: snip csv in2csv people.json
+    expect:
+      exit: 0
+      stdout: "name,city,amount,active,note\nAda,Paris,10.5,True,\n\"Bob, Jr.\",,7,False,late\n"
+
+  - id: a-list-inside-an-object
+    claim: The option -k names the field that holds the list, and values inside a record get columns named by their path.
+    run: snip csv in2csv -k people report.json
+    expect:
+      exit: 0
+      stdout: "name,address/city,tags/0,tags/1\nAda,Paris,new,vip\nCleo,Oslo,,\n"
+
+  - id: an-object-needs-a-key
+    claim: Without -k, a file that holds an object exits 1.
+    run: snip csv in2csv report.json
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "When converting a JSON document with a top-level dictionary element, a key must be specified."
+
+  - id: codes-are-rewritten
+    claim: The string 020 becomes 20, the date 1/2/2026 is rewritten and N/A is left empty.
+    run: snip csv in2csv codes.json
+    expect:
+      exit: 0
+      stdout: "code,added,note\n20,2026-01-02,\n7,2026-02-03,\n"
+
+  - id: keep-the-text
+    claim: With -I and --blanks every string is copied as it is.
+    run: snip csv in2csv -I --blanks codes.json
+    expect:
+      exit: 0
+      stdout: "code,added,note\n020,1/2/2026,\n007,2/3/2026,N/A\n"
+
+  - id: one-object-per-line
+    claim: With -f ndjson a file with one object to a line is read.
+    run: snip csv in2csv -f ndjson people.ndjson
+    expect:
+      exit: 0
+      stdout: "name,amount\nAda,10.5\nCleo,7\n"
+
+  - id: the-format-is-not-guessed
+    claim: Without -f, the ending .ndjson is not recognised and the command exits 2.
+    run: snip csv in2csv people.ndjson
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Unable to automatically determine the format of the input file. Try specifying a format with --format."
+
+  - id: from-a-pipe
+    claim: With -f json the records can come from another command.
+    run: snip json .people report.json | snip csv in2csv -f json
+    expect:
+      exit: 0
+      stdout: "name,address/city,tags/0,tags/1\nAda,Paris,new,vip\nCleo,Oslo,,\n"
+
+  - id: broken-json-fails
+    claim: A file that is not valid JSON exits 1 and the message says where it goes wrong.
+    run: snip csv in2csv broken.json
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "JSONDecodeError: Illegal trailing comma before end of object: line 1 column 16 (char 15)"

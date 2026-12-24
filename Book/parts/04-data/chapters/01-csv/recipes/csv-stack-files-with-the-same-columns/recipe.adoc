@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-stack-files-with-the-same-columns]]
+=== Stacking CSV Files with the Same Columns
+
+==== Problem
+
+You have one CSV (comma-separated values) file for each month and want a single file.
+
+==== Solution
+
+Name the files in the order you want them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvstack` prints the heading once and then the rows of each file (<<csvkit>>). Joining the files as plain text would repeat the heading in the middle of the data. To keep the result, send it to a new file with `>`.
+
+The values pass through as text: `10.50` keeps its last zero and `020` its first.
+
+Columns are matched by name, not by position. `march.csv` has the amount first, and its values still land in the right columns.
+
+A column that only some files have is kept, and left empty for the others. A name spelled differently in one month therefore becomes an extra column. If the result has more columns than you expected, compare the headings.
+
+The rows do not say which file they came from. `-g` adds a first column with a label for each file, and `-n` names that column. The number of labels must match the number of files, or the command exits 2. `--filenames` uses the file names as labels.
+
+For files with no heading, add `-H`. Every line is then data, and the columns are named `a`, `b` and so on. On files that do have a heading it is a mistake: the headings turn up among the rows.
+
+If one file is missing, nothing is printed and the exit code is 1.
+
+Stacking adds rows. To add columns from another file, see <<csv-join-two-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-join-two-files>> to put files side by side.
+* <<csv-sort-by-a-column>> to put the stacked rows in order.
+* <<snip-readme>> for the other `snip` commands.

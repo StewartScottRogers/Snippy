@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-summarise-the-columns
+title: Summarising the Columns of a CSV File
+protocols: [csv]
+tier: data
+snip-options: [-c, --mean, --min, --max, -G, --csv, -I]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  orders.csv: |
+    order,customer,city,amount,paid
+    1001,Ada,Paris,120.50,2026-01-05
+    1002,"Bob, Jr.",Rome,9,2026-01-06
+    1003,Cleo,New Paris,45,
+    1004,Ada,Oslo,300,2026-01-09
+
+cases:
+  - id: solution
+    role: solution
+    claim: For each column csvstat prints the type and, for numbers, the smallest, largest and mean values; for dates, the smallest and largest.
+    run: snip csv csvstat orders.csv
+    expect:
+      exit: 0
+      stdout: "  1. \"order\"\n\n\tType of data:          Number\n\tContains null values:  False\n\tNon-null values:       4\n\tUnique values:         4\n\tSmallest value:        1,001\n\tLargest value:         1,004\n\tSum:                   4,010\n\tMean:                  1,002.5\n\tMedian:                1,002.5\n\tStDev:                 1.291\n\tMost decimal places:   0\n\tMost common values:    1,001 (1x)\n\t                       1,002 (1x)\n\t                       1,003 (1x)\n\t                       1,004 (1x)\n\n  2. \"customer\"\n\n\tType of data:          Text\n\tContains null values:  False\n\tNon-null values:       4\n\tUnique values:         3\n\tLongest value:         8 characters\n\tMost common values:    Ada (2x)\n\t                       Bob, Jr. (1x)\n\t                       Cleo (1x)\n\n  3. \"city\"\n\n\tType of data:          Text\n\tContains null values:  False\n\tNon-null values:       4\n\tUnique values:         4\n\tLongest value:         9 characters\n\tMost common values:    Paris (1x)\n\t                       Rome (1x)\n\t                       New Paris (1x)\n\t                       Oslo (1x)\n\n  4. \"amount\"\n\n\tType of data:          Number\n\tContains null values:  False\n\tNon-null values:       4\n\tUnique values:         4\n\tSmallest value:        9\n\tLargest value:         300\n\tSum:                   474.5\n\tMean:                  118.625\n\tMedian:                82.75\n\tStDev:                 129.536\n\tMost decimal places:   1\n\tMost common values:    120.5 (1x)\n\t                       9 (1x)\n\t                       45 (1x)\n\t                       300 (1x)\n\n  5. \"paid\"\n\n\tType of data:          Date\n\tContains null values:  True (excluded from calculations)\n\tNon-null values:       3\n\tUnique values:         4\n\tSmallest value:        2026-01-05\n\tLargest value:         2026-01-09\n\tMost common values:    2026-01-05 (1x)\n\t                       2026-01-06 (1x)\n\t                       None (1x)\n\t                       2026-01-09 (1x)\n\nRow count: 4\n"
+
+  - id: one-column
+    claim: The option -c limits the summary to the columns it names.
+    run: snip csv csvstat -c amount orders.csv
+    expect:
+      exit: 0
+      stdout: "  4. \"amount\"\n\n\tType of data:          Number\n\tContains null values:  False\n\tNon-null values:       4\n\tUnique values:         4\n\tSmallest value:        9\n\tLargest value:         300\n\tSum:                   474.5\n\tMean:                  118.625\n\tMedian:                82.75\n\tStDev:                 129.536\n\tMost decimal places:   1\n\tMost common values:    120.5 (1x)\n\t                       9 (1x)\n\t                       45 (1x)\n\t                       300 (1x)\n\nRow count: 4\n"
+
+  - id: one-value-for-a-script
+    claim: With --mean and a single column, only the number is printed.
+    run: snip csv csvstat --mean -c amount orders.csv
+    expect:
+      exit: 0
+      stdout: "118.625\n"
+
+  - id: the-smallest-of-every-column
+    claim: With --min and no -c, one line is printed for each column, and a text column has None.
+    run: snip csv csvstat --min orders.csv
+    expect:
+      exit: 0
+      stdout: "  1. order: 1,001\n  2. customer: None\n  3. city: None\n  4. amount: 9\n  5. paid: 2026-01-05\n"
+
+  - id: without-thousands-commas
+    claim: With -G a large number is printed without commas.
+    run: snip csv csvstat --max -G -c order orders.csv
+    expect:
+      exit: 0
+      stdout: "1004\n"
+
+  - id: one-measure-at-a-time
+    claim: Asking for two measures at once exits 2.
+    run: snip csv csvstat --min --max orders.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Only one operation argument may be specified (--mean, --median, etc)."
+
+  - id: as-csv
+    claim: With --csv the summary is itself a CSV file with one row for each column.
+    run: snip csv csvstat --csv -G -c order,amount orders.csv
+    expect:
+      exit: 0
+      stdout: "column_id,column_name,type,nulls,nonnulls,unique,min,max,sum,mean,median,stdev,len,maxprecision,freq\n1,order,Number,False,4,4,1001,1004,4010,1002.5,1002.5,1.291,,0,\"1001, 1002, 1003, 1004\"\n4,amount,Number,False,4,4,9,300,474.5,118.625,82.75,129.536,,1,\"120.50, 9, 45, 300\"\n"
+
+  - id: without-guessing
+    claim: With -I the amounts are treated as text, and there is no mean.
+    run: snip csv csvstat -I --mean -c amount orders.csv
+    expect:
+      exit: 0
+      stdout: "None\n"
+
+  - id: a-column-that-is-not-there
+    claim: A column that is not in the file exits 1.
+    run: snip csv csvstat -c total orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'total' is invalid"

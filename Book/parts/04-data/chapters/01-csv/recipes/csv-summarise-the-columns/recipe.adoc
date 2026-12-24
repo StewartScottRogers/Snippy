@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-summarise-the-columns]]
+=== Summarising the Columns of a CSV File
+
+==== Problem
+
+You want the smallest, largest and average values of the columns in a CSV (comma-separated values) file.
+
+==== Solution
+
+Pass the file to `csvstat`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvstat` reads the whole file, works out what each column holds, and prints what makes sense for it (<<csvkit>>). Numbers get a smallest and largest value, a sum, a mean and a median. The mean is the average. Dates get a first and a last, and text the length of its longest value.
+
+A column of numbers is not always an amount. The mean of the order numbers is printed like any other and means nothing.
+
+Empty values are left out of the calculations, and the line `Contains null values` says whether there are any. Look at the type as well: a column of amounts that is reported as text gets no mean.
+
+`-c` limits the summary to the columns you name.
+
+For a script, ask for one measure with an option such as `--min`, `--max` or `--mean`. With one column, only the value is printed. With several there is a line for each, and `None` where the measure does not apply. Only one such option is allowed at a time; two exit 2.
+
+Large numbers are printed with commas between the thousands. `-G` leaves them out, which a script will need.
+
+`--csv` prints the summary as a CSV file, with a row for each column and all the measures side by side.
+
+`-I` stops `csvstat` from working out the types. Everything is then text, and there is no mean. A column that is not in the file exits 1.
+
+These are figures for the whole file. For a total for each customer, see <<data-total-a-field-for-each-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>> for one figure per group.
+* <<csv-sort-by-a-column>> to see the rows that hold the largest values.
+* <<snip-readme>> for the other `snip` commands.

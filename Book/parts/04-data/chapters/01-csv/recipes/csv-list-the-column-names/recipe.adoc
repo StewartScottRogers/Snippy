@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-list-the-column-names]]
+=== Listing the Column Names of a CSV File
+
+==== Problem
+
+You have a CSV (comma-separated values) file you have not seen before and want to know its columns.
+
+==== Solution
+
+Ask `csvcut` for the names with `-n`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvcut` is the tool that picks columns (<<csvkit>>). With `-n` it picks none: it reads the heading, prints each name with its number and stops. Use either to pick a column with `-c`, as <<csv-keep-some-columns-of-a-file>> shows.
+
+To see what kind of data each column holds as well, use `csvstat` with `--type`. It has to read the values to decide, so it does more work than `-n`.
+
+One long name is a sign that the file is not separated by commas. `stock.csv` uses semicolons, and `csvcut` does not guess. Give the character with `-d`, in quotation marks because a semicolon means something to most shells.
+
+Some programs write a note above the heading, and the note is then taken for the heading. `-K` skips that many lines first. A blank line counts as a line.
+
+The names are whatever the first line holds. `readings.csv` has no heading, so its first row of data is listed as names. If the names look like values, that is why.
+
+An empty file has no heading to read, and exits 1 with the unhelpful message `StopIteration`. A file that does not exist also exits 1.
+
+This recipe shows the names only. To see rows as well, use <<csv-show-as-a-table>>; for the range of values in each column, <<csv-summarise-the-columns>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-some-columns-of-a-file>> to use the names you found.
+* <<csv-change-the-delimiter>> for a file that is not separated by commas.
+* <<snip-readme>> for the other `snip` commands.

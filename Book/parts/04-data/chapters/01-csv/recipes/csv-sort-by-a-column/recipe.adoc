@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-sort-by-a-column]]
+=== Sorting a CSV File by a Column
+
+==== Problem
+
+You want a CSV (comma-separated values) file in order of one of its columns, numbers as numbers.
+
+==== Solution
+
+Name the column to sort by with `-c`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvsort` looks at the values first and decides what each column holds (<<csvkit>>). `amount` holds numbers, so 9 comes before 45 and 120.50. Sorted as text, 9 would come last. Dates are recognised too, and sort by date.
+
+`-r` reverses the order. A row with nothing in the column comes last, or first with `-r`.
+
+Give `-c` more columns to settle ties: `customer,amount` sorts by customer, and each customer{apos}s orders by amount.
+
+Deciding what a column holds has a price: every column may be rewritten, not only the one you sort by. In `stock.csv` the codes `020` and `007` come out as `20` and `7`, and `yes` as `True`. `N/A` is emptied.
+
+`--no-leading-zeroes` treats a value that starts with a zero as text, so the codes survive and the counts still sort as numbers. It does not protect the rest.
+
+`-I` stops the guessing, and with `--blanks` even `N/A` is printed as it was. Numbers then sort as text, so use the two when you sort by a name. Capital letters come before small ones, unless you add `-i`.
+
+The sorted rows are printed and the file is not changed. A column that is not in the file exits 1.
+
+Do not use `csvsort` to sort numbers in a file whose other columns must come through untouched. See <<data-sort-by-several-fields>> for another way to sort.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-summarise-the-columns>> when you want only the largest or smallest value.
+* <<csv-list-the-column-names>> to find the name to sort by.
+* <<snip-readme>> for the other `snip` commands.

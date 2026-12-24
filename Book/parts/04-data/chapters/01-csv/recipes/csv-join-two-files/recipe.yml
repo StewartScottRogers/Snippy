@@ -1,0 +1,102 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-join-two-files
+title: Joining Two CSV Files on a Column
+protocols: [csv]
+tier: data
+snip-options: [-c, --left, --outer, -I]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+fixtures:
+  customers.csv: |
+    id,name
+    1,Ada
+    2,"Bob, Jr."
+    3,Cleo
+  orders.csv: |
+    id,item
+    1,pen
+    1,ink
+    3,cup
+    4,hat
+  visits.csv: |
+    customer,city
+    3,Oslo
+    1,Paris
+  names.csv: |
+    code,name
+    020,pen
+    007,ink
+  prices.csv: |
+    code,price
+    020,1.50
+    7,12
+
+cases:
+  - id: solution
+    role: solution
+    claim: A row is printed for each order with a known customer, with the id once and the columns of both files; customer 2 and order 4 have no partner and are left out.
+    run: snip csv csvjoin -c id customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: "id,name,item\n1,Ada,pen\n1,Ada,ink\n3,Cleo,cup\n"
+
+  - id: keep-the-first-file
+    claim: With --left every customer is kept, and the item is empty for the one with no order.
+    run: snip csv csvjoin -c id --left customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: "id,name,item\n1,Ada,pen\n1,Ada,ink\n2,\"Bob, Jr.\",\n3,Cleo,cup\n"
+
+  - id: keep-everything
+    claim: With --outer the rows without a partner in either file are kept, and the id column of the second file is printed as id2.
+    run: snip csv csvjoin -c id --outer customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: "id,name,id2,item\n1,Ada,1,pen\n1,Ada,1,ink\n2,\"Bob, Jr.\",,\n3,Cleo,3,cup\n,,4,hat\n"
+
+  - id: different-names
+    claim: When the column has a different name in each file, both are given in the order of the files.
+    run: snip csv csvjoin -c id,customer customers.csv visits.csv
+    expect:
+      exit: 0
+      stdout: "id,name,city\n1,Ada,Paris\n3,Cleo,Oslo\n"
+
+  - id: the-name-must-be-in-both
+    claim: One name that the second file lacks exits 1.
+    run: snip csv csvjoin -c id customers.csv visits.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'id' is invalid. It is neither an integer nor a column name. Column names are: 'customer', 'city'"
+
+  - id: without-a-column
+    claim: Without -c the rows are paired by position, whatever they hold, and the exit code is 0.
+    run: snip csv csvjoin customers.csv orders.csv
+    expect:
+      exit: 0
+      stdout: "id,name,id2,item\n1,Ada,1,pen\n2,\"Bob, Jr.\",1,ink\n3,Cleo,3,cup\n,,4,hat\n"
+
+  - id: codes-are-numbers
+    claim: The codes are compared as numbers, so 007 meets 7, and they are printed without their zeros.
+    run: snip csv csvjoin -c code names.csv prices.csv
+    expect:
+      exit: 0
+      stdout: "code,name,price\n20,pen,1.50\n7,ink,12\n"
+
+  - id: codes-are-text
+    claim: With -I the codes are compared and printed as text, so 007 and 7 do not meet.
+    run: snip csv csvjoin -I -c code names.csv prices.csv
+    expect:
+      exit: 0
+      stdout: "code,name,price\n020,pen,1.50\n"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip csv csvjoin -c id customers.csv missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

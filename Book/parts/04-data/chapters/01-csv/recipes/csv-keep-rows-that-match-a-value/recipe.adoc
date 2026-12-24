@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-keep-rows-that-match-a-value]]
+=== Keeping Rows That Match a Value
+
+==== Problem
+
+You want only the rows of a CSV (comma-separated values) file where one column holds a given value.
+
+==== Solution
+
+Name the column with `-c` and the value with `-m`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvgrep` chooses rows as `csvcut` chooses columns (<<csvkit>>). It looks only in the column you name, so a customer called Rome would not turn up here. The heading is always kept, and the values are printed as they were.
+
+`-m` finds the text anywhere in the value. That is harmless for Rome, but Paris also keeps New Paris.
+
+When the whole value must match, put it in a file and give the file to `-f`. Each line of `cities.txt` is a value to accept, and it must equal the whole of the column. More lines accept more values.
+
+`-i` turns the choice around and keeps the rows that do not match.
+
+You can name several columns, separated by commas. Every one of them must then match, which is seldom what you want for one value. Add `-a` to accept a match in any of them.
+
+Capital letters count: `rome` finds nothing. Finding nothing is not an error. The heading is printed alone and the exit code is 0, so a script cannot tell from the exit code whether a row was found.
+
+A column that is not in the file exits 1, and leaving out `-c` exits 2.
+
+`-m` compares text, not amounts. To match a form instead of a value, see <<csv-keep-rows-that-match-a-pattern>>. For a condition such as more than 100, see <<data-filter-records-by-a-condition>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-rows-that-match-a-pattern>> for a regular expression.
+* <<csv-keep-some-columns-of-a-file>> to cut the columns of the rows you kept.
+* <<snip-readme>> for the other `snip` commands.

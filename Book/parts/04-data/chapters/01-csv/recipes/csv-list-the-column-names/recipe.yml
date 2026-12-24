@@ -1,0 +1,98 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-list-the-column-names
+title: Listing the Column Names of a CSV File
+protocols: [csv]
+tier: data
+snip-options: [-n, --type, -d, -K]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+fixtures:
+  orders.csv: |
+    order,customer,city,amount,paid
+    1001,Ada,Paris,120.50,2026-01-05
+    1002,"Bob, Jr.",Rome,9,2026-01-06
+    1003,Cleo,New Paris,45,
+    1004,Ada,Oslo,300,2026-01-09
+  stock.csv: |
+    item;shelf;count
+    pen;A1;40
+    ink;B2;12
+  report.csv: |
+    Printed by the stock system
+
+    item,shelf,count
+    pen,A1,40
+  readings.csv: |
+    2026-01-05,Paris,41
+    2026-01-06,Paris,39
+  empty.csv: ""
+
+cases:
+  - id: solution
+    role: solution
+    claim: The option -n prints each column name with its number, and none of the data.
+    run: snip csv csvcut -n orders.csv
+    expect:
+      exit: 0
+      stdout: "  1: order\n  2: customer\n  3: city\n  4: amount\n  5: paid\n"
+
+  - id: types-too
+    claim: csvstat --type prints the kind of data in each column beside its name.
+    run: snip csv csvstat --type orders.csv
+    expect:
+      exit: 0
+      stdout: "  1. order: Number\n  2. customer: Text\n  3. city: Text\n  4. amount: Number\n  5. paid: Date\n"
+
+  - id: one-long-name
+    claim: A file separated by semicolons shows up as one column with a long name.
+    run: snip csv csvcut -n stock.csv
+    expect:
+      exit: 0
+      stdout: "  1: item;shelf;count\n"
+
+  - id: give-the-delimiter
+    claim: With -d and the semicolon, the three columns are listed.
+    run: snip csv csvcut -n -d ";" stock.csv
+    expect:
+      exit: 0
+      stdout: "  1: item\n  2: shelf\n  3: count\n"
+
+  - id: a-note-above-the-heading
+    claim: Text above the heading is taken for the heading.
+    run: snip csv csvcut -n report.csv
+    expect:
+      exit: 0
+      stdout: "  1: Printed by the stock system\n"
+
+  - id: skip-the-note
+    claim: With -K 2 the first two lines are skipped and the real heading is listed.
+    run: snip csv csvcut -n -K 2 report.csv
+    expect:
+      exit: 0
+      stdout: "  1: item\n  2: shelf\n  3: count\n"
+
+  - id: no-heading-in-the-file
+    claim: In a file with no heading, the first row of data is listed as if it held the names.
+    run: snip csv csvcut -n readings.csv
+    expect:
+      exit: 0
+      stdout: "  1: 2026-01-05\n  2: Paris\n  3: 41\n"
+
+  - id: an-empty-file-fails
+    claim: A file with nothing in it exits 1.
+    run: snip csv csvcut -n empty.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "StopIteration"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip csv csvcut -n missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

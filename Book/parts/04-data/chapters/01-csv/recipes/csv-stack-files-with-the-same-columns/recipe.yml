@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-stack-files-with-the-same-columns
+title: Stacking CSV Files with the Same Columns
+protocols: [csv]
+tier: data
+snip-options: [-g, -n, --filenames, -H]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  january.csv: |
+    date,amount
+    2026-01-05,10.50
+    2026-01-06,020
+  february.csv: |
+    date,amount
+    2026-02-03,7
+  march.csv: |
+    amount,date
+    8,2026-03-01
+  april.csv: |
+    date,amount,note
+    2026-04-02,12,late
+
+cases:
+  - id: solution
+    role: solution
+    claim: The rows of the files follow one another in the order the files are named, under a single heading, with each value as it was.
+    run: snip csv csvstack january.csv february.csv
+    expect:
+      exit: 0
+      stdout: "date,amount\n2026-01-05,10.50\n2026-01-06,020\n2026-02-03,7\n"
+
+  - id: columns-in-another-order
+    claim: Columns are matched by name, so a file with its columns in another order is put right.
+    run: snip csv csvstack january.csv march.csv
+    expect:
+      exit: 0
+      stdout: "date,amount\n2026-01-05,10.50\n2026-01-06,020\n2026-03-01,8\n"
+
+  - id: an-extra-column
+    claim: A column that only one file has is kept, and is empty for the rows of the other.
+    run: snip csv csvstack january.csv april.csv
+    expect:
+      exit: 0
+      stdout: "date,amount,note\n2026-01-05,10.50,\n2026-01-06,020,\n2026-04-02,12,late\n"
+
+  - id: name-the-source
+    claim: With -g and -n, a first column named month says which file each row came from.
+    run: snip csv csvstack -g Jan,Feb -n month january.csv february.csv
+    expect:
+      exit: 0
+      stdout: "month,date,amount\nJan,2026-01-05,10.50\nJan,2026-01-06,020\nFeb,2026-02-03,7\n"
+
+  - id: the-file-name-as-source
+    claim: With --filenames the first column holds the file name.
+    run: snip csv csvstack --filenames -n file january.csv february.csv
+    expect:
+      exit: 0
+      stdout: "file,date,amount\njanuary.csv,2026-01-05,10.50\njanuary.csv,2026-01-06,020\nfebruary.csv,2026-02-03,7\n"
+
+  - id: one-label-for-each-file
+    claim: A number of labels that differs from the number of files exits 2.
+    run: snip csv csvstack -g Jan january.csv february.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "The number of grouping values must be equal to the number of CSV files being stacked."
+
+  - id: no-heading
+    claim: With -H the first line of each file is data, and the columns are named a and b.
+    run: snip csv csvstack -H january.csv february.csv
+    expect:
+      exit: 0
+      stdout: "a,b\ndate,amount\n2026-01-05,10.50\n2026-01-06,020\ndate,amount\n2026-02-03,7\n"
+
+  - id: a-missing-file-fails
+    claim: If one file does not exist, nothing is printed and the exit code is 1.
+    run: snip csv csvstack january.csv missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

@@ -1,0 +1,97 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-find-broken-rows
+title: Finding Broken Rows in a CSV File
+protocols: [csv]
+tier: data
+snip-options: [--length-mismatch, --omit-error-rows, --fill-short-rows]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  people.csv: |
+    name,city,amount
+    Ada,Paris,10
+    Bob,Rome
+    Cleo,Oslo,7,extra
+    Dan,Lima,3
+  good.csv: |
+    name,city,amount
+    "Ada, Sr.",Paris,10.50
+    Dan,Lima,3
+  short.csv: |
+    name,city,amount
+    Ada,Paris,10
+    Bob,Rome
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each row with too few or too many values is reported on standard error with its number and what was found, and the exit code is 1; the data itself goes to standard output.
+    run: snip csv csvclean --length-mismatch people.csv
+    expect:
+      exit: 1
+      stdout: "name,city,amount\nAda,Paris,10\nBob,Rome\nCleo,Oslo,7,extra\nDan,Lima,3\n"
+      stderr-contains: "line_number,msg,name,city,amount\n2,\"Expected 3 columns, found 2 columns\",Bob,Rome\n3,\"Expected 3 columns, found 4 columns\",Cleo,Oslo,7,extra\n"
+
+  - id: a-sound-file
+    claim: When every row has the right number of values, no error is reported and the exit code is 0; a quoted comma is no error.
+    run: snip csv csvclean --length-mismatch good.csv
+    expect:
+      exit: 0
+      stdout: "name,city,amount\n\"Ada, Sr.\",Paris,10.50\nDan,Lima,3\n"
+
+  - id: keep-only-the-good-rows
+    claim: With --omit-error-rows only the sound rows go to standard output; the others are still reported.
+    run: snip csv csvclean --length-mismatch --omit-error-rows people.csv
+    expect:
+      exit: 1
+      stdout: "name,city,amount\nAda,Paris,10\nDan,Lima,3\n"
+      stderr-contains: "3,\"Expected 3 columns, found 4 columns\",Cleo,Oslo,7,extra"
+
+  - id: fill-short-rows
+    claim: With --fill-short-rows a short row is completed with empty values, and the exit code is 0.
+    run: snip csv csvclean --fill-short-rows short.csv
+    expect:
+      exit: 0
+      stdout: "name,city,amount\nAda,Paris,10\nBob,Rome,\n"
+
+  - id: long-rows-stay-broken
+    claim: "--fill-short-rows alone leaves a row that is too long as it is and does not report it."
+    run: snip csv csvclean --fill-short-rows people.csv
+    expect:
+      exit: 0
+      stdout: "name,city,amount\nAda,Paris,10\nBob,Rome,\nCleo,Oslo,7,extra\nDan,Lima,3\n"
+
+  - id: fill-and-check
+    claim: With --length-mismatch as well, the row that is too long is reported and the exit code is 1.
+    run: snip csv csvclean --length-mismatch --fill-short-rows people.csv
+    expect:
+      exit: 1
+      stdout: "name,city,amount\nAda,Paris,10\nBob,Rome,\nCleo,Oslo,7,extra\nDan,Lima,3\n"
+      stderr-contains: "line_number,msg,name,city,amount\n3,\"Expected 3 columns, found 4 columns\",Cleo,Oslo,7,extra\n"
+
+  - id: other-tools-stop
+    claim: csvlook stops at a row that is too long and exits 1.
+    run: snip csv csvlook people.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Row 2 has 4 values, but Table only has 3 columns."
+
+  - id: a-check-must-be-named
+    claim: Without a check or a fix the command exits 2.
+    run: snip csv csvclean people.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "No checks or fixes were enabled. See available options with: csvclean --help"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1, like a file with broken rows.
+    run: snip csv csvclean --length-mismatch missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

@@ -1,0 +1,96 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-convert-to-json
+title: Converting CSV to JSON
+protocols: [csv]
+tier: data
+snip-options: [-i, --stream, -k, --no-leading-zeroes, -I, --blanks]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+fixtures:
+  orders.csv: |
+    order,customer,city,amount,paid
+    1001,Ada,Paris,120.50,2026-01-05
+    1002,"Bob, Jr.",Rome,9,2026-01-06
+    1003,Cleo,New Paris,45,
+    1004,Ada,Oslo,300,2026-01-09
+  parts.csv: |
+    code,price,added,note
+    020,1.50,1/2/2026,N/A
+    007,12,2/3/2026,
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each row becomes an object named by the heading, in one list on one line; amounts are numbers and an empty value is null.
+    run: snip csv csvjson orders.csv
+    expect:
+      exit: 0
+      stdout: "[{\"order\": 1001.0, \"customer\": \"Ada\", \"city\": \"Paris\", \"amount\": 120.5, \"paid\": \"2026-01-05\"}, {\"order\": 1002.0, \"customer\": \"Bob, Jr.\", \"city\": \"Rome\", \"amount\": 9.0, \"paid\": \"2026-01-06\"}, {\"order\": 1003.0, \"customer\": \"Cleo\", \"city\": \"New Paris\", \"amount\": 45.0, \"paid\": null}, {\"order\": 1004.0, \"customer\": \"Ada\", \"city\": \"Oslo\", \"amount\": 300.0, \"paid\": \"2026-01-09\"}]"
+
+  - id: indented
+    claim: The option -i 2 puts each field on a line of its own, indented by two spaces.
+    run: snip csv csvjson -i 2 parts.csv
+    expect:
+      exit: 0
+      stdout: "[\n  {\n    \"code\": 20.0,\n    \"price\": 1.5,\n    \"added\": \"2026-01-02\",\n    \"note\": null\n  },\n  {\n    \"code\": 7.0,\n    \"price\": 12.0,\n    \"added\": \"2026-02-03\",\n    \"note\": null\n  }\n]"
+
+  - id: one-object-per-line
+    claim: The option --stream prints one object to a line, with no list around them.
+    run: snip csv csvjson --stream orders.csv
+    expect:
+      exit: 0
+      stdout: "{\"order\": 1001.0, \"customer\": \"Ada\", \"city\": \"Paris\", \"amount\": 120.5, \"paid\": \"2026-01-05\"}\n{\"order\": 1002.0, \"customer\": \"Bob, Jr.\", \"city\": \"Rome\", \"amount\": 9.0, \"paid\": \"2026-01-06\"}\n{\"order\": 1003.0, \"customer\": \"Cleo\", \"city\": \"New Paris\", \"amount\": 45.0, \"paid\": null}\n{\"order\": 1004.0, \"customer\": \"Ada\", \"city\": \"Oslo\", \"amount\": 300.0, \"paid\": \"2026-01-09\"}\n"
+
+  - id: an-object-by-key
+    claim: The option -k makes one object in which each row is found under its value in that column.
+    run: snip csv csvjson -k order orders.csv
+    expect:
+      exit: 0
+      stdout: "{\"1001\": {\"order\": 1001.0, \"customer\": \"Ada\", \"city\": \"Paris\", \"amount\": 120.5, \"paid\": \"2026-01-05\"}, \"1002\": {\"order\": 1002.0, \"customer\": \"Bob, Jr.\", \"city\": \"Rome\", \"amount\": 9.0, \"paid\": \"2026-01-06\"}, \"1003\": {\"order\": 1003.0, \"customer\": \"Cleo\", \"city\": \"New Paris\", \"amount\": 45.0, \"paid\": null}, \"1004\": {\"order\": 1004.0, \"customer\": \"Ada\", \"city\": \"Oslo\", \"amount\": 300.0, \"paid\": \"2026-01-09\"}}"
+
+  - id: a-key-must-be-unique
+    claim: A value that occurs twice in the key column exits 1.
+    run: snip csv csvjson -k customer orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Value Ada is not unique in the key column."
+
+  - id: values-are-interpreted
+    claim: The code 020 becomes the number 20.0, the date 1/2/2026 is read month first, and N/A becomes null.
+    run: snip csv csvjson parts.csv
+    expect:
+      exit: 0
+      stdout: "[{\"code\": 20.0, \"price\": 1.5, \"added\": \"2026-01-02\", \"note\": null}, {\"code\": 7.0, \"price\": 12.0, \"added\": \"2026-02-03\", \"note\": null}]"
+
+  - id: keep-leading-zeros
+    claim: With --no-leading-zeroes the codes stay text and the prices are still numbers.
+    run: snip csv csvjson --no-leading-zeroes parts.csv
+    expect:
+      exit: 0
+      stdout: "[{\"code\": \"020\", \"price\": 1.5, \"added\": \"2026-01-02\", \"note\": null}, {\"code\": \"007\", \"price\": 12.0, \"added\": \"2026-02-03\", \"note\": null}]"
+
+  - id: all-text
+    claim: With -I every value is text as it was in the file, but N/A and an empty value are still null.
+    run: snip csv csvjson -I parts.csv
+    expect:
+      exit: 0
+      stdout: "[{\"code\": \"020\", \"price\": \"1.50\", \"added\": \"1/2/2026\", \"note\": null}, {\"code\": \"007\", \"price\": \"12\", \"added\": \"2/3/2026\", \"note\": null}]"
+
+  - id: all-text-and-no-nulls
+    claim: With --blanks as well, N/A stays N/A and an empty value is an empty string.
+    run: snip csv csvjson -I --blanks parts.csv
+    expect:
+      exit: 0
+      stdout: "[{\"code\": \"020\", \"price\": \"1.50\", \"added\": \"1/2/2026\", \"note\": \"N/A\"}, {\"code\": \"007\", \"price\": \"12\", \"added\": \"2/3/2026\", \"note\": \"\"}]"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip csv csvjson missing.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'missing.csv'"

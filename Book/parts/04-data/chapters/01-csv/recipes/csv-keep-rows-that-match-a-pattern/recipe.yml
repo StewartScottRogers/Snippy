@@ -1,0 +1,91 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-keep-rows-that-match-a-pattern
+title: Keeping Rows That Match a Pattern
+protocols: [csv]
+tier: data
+snip-options: [-c, -r, -i]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+fixtures:
+  parts.csv: |
+    code,name,made
+    AB-100,hinge,2026-01-05
+    AB-2000,"bolt, long",2026-02-11
+    CD-300,Hinge pin,2025-12-30
+    XAB-400,washer,
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the rows whose code begins with AB, a hyphen and a digit are printed, under the heading.
+    run: snip csv csvgrep -c code -r "^AB-[0-9]" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nAB-100,hinge,2026-01-05\nAB-2000,\"bolt, long\",2026-02-11\n"
+
+  - id: anywhere-without-the-caret
+    claim: Without ^ the pattern matches anywhere in the value, so XAB-400 is kept too.
+    run: snip csv csvgrep -c code -r "AB-[0-9]" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nAB-100,hinge,2026-01-05\nAB-2000,\"bolt, long\",2026-02-11\nXAB-400,washer,\n"
+
+  - id: one-of-several
+    claim: A bar separates alternatives.
+    run: snip csv csvgrep -c code -r "^(CD|XAB)-" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nCD-300,Hinge pin,2025-12-30\nXAB-400,washer,\n"
+
+  - id: a-count
+    claim: "A number in braces is a count: only the code with four digits in a row is kept."
+    run: snip csv csvgrep -c code -r "[0-9]{4}" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nAB-2000,\"bolt, long\",2026-02-11\n"
+
+  - id: case-matters
+    claim: Capital letters count, so hinge does not match Hinge pin.
+    run: snip csv csvgrep -c name -r "hinge" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nAB-100,hinge,2026-01-05\n"
+
+  - id: either-case
+    claim: With (?i) at the start of the pattern, both hinge and Hinge pin match.
+    run: snip csv csvgrep -c name -r "(?i)hinge" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nAB-100,hinge,2026-01-05\nCD-300,Hinge pin,2025-12-30\n"
+
+  - id: rows-that-do-not-match
+    claim: The option -i keeps the rows that do not match.
+    run: snip csv csvgrep -c made -i -r "^2026-" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nCD-300,Hinge pin,2025-12-30\nXAB-400,washer,\n"
+
+  - id: rows-with-an-empty-value
+    claim: With -i and a single dot, only the row with nothing in the column is kept.
+    run: snip csv csvgrep -c made -i -r "." parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\nXAB-400,washer,\n"
+
+  - id: nothing-matches
+    claim: When no row matches, the heading alone is printed and the exit code is 0.
+    run: snip csv csvgrep -c code -r "^ZZ" parts.csv
+    expect:
+      exit: 0
+      stdout: "code,name,made\n"
+
+  - id: a-broken-pattern-fails
+    claim: A pattern that is not a valid regular expression exits 1.
+    run: snip csv csvgrep -c code -r "(AB" parts.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "PatternError: missing ), unterminated subpattern at position 0"

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-convert-json-to-csv]]
+=== Converting JSON to CSV
+
+==== Problem
+
+You have a JSON (JavaScript Object Notation) list of records and want a CSV (comma-separated values) file for a spreadsheet.
+
+==== Solution
+
+Pass the file to `in2csv`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`in2csv` turns other formats into CSV, and knows this one by the ending `.json` (<<csvkit>>). Each record becomes a row, and the field names become the heading.
+
+The records need not all have the same fields. Only one of these has a `note`, so the column is there and the other row leaves it empty. `null` is left empty too. `true` and `false` come out as `True` and `False`.
+
+The file must hold a list. Often the list sits inside an object, next to a count or a date. Name its field with `-k`; without it, such a file exits 1.
+
+A spreadsheet has no place for a value inside a value, so each gets a column of its own. The city in the address is `address/city`, and the tags are numbered from 0.
+
+`in2csv` works out what each column holds, and may rewrite it: the string `020` becomes `20`. `-I` stops that, and `--blanks` keeps a string such as `N/A`, which is otherwise left empty. A spreadsheet may still drop the zeros when it opens the file.
+
+When the ending is not `.json`, or the records come from a pipe, say what they are with `-f`: `json`, or `ndjson` for one object to a line. Without it the command exits 2.
+
+A file that is not valid JSON exits 1, and the message gives the line and column.
+
+If you want a few fields of a complicated file, choose them first: see <<json-write-a-table-from-records>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-convert-to-json>> for the other direction.
+* <<json-check-that-a-file-is-valid>> when the file will not convert.
+* <<snip-readme>> for the other `snip` commands.

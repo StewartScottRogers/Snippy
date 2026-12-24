@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-keep-rows-that-match-a-value
+title: Keeping Rows That Match a Value
+protocols: [csv]
+tier: data
+snip-options: [-c, -m, -f, -i, -a]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  orders.csv: |
+    order,customer,city,amount,paid
+    1001,Ada,Paris,120.50,2026-01-05
+    1002,"Bob, Jr.",Rome,9,2026-01-06
+    1003,Cleo,New Paris,45,
+    1004,Ada,Oslo,300,2026-01-09
+  cities.txt: |
+    Paris
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the rows whose city column holds Rome are printed, under the heading.
+    run: snip csv csvgrep -c city -m Rome orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n"
+
+  - id: part-of-a-value-matches
+    claim: The option -m matches part of a value, so Paris also keeps New Paris.
+    run: snip csv csvgrep -c city -m Paris orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n1001,Ada,Paris,120.50,2026-01-05\n1003,Cleo,New Paris,45,\n"
+
+  - id: the-whole-value
+    claim: With -f, a value must equal a whole line of the file cities.txt, so New Paris is left out.
+    run: snip csv csvgrep -c city -f cities.txt orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n1001,Ada,Paris,120.50,2026-01-05\n"
+
+  - id: every-row-but-those
+    claim: The option -i keeps the rows that do not match.
+    run: snip csv csvgrep -c city -i -m Paris orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n1004,Ada,Oslo,300,2026-01-09\n"
+
+  - id: case-matters
+    claim: A value in the wrong case matches nothing; the heading alone is printed and the exit code is 0.
+    run: snip csv csvgrep -c city -m rome orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n"
+
+  - id: two-columns-must-both-match
+    claim: With two columns, a row is kept only if both match.
+    run: snip csv csvgrep -c customer,city -m Ada orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n"
+
+  - id: any-column-may-match
+    claim: With -a, one matching column of those named is enough.
+    run: snip csv csvgrep -c customer,city -a -m Ada orders.csv
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n1001,Ada,Paris,120.50,2026-01-05\n1004,Ada,Oslo,300,2026-01-09\n"
+
+  - id: then-choose-columns
+    claim: The rows can be piped to csvcut to keep some of their columns.
+    run: snip csv csvgrep -c customer -m Ada orders.csv | snip csv csvcut -c order,amount
+    expect:
+      exit: 0
+      stdout: "order,amount\n1001,120.50\n1004,300\n"
+
+  - id: a-column-that-is-not-there
+    claim: A column that is not in the file exits 1, and the message lists the names there are.
+    run: snip csv csvgrep -c town -m Rome orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'town' is invalid. It is neither an integer nor a column name. Column names are: 'order', 'customer', 'city', 'amount', 'paid'"
+
+  - id: no-column-given
+    claim: Without -c the command exits 2.
+    run: snip csv csvgrep -m Rome orders.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "You must specify at least one column to search using the -c option."

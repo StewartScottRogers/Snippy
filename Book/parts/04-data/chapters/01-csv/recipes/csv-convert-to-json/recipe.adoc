@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-convert-to-json]]
+=== Converting CSV to JSON
+
+==== Problem
+
+A program wants JSON (JavaScript Object Notation) and you have a CSV (comma-separated values) file.
+
+==== Solution
+
+Pass the file to `csvjson`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvjson` prints a list with one object for each row, and takes the field names from the heading (<<csvkit>>). Send the result to a file with `>`.
+
+It works out what each column holds. Amounts become numbers, and an empty value becomes `null`. Whole numbers are written with a decimal, such as `1001.0`, which is the same number in JSON. A program that insists on `1001` may still object.
+
+The guess can be wrong. A code such as `020` is read as a number and loses its zero. `1/2/2026` is taken as January 2. Check the first records before you send the file on.
+
+`--no-leading-zeroes` keeps values that start with a zero as text, and leaves the other numbers alone. `-I` stops the guessing: every value is then a string, prices included.
+
+Even with `-I`, `N/A` and empty values become `null`. Add `--blanks` to keep them as they are.
+
+`-i 2` indents the result for reading. `--stream` prints one object to a line with no list around them, the form often called newline-delimited JSON, for programs that read a record at a time.
+
+`-k` builds one object in place of the list, with each row under its value in the column you name. The values must differ: a repeated one exits 1. A file that does not exist also exits 1.
+
+If you only want to read the file yourself, use <<csv-show-as-a-table>>. For other formats, see <<data-convert-between-formats>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-convert-json-to-csv>> for the way back.
+* <<json-keep-some-fields-of-each-record>> to reshape the records.
+* <<snip-readme>> for the other `snip` commands.

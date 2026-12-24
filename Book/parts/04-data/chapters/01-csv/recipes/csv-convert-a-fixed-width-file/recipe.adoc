@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-convert-a-fixed-width-file]]
+=== Converting a Fixed-Width File to CSV
+
+==== Problem
+
+An old system gives you a text file whose columns are lined up with spaces, and you want CSV (comma-separated values).
+
+==== Solution
+
+Describe the columns in a small CSV file, the schema, and pass it with `-s`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The file does not say where its columns are, so you have to. `-f fixed` tells `in2csv` what kind of file it is, and `-s` names the schema (<<csvkit>>). A schema has a row for each column, with its name, the position where it starts and its length.
+
+Positions can be counted from 1 or from 0, and the first row of the schema decides which. If its start is 1, all of them are counted from 1. With any other number they are counted from 0.
+
+So count from 0 if the first row does not describe the first column of the file. `no-code.csv` leaves out the code and counts from 1. Every value is then cut one place too far to the right, and nothing warns you.
+
+The spaces that fill a column are removed. The values are copied as text, so `020` keeps its zero. `Pen, blue` holds a comma and is put in quotation marks.
+
+Make each length reach to the start of the next column, so that the longest value fits.
+
+The heading comes from the schema, not from the file. Only the columns you describe are printed, in the order you describe them, as `two-columns.csv` shows.
+
+If the file has a line of titles, it is converted like the rest. Skip it with `-K 1`, or a higher number for more lines.
+
+`-f fixed` without a schema exits 1, and so does a schema without a `length` column. With neither option the command exits 2.
+
+A schema suits a file whose columns start at the same place on every line. If one character separates the values, <<csv-change-the-delimiter>> is less work.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-change-the-delimiter>> for a file with a separator.
+* <<csv-show-as-a-table>> to check the result by eye.
+* <<snip-readme>> for the other `snip` commands.

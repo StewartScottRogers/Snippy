@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-find-broken-rows]]
+=== Finding Broken Rows in a CSV File
+
+==== Problem
+
+A CSV (comma-separated values) file will not load, and you suspect rows with too many or too few values.
+
+==== Solution
+
+Check the file with `csvclean`, which reports every row whose length differs from the heading:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvclean` prints the data on standard output and the broken rows on standard error (<<csvkit>>). On a screen the two appear together; the report begins at `line_number`. To keep only the report, send standard error to a file with `2>`.
+
+The rows are counted from the one below the heading. Row 2 in the report is therefore line 3 in a text editor.
+
+The exit code is 1 when a broken row was found, and 0 when none was, so a script can test a file before loading it. A file that does not exist also exits 1.
+
+A comma inside quotation marks does not split a value, so `"Ada, Sr."` is no error. A row with one value too many is often a comma that should have been quoted.
+
+To go on without the broken rows, add `--omit-error-rows` and send standard output to a new file. The rows left out are still reported.
+
+`--fill-short-rows` completes short rows with empty values. It assumes the last values are the missing ones, so look at the rows first. It says nothing about rows that are too long, unless you add `--length-mismatch` as well.
+
+`csvclean` does nothing unless you name a check or a fix, and exits 2.
+
+You may have come here from another tool. `csvlook` exits 1 at the row that is too long. It calls it row 2, because it counts from 0, and does not mention the short row above it.
+
+This finds rows of the wrong length, not wrong values. For values that do not have the right form, see <<csv-keep-rows-that-match-a-pattern>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-rows-that-match-a-pattern>> to look for values of the wrong form.
+* <<csv-change-the-delimiter>> when every row looks broken.
+* <<snip-readme>> for the other `snip` commands.

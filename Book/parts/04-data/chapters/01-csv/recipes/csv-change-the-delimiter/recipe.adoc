@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-change-the-delimiter]]
+=== Changing the Delimiter of a CSV File
+
+==== Problem
+
+You have a file separated by semicolons and need one separated by commas, or tabs.
+
+==== Solution
+
+Say with `-d` what separates the values now; `csvformat` writes commas unless told otherwise:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvformat` reads each value and writes it again with the new separator (<<csvkit>>). That is why it is safer than replacing characters in an editor. `10,50` holds a comma, so it gets quotation marks; `Bob; Jr.` no longer needs them.
+
+The small letters describe the file you have, and the capitals the file you want. `-d` is the separator to read and `-D` the one to write. `-t` reads tabs and `-T` writes them. A file separated by tabs is often called TSV (tab-separated values).
+
+Put the character in quotation marks. Most shells take a bare semicolon as the end of the command.
+
+The values are text and are not changed. `020` keeps its zero, and `10,50` its comma. If a program expects a point as the decimal mark, changing the separator does not help it.
+
+`-U 1` puts every value in quotation marks, for programs that insist on it.
+
+Do not leave out `-d`. `csvformat` does not guess, and without it reads the file as if it were separated by commas. The result is damaged, and the exit code is still 0.
+
+The separator is one character. Two exit 1.
+
+You may not need a new file at all. `csvcut` accepts `-d` too, so it can pick the columns named by `-c` from the file as it is, and writes commas.
+
+If the columns are lined up with spaces and not separated by one character, see <<csv-convert-a-fixed-width-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-convert-a-fixed-width-file>> for columns lined up with spaces.
+* <<csv-list-the-column-names>> to check that the separator is the right one.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-join-two-files]]
+=== Joining Two CSV Files on a Column
+
+==== Problem
+
+Two CSV (comma-separated values) files share a column, and you want their rows side by side.
+
+==== Solution
+
+Name the shared column with `-c`, then give the two files:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvjoin` finds the rows of the two files with the same value in the shared column, and prints each pair as one row (<<csvkit>>). Ada has two orders, so she appears twice. The files need not be in any order.
+
+Rows without a partner are left out. Customer 2 has no order, and order 4 has no customer, and nothing tells you so. If the result is shorter than you expected, look there first.
+
+`--left` keeps every row of the first file, and leaves the missing values empty. `--outer` keeps the unmatched rows of both. It also prints the shared column twice, the second time as `id2`, since either may be empty.
+
+If the column has a different name in each file, give both names, separated by a comma, in the order of the files. A single name must be in both files, or the command exits 1.
+
+Do not forget `-c`. Without it the first row of one file is put beside the first row of the other, the second beside the second, and the exit code is 0. The result looks right and is wrong.
+
+Values that look like numbers are compared as numbers: `007` meets `7`, and both are printed as `7`. Add `-I` to compare and print them as text.
+
+A file that does not exist exits 1.
+
+To put one file under another instead of beside it, see <<csv-stack-files-with-the-same-columns>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-stack-files-with-the-same-columns>> for files that share all their columns.
+* <<csv-list-the-column-names>> to find the column the files share.
+* <<snip-readme>> for the other `snip` commands.

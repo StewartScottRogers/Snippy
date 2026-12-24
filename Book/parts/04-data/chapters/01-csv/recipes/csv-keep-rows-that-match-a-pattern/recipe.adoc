@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-keep-rows-that-match-a-pattern]]
+=== Keeping Rows That Match a Pattern
+
+==== Problem
+
+You want the rows of a CSV (comma-separated values) file where a column matches a regular expression.
+
+==== Solution
+
+Name the column with `-c` and give the pattern to `-r`, in quotation marks:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvgrep` tests the pattern given to `-r` against the one column named by `-c`, not against the whole line (<<csvkit>>). The commas and quotation marks around the value are not part of what it sees. The heading is always kept.
+
+The pattern may match any part of the value. `^` ties it to the beginning; without it, `XAB-400` is kept as well.
+
+`[0-9]` is any digit, `{4}` asks for four in a row, and `(CD|XAB)` accepts either. Keep the quotation marks: outside them, the shell would act on the bar and the brackets.
+
+Capital letters count. `csvgrep` has no option to ignore them, but `(?i)` at the start of the pattern does it.
+
+`-i` is not that option. It inverts the test, and keeps the rows that do not match. With the pattern `.`, which matches any character, it finds the rows where the column is empty.
+
+When nothing matches, the heading is printed alone and the exit code is 0. A pattern that cannot be read, such as one with a bracket left open, exits 1.
+
+If you are looking for fixed text, `-m` needs no pattern and no care with special characters: see <<csv-keep-rows-that-match-a-value>>. A pattern is also a poor way to compare amounts; for that, see <<data-filter-records-by-a-condition>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-rows-that-match-a-value>> for fixed text.
+* <<csv-find-broken-rows>> when a row has the wrong number of values.
+* <<snip-readme>> for the other `snip` commands.

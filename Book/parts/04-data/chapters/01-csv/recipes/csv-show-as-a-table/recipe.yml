@@ -1,0 +1,110 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-show-as-a-table
+title: Showing a CSV File as a Table
+protocols: [csv]
+tier: data
+snip-options: [-I, --blanks, --max-precision, --max-rows, --max-columns, --max-column-width, -c]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+fixtures:
+  orders.csv: |
+    order,customer,city,amount,paid
+    1001,Ada,Paris,120.50,2026-01-05
+    1002,"Bob, Jr.",Rome,9,2026-01-06
+    1003,Cleo,New Paris,45,
+    1004,Ada,Oslo,300,2026-01-09
+  parts.csv: |
+    code,item,weight
+    020,pen,3.14159
+    007,ink,2
+  notes.csv: |
+    item,note
+    pen,N/A
+    ink,late
+  broken.csv: |
+    item,count
+    pen,40
+    ink,12,blue
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The file is printed as a table: numbers are lined up on the right, given commas between thousands and as many decimals as the column needs."
+    run: snip csv csvlook orders.csv
+    expect:
+      exit: 0
+      stdout: "| order | customer | city      | amount |       paid |\n| ----- | -------- | --------- | ------ | ---------- |\n| 1,001 | Ada      | Paris     |  120.5 | 2026-01-05 |\n| 1,002 | Bob, Jr. | Rome      |    9.0 | 2026-01-06 |\n| 1,003 | Cleo     | New Paris |   45.0 |            |\n| 1,004 | Ada      | Oslo      |  300.0 | 2026-01-09 |\n"
+
+  - id: values-as-they-are
+    claim: With -I the numbers are shown as they are written in the file.
+    run: snip csv csvlook -I orders.csv
+    expect:
+      exit: 0
+      stdout: "| order | customer | city      | amount | paid       |\n| ----- | -------- | --------- | ------ | ---------- |\n| 1001  | Ada      | Paris     | 120.50 | 2026-01-05 |\n| 1002  | Bob, Jr. | Rome      | 9      | 2026-01-06 |\n| 1003  | Cleo     | New Paris | 45     |            |\n| 1004  | Ada      | Oslo      | 300    | 2026-01-09 |\n"
+
+  - id: numbers-are-rounded
+    claim: Without -I, 020 is shown as 20, and 3.14159 is cut to three decimals and an ellipsis.
+    run: snip csv csvlook parts.csv
+    expect:
+      exit: 0
+      stdout-matches: '\A\| code \| item \| +weight \|\n\| -+ \| -+ \| -+ \|\n\| +20 \| pen +\| +3\.142\S+ \|\n\| +7 \| ink +\| +2\.000\S+ \|\n\Z'
+
+  - id: not-available-is-hidden
+    claim: Even with -I, a value of N/A is shown as if it were empty.
+    run: snip csv csvlook -I notes.csv
+    expect:
+      exit: 0
+      stdout: "| item | note |\n| ---- | ---- |\n| pen  |      |\n| ink  | late |\n"
+
+  - id: show-not-available
+    claim: With --blanks as well, N/A is shown.
+    run: snip csv csvlook -I --blanks notes.csv
+    expect:
+      exit: 0
+      stdout: "| item | note |\n| ---- | ---- |\n| pen  | N/A  |\n| ink  | late |\n"
+
+  - id: more-decimals
+    claim: The option --max-precision sets how many decimals are shown.
+    run: snip csv csvlook --max-precision 5 parts.csv
+    expect:
+      exit: 0
+      stdout: "| code | item |  weight |\n| ---- | ---- | ------- |\n|   20 | pen  | 3.14159 |\n|    7 | ink  | 2.00000 |\n"
+
+  - id: the-first-rows
+    claim: The option --max-rows shows only that many rows.
+    run: snip csv csvlook --max-rows 2 orders.csv
+    expect:
+      exit: 0
+      stdout: "| order | customer | city  | amount |       paid |\n| ----- | -------- | ----- | ------ | ---------- |\n| 1,001 | Ada      | Paris |  120.5 | 2026-01-05 |\n| 1,002 | Bob, Jr. | Rome  |    9.0 | 2026-01-06 |\n"
+
+  - id: the-first-columns
+    claim: The option --max-columns shows that many columns, and dots for the rest.
+    run: snip csv csvlook --max-columns 2 orders.csv
+    expect:
+      exit: 0
+      stdout: "| order | customer | ... |\n| ----- | -------- | --- |\n| 1,001 | Ada      | ... |\n| 1,002 | Bob, Jr. | ... |\n| 1,003 | Cleo     | ... |\n| 1,004 | Ada      | ... |\n"
+
+  - id: narrow-columns
+    claim: The option --max-column-width cuts longer values and ends them with dots.
+    run: snip csv csvlook -I --max-column-width 8 orders.csv
+    expect:
+      exit: 0
+      stdout: "| order | customer | city     | amount | paid     |\n| ----- | -------- | -------- | ------ | -------- |\n| 1001  | Ada      | Paris    | 120.50 | 2026-... |\n| 1002  | Bob, Jr. | Rome     | 9      | 2026-... |\n| 1003  | Cleo     | New P... | 45     |          |\n| 1004  | Ada      | Oslo     | 300    | 2026-... |\n"
+
+  - id: some-columns
+    claim: csvcut chooses the columns and csvlook lines them up.
+    run: snip csv csvcut -c customer,amount orders.csv | snip csv csvlook -I
+    expect:
+      exit: 0
+      stdout: "| customer | amount |\n| -------- | ------ |\n| Ada      | 120.50 |\n| Bob, Jr. | 9      |\n| Cleo     | 45     |\n| Ada      | 300    |\n"
+
+  - id: a-row-too-long-fails
+    claim: A row with more values than the heading exits 1 and prints no table.
+    run: snip csv csvlook broken.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Row 1 has 3 values, but Table only has 2 columns."

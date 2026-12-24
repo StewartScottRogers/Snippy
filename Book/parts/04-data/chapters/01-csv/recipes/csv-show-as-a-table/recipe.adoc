@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-show-as-a-table]]
+=== Showing a CSV File as a Table
+
+==== Problem
+
+You want to read a CSV (comma-separated values) file on the screen with its columns lined up.
+
+==== Solution
+
+Pass the file to `csvlook`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvlook` makes each column as wide as its longest value and draws a line under the heading (<<csvkit>>). The quotation marks around `"Bob, Jr."` are gone, since the bars now separate the values. The result is also a table in Markdown, ready to paste into a document.
+
+The table is not a copy of the file. `csvlook` works out what each column holds, and writes numbers its own way: 1001 becomes `1,001`, 9 becomes `9.0`, and `020` becomes 20. When a column has numbers with more than three decimals, it is shown with three and an ellipsis.
+
+Add `-I` when you need to see what is in the file. Numbers are then shown as they are written, on the left. `N/A` is still shown as an empty value, unless you add `--blanks`. Use both while you look for a fault.
+
+If you want tidy numbers with more decimals, `--max-precision` sets how many.
+
+For a long file, `--max-rows` shows the first rows. For a wide one, `--max-columns` shows the first columns, and `--max-column-width` cuts long values. Dots mark a column or a value that was cut; nothing marks the missing rows.
+
+To pick the columns yourself, name them to `csvcut` with `-c` and pipe the result to `csvlook`.
+
+A row with more values than the heading exits 1, and no table is printed. <<csv-find-broken-rows>> lists such rows.
+
+A table is for people. If another program is to read the data, pass on the CSV or see <<csv-convert-to-json>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-list-the-column-names>> when the names are enough.
+* <<csv-keep-some-columns-of-a-file>> for more on choosing columns.
+* <<snip-readme>> for the other `snip` commands.

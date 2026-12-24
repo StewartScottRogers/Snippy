@@ -1,0 +1,109 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-convert-a-fixed-width-file
+title: Converting a Fixed-Width File to CSV
+protocols: [csv]
+tier: data
+snip-options: [-f, -s, -K]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  stock.txt: |
+    020  Pen, blue   10.50
+    007  Ink            9
+    113  Paper      120.00
+  schema.csv: |
+    column,start,length
+    code,1,5
+    name,6,10
+    price,16,7
+  from-zero.csv: |
+    column,start,length
+    code,0,5
+    name,5,10
+    price,15,7
+  two-columns.csv: |
+    column,start,length
+    price,15,7
+    code,0,5
+  no-code.csv: |
+    column,start,length
+    name,6,10
+    price,16,7
+  no-length.csv: |
+    column,start
+    code,1
+    name,6
+  titled.txt: |
+    CODE NAME        PRICE
+    020  Pen, blue   10.50
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each line is cut at the places given in schema.csv; the spaces around a value are removed, and 020 keeps its zero.
+    run: snip csv in2csv -f fixed -s schema.csv stock.txt
+    expect:
+      exit: 0
+      stdout: "code,name,price\n020,\"Pen, blue\",10.50\n007,Ink,9\n113,Paper,120.00\n"
+
+  - id: count-from-zero
+    claim: A schema whose first start is 0 is counted from 0, and the result is the same.
+    run: snip csv in2csv -f fixed -s from-zero.csv stock.txt
+    expect:
+      exit: 0
+      stdout: "code,name,price\n020,\"Pen, blue\",10.50\n007,Ink,9\n113,Paper,120.00\n"
+
+  - id: some-columns-in-any-order
+    claim: Only the columns in the schema are printed, in its order; this one is counted from 0.
+    run: snip csv in2csv -f fixed -s two-columns.csv stock.txt
+    expect:
+      exit: 0
+      stdout: "price,code\n10.50,020\n9,007\n120.00,113\n"
+
+  - id: the-first-start-decides
+    claim: A schema whose first start is 6 is counted from 0 as well, so every value is cut one place too far to the right.
+    run: snip csv in2csv -f fixed -s no-code.csv stock.txt
+    expect:
+      exit: 0
+      stdout: "name,price\n\"en, blue\",10.50\nnk,9\naper,120.00\n"
+
+  - id: a-title-line-is-data
+    claim: A line of titles in the file is converted as if it were data.
+    run: snip csv in2csv -f fixed -s schema.csv titled.txt
+    expect:
+      exit: 0
+      stdout: "code,name,price\nCODE,NAME,PRICE\n020,\"Pen, blue\",10.50\n"
+
+  - id: skip-the-title-line
+    claim: With -K 1 the first line is skipped.
+    run: snip csv in2csv -f fixed -s schema.csv -K 1 titled.txt
+    expect:
+      exit: 0
+      stdout: "code,name,price\n020,\"Pen, blue\",10.50\n"
+
+  - id: a-schema-is-needed
+    claim: Without -s the command exits 1.
+    run: snip csv in2csv -f fixed stock.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "schema must not be null when format is \"fixed\""
+
+  - id: the-schema-needs-its-columns
+    claim: A schema without a length column exits 1.
+    run: snip csv in2csv -f fixed -s no-length.csv stock.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "A column named \"length\" must exist in the schema file."
+
+  - id: the-format-is-not-guessed
+    claim: With neither -f nor -s the command exits 2.
+    run: snip csv in2csv stock.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Unable to automatically determine the format of the input file. Try specifying a format with --format."

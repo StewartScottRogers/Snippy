@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-change-the-delimiter
+title: Changing the Delimiter of a CSV File
+protocols: [csv]
+tier: data
+snip-options: [-d, -T, -t, -D, -U, -c]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+fixtures:
+  sales.csv: |
+    name;city;amount
+    "Bob; Jr.";Rome;10,50
+    Ada;Paris;020
+  people.tsv: "name\tcity\nAda\tParis, France\nCleo\tOslo\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The semicolons become commas, and a value that holds a comma is put in quotation marks.
+    run: snip csv csvformat -d ";" sales.csv
+    expect:
+      exit: 0
+      stdout: "name,city,amount\nBob; Jr.,Rome,\"10,50\"\nAda,Paris,020\n"
+
+  - id: to-tabs
+    claim: With -T the values are separated by tabs.
+    run: snip csv csvformat -d ";" -T sales.csv
+    expect:
+      exit: 0
+      stdout: "name\tcity\tamount\nBob; Jr.\tRome\t10,50\nAda\tParis\t020\n"
+
+  - id: from-tabs
+    claim: With -t a file separated by tabs is read, and written with commas.
+    run: snip csv csvformat -t people.tsv
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,\"Paris, France\"\nCleo,Oslo\n"
+
+  - id: to-another-character
+    claim: The option -D sets the separator to write.
+    run: snip csv csvformat -t -D ";" people.tsv
+    expect:
+      exit: 0
+      stdout: "name;city\nAda;Paris, France\nCleo;Oslo\n"
+
+  - id: quote-everything
+    claim: With -U 1 every value is put in quotation marks.
+    run: snip csv csvformat -d ";" -U 1 sales.csv
+    expect:
+      exit: 0
+      stdout: "\"name\",\"city\",\"amount\"\n\"Bob; Jr.\",\"Rome\",\"10,50\"\n\"Ada\",\"Paris\",\"020\"\n"
+
+  - id: the-delimiter-is-not-guessed
+    claim: Without -d the semicolons stay, the quotation marks that protected one are lost, and the exit code is 0.
+    run: snip csv csvformat sales.csv
+    expect:
+      exit: 0
+      stdout: "name;city;amount\nBob; Jr.;Rome;10,50\nAda;Paris;020\n"
+
+  - id: one-character-only
+    claim: A separator of two characters exits 1.
+    run: snip csv csvformat -d ";;" sales.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "\"delimiter\" must be a unicode character, not a string of length 2"
+
+  - id: read-it-directly
+    claim: csvcut takes -d as well, so it can read the file as it is.
+    run: snip csv csvcut -d ";" -c name,amount sales.csv
+    expect:
+      exit: 0
+      stdout: "name,amount\nBob; Jr.,\"10,50\"\nAda,020\n"
