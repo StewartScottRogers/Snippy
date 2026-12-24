@@ -25,5 +25,4 @@ Left from publishing the first recipe (2026-12-22):
 
 Left from publishing the duplicates, JSON and CSV recipes (2026-12-23):
 
-- The macOS job of verify run 51496269396 was still queued; Windows and Linux passed. When it has passed, run `gh workflow run book.yml`, and the website shows all four recipes as verified instead of three as drafts. If it failed, fix the recipe or report the fault to Snip. Then delete the branches `gource-cover`, `three-recipes` and `verify-run/three-recipes`.
-- Snip has the `snip find --help` fault as BL-795 and will send a message when a release has the fix. Then pin that release and run verify again.
+- Snip fixed `snip find --help` (its BL-795) on its development branch on 2026-12-24, and will send a message when a release has it. Then pin that release and run verify again.
