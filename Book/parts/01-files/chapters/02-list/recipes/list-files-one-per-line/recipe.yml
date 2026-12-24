@@ -5,7 +5,7 @@ key: list-files-one-per-line
 title: Listing Files One per Line
 protocols: [list]
 tier: files
-snip-options: ["-1", --no-quotes, -f, -w]
+snip-options: ["-1", --no-quotes, -f, -w, -D]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
@@ -56,6 +56,16 @@ cases:
       files:
         names.txt: "budget.csv\ndocs\nmeeting notes.txt\nreadme.md\n"
 
+  - id: a-list-saved-in-its-own-folder
+    claim: Saved in the folder being listed, the list has its own name in it.
+    fixtures:
+      letters/ada.txt: "Dear Ada\n"
+    run: snip list -1 --no-quotes letters > letters/names.txt
+    expect:
+      exit: 0
+      files:
+        letters/names.txt: "ada.txt\nnames.txt\n"
+
   - id: two-folders-get-headings
     claim: With two folders, each list starts with the folder's name, and a blank line separates them.
     run: snip list -1 --no-quotes project project/docs
@@ -69,6 +79,13 @@ cases:
     expect:
       exit: 0
       stdout: "guide.md\n"
+
+  - id: nothing-to-list-is-success
+    claim: With -D only folders are listed; docs holds none, so nothing is printed and the exit code is 0.
+    run: snip list -1 --no-quotes -D project/docs
+    expect:
+      exit: 0
+      stdout: ""
 
   - id: a-missing-folder-fails
     claim: A folder that does not exist gets a message on standard error and exit 2.

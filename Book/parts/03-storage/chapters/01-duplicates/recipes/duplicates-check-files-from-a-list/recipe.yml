@@ -44,6 +44,23 @@ cases:
       stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n)\Z'
       stderr-contains: "photos/gone.jpg: No such file or directory"
 
+  - id: windows-line-ends
+    claim: When the lines of the list end as Windows text does, none of the files is found, and each gets a message on standard error.
+    fixtures:
+      windows.txt: "photos/beach.jpg\r\nphotos/phone/img-0042.jpg\r\n"
+    run: snip view windows.txt | snip duplicates
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-matches: 'beach\.jpg.*img-0042\.jpg'
+
+  - id: without-a-pipe
+    claim: With -X, snip find hands the names to snip duplicates itself, and the same two files are reported.
+    run: snip find -e jpg . photos -X snip duplicates
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos[\\/]beach\.jpg\nphotos[\\/]phone[\\/]img-0042\.jpg|photos[\\/]phone[\\/]img-0042\.jpg\nphotos[\\/]beach\.jpg)\n\Z'
+
   - id: a-folder-in-the-list
     claim: A folder in the list is skipped with a warning.
     run: snip view folder.txt | snip duplicates
@@ -60,10 +77,11 @@ cases:
       stdout-matches: '\A3 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\nphotos/readme\.txt\n|photos/beach\.jpg\nphotos/readme\.txt\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\nphotos/readme\.txt\n|photos/phone/img-0042\.jpg\nphotos/readme\.txt\nphotos/beach\.jpg\n|photos/readme\.txt\nphotos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/readme\.txt\nphotos/phone/img-0042\.jpg\nphotos/beach\.jpg\n)\Z'
 
   - id: names-on-the-command-line-win
-    claim: When a file is named on the command line, the list is not read.
+    claim: When a file is named on the command line, the list is not read, and there is no message.
     run: snip view wanted.txt | snip duplicates photos/lake.jpg photos/old/lake.jpg
     expect:
       exit: 0
+      stderr-matches: '\A\Z'
       stdout: ""
 
   - id: null-separated-names
@@ -71,4 +89,4 @@ cases:
     run: snip find -0 -e jpg . photos | snip duplicates -0 | snip view -A
     expect:
       exit: 0
-      stdout-matches: '\A2·files·in·cluster·1·[^␀\n]*␀(photos[^␀\n]+\.jpg␀){2}\n?\Z'
+      stdout-matches: '\A2·files·in·cluster·1·[^␀\n]*␀(photos[\\/]beach\.jpg␀photos[\\/]phone[\\/]img-0042\.jpg␀|photos[\\/]phone[\\/]img-0042\.jpg␀photos[\\/]beach\.jpg␀)\n?\Z'

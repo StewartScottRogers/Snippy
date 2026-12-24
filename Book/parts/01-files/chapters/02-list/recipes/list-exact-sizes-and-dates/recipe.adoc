@@ -29,7 +29,7 @@ The time is your local time. To compare listings from two computers, use `full-i
 
 `--no-permissions` and `--no-user` drop columns this task does not need, and which differ between systems. `--no-time` drops the date in the same way. `-h` adds a heading for each column.
 
-`-f` keeps only files. A folder has a dash instead of a size, whatever the units.
+`-f` keeps only files. A folder has a dash instead of a size.
 
 An unknown time style and a folder that does not exist both give exit 2.
 

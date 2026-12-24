@@ -25,6 +25,8 @@ The next program must be told to expect the null character. `snip fuzzy` has `--
 
 The heading ends with a null character too, so the next program would take it for a name. `-e` leaves the headings out, and with them one file of each group.
 
+To pass on every name, set an empty heading with `-f ""`. Nothing then shows where one group ends and the next begins. Windows PowerShell 5.1 loses the empty text, and the command finds nothing there; use PowerShell 7.3 or later, or cmd.exe.
+
 `-0` works in both directions. When `snip duplicates` reads names from a pipe, it expects a null character after each. `snip find -0` writes them that way. Both sides must agree.
 
 `-r` searches the folders below, as usual.

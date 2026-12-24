@@ -73,7 +73,10 @@ cases:
   - id: windows-hidden-attribute-with-a
     claim: On Windows, -a lists a file with the hidden attribute.
     platforms: [windows]
-    run: snip list -1 -a marked
+    fixtures:
+      marked-too/plan.txt: "plan\n"
+      marked-too/notes.txt: "notes\n"
+    run: cd marked-too && attrib +h plan.txt && snip list -1 -a .
     expect:
       exit: 0
       stdout: "notes.txt\nplan.txt\n"

@@ -23,7 +23,9 @@ include::.generated/solution.adoc[]
 
 If it matters which copy you keep, run the command without `-e`. It then shows whole groups, and you choose.
 
-The command only lists. Deleting is left to you.
+The command only lists. Deleting is left to you, and nothing here should be deleted unread.
+
+Name each folder once. A file that `snip` reaches by two names, such as `photos/lake.jpg` and `./photos/lake.jpg`, is listed as an extra copy when it is the only one there is. `-p` prevents that: it reports only files that are separate on the disk.
 
 `-z` skips empty files. They all have the same contents, so without it every empty file but one is an extra copy.
 

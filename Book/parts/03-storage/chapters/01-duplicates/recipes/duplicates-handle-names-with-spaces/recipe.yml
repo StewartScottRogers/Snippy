@@ -5,7 +5,7 @@ key: duplicates-handle-names-with-spaces
 title: Handling Names with Spaces and Newlines
 protocols: [duplicates]
 tier: storage
-snip-options: [-r, "-0", -e]
+snip-options: [-r, "-0", -e, -f]
 exit-codes: [0]
 references: [duff, snip-readme]
 
@@ -31,12 +31,19 @@ cases:
       exit: 0
       stdout-matches: '\Amy·photos/(beach·1|phone/it''s··sunny)\.jpg␀\n?\Z'
 
+  - id: every-name-and-no-heading
+    claim: With an empty heading, every name in the group is there, each with a null character, and nothing else.
+    run: snip duplicates -r -0 -f "" "my photos" | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\A(my·photos/beach·1\.jpg␀my·photos/phone/it''s··sunny\.jpg␀|my·photos/phone/it''s··sunny\.jpg␀my·photos/beach·1\.jpg␀)\n?\Z'
+
   - id: names-in-and-out
     claim: With -0, names are also read with a null character after each, as snip find -0 writes them.
     run: snip find -0 -e jpg . "my photos" | snip duplicates -0 | snip view -A
     expect:
       exit: 0
-      stdout-matches: '\A2·files·in·cluster·1·[^␀\n]*␀(my·photos[^␀\n]+\.jpg␀){2}\n?\Z'
+      stdout-matches: '\A2·files·in·cluster·1·[^␀\n]*␀(my·photos[\\/]beach·1\.jpg␀my·photos[\\/]phone[\\/]it''s··sunny\.jpg␀|my·photos[\\/]phone[\\/]it''s··sunny\.jpg␀my·photos[\\/]beach·1\.jpg␀)\n?\Z'
 
   - id: into-another-program
     claim: The program that receives the names must expect the null character; snip fuzzy does with --read0.
@@ -58,4 +65,4 @@ cases:
     expect:
       exit: 0
       stdout: ""
-      stderr-contains: "my: No such file or directory"
+      stderr-matches: 'my: No such file or directory.*photos/lake\.jpg: '

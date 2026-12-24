@@ -5,7 +5,7 @@ key: duplicates-list-only-the-extra-copies
 title: Listing Only the Extra Copies
 protocols: [duplicates]
 tier: storage
-snip-options: [-r, -z, -e, "-0"]
+snip-options: [-r, -z, -e, "-0", -p]
 exit-codes: [0]
 references: [duff, snip-readme]
 
@@ -40,7 +40,7 @@ cases:
     run: snip duplicates -r -e photos
     expect:
       exit: 0
-      stdout-matches: '\A(?=[\s\S]*photos/empty-[12]\.txt\n)(photos/\S+\n){3}\Z'
+      stdout-matches: '\A(?![\s\S]*?(photos/\S+\n)[\s\S]*\1)(?=[\s\S]*photos/empty-[12]\.txt\n)(?![\s\S]*empty[\s\S]*empty)(photos/(beach\.jpg|phone/img-0042\.jpg|old/seaside\.jpg|empty-[12]\.txt)\n){3}\Z'
 
   - id: two-files
     claim: With one copy of a file, one of the two names is listed.
@@ -49,12 +49,26 @@ cases:
       exit: 0
       stdout-matches: '\Aphotos/(beach|phone/img-0042)\.jpg\n\Z'
 
+  - id: one-file-named-twice
+    claim: One file named in two ways is listed as an extra copy, although there is no other.
+    run: snip duplicates -e photos/lake.jpg ./photos/lake.jpg
+    expect:
+      exit: 0
+      stdout-matches: '\A(\./)?photos/lake\.jpg\n\Z'
+
+  - id: p-tells-one-file-from-two
+    claim: With -p, two names for one file are not taken for copies.
+    run: snip duplicates -e -p photos/lake.jpg ./photos/lake.jpg
+    expect:
+      exit: 0
+      stdout: ""
+
   - id: null-after-each-name
     claim: With -0, each name ends with a null character, which snip view -A shows as ␀.
     run: snip duplicates -r -z -e -0 photos | snip view -A
     expect:
       exit: 0
-      stdout-matches: '\A(photos/[^␀\n]+\.jpg␀){2}\n?\Z'
+      stdout-matches: '\A(?!([^␀]+)␀\1␀)(photos/(beach|phone/img-0042|old/seaside)\.jpg␀){2}\n?\Z'
 
   - id: no-extra-copies
     claim: When no two files match, nothing is printed and the exit code is 0.

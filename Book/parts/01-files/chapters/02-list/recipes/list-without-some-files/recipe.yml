@@ -37,17 +37,19 @@ cases:
       stdout: "app.js\ncache\nlogbook.txt\nreadme.md\nserver.log\nsession.tmp\n"
 
   - id: a-second-i-replaces-the-first
-    claim: With -I given twice, only the last one counts, and the log is listed again.
+    claim: With -I given twice, only the last one counts, the log is listed again, and there is no message.
     run: snip list -1 -I "*.log" -I "*.tmp" project
     expect:
       exit: 0
+      stderr-matches: '\A\Z'
       stdout: "app.js\ncache\nlogbook.txt\nreadme.md\nserver.log\n"
 
   - id: no-spaces-around-the-bar
-    claim: A space beside the bar is part of the pattern, so neither pattern matches.
+    claim: A space beside the bar is part of the pattern, so neither pattern matches, and there is no message.
     run: snip list -1 -I "*.log | *.tmp" project
     expect:
       exit: 0
+      stderr-matches: '\A\Z'
       stdout: "app.js\ncache\nlogbook.txt\nreadme.md\nserver.log\nsession.tmp\n"
 
   - id: case-matters

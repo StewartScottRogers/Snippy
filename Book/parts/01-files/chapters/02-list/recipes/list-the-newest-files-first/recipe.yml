@@ -5,7 +5,7 @@ key: list-the-newest-files-first
 title: Listing the Newest Files First
 protocols: [list]
 tier: files
-snip-options: [-l, -f, -s, -r, --time-style, --no-permissions, --no-user]
+snip-options: [-l, -f, -s, -r, --time-style, --no-permissions, --no-user, "-1", --no-quotes]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
@@ -35,6 +35,13 @@ cases:
     expect:
       exit: 0
       stdout: "7 2026-03-10 09:30 report.txt\n6 2026-02-01 14:00 notes.txt\n5 2025-11-20 16:45 todo.txt\n"
+
+  - id: the-usual-date-is-short
+    claim: Without --time-style, a file from this year has its time of day, and one from an earlier year has the year instead.
+    run: snip list -l --no-permissions --no-user project/drafts/outline.txt project/todo.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A8 +\d+ [A-Z][a-z]+ \d\d:\d\d project[\\/]drafts[\\/]outline\.txt\n5 +20 Nov +2025 project[\\/]todo\.txt\n\Z'
 
   - id: oldest-first
     claim: Sorting by date puts the oldest file first.
@@ -66,7 +73,7 @@ cases:
 
   - id: only-the-newest
     claim: Piped to snip view with -r :1, only the newest file is printed.
-    run: snip list -1 -f -s age project | snip view -r :1
+    run: snip list -1 --no-quotes -f -s age project | snip view -r :1
     expect:
       exit: 0
       stdout: "report.txt\n"

@@ -23,7 +23,7 @@ include::.generated/solution.adoc[]
 
 Without `-L` the tree goes all the way down, which can be a long way.
 
-`-L` works on a tree. In a plain listing it changes nothing, and `snip` does not warn you.
+In a plain listing, without `-T`, `-L` changes nothing, and `snip` does not warn you.
 
 `-D` shows only the folders, which is often enough to see how a project is laid out.
 

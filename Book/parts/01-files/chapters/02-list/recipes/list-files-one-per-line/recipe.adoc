@@ -21,15 +21,17 @@ include::.generated/solution.adoc[]
 
 `--no-quotes` matters as soon as a name contains a space. Without it, `meeting notes.txt` is printed in single quotation marks. They help a person see where a name ends, but a script would take them for part of the name.
 
-The list holds everything in the folder that is not hidden, folders included. `-f` keeps only the files.
+The list holds everything in the folder that is not hidden, folders included. `-f` keeps only the files, and `-D` only the folders.
 
-To keep the list, send it to a file with `>`. Save it outside the folder you are listing, or it may appear in its own list.
+To keep the list, send it to a file with `>`. Save it outside the folder you are listing, or it appears in its own list.
+
+In Windows PowerShell 5.1, `>` writes the file as UTF-16 text, which many programs do not expect. Run the command in PowerShell 7 or in cmd.exe instead.
 
 Name one folder at a time. With two, each list gets a heading and a blank line comes between them, so the result is no longer a plain list of names.
 
 Always name the folder in a script. With no folder and input from a pipe, `snip` reads the folders to list from that input instead of listing the current one.
 
-A folder that does not exist gives exit 2, so a script can tell it from an empty one.
+A folder that does not exist gives exit 2. One with nothing to list gives exit 0 and prints nothing, so a script can tell them apart.
 
 These are names, not paths, and only those directly in the folder. When another program must open the files, use <<find-full-paths-for-another-program>>.
 

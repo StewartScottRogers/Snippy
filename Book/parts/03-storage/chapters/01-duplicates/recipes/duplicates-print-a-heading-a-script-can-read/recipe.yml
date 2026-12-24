@@ -38,7 +38,7 @@ cases:
     run: snip duplicates -r -f "" photos
     expect:
       exit: 0
-      stdout-matches: '\A(photos/[^\n]+\.jpg\n){4}\Z'
+      stdout-matches: '\A(?=[\s\S]*photos/beach\.jpg\n)(?=[\s\S]*photos/phone/img-0042\.jpg\n)(?=[\s\S]*photos/lake\.jpg\n)(?=[\s\S]*photos/old/lake 2\.jpg\n)([^\n]+\n){4}\Z'
 
   - id: a-percent-sign
     claim: Two percent signs print one.
@@ -74,7 +74,7 @@ cases:
     run: snip duplicates -r -e -f "group,%i" photos
     expect:
       exit: 0
-      stdout-matches: '\A(photos/[^\n]+\.jpg\n){2}\Z'
+      stdout-matches: '\A(?=[\s\S]*photos/(beach|phone/img-0042)\.jpg\n)(?=[\s\S]*photos/(lake|old/lake 2)\.jpg\n)([^\n]+\n){2}\Z'
 
   - id: no-groups-no-headings
     claim: When no two files match, nothing is printed and the exit code is 0.

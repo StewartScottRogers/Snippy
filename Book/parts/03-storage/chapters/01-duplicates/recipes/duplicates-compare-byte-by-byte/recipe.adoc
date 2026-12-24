@@ -25,7 +25,9 @@ One byte is enough to tell two files apart. `photos/old/beach.jpg` has the same 
 
 No output means the files differ or could not be compared. A file that does not exist gives a message on standard error and exit 0. Before you delete, look for the two names, not for the absence of an error.
 
-`-r` compares everything under a folder in the same way. `-e` then lists every file of a group but one.
+Two names can lead to one file, as `photos/beach.jpg` and `./photos/beach.jpg` do. They match, of course, and if you delete one of them, both are gone. Add `-p`, and `snip` reports only files that are separate on the disk.
+
+`-r` compares everything under a folder in the same way. `-e` then lists every file of a group but one. Read that list before you delete anything on it: `snip` chooses the file it leaves out.
 
 `-f` sets your own heading, in which `%d` stands for the digest. With `-t` there is none, and `snip` refuses with exit 1.
 

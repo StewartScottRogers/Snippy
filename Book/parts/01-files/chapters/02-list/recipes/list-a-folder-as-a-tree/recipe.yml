@@ -62,11 +62,12 @@ cases:
       stdout: "project\n├── .env\n├── docs\n├── readme.md\n└── src\n"
 
   - id: level-needs-the-tree
-    claim: Without -T, the option -L changes nothing.
+    claim: In a plain listing the option -L changes nothing, and there is no message.
     run: snip list -1 -L 2 project
     expect:
       exit: 0
       stdout: "docs\nreadme.md\nsrc\n"
+      stderr-matches: '\A\Z'
 
   - id: a-twice-does-not-fit-a-tree
     claim: Giving -a twice with -T is refused with exit 3.

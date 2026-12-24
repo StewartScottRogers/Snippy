@@ -5,7 +5,7 @@ key: duplicates-compare-byte-by-byte
 title: Comparing Files Byte by Byte
 protocols: [duplicates]
 tier: storage
-snip-options: [-t, -r, -d, -f, -e]
+snip-options: [-t, -p, -r, -d, -f, -e]
 exit-codes: [0, 1]
 references: [duff, snip-readme]
 
@@ -31,6 +31,27 @@ cases:
       exit: 0
       stdout: ""
 
+  - id: one-file-named-twice
+    claim: One file named in two ways is reported as two identical files.
+    run: snip duplicates -t photos/beach.jpg ./photos/beach.jpg
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes\)\n(photos/beach\.jpg\n\./photos/beach\.jpg\n|\./photos/beach\.jpg\nphotos/beach\.jpg\n)\Z'
+
+  - id: p-tells-one-file-from-two
+    claim: With -p, two names for one file are not reported.
+    run: snip duplicates -t -p photos/beach.jpg ./photos/beach.jpg
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: p-keeps-real-copies
+    claim: With -p, two separate files with the same bytes are still reported.
+    run: snip duplicates -t -p photos/beach.jpg photos/old/seaside.jpg
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes\)\n(photos/beach\.jpg\nphotos/old/seaside\.jpg\n|photos/old/seaside\.jpg\nphotos/beach\.jpg\n)\Z'
+
   - id: the-usual-way-is-a-digest
     claim: Without -t, the heading shows the digest the files share.
     run: snip duplicates photos/beach.jpg photos/old/seaside.jpg
@@ -43,7 +64,7 @@ cases:
     run: snip duplicates -d sha256 photos/beach.jpg photos/old/seaside.jpg
     expect:
       exit: 0
-      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{64}\)\n(photos/\S+\n){2}\Z'
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{64}\)\n(photos/beach\.jpg\nphotos/old/seaside\.jpg\n|photos/old/seaside\.jpg\nphotos/beach\.jpg\n)\Z'
 
   - id: a-whole-folder
     claim: With -r, every file under the folder is compared in the same way.

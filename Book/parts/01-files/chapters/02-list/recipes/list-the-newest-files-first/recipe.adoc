@@ -25,9 +25,9 @@ Beware of `-s newest`. It is another word for `date`, and puts the newest file l
 
 `-f` keeps only files. A folder has a modification time of its own, and without `-f` it takes its place among the files. Here `drafts` would come first.
 
-The usual date is short, and its form depends on the year. `--time-style long-iso` prints year, month, day, hour and minute for every file, in your local time. `--no-permissions` and `--no-user` remove columns you may not need.
+The usual date is short. A file from this year has its time of day, and an older one has the year instead. `--time-style long-iso` prints year, month, day, hour and minute for every file, in your local time. `--no-permissions` and `--no-user` remove columns you may not need.
 
-To act on the newest file alone, print names only with `-1` and keep the first line with `snip view -r :1`.
+To act on the newest file alone, print names only with `-1`, add `--no-quotes` so that a name with spaces comes without quotation marks, and keep the first line with `snip view -r :1`.
 
 An unknown sort name and a folder that does not exist both give exit 2.
 

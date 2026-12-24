@@ -23,6 +23,10 @@ Here `snip find -e jpg` supplies the names of the files that end in `.jpg`. Any 
 
 If the list is already in a file, `snip view` sends it down the pipe. The names must make sense from the folder where you run the command.
 
+The lines must end as they do on Linux, with a line feed alone. A list saved with Windows line endings finds nothing: each name keeps an invisible character at its end, and gets a message on standard error.
+
+Windows PowerShell 5.1 puts those endings into every pipe, so the Solution finds nothing there. PowerShell 7.4 and later do not. In 5.1, use `snip find -e jpg . photos -X snip duplicates`, in which `snip find` hands the names over itself. For a very long list, see the limit of `-X` in <<pipelines-find-duplicates-among-recent-files>>.
+
 Lists go out of date. A name with no file behind it gets a message on standard error, and the rest are compared. The exit code is 0 all the same.
 
 A folder in the list is skipped with a warning. Add `-r` to search it, which also finds files the list did not name.
