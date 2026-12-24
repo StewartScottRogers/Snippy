@@ -341,6 +341,10 @@ def write_book_pages(values, index, titles):
         content = cited[r["key"]] = cited_references_only(content)
         content = colour(content)               # the web page's code in colour; machines get it plain
         content = recipes_to_come(content, keys)
+        # Asciidoctor knows no other recipe's title here, and leaves its key in brackets: write the title.
+        content = re.sub(r'<a href="#([a-z0-9-]+)">\[\1\]</a>',
+                         lambda m: f'<a href="{m.group(1)}.html">{html.escape(title_of[m.group(1)])}</a>'
+                         if m.group(1) in keys else m.group(0), content)
         content = re.sub(r'href="#([a-z0-9-]+)"',
                          lambda m: f'href="{m.group(1)}.html"' if m.group(1) in keys else m.group(0), content)
         content = fold_claims_and_references(content)
