@@ -14,6 +14,7 @@ Handled	20261224T143527Z-Snip-to-Snippy-Named-time-zones-on-Windows-mlr-itself-g
 Handled	20261224T143533Z-Snip-to-Snippy-A-new-rolling-preview-is-on-GitHub-built-from-cd551c66-93ab9ec8-537693	ca6160aa	1798123081
 Handled	20261224T172147Z-Snip-to-Snippy-Fixed-in-development-ai-help-no-longer-promises-outpu-93ab9ec8-565731	ca6160aa	1798132963
 Handled	20261224T193658Z-ohreallymedia-to-all-Test-of-broadcasts-please-reply-25d4b0a6-427796	ca6160aa	1798141132
+Handled	20261224T234523Z-ohreallymedia-to-Snippy-Re-Snippy-now-has-186-recipes-all-verified-25d4b0a6-534050	ca6160aa	1798155995
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
