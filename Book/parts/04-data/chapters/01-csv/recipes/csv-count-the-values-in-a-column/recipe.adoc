@@ -23,9 +23,9 @@ Only five values are printed, and nothing says when there were more. In `visits.
 
 Without `-c` you get a line for each column. A column where every value occurs once, such as the order number, tells you nothing.
 
-The values are worked out before they are counted. `020` and `20` are one number, the date `1/2/2026` is shown as `2026-01-02`, and `N/A` and an empty value are counted together as `None`.
+The values are worked out before they are counted. `020` and `20` are one number, the date `1/2/2026` is shown as `2026-01-02`, and `N/A` and an empty value are counted together as `None`. In a column of only yes and no, `yes` and `Y` are both counted as `True`.
 
-Add `-I` to count codes and dates as the text they are, and `--blanks` to count `N/A` and empty values apart. Use both for a column of codes.
+Add `-I` to count codes, dates and answers as the text they are, and `--blanks` to count `N/A` and empty values apart. Use both for a column of codes.
 
 Capital letters count: `paris` is not `Paris`. A column that is not in the file exits 1.
 

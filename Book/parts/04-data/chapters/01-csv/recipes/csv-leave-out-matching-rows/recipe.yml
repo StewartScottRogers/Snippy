@@ -20,6 +20,7 @@ fixtures:
     1006,Oslo,late,Paris
   cities.txt: |
     Rome
+  blank-line.txt: "late\n\n"
   closed.txt: |
     cancelled
     Cancelled
@@ -54,6 +55,13 @@ cases:
     expect:
       exit: 0
       stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1003,New Rome,paid,Oslo\n1004,Oslo,,Oslo\n"
+
+  - id: an-empty-line
+    claim: An empty line in the file also leaves out the row with no status.
+    run: snip csv csvgrep -c status -i -f blank-line.txt orders.csv
+    expect:
+      exit: 0
+      stdout: "order,city,status,billing\n1001,Paris,paid,Rome\n1002,Rome,cancelled,Rome\n1003,New Rome,paid,Oslo\n1005,Rome,Cancelled,Paris\n"
 
   - id: in-any-case
     claim: With -r and (?i) at the start of the pattern, cancelled and Cancelled are both left out.

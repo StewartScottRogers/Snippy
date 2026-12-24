@@ -46,7 +46,7 @@ cases:
       stdout: "{\"customer\": \"Ada\", \"note\": \"call back\\non Monday\"}\n{\"customer\": \"Cleo\", \"note\": \"paid\"}\n"
 
   - id: values-are-interpreted
-    claim: The codes lose their zeros, two different account numbers of 17 digits come out the same, 1 and 0 become true and false, the dates are rewritten and N/A becomes null.
+    claim: The codes lose their zeros, two different account numbers of 17 digits come out the same, a column of only 1 and 0 becomes true and false, the dates are rewritten and N/A becomes null.
     run: snip csv csvjson --stream accounts.csv
     expect:
       exit: 0

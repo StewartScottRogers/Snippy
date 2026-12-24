@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `-m` matches part of a value. That matters more here, since you do not see what is gone: leaving out Rome also leaves out New Rome.
 
-For the whole value, put it in a file and give the file to `-f`. Each line of the file is a value to leave out, so this is also the way to leave out several.
+For the whole value, put it in a file and give the file to `-f`. Each line of the file is a value to leave out, so this is also the way to leave out several. An empty line in it also leaves out the rows with nothing in the column.
 
 Before you leave rows out, look at them. Run the command without `-i`, or pipe that to `csvstat`, where `--count` prints their number.
 

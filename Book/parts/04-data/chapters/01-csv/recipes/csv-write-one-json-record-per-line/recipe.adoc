@@ -19,9 +19,11 @@ include::.generated/solution.adoc[]
 
 Each row becomes an object on its own line, with the names from the heading (<<csvkit>>). There is no list around the objects and no comma between them. The form is known as newline-delimited JSON, or JSON Lines.
 
-A record never needs a second line for a line break in a value: it is written as `\n` inside the string.
+A line break in a value does not break the record: it is written as `\n` inside the string.
 
-The values are interpreted, and that can damage them. In `accounts.csv` the codes lose their zeros, and two account numbers of 17 digits are rounded to the same number. 1 and 0 become `true` and `false`, `1/2/2026` becomes `2026-01-02`, and `N/A` becomes `null`.
+Whole numbers are written with a decimal, such as `1001.0`. It is the same number in JSON, though a program that insists on `1001` may object.
+
+The values are interpreted, and that can damage them. In `accounts.csv` the codes lose their zeros, and two account numbers of 17 digits are rounded to the same number. A column of only 1 and 0 becomes `true` and `false`, `1/2/2026` becomes `2026-01-02`, and `N/A` becomes `null`.
 
 For codes and account numbers, add `-I` and `--blanks`. Every value is then a string, exactly as in the file, amounts included.
 
@@ -30,6 +32,8 @@ A file without a heading needs `-H`, or its first record is lost to the names. T
 A file with a heading and no rows prints nothing, and the exit code is 0.
 
 `--stream` does not go with `-i`, which would spread a record over several lines, and exits 1. Nor does it go with `-k`, which looks records up by a column; that exits 2. A file that does not exist exits 1.
+
+To keep the result, send it to a new file with `>`. In Windows PowerShell 5.1 that writes UTF-16, which many programs cannot read: use PowerShell 7 or cmd.exe there.
 
 To read such lines back, pipe them to `in2csv` and name the format with `-f ndjson`. Add `-I` there too, to keep the codes as they are. `N/A` is emptied even so.
 

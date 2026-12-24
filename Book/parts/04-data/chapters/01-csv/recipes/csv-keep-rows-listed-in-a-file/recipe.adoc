@@ -23,6 +23,8 @@ The rows come in the order of the CSV file, not of the list. A number that is no
 
 The values are compared as text. `7` does not find `007`, and a list that has lost its zeros finds nobody. Only the heading is printed then, and the exit code is 0.
 
+Save the list as UTF-8 without a byte-order mark. Some Windows programs put that mark, which you do not see, at the start of a file. It becomes part of the first value, which is then not found, and again nothing is said.
+
 Look for an empty line in the list. It matches the rows with nothing in the column, and Eve, who has no number, is kept.
 
 A line of the list is one value, whatever it holds. Write `Bob, Jr.` without quotation marks.

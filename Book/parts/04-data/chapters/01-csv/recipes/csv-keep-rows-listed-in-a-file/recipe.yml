@@ -76,6 +76,13 @@ cases:
       exit: 0
       stdout: "number,name,city\n007,Cleo,Oslo\n031,Dan,Rome\n"
 
+  - id: a-byte-order-mark
+    claim: If the list starts with a byte-order mark, its first value is not found, so Cleo is lost; the exit code is 0.
+    run: snip csv csvcut -c number late.csv | snip csv csvformat -E --add-bom | snip csv csvgrep -c number -f - customers.csv
+    expect:
+      exit: 0
+      stdout: "number,name,city\n031,Dan,Rome\n"
+
   - id: everyone-else
     claim: The option -i keeps the rows that are not in the list.
     run: snip csv csvgrep -c number -i -f wanted.txt customers.csv

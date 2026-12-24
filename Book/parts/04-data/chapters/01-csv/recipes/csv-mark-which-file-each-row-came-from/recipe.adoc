@@ -25,13 +25,13 @@ Use `-g` for labels of your own, separated by commas, in the order of the files:
 
 There must be a label for each file, or the command exits 2. Nothing checks that the order is right. If you give `--filenames` as well, your labels are ignored.
 
-On Windows, write the paths with `/`. With a backslash, this version of `snip` puts the whole path in the label.
+On Windows, write the paths with `/`. With a backslash, this version of `snip` puts the whole path in the label, and PowerShell writes `.\` in front of a name it completes for you.
 
 `-n` only names the column. On its own it adds nothing, and the exit code is 0.
 
 Choose a name that no file uses. If there is a column of that name already, its values are replaced by the labels, without a word. Here the codes are lost.
 
-Later, `csvgrep` picks out the rows of one file: give the new column to `-c` and the file name to `-m`.
+Later, `csvgrep` picks out the rows of one file: give the new column to `-c` and the file name to `-m`. Part of a name is enough for `-m`, so `rome.csv` also picks out `new-rome.csv`. A pattern such as `-r "^rome"` matches only at the start.
 
 If a file does not exist, nothing is printed and the exit code is 1. For files whose columns differ, see <<csv-stack-files-with-the-same-columns>>.
 

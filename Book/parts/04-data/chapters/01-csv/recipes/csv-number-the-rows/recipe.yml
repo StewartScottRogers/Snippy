@@ -5,7 +5,7 @@ key: csv-number-the-rows
 title: Numbering the Rows of a CSV File
 protocols: [csv]
 tier: data
-snip-options: [-l, -c, -m, -I, -H]
+snip-options: [-l, -c, -m, -I, --no-leading-zeroes, -H]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -20,6 +20,11 @@ fixtures:
     Ada,"call back
     on Monday"
     Cleo,paid
+  sorted.csv: |
+    line_number,code,day,item
+    10,030,1/10/2026,box
+    2,006,1/2/2026,cup
+    1,003,1/1/2026,pen
   numbered.csv: |
     line_number,item
     7,pen
@@ -55,12 +60,26 @@ cases:
       exit: 0
       stdout: "line_number,code,customer,amount\n1,031,Ada,45\n"
 
-  - id: back-in-order
+  - id: sorted-by-customer
     claim: The numbers stay with their rows when the rows are sorted; -I keeps the codes as text.
     run: snip csv csvcut -l orders.csv | snip csv csvsort -I -c customer
     expect:
       exit: 0
       stdout: "line_number,code,customer,amount\n3,031,Ada,45\n2,007,\"Bob, Jr.\",9\n1,020,Eve,10.50\n"
+
+  - id: back-in-order
+    claim: Sorted by line_number with --no-leading-zeroes, the rows are in their old order and the codes keep their zeros; the dates are rewritten.
+    run: snip csv csvsort --no-leading-zeroes -c line_number sorted.csv
+    expect:
+      exit: 0
+      stdout: "line_number,code,day,item\n1,003,2026-01-01,pen\n2,006,2026-01-02,cup\n10,030,2026-01-10,box\n"
+
+  - id: numbers-sorted-as-text
+    claim: With -I the numbers are sorted as text, so 10 comes before 2.
+    run: snip csv csvsort -I -c line_number sorted.csv
+    expect:
+      exit: 0
+      stdout: "line_number,code,day,item\n1,003,1/1/2026,pen\n10,030,1/10/2026,box\n2,006,1/2/2026,cup\n"
 
   - id: grep-counts-lines
     claim: The option -l of csvgrep names the column line_numbers and counts lines, so Cleo in the second row gets 3.

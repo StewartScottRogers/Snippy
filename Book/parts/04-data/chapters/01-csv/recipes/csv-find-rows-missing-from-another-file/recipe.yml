@@ -80,6 +80,14 @@ cases:
       stdout: "id,name,since\n020,Ada,1/2/2026\n007,\"Bob, Jr.\",2/3/2026\n031,Cleo,N/A\n,Dan,3/4/2026\n"
       stderr-contains: "No such file or directory: 'order.csv'"
 
+  - id: a-misspelled-column
+    claim: A column that is not in the first file does the same, and the exit code is 0.
+    run: snip csv csvcut -c client orders.csv | snip csv csvgrep -c id -i -f - customers.csv
+    expect:
+      exit: 0
+      stdout: "id,name,since\n020,Ada,1/2/2026\n007,\"Bob, Jr.\",2/3/2026\n031,Cleo,N/A\n,Dan,3/4/2026\n"
+      stderr-contains: "Column 'client' is invalid."
+
   - id: a-column-that-is-not-there
     claim: A column that is not in the second file exits 1.
     run: snip csv csvcut -c customer orders.csv | snip csv csvgrep -c number -i -f - customers.csv

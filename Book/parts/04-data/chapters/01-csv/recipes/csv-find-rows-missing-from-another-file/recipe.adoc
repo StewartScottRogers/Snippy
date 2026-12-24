@@ -23,7 +23,9 @@ The values are compared as text. Bob has order 1003 under the number `7`, but he
 
 Exchange the two files and their columns to find orders whose customer is unknown.
 
-Check that both names are right. If the orders file is not found, the list is empty, every customer is printed and the exit code is 0. Only the message on the screen tells you. A wrong column in the second command exits 1.
+Check the names in the first command. If the orders file or its column is not found, the list is empty, every customer is printed and the exit code is 0. Only the message on the screen tells you. A wrong column in the second command exits 1.
+
+Windows PowerShell 5.1 spoils accented letters in a pipe, so a name such as München would be reported wrongly. Use PowerShell 7 or cmd.exe for such a column.
 
 Do not use this on a column whose values contain commas. `csvcut` puts such a value in quotation marks, and the list then holds the marks too. Bob, Jr. is reported although he has called. For such a column, join the files with `csvjoin` and keep the customers without a call.
 

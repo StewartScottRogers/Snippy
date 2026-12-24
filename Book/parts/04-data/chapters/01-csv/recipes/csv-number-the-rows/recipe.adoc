@@ -23,7 +23,9 @@ In spite of the name, rows are counted and not lines. A value that runs over two
 
 Number the rows before you do anything else. If you choose rows afterwards, each still has the number it had in the file. If you choose first, the count starts at 1 again.
 
-The same goes for sorting. Numbered first, the rows can be put back in their old order later. `-I` keeps `csvsort` from changing codes such as `020`.
+The same goes for sorting: each row takes its number with it. `-I` keeps `csvsort` from changing codes such as `020`.
+
+To put the rows back in their old order, sort by `line_number`, but not with `-I`: numbers are then sorted as text, and 10 comes before 2. Use `--no-leading-zeroes`, which keeps the zeros of the codes. Dates are still rewritten.
 
 `csvgrep` has `-l` too, but it is not the same. It names the column `line_numbers`, and it does count lines: Cleo is in the second row of `notes.csv` and gets 3. Pipe `csvcut -l` to `csvgrep` instead, and give it the column with `-c` and the value with `-m`.
 

@@ -5,7 +5,7 @@ key: csv-read-a-file-without-a-heading
 title: Reading a CSV File Without a Heading
 protocols: [csv]
 tier: data
-snip-options: [-H, -c, -m, -E, -n]
+snip-options: [-H, -c, -m, -E, -n, -I]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -74,6 +74,13 @@ cases:
     expect:
       exit: 0
       stdout: "a,b,c,d\n20,Ada,Paris,1.50\n7,\"Bob, Jr.\",Rome,9\n31,Cleo,Oslo,45\n"
+
+  - id: sorting-text
+    claim: With -I as well, csvsort leaves the codes as they are.
+    run: snip csv csvsort -H -I -c 2 parts.csv
+    expect:
+      exit: 0
+      stdout: "a,b,c,d\n020,Ada,Paris,1.50\n007,\"Bob, Jr.\",Rome,9\n031,Cleo,Oslo,45\n"
 
   - id: a-file-that-has-a-heading
     claim: On a file that has a heading, -H turns the heading into a row.

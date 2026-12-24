@@ -5,7 +5,7 @@ key: csv-mark-which-file-each-row-came-from
 title: Marking Which File Each Row Came From
 protocols: [csv]
 tier: data
-snip-options: [--filenames, -n, -g, -c, -m]
+snip-options: [--filenames, -n, -g, -c, -m, -r]
 exit-codes: [0, 1, 2]
 references: [csvkit, snip-readme]
 
@@ -17,6 +17,9 @@ fixtures:
   rome.csv: |
     code,amount
     031,4
+  new-rome.csv: |
+    code,amount
+    044,6
   north/may.csv: |
     code,amount
     020,10.50
@@ -46,6 +49,14 @@ cases:
     expect:
       exit: 0
       stdout: "file,code,amount\nmay.csv,020,10.50\nmay.csv,031,4\n"
+
+  - id: a-backslash
+    claim: With a backslash in the path the whole path is the label. Only Windows takes a backslash for a separator.
+    platforms: [windows]
+    run: snip csv csvstack --filenames -n file north\may.csv south/may.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nnorth\\may.csv,020,10.50\nmay.csv,031,4\n"
 
   - id: your-own-labels
     claim: With -g each file gets a label of your own, in the order of the files.
@@ -86,6 +97,20 @@ cases:
   - id: get-one-file-back
     claim: The rows of one file can be picked out again by the new column.
     run: snip csv csvstack --filenames -n file paris.csv rome.csv | snip csv csvgrep -c file -m rome.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nrome.csv,031,4\n"
+
+  - id: part-of-a-file-name
+    claim: The option -m matches part of a name, so rome.csv also picks out the rows of new-rome.csv.
+    run: snip csv csvstack --filenames -n file rome.csv new-rome.csv | snip csv csvgrep -c file -m rome.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nrome.csv,031,4\nnew-rome.csv,044,6\n"
+
+  - id: the-start-of-a-file-name
+    claim: The pattern ^rome matches only at the start of the name, and leaves new-rome.csv out.
+    run: snip csv csvstack --filenames -n file rome.csv new-rome.csv | snip csv csvgrep -c file -r "^rome"
     expect:
       exit: 0
       stdout: "file,code,amount\nrome.csv,031,4\n"

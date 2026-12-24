@@ -35,6 +35,11 @@ fixtures:
     20,1/2/2026,
     020,2/3/2026,N/A
     7,1/2/2026,late
+  answers.csv: |
+    name,answer
+    Ada,yes
+    Cleo,no
+    Dan,Y
 
 cases:
   - id: solution
@@ -79,6 +84,13 @@ cases:
     expect:
       exit: 0
       stdout: "  1. code: { \"20\": 3, \"7\": 1 }\n  2. added: { \"2026-01-02\": 3, \"2026-02-03\": 1 }\n  3. note: { \"None\": 3, \"late\": 1 }\n"
+
+  - id: yes-and-no
+    claim: In a column of yes and no the answers are counted as True and False, and yes and Y are one value.
+    run: snip csv csvstat --freq -c answer answers.csv
+    expect:
+      exit: 0
+      stdout: "{ \"True\": 2, \"False\": 1 }\n"
 
   - id: values-as-text
     claim: With -I and --blanks each value is counted as it is written, and an empty one is shown as an empty string.
