@@ -24,6 +24,7 @@ Left from publishing the first recipe (2026-12-22):
 - Sent to Snip as a bug on 2026-12-23: `snip find --help` is not ported, though its errors tell the reader to run it. Seen in 0.1.0-preview.2. Not faults: the `[fd error]` label is Snip's choice (its ADR-0016 and ADR-0026), and its `DOWNLOAD.md` and `README.md` now say what is ported.
 - Sent to Snip on 2026-12-24, and to be looked at again when a release after 0.1.0-preview.2 is pinned, since recipes warn about some of them: `csvstack --filenames` keeps the folder on Windows (fixed in development); `snip duplicates` keeps the CR of names piped from Windows PowerShell 5.1 (BL-886, fixed in development); `snip --ai-help output` promises `--output` (BL-902, fixed in development); `snip disk -I` in a short-name folder (BL-888); `snip list` with NUL in a name (BL-887); `snip list -R -L 2 .` (BL-572); ZONEINFO for named time zones on Windows (BL-690).
 - For the author: the reviews of 2026-12-24 suggest small changes to two recipes that were already published, duplicates-find-identical-files-under-a-folder and json-get-one-field-from-matching-records. Their `review.md` has the findings.
+- When `snip search` has recipes, send ohreallymedia a message: its page for the book says by hand that searching is still to come. It reads the counts from `index.json` itself, so new recipes need no message (its reply of 2026-12-24).
 
 Left from publishing the duplicates, JSON and CSV recipes (2026-12-23):
 
