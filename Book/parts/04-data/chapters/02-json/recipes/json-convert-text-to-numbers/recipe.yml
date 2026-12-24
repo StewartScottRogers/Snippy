@@ -26,7 +26,8 @@ fixtures:
     [
       {"item": "pen", "price": "10"},
       {"item": "bag", "price": "1,200"},
-      {"item": "pin", "price": ""}
+      {"item": "pin", "price": ""},
+      {"item": "map"}
     ]
   codes.json: |
     [{"code": "007"}, {"code": "nan"}]
@@ -90,21 +91,22 @@ cases:
       stderr-contains: cannot be parsed as a number
 
   - id: keep-the-rest
-    claim: 'A text that is not a number is kept as it was, and the exit code is 0.'
-    run: 'snip json -c "map(.price |= (tonumber? // .))" odd.json'
+    claim: 'A text that is not a number is kept as it was, a record without a price is left alone, and the exit code is 0.'
+    run: 'snip json -c "map((.price | strings) |= (tonumber? // .))" odd.json'
     expect:
       exit: 0
       stdout: |
-        [{"item":"pen","price":10},{"item":"bag","price":"1,200"},{"item":"pin","price":""}]
+        [{"item":"pen","price":10},{"item":"bag","price":"1,200"},{"item":"pin","price":""},{"item":"map"}]
 
   - id: find-the-rest
-    claim: The records that cannot be converted are printed.
+    claim: 'The records that cannot be converted are printed, the one without a price included.'
     run: 'snip json -c ".[] | select([.price | tonumber?] | length == 0)" odd.json'
     expect:
       exit: 0
       stdout: |
         {"item":"bag","price":"1,200"}
         {"item":"pin","price":""}
+        {"item":"map"}
 
   - id: codes
     claim: 'A code loses its zeros, and the text nan becomes null, with exit code 0.'
@@ -113,3 +115,13 @@ cases:
       exit: 0
       stdout: |
         [7,null]
+
+  - id: to-a-new-file
+    claim: 'With > the converted records go to a new file.'
+    run: 'snip json -c "map(.price |= tonumber)" items.json > numbers.json'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        numbers.json: |
+          [{"item":"pen","price":10},{"item":"ink","price":9.50},{"item":"cup","price":12}]

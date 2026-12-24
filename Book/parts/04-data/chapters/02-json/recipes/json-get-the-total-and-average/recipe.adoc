@@ -29,7 +29,7 @@ To use only some of the records, put a `select` in front, as in `map(select(.id 
 
 If no record has the field, perhaps because its name is misspelled, there is nothing to divide by. The average exits 5. A sum alone is `null`, with exit code 0.
 
-Amounts stored as text are joined, not added, and compared as text, so 9 is larger than 10. There is no error. Convert them with `tonumber`.
+Amounts stored as text are joined, not added, and compared as text, so 9 is larger than 10. The average then exits 5, but a sum or a largest amount asked for alone gives a wrong answer and no error. Convert them first: `map(.amount | values | tonumber)`.
 
 Sums are binary floating point. Round them when you show them: multiply by 100, `round`, and divide by 100.
 

@@ -21,6 +21,7 @@ fixtures:
   cut.jsonl: |
     {"id": 1, "status": 200}
     Starting up
+
     {"id": 2, "status": 500}
     {"id": 3, "sta
   none.jsonl: ""
@@ -75,7 +76,7 @@ cases:
       stderr-contains: parse error
 
   - id: skip-broken-lines
-    claim: 'With -R and fromjson? the two lines that are not JSON are left out, without a message.'
+    claim: 'With -R and fromjson? the lines that are not JSON are left out, without a message.'
     run: 'snip json -c -R "fromjson?" cut.jsonl'
     expect:
       exit: 0
@@ -84,12 +85,13 @@ cases:
         {"id":2,"status":500}
 
   - id: show-broken-lines
-    claim: The lines that are not JSON are printed as they are.
+    claim: The lines that are not JSON are printed as they are, the blank one included.
     run: 'snip json -r -R "select([fromjson?] | length == 0)" cut.jsonl'
     expect:
       exit: 0
       stdout: |
         Starting up
+
         {"id": 3, "sta
 
   - id: count-the-good-lines

@@ -29,7 +29,13 @@ A record without a time exits 5, and nothing is printed. `(.time | numbers) |= t
 
 `fromdate` goes back to seconds. It reads only the form that `todate` writes: a date with an offset, such as `+02:00`, exits 5.
 
+A date before 1970 is a negative number of seconds. `todate` exits 5 for one that is a day or more before 1970.
+
 For a table, or for dates in other forms, see <<data-convert-timestamps-to-dates>>.
+
+The result is printed, and `events.json` is not changed. To keep the result, send it to a new file with `>`, never to the file you are reading: the shell empties that before `snip` starts.
+
+In Windows PowerShell 5.1, `>` writes UTF-16 text, which `snip json` refuses to read. Use PowerShell 7 or cmd.exe there.
 
 include::.generated/claims.adoc[]
 

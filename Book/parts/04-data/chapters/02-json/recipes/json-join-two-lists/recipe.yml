@@ -33,12 +33,14 @@ fixtures:
     | .[]
     | . + $by_id[.customer | tostring]
   without-orders.jq: |
-    map(.customer) as $used
+    map(.customer | tostring) as $used
     | $customers[0][]
-    | select(.id | IN($used[]) | not)
+    | select(.id | tostring | IN($used[]) | not)
     | .name
   moved.json: |
     [{"id": 10, "name": "Ada"}, {"id": 20, "name": "Bob"}, {"id": 20, "name": "Bobby"}]
+  no-id.json: |
+    [{"id": 10, "name": "Ada"}, {"id": 20.0, "name": "Bob"}, {"name": "Nemo"}]
   text-ids.json: |
     [{"id": "10", "name": "Ada"}, {"id": "20", "name": "Bob"}]
 
@@ -126,3 +128,22 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: missing.json
+
+  - id: customer-without-id
+    claim: 'A customer without an id is joined to the order that names no customer, and an id written 20.0 does not match 20; the exit code is 0.'
+    run: snip json -c --slurpfile customers no-id.json -f join.jq orders.json
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"customer":20,"item":"pen","name":null}
+        {"id":2,"customer":10,"item":"ink","name":"Ada"}
+        {"id":3,"customer":99,"item":"cup","name":null}
+        {"id":4,"customer":20,"item":"hat","name":null}
+        {"id":5,"item":"map","name":"Nemo"}
+
+  - id: text-ids-without-orders
+    claim: 'The filter for customers without an order also matches text with numbers, so it prints nothing when both have orders.'
+    run: snip json -r --slurpfile customers text-ids.json -f without-orders.jq orders.json
+    expect:
+      exit: 0
+      stdout: ""

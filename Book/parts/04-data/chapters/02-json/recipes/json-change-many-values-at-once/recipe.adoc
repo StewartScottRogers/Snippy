@@ -31,6 +31,10 @@ To replace a piece of text in every value, use the filter in `replace.jq`, named
 
 A misspelled name changes nothing, and exits 0. Look at what will change with <<json-find-a-value-anywhere>> first.
 
+The result is printed, and `shop.json` is not changed. To keep the result, send it to a new file with `>`, never to the file you are reading: the shell empties that before `snip` starts.
+
+In Windows PowerShell 5.1, `>` writes UTF-16 text, which `snip json` refuses to read. Use PowerShell 7 or cmd.exe there.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

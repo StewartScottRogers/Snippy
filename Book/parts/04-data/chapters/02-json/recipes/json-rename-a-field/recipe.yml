@@ -82,3 +82,13 @@ cases:
       exit: 5
       stdout: ""
       stderr-contains: has no keys
+
+  - id: to-a-new-file
+    claim: 'With > the renamed records go to a new file.'
+    run: 'snip json -c --arg old name --arg new full_name -f rename.jq users.json > renamed.json'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        renamed.json: |
+          [{"id":1,"full_name":"Ada","city":"Paris"},{"id":2,"city":"Oslo"},{"id":3,"full_name":null}]

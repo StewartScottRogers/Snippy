@@ -98,3 +98,13 @@ cases:
       exit: 0
       stdout: |
         [{"item":"pen","price":1.25,"quantity":4,"label":"4 x pen"},{"item":"ink","price":0.1,"quantity":3,"label":"3 x ink"}]
+
+  - id: to-a-new-file
+    claim: 'With > the new records go to a new file.'
+    run: 'snip json -c "map(.total = .price * .quantity)" orders.json > totals.json'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        totals.json: |
+          [{"item":"pen","price":1.25,"quantity":4,"total":5},{"item":"ink","price":0.1,"quantity":3,"total":0.30000000000000004}]

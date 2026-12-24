@@ -21,11 +21,11 @@ include::.generated/solution.adoc[]
 
 `values` leaves out a city that is missing or `null`. Without it the output has a line that says `null`, which looks like a city of that name.
 
-Capital letters count, and sort before small ones, so `Paris` and `paris` are two cities. `ascii_downcase` puts them all in small letters first.
+Capital letters count, and sort before small ones, so `Paris` and `paris` are two cities. `ascii_downcase` puts the letters A to Z in small letters first. It leaves an accented letter alone, so `Évry` and `évry` stay two.
 
 End with `length` in place of `.[]` to count the different cities.
 
-To keep the cities in the order they first appear, use the filter in `file-order.jq`, named with `-f`. It adds a city to its list only when the list does not hold it yet.
+To keep the cities in the order they first appear, use the filter in `file-order.jq`, named with `-f`. `reduce` starts with an empty list and goes through the cities one at a time. `[$city] - .` is empty when the list, `.`, holds that city already, so nothing is added.
 
 `unique_by(.city)` gives whole records, the first for each city. `-c` prints each on one line. Everyone without a city counts as one more group.
 

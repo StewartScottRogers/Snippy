@@ -23,7 +23,9 @@ fixtures:
   tags.json: |
     [{"tags": ["red", "new"]}, {"tags": ["red"]}, {"tags": []}]
   file-order.jq: |
-    reduce (.[].city | values) as $city ([]; if any(.[]; . == $city) then . else . + [$city] end) | .[]
+    reduce (.[].city | values) as $city ([]; . + ([$city] - .)) | .[]
+  accents.json: |
+    [{"city": "Évry"}, {"city": "évry"}, {"city": "Oslo"}]
   long.json: |
     [{"id": 10000000000000000001}, {"id": 10000000000000000002}]
 
@@ -112,3 +114,13 @@ cases:
       exit: 0
       stdout: |
         [10000000000000000001]
+
+  - id: accented-capitals
+    claim: 'ascii_downcase changes A to Z only, so Évry and évry stay two cities.'
+    run: 'snip json -r "map(.city | values | ascii_downcase) | unique | .[]" accents.json'
+    expect:
+      exit: 0
+      stdout: |
+        oslo
+        Évry
+        évry

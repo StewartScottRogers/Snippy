@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`map` applies the filter to each record. `.total = .price * .quantity` adds a field, and both names on the right are read from the same record (<<jq>>). `-c` prints the list on one line. The file itself is not changed.
+`map` applies the filter to each record. `.total = .price * .quantity` adds a field, and both names on the right are read from the same record (<<jq>>). `-c` prints the list on one line.
 
 Numbers are binary floating point, so 0.1 times 3 gives 0.30000000000000004. For money, multiply by 100, `round`, and divide by 100.
 
@@ -30,6 +30,10 @@ If the record has a field of that name already, its value is replaced.
 The new value can be a text. In a filter file, named with `-f`, `\(.item)` inside a text is replaced by the item, as `label.jq` shows.
 
 To set the same fixed value everywhere, see <<json-change-many-values-at-once>>.
+
+The result is printed, and `orders.json` is not changed. To keep the result, send it to a new file with `>`, never to the file you are reading: the shell empties that before `snip` starts.
+
+In Windows PowerShell 5.1, `>` writes UTF-16 text, which `snip json` refuses to read. Use PowerShell 7 or cmd.exe there.
 
 include::.generated/claims.adoc[]
 

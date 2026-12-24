@@ -27,7 +27,9 @@ To learn where the field is, use the filter in `where.jq`, named with `-f`. `--a
 
 If you know only a part of the name, `part-of-name.jq` finds every name that contains it. Looking for `ver` finds `verify`, and `servers` too.
 
-To look for a value, `where-is-value.jq` prints each path that holds it. `--argjson` passes a number as a number. The text `"5432"` is not the number 5432, so that search finds nothing.
+To look for a value, `where-is-value.jq` prints each path that holds it. `--argjson` passes a number as a number, and `--arg` passes a text. The text `"5432"` is not the number 5432, so only `--arg` finds it.
+
+Very long numbers are compared with about 17 digits. A search for one of 20 digits also finds another that differs only at the end, so look at what it found.
 
 Capital letters matter: `.Port?` finds nothing, and the exit code is 0. Add `-e` and finding nothing exits 4.
 

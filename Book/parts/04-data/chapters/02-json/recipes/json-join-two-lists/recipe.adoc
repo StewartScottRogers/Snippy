@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `--slurpfile customers` reads `customers.json` before the orders, and names it `$customers`. It wraps what it reads in a list, so the customers are in `$customers[0]`. The filter is in `join.jq`, named with `-f`, because shells would take the `$` for their own (<<jq>>).
 
-`INDEX($customers[0][]; .id)` makes an object of the customers with each `id` as a name. The third line looks up the customer of each order and adds the name. The keys of an object are texts, hence `tostring`. The orders keep their order, and `-c` prints each on one line.
+`INDEX($customers[0][]; .id)` makes an object of the customers with each `id` as a name, and calls it `$by_id`. The third line looks up the customer of each order and adds the name. The keys of an object are texts, hence `tostring`. The orders keep their order, and `-c` prints each on one line.
 
 An order whose customer is unknown, or that names none, gets `null` for the name. Pipe the result to `select(.name == null)` to see those orders, or to `select(.name)` to drop them.
 
@@ -27,7 +27,9 @@ Customers without an order do not appear. `without-orders.jq` prints them, with 
 
 If two customers have the same `id`, the last one is used, with no warning.
 
-An `id` that is a number in one file and text in the other still matches, because both are looked up as text.
+An `id` that is a number in one file and text in the other still matches, because both are looked up as text. For the same reason `20.0` does not match `20`.
+
+Watch for a customer without an `id`. Every order that names no customer is given that one, with no warning.
 
 Add only the fields you need. `join-whole.jq` adds the whole customer, whose `id` then replaces the number of the order.
 

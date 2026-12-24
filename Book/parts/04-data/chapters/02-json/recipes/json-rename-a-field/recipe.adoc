@@ -31,6 +31,10 @@ A misspelled old name changes nothing, and exits 0.
 
 `rename.jq` expects a list of records, and exits 5 for an object. `rename-everywhere.jq` takes any document. It uses `walk` to visit every part, so it renames the field at every depth, including places you may not have thought of.
 
+The result is printed, and `users.json` is not changed. To keep the result, send it to a new file with `>`, never to the file you are reading: the shell empties that before `snip` starts.
+
+In Windows PowerShell 5.1, `>` writes UTF-16 text, which `snip json` refuses to read. Use PowerShell 7 or cmd.exe there.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

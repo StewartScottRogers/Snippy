@@ -120,3 +120,13 @@ cases:
       exit: 0
       stdout: |
         {"price":5,"items":[{"name":"pen","price":2,"stock":0},{"name":"ink","price":"3","stock":4,"extras":{"price":1.50}}]}
+
+  - id: to-a-new-file
+    claim: 'With > the changed document goes to a new file.'
+    run: 'snip json -c "(.. | .price? | numbers) |= . * 2" shop.json > doubled.json'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        doubled.json: |
+          {"price":10,"items":[{"name":"pen","price":4,"stock":0},{"name":"ink","price":"3","stock":4,"extras":{"price":3}}]}

@@ -25,9 +25,13 @@ A price that is missing or `null` exits 5, and nothing is printed. `(.price | st
 
 A text that is not a number exits 5 too. `"1,200"` is one, because of its comma, and so is an empty text.
 
-`tonumber? // .` keeps such a text and goes on. That hides the problem, and the prices are then a mixture. First print the records that cannot be converted, with `select([.price | tonumber?] | length == 0)`.
+`(.price | strings) |= (tonumber? // .)` keeps such a text and goes on. That hides the problem, and the prices are then a mixture. First print the records that cannot be converted, with `select([.price | tonumber?] | length == 0)`.
 
 Convert only what you count with. A code such as `"007"` becomes 7, and the zeros are gone. The text `"nan"`, short for "not a number", becomes `null`, with no error.
+
+The result is printed, and `items.json` is not changed. To keep the result, send it to a new file with `>`, never to the file you are reading: the shell empties that before `snip` starts.
+
+In Windows PowerShell 5.1, `>` writes UTF-16 text, which `snip json` refuses to read. Use PowerShell 7 or cmd.exe there.
 
 include::.generated/claims.adoc[]
 

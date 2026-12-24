@@ -23,6 +23,8 @@ An order with an empty list gives no line at all. Order 2 is missing from the ou
 
 An order that has no list exits 5, after the lines before it were printed. A `?` after the brackets leaves such an order out in silence. With `(.items[]? // null)` it is kept.
 
+`//` has a price: when a list has other items, it drops those that are `false` or `null`, without a message. For such lists write `(.items | if length == 0 then null else .[] end)`. It keeps every item, and an empty or missing list gives `null`.
+
 When the items are records themselves, add them to a record with the fields you want to carry: `+{order: .id} + .items[]+`. Give the carried field a new name. If both have an `id`, the one of the item replaces the one of the order.
 
 Take only one list apart at a time. Two in the same record give every combination, so two sizes and two colours make four lines.

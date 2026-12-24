@@ -82,7 +82,7 @@ cases:
 
   - id: convert-text
     claim: With tonumber the same amounts are added and compared as numbers.
-    run: 'snip json -c "map(.amount | tonumber) | {sum: add, largest: max}" text.json'
+    run: 'snip json -c "map(.amount | values | tonumber) | {sum: add, largest: max}" text.json'
     expect:
       exit: 0
       stdout: |
@@ -111,3 +111,11 @@ cases:
       exit: 0
       stdout: |
         null
+
+  - id: average-of-text
+    claim: 'The average of amounts stored as text exits 5.'
+    run: 'snip json -c "map(.amount | values) | {sum: add, average: (add / length), smallest: min, largest: max}" text.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: cannot be divided

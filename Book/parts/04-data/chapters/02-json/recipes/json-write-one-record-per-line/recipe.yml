@@ -115,3 +115,14 @@ cases:
       stdout: |
         {"id":10000000000000000001,"note":"two\nlines","amount":10.50}
         {"id":2,"items":["pen","ink"]}
+
+  - id: to-a-new-file
+    claim: 'With > the lines go to a new file.'
+    run: 'snip json -c ".orders[]" page.json > orders.jsonl'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        orders.jsonl: |
+          {"id":1}
+          {"id":2,"page":null}

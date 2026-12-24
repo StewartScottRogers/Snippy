@@ -27,6 +27,8 @@ What stood around the list is left behind. To carry a field into every record, a
 
 Leave out `-r`, which you may be used to adding. For records it changes nothing, but in a list of texts it writes a line break as a real one, and one item becomes two lines.
 
+To write a file, add `>` and a new name, never the name of the file you are reading: the shell empties that first. In Windows PowerShell 5.1, `>` writes UTF-16 text, which many programs cannot read. Use PowerShell 7 or cmd.exe there.
+
 To make a list of the lines again, use `-s` with the filter `.`.
 
 To put a whole document on one line, see <<json-put-a-file-on-one-line>>. If the records are in a table of comma-separated values (CSV), see <<csv-write-one-json-record-per-line>>.

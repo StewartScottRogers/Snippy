@@ -25,7 +25,7 @@ That is what you want when each record is judged alone. `select(.status >= 500)`
 
 A log may hold a line that is not JSON, such as a message from a program, or a last line cut short. One such line exits 5, and nothing is counted.
 
-`-R` reads each line as a text, and `fromjson?` reads the text as JSON and skips it if it cannot. It says nothing about what it skipped. The filter `select([fromjson?] | length == 0)`, with `-r` for plain text, prints exactly those lines, so look at them first.
+`-R` reads each line as a text, and `fromjson?` reads the text as JSON and skips it if it cannot. It says nothing about what it skipped. The filter `select([fromjson?] | length == 0)`, with `-r` for plain text, prints those lines, blank ones included, so look at them first.
 
 To count over the lines that can be read, gather them yourself with `[inputs | fromjson?]`. `-n` is needed with `inputs`, or the first line is left out.
 

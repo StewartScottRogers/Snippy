@@ -108,9 +108,9 @@ cases:
         [40,10,14]
 
   - id: broken
-    claim: 'A mistake in the library exits 3, and the message names the library file.'
+    claim: 'A mistake in the library exits 3, and the message names the library file and the line.'
     run: snip json -L filters -f wrong.jq orders.json
     expect:
       exit: 3
       stdout: ""
-      stderr-contains: broken.jq
+      stderr-contains: "broken.jq, line 1"

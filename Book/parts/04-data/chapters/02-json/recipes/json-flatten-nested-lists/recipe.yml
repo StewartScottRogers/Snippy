@@ -20,6 +20,8 @@ fixtures:
     [{"id": 1, "items": ["pen"]}, {"id": 2}, {"id": 3, "items": ["cup"]}]
   lines.json: |
     [{"id": 1, "items": [{"id": 70, "item": "pen"}, {"id": 71, "item": "ink"}]}]
+  answers.json: |
+    [{"id": 1, "items": [true, false, null]}]
   sizes.json: |
     {"item": "hat", "sizes": ["S", "L"], "colours": ["red", "blue"]}
   numbers.json: |
@@ -120,3 +122,31 @@ cases:
       exit: 0
       stdout: |
         [1,2,3,4,[5]]
+
+  - id: false-is-dropped
+    claim: 'With // null, items that are false or null are dropped when the list has another item, and the exit code is 0.'
+    run: 'snip json -c ".[] | {id, item: (.items[]? // null)}" answers.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"item":true}
+
+  - id: false-is-kept
+    claim: 'With if and length, items that are false or null are kept.'
+    run: 'snip json -c ".[] | {id, item: (.items | if length == 0 then null else .[] end)}" answers.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"item":true}
+        {"id":1,"item":false}
+        {"id":1,"item":null}
+
+  - id: length-and-missing-lists
+    claim: 'With if and length, an order without the list is kept, with null for its item.'
+    run: 'snip json -c ".[] | {id, item: (.items | if length == 0 then null else .[] end)}" gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"item":"pen"}
+        {"id":2,"item":null}
+        {"id":3,"item":"cup"}

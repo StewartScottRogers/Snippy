@@ -114,9 +114,20 @@ cases:
         true
 
   - id: inside-is-not-checked
-    claim: 'The check does not look inside: the fields of tls are out of order here.'
-    run: snip json -c .tls sorted.json
+    claim: 'The check does not look inside: the answer is true although the fields of tls are out of order.'
+    run: 'snip json -c "(keys == keys_unsorted), .tls" sorted.json'
     expect:
       exit: 0
       stdout: |
+        true
         {"on":true,"level":1}
+
+  - id: to-a-new-file
+    claim: 'With > the sorted document goes to a new file.'
+    run: 'snip json -S -c . sorted.json > ordered.json'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        ordered.json: |
+          {"name":"shop","tls":{"level":1,"on":true}}

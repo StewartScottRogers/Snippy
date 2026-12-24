@@ -26,9 +26,13 @@ fixtures:
   long-2.json: |
     {"id": 10000000000000000002}
   empty.json: ""
+  empty-object.json: |
+    {}
+  empty-list.json: |
+    []
   differences.jq: |
     def leaf: (type != "object" and type != "array") or length == 0;
-    def leaves: [paths(leaf) as $path | {path: $path, value: getpath($path)}];
+    def leaves: [path(.. | select(leaf)) as $path | {path: $path, value: getpath($path)}];
     map(leaves) | {first: (.[0] - .[1])[]}, {second: (.[1] - .[0])[]}
 
 cases:
@@ -126,3 +130,22 @@ cases:
     expect:
       exit: 0
       stdout: ""
+
+  - id: whole-document-differs
+    claim: 'When the two documents are an empty object and an empty list, the difference is printed with an empty path.'
+    run: snip json -s -c -f differences.jq empty-object.json empty-list.json
+    expect:
+      exit: 0
+      stdout: |
+        {"first":{"path":[],"value":{}}}
+        {"second":{"path":[],"value":[]}}
+
+  - id: digits-are-kept
+    claim: 'Printed in one layout, the number of twenty digits keeps its last digit, so a comparison of lines sees it.'
+    run: snip json -S . long-2.json
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "id": 10000000000000000002
+        }
