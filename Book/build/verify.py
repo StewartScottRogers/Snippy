@@ -325,6 +325,8 @@ def run_case(case, recipe, root, values, bins, built, program_env=None):
         problems.append(f"stdout {r.stdout!r} does not match /{exp['stdout-matches']}/")
     if "stderr-contains" in exp and exp["stderr-contains"] not in r.stderr:
         problems.append(f"stderr {r.stderr!r} lacks {exp['stderr-contains']!r}")
+    if "stderr-matches" in exp and not re.search(exp["stderr-matches"], r.stderr, re.S):
+        problems.append(f"stderr {r.stderr!r} does not match /{exp['stderr-matches']}/")
     for rel, content in (exp.get("files") or {}).items():
         p = root / rel
         if not p.exists():
@@ -531,6 +533,9 @@ def main():
     WRITE[0] = not opts.no_write
     RETRY[0] = max(0, opts.retry_broken)
     selected = [(recipe, spec) for _, _, recipe, spec in recipes(wanted or None)]
+    missing = sorted(wanted - {recipe.name for recipe, _ in selected})
+    if missing:
+        sys.exit(f"no recipe with the key: {', '.join(missing)}")
     if opts.shard:
         i, n = (int(x) for x in opts.shard.split("/"))
         if not 1 <= i <= n:
