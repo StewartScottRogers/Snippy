@@ -7,3 +7,4 @@ Handled	20261224T042832Z-Snip-to-Snippy-snip-find-help-works-on-our-development-
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
+Outbox	20261224T134728Z-Snippy-to-Snip-Four-commands-end-in-an-unhandled-NET-exception-0-1-0-pr-ca6160aa-280332	Snippy	Snip		bug			2026-12-24T13:47:28Z	Four commands end in an unhandled .NET exception (0.1.0-preview.2, Windows)
