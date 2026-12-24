@@ -110,9 +110,10 @@ def cited_references_only(body):
     return body[:start] + re.sub(r"<li>.*?</li>", keep, body[start:], flags=re.S)
 
 
-# No film yet: Surly's site plays a Gource film of its source growing (build/film.py). Snippy's placeholder
-# cover has no film panel; when one is wanted, render it with film.py and list its files here.
-FILM_FILES = []
+# The whole Gource film of the source growing (build/film.py), where the still covers' code points.
+FILM_URL = SITE_URL + "snippy-history.mp4"
+# What build/film.py makes, copied to the site: the film and the cover's panel cuts.
+FILM_FILES = ["snippy-history.mp4", "snippy-history-cover.mp4", "snippy-history-cover.jpg"]
 
 
 def nest_svg(cover, href, svg_text):
@@ -129,15 +130,33 @@ def nest_svg(cover, href, svg_text):
     return cover[:m.start()] + f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{view_box}">{inner}</svg>' + cover[m.end():]
 
 
-def cover_still():
-    """The cover as one picture, with the chihuahua nested in it, for cover.png, social previews and the pitch's PDF."""
+def film_code_svg():
+    """A QR code to the whole film, in the cover's ink on its sand."""
+    code = segno.make(FILM_URL, error="m")
+    return code.svg_inline(scale=4, dark="#1C1A17", light="#F3E6D0", border=2)
+
+
+def cover_with_animal():
+    """images/cover.svg with the chihuahua nested in it."""
     cover = (BOOK / "images" / "cover.svg").read_text(encoding="utf-8")
     return nest_svg(cover, "chihuahua.svg", (BOOK / "images" / "chihuahua.svg").read_text(encoding="utf-8"))
 
 
+def cover_still():
+    """The cover as one picture: the chihuahua, a still of the film in the title panel, and a code to
+    the whole film. For cover.png, social previews, the pitch's PDF and anywhere a cover cannot move."""
+    cover = nest_svg(cover_with_animal(), "film-qr.svg", film_code_svg())
+    still = base64.b64encode((BOOK / "images" / "snippy-history-cover.jpg").read_bytes()).decode("ascii")
+    return cover.replace('href="snippy-history-cover.jpg"', f'href="data:image/jpeg;base64,{still}"')
+
+
 def cover_live():
-    """The website's cover. Surly's plays a film behind its title; Snippy's has no film yet, so it is the still."""
-    return cover_still()
+    """The website's cover: the same picture with its title panel left clear, laid over the film's panel loop
+    (site/template.html), so the source grows behind the title. The code is left out: the film is right there."""
+    cover = cover_with_animal()
+    cover = re.sub(r'\s*<rect id="film-backing"[^>]*/>', "", cover)
+    cover = re.sub(r'\s*<image id="film-still"[^>]*/>', "", cover)
+    return re.sub(r'\s*<g id="film-qr">.*?</g>', "", cover, flags=re.S)
 
 
 def meta_description(text, limit=160):
@@ -585,12 +604,12 @@ const {{chromium}} = require('playwright');
 (async () => {{
   const b = await chromium.launch();
   let p = await b.newPage({{viewport: {{width: 1200, height: 1600}}, deviceScaleFactor: 1}});
-  await p.goto('file://{OUT}/cover.svg');
-  await p.screenshot({{path: '{OUT}/cover.png'}});
+  await p.goto('{(OUT / 'cover.svg').as_uri()}');
+  await p.screenshot({{path: '{(OUT / 'cover.png').as_posix()}'}});
   p = await b.newPage({{viewport: {{width: 1000, height: 1400}}}});
-  await p.goto('file://{OUT}/index.html');
+  await p.goto('{(OUT / 'index.html').as_uri()}');
   await p.emulateMedia({{media: 'print'}});
-  await p.pdf({{path: '{DIST}/pitch.pdf', format: 'Letter', printBackground: true, margin: {{top: '0.6in', bottom: '0.6in', left: '0.6in', right: '0.6in'}}}});
+  await p.pdf({{path: '{(DIST / 'pitch.pdf').as_posix()}', format: 'Letter', printBackground: true, margin: {{top: '0.6in', bottom: '0.6in', left: '0.6in', right: '0.6in'}}}});
   await b.close();
 }})();
 """
@@ -610,7 +629,8 @@ def main():
     DIST.mkdir(exist_ok=True)
     shutil.copy(BOOK / "images" / "mark.svg", OUT / "mark.svg")
     shutil.copy(BOOK / "images" / "chihuahua.svg", OUT / "chihuahua.svg")
-    for name in FILM_FILES:   # none yet; see FILM_FILES
+    # The film of the source growing and its cuts (build/film.py makes them; CI renders them each publish).
+    for name in FILM_FILES:
         shutil.copy(BOOK / "images" / name, OUT / name)
     (OUT / "cover.svg").write_text(cover_still(), encoding="utf-8")
     (OUT / "cover-live.svg").write_text(cover_live(), encoding="utf-8")
@@ -664,7 +684,9 @@ def main():
     if made_images:
         shutil.copy(OUT / "cover.png", DIST / "cover.png")
     shutil.copy(OUT / "cover.svg", DIST / "cover.svg")
+    # The pitch's cover is the live one; in dist/ it shows the film's still behind the title.
     shutil.copy(OUT / "cover-live.svg", DIST / "cover-live.svg")
+    shutil.copy(OUT / "snippy-history-cover.jpg", DIST / "snippy-history-cover.jpg")
     shutil.copy(OUT / "mark.svg", DIST / "mark.svg")
     shutil.copy(OUT / "chihuahua.svg", DIST / "chihuahua.svg")
     md = f"""# {ident['title']}: {ident['subtitle']}

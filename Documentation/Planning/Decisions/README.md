@@ -21,4 +21,4 @@ From the project brief (`../Briefs/DownloadSnippyProjectBrief.md`, section 9): t
 Left from publishing the first recipe (2026-12-22):
 
 - Put `macos-latest` back in `.github/workflows/verify.yml` when GitHub has Apple silicon runners available. It is the build most Mac users run, and until then macOS is verified on Intel only.
-- For Snip, not filed on its board: `snip find --help` is not ported; its errors are labelled `[fd error]` and point at `fd --help`; its `DOWNLOAD.md` and `README.md` understate what is ported. Seen in 0.1.0-preview.2.
+- Sent to Snip as a bug on 2026-12-23: `snip find --help` is not ported, though its errors tell the reader to run it. Seen in 0.1.0-preview.2. Not faults: the `[fd error]` label is Snip's choice (its ADR-0016 and ADR-0026), and its `DOWNLOAD.md` and `README.md` now say what is ported.
