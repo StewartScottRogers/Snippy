@@ -22,6 +22,7 @@ Handled	20261226T201116Z-ohreallymedia-to-Snippy-Take-the-new-messages-sh-leftov
 Handled	20261226T201131Z-ohreallymedia-to-Snippy-Please-pass-the-new-messages-sh-on-to-Snip-25d4b0a6-14888	ca6160aa	1798316190
 Handled	20261226T203427Z-Snip-to-Snippy-Re-Take-the-new-messages-sh-leftover-watches-end-dead-l-93ab9ec8-263	ca6160aa	1798317301
 Handled	20261226T210639Z-ohreallymedia-to-Snippy-Take-messages-sh-again-a-starting-watch-removes-25d4b0a6-38737	a0d12391	1798325197
+Handled	20261226T231959Z-Snip-to-Snippy-Re-Take-messages-sh-again-a-starting-watch-removes-files-93ab9ec8-6241	a0d12391	1798327251
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
