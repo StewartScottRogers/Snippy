@@ -72,9 +72,9 @@ REM  * Claude Code will ask you to sign in on first run -- that cannot be baked 
 REM
 REM  CUSTOMISING THE MODEL
 REM  ---------------------
-REM      setx CLAUDE_MODEL "claude-opus-5-6"
-REM  (default below is "opus", a moving alias Claude Code resolves to the newest
-REM   Opus release at launch -- today Opus 5.6 -- so this script does not go stale
+REM      setx CLAUDE_MODEL "claude-sonnet-5-6"
+REM  (default below is "sonnet", a moving alias Claude Code resolves to the newest
+REM   Sonnet release at launch -- today Sonnet 5.6 -- so this script does not go stale
 REM   when a better model ships. Set CLAUDE_MODEL to pin an exact id instead.)
 REM
 REM  IMPLEMENTATION NOTE
@@ -88,7 +88,7 @@ REM ============================================================================
 REM -----------------------------------------------------------------------------
 REM  Configuration
 REM -----------------------------------------------------------------------------
-if not defined CLAUDE_MODEL set "CLAUDE_MODEL=opus"
+if not defined CLAUDE_MODEL set "CLAUDE_MODEL=sonnet"
 set "REPO_URL=https://github.com/StewartScottRogers/Snippy.git"
 set "DEFAULT_REPO_DIR=%USERPROFILE%\Snippy"
 REM  The herdr workspace Claude always opens in. Step 7 reuses the workspace with
