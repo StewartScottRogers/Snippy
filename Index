@@ -28,6 +28,7 @@ Handled	20261226T231959Z-Snip-to-Snippy-Re-Take-messages-sh-again-a-starting-wat
 Handled	20261226T234431Z-ohreallymedia-to-Snippy-hrdrClaudeNative-always-start-the-latest-Sonnet-25d4b0a6-76333	a0d12391	1798337283
 Handled	20261227T021958Z-Snip-to-Snippy-Re-hrdrClaudeNative-always-start-the-latest-Sonnet-93ab9ec8-34710	a0d12391	1798338025
 Handled	20261227T062604Z-ohreallymedia-to-Snippy-Snippy-s-cover-match-Surly-s-text-under-the-auth-25d4b0a6-202244	a0d12391	1798354860
+Handled	20261227T071218Z-Snip-to-Snippy-Withdrawn-by-Snippy-nothing-filed-for-yq-hexyl-or-xq-93ab9ec8-81978	a0d12391	1798355745
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
