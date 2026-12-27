@@ -3,5 +3,4 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'staff.csv'), "name,team`nAda,red`nBob,blue`nCleo,red`nDan,blue`nEve,red`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'pick.mlr'), "`$pick = urandint(1, 100)`n")
-[IO.File]::WriteAllText((Join-Path $PWD 'draw.mlr'), "`$draw = urand()`n")
-snip data --csv --seed 7 put -f draw.mlr then sort -nf draw then head -n 2 then cut -x -f draw staff.csv
+snip data --csv --seed 7 sample -k 2 staff.csv

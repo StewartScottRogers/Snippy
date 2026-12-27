@@ -21,6 +21,8 @@ The option reads as "from, 2, to". The verb `cat` passes every record through, s
 
 With `c` for CSV first, the last letter picks the output. `--c2j` writes a JSON list, `--c2l` writes JSON Lines (one object to a line), and `--c2b` draws a table with borders.
 
+`--c2y` writes a YAML (YAML Ain't Markup Language) list, one entry to a record. It puts `007` in quotation marks, so that it stays text.
+
 `--c2d` writes `name=value` pairs and `--c2n` writes the values alone, separated by spaces. Neither marks a comma or a space inside a value, so use them for reading, not for passing on.
 
 `t` stands for tab-separated values (TSV): `--t2c` and `--t2j` read them. `--j2c` reads JSON, and an object inside an object becomes a column with a dotted name.
@@ -31,7 +33,7 @@ When the format stays the same and only a verb does the work, `--io` with a name
 
 The first letter has to match the file. `--j2c` on a CSV file exits 1, and so does a format name that `--io` does not know.
 
-Not every wrong letter is caught. `--t2c` on a CSV file exits 0, and each line comes out as one quoted value. YAML (YAML Ain't Markup Language) output, `--c2y`, is not ported yet and exits 2.
+Not every wrong letter is caught. `--t2c` on a CSV file exits 0, and each line comes out as one quoted value.
 
 The long forms say the same and take more typing; see <<data-convert-between-formats>>, which also covers records whose fields differ.
 

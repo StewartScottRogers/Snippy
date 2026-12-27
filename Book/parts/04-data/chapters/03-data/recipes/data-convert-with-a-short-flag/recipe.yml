@@ -169,10 +169,15 @@ cases:
       stdout: ""
       stderr-contains: "mlr: unrecognized I/O format \"xls\"."
 
-  - id: yaml-is-not-there-yet
-    claim: "The option --c2y, for YAML, is not yet ported and exits 2."
+  - id: to-yaml
+    claim: "With --c2y the records are written as a YAML list, and 007 is quoted so that it stays text."
     run: "snip data --c2y cat orders.csv"
     expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "snip data: the yaml format is not yet ported from Miller."
+      exit: 0
+      stdout: |
+        - order: "007"
+          customer: Ada
+          qty: 3
+        - order: "008"
+          customer: Bob, Jr.
+          qty: 10

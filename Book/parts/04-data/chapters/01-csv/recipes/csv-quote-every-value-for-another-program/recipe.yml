@@ -62,10 +62,34 @@ cases:
 
   - id: end-of-line
     claim: -M ends each line with the text given instead of a newline, the last line too.
-    run: snip csv csvformat -M "~" stock.csv
+    run: snip csv csvformat -M ";" stock.csv
     expect:
       exit: 0
-      stdout: "code,name,note~007,\"Nut, small\",\"says \"\"M4\"\", not M5\"~020,Bolt,~"
+      stdout: "code,name,note;007,\"Nut, small\",\"says \"\"M4\"\", not M5\";020,Bolt,;"
+
+  - id: windows-expands-a-wildcard
+    platforms: [windows]
+    claim: On Windows an argument that is a wildcard, quoted or not, is replaced by the file names it matches, so -M "*.csv" ends each line with stock.csv.
+    run: snip csv csvformat -M "*.csv" stock.csv
+    expect:
+      exit: 0
+      stdout: "\"code\",name,\"note\"stock.csv007,\"Nut, small\",\"says \"\"M4\"\", not M5\"stock.csv020,\"Bolt\",stock.csv"
+
+  - id: windows-expands-a-variable
+    platforms: [windows]
+    claim: On Windows an environment variable in an argument is filled in by csvformat itself, so -M "$OS" ends each line with Windows_NT.
+    run: snip csv csvformat -M "$OS" stock.csv
+    expect:
+      exit: 0
+      stdout-matches: '020,"Bolt",Windows_NT'
+
+  - id: elsewhere-a-quoted-wildcard-stays
+    platforms: [linux, macos]
+    claim: On Linux and macOS a quoted argument arrives as written.
+    run: snip csv csvformat -M "*.csv" stock.csv
+    expect:
+      exit: 0
+      stdout: "\"code\",name,note*.csv007,\"Nut, small\",\"says \"\"M4\"\", not M5\"*.csv020,Bolt,*.csv"
 
   - id: ascii-separators
     claim: -A separates values with the unit separator character and rows with the record separator character, so the comma needs no quotes.
@@ -75,9 +99,8 @@ cases:
       stdout: "code\x1fname\x1fnote\x1e007\x1fNut, small\x1f\"says \"\"M4\"\", not M5\"\x1e020\x1fBolt\x1f\x1e"
 
   - id: quote-non-numeric
-    claim: Quoting style 2, which quotes all that is not a number, is not in this version and exits 2.
+    claim: With -U 2 all but the numbers are quoted, and the column of codes is read as numbers, so 007 is written 7.
     run: snip csv csvformat -U 2 stock.csv
     expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "is not ported to snip yet"
+      exit: 0
+      stdout: "\"code\",\"name\",\"note\"\n7,\"Nut, small\",\"says \"\"M4\"\", not M5\"\n20,\"Bolt\",\"\"\n"

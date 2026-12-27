@@ -12,5 +12,4 @@ Dan,blue
 Eve,red
 EOF
 printf '%s\n' '$pick = urandint(1, 100)' > pick.mlr
-printf '%s\n' '$draw = urand()' > draw.mlr
-snip data --csv --seed 7 put -f draw.mlr then sort -nf draw then head -n 2 then cut -x -f draw staff.csv
+snip data --csv --seed 7 sample -k 2 staff.csv
