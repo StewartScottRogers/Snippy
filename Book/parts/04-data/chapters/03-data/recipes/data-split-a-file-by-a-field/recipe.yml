@@ -207,7 +207,7 @@ cases:
         South: ""
 
   - id: capitals-on-windows
-    claim: On Windows, where North.csv and north.csv are the same file, two regions that differ only in capitals exit 1.
+    claim: On Windows, where North.csv and north.csv are the same file, two regions that differ only in capitals write over each other, and the exit code is 0.
     platforms: [windows]
     fixtures:
       capitals.csv: |
@@ -216,9 +216,12 @@ cases:
         north,Bergen,45
     run: snip data --csv put -q -f split.mlr capitals.csv
     expect:
-      exit: 1
+      exit: 0
       stdout: ""
-      stderr-contains: "mlr: open north.csv: "
+      files:
+        North.csv: |
+          region,city,amount
+          north,Bergen,45
 
   - id: a-missing-file-fails
     claim: A file that does not exist exits 1.

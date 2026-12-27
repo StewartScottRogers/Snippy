@@ -5,7 +5,7 @@ key: fuzzy-keep-the-original-order
 title: Keeping Matches in Their Original Order
 protocols: [fuzzy]
 tier: contents
-snip-options: [+s, --tac, --tail, -e]
+snip-options: [+s, --tac, --tail, --sync, -e]
 exit-codes: [0, 1]
 references: [fzf, snip-readme]
 
@@ -47,9 +47,23 @@ cases:
       exit: 0
       stdout: "09:20 start\n09:10 restart of the server\n09:05 disk start slow on server\n09:00 server start\n"
 
-  - id: the-end-of-the-list
-    claim: With --tail 3 only the last three lines of the list are searched.
+  - id: tail-with-tac
+    claim: With --tac, --tail 3 takes effect too, and the last three lines come out newest first.
+    run: snip view events.txt | snip fuzzy +s --tac --tail 3 -f start
+    expect:
+      exit: 0
+      stdout: "09:20 start\n09:10 restart of the server\n"
+
+  - id: tail-alone-is-ignored
+    claim: With +s, --tail 3 on its own is ignored, and the whole list is searched.
     run: snip view events.txt | snip fuzzy +s --tail 3 -f start
+    expect:
+      exit: 0
+      stdout: "09:00 server start\n09:05 disk start slow on server\n09:10 restart of the server\n09:20 start\n"
+
+  - id: the-end-of-the-list
+    claim: With --sync as well, only the last three lines of the list are searched.
+    run: snip view events.txt | snip fuzzy +s --sync --tail 3 -f start
     expect:
       exit: 0
       stdout: "09:10 restart of the server\n09:20 start\n"

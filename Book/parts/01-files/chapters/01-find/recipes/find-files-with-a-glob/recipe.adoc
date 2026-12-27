@@ -27,7 +27,7 @@ A glob describes the whole name. `q1` finds nothing here, because no file is cal
 
 Capital letters are ignored unless the glob has one: `"*.TXT"` finds only `App-Notes.TXT`.
 
-The glob is compared with the name, not with the path, so `"reports/*.txt"` finds nothing.
+The glob is compared with the name, not with the path, so `"reports/*.txt"` is refused with exit 1. With `--full-path`, or `-p`, it is compared with the whole path, and `"**/reports/*.txt"` finds the text files in `reports`.
 
 To search one folder, name it at the end: `snip find -g "*.txt" project/reports`.
 

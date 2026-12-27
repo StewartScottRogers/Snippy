@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 The age is the time since a file was last changed. A file that was copied or unpacked last week may have kept its old date, and this list then misses it. If the answer does not explain the lost space, run the command without `--max-age`.
 
-`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends, so put it in every script. Left to itself in a terminal, `snip disk` opens a screen that waits for keys, as gdu, the utility it follows, does (<<gdu>>). `-p` leaves out the progress display.
 
 `-a` counts the lengths of the files. Without it, Linux and macOS count the space the files take on disk, which depends on the file system. On Windows `snip` uses the lengths either way.
 

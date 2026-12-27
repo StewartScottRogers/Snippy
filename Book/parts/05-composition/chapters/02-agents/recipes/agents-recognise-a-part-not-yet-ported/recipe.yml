@@ -3,83 +3,90 @@
 schema: 3
 key: agents-recognise-a-part-not-yet-ported
 title: Recognising a Part Not Yet Ported
-protocols: [search, find]
+protocols: [data, find]
 tier: composition
-snip-options: [--size, --help]
+snip-options: [--nr-progress-mod, --help]
 exit-codes: [0, 1, 2]
-references: [fd, snip-readme]
+references: [miller, fd, snip-readme]
 
 fixtures:
+  orders.csv: "item,amount\ndesk,120\n"
   project/readme.md: "# To do: write this\n"
 
 cases:
   - id: solution
     role: solution
-    claim: An option of fd that snip does not have exits 2, and the message has the words not yet ported.
-    run: snip find --size +1M . project
+    claim: An option of Miller that snip does not have exits 2, and the message has the words not yet ported.
+    run: snip data --icsv --ocsv --nr-progress-mod 1000 cat orders.csv
     expect:
       exit: 2
       stdout: ""
-      stderr-contains: "snip find: option '--size' is not yet ported from fd."
+      stderr-contains: "snip data: --nr-progress-mod is not yet ported from Miller."
 
-  - id: a-whole-command
-    claim: A command that is not ported at all exits 2 with the same words.
-    run: snip search todo project
+  - id: another-command
+    claim: Another command says the same, here snip json for an option of jq.
+    run: snip json --run-tests
     expect:
       exit: 2
       stdout: ""
-      stderr-contains: "snip search: not yet ported from ripgrep."
+      stderr-contains: "snip json: --run-tests is not yet ported from jq."
+
+  - id: the-same-command-without-it
+    claim: The same command without the option works.
+    run: snip data --icsv --ocsv cat orders.csv
+    expect:
+      exit: 0
+      stdout: "item,amount\ndesk,120\n"
 
   - id: a-spelling-mistake
-    claim: A misspelt option exits 2 as well, but the message calls it unexpected, and its tip names an option that is not ported.
-    run: snip find --sise +1M . project
+    claim: For snip find, a misspelt option exits 2 as well, but the message calls it unexpected, and its tip names an option that is not ported.
+    run: snip find --gen-completion
     expect:
       exit: 2
       stdout: ""
-      stderr-matches: "\\A(?!.*not yet ported).*unexpected argument '--sise' found.*a similar argument exists: '--size'"
+      stderr-matches: "\\A(?!.*not yet ported).*unexpected argument '--gen-completion' found.*a similar argument exists: '--gen-completions'"
 
-  - id: a-verb-of-data
-    claim: For snip data, a verb of Miller that is not ported exits 2.
-    run: snip data --icsv --ojson split -n 2 project/readme.md
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "snip data: verb split is not yet ported from Miller."
-
-  - id: a-verb-that-does-not-exist
-    claim: For snip data, a verb that Miller does not have exits 1, without those words.
-    run: snip data --icsv --ojson spilt -n 2 project/readme.md
+  - id: a-misspelt-option-of-data
+    claim: For snip data, a misspelt option exits 1, without those words.
+    run: snip data --icsv --ocsv --nr-progres-mod 1000 cat orders.csv
     expect:
       exit: 1
       stdout: ""
-      stderr-matches: '\A(?!.*not yet ported).*"spilt" not found'
+      stderr-matches: '\A(?!.*not yet ported).*"--nr-progres-mod" not recognized'
 
   - id: a-message-without-the-option
     claim: For snip disk, the message does not name the option, and reads as if the whole command were missing.
-    run: snip disk --show-disks
+    run: snip disk --interactive --mouse
     expect:
       exit: 2
       stdout: ""
       stderr-matches: '\Asnip disk: not yet ported from gdu\.\n\Z'
 
-  - id: the-same-command-without-it
-    claim: The same command without such an option works.
-    run: snip find . project
+  - id: disk-works-without-them
+    claim: The command snip disk itself works without those options.
+    run: snip disk -np project
     expect:
       exit: 0
-      stdout-matches: '\Aproject[\\/]readme\.md\n\Z'
+      stdout-matches: 'readme\.md'
 
   - id: a-pipe-hides-the-code
     claim: Before a pipe, the exit code 2 is lost, and here the pipeline exits 0.
-    run: snip search todo project | snip view
+    run: snip data --nr-progress-mod 1000 -n cat | snip view
     expect:
       exit: 0
       stdout: ""
-      stderr-contains: "snip search: not yet ported from ripgrep."
+      stderr-contains: "is not yet ported from Miller."
 
   - id: ask-first
-    claim: The help for snip find says that an option of fd it does not list is not ported.
-    run: snip --ai-help find
+    claim: The help for snip data names the options of Miller that are not ported.
+    run: snip --ai-help data
     expect:
       exit: 0
-      stdout-matches: '\nEvery other fd option is rejected with exit code 2 and "not yet ported from fd"\.\n'
+      stdout-matches: 'Not yet ported \(exit 2, "not yet ported from Miller"\): [^.]*`--nr-progress-mod <n>`'
+
+  - id: the-help-of-the-original-does-not-say
+    claim: The --help of a command is the original's text, here without the words not yet ported.
+    run: snip json --help
+    expect:
+      exit: 0
+      stdout-matches: '\Ajq - (?!.*not yet ported)'

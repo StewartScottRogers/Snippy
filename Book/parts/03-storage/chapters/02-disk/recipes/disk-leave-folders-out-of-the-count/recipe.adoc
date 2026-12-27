@@ -21,7 +21,7 @@ The two folders are gone from the list, and what is in them is not counted. With
 
 `-i` takes paths, not names. Write each one as you would to reach it from where you are, starting with the folder you scan: `shop/target`. The bare name `target` matches nothing here, and `snip` does not warn you. Look at the list before you trust it.
 
-`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends, so put it in every script. Left to itself in a terminal, `snip disk` opens a screen that waits for keys, as gdu, the utility it follows, does (<<gdu>>). `-p` leaves out the progress display.
 
 `-a` counts the lengths of the files, not the space they take on disk.
 

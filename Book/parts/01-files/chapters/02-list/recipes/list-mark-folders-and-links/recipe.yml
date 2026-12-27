@@ -23,25 +23,25 @@ setup:
 cases:
   - id: solution
     role: solution
-    claim: Each folder has a slash after its name, the link to a folder has an at sign, and the files have nothing.
+    claim: Each folder has a slash after its name and the files have nothing; the link to a folder is followed by an arrow and its target, which has the slash.
     run: snip list -1 -F always project
     expect:
       exit: 0
-      stdout: "current@\ndocs/\nlicense\nreadme.md\nv1.0/\nv2.0/\n"
+      stdout-matches: '\Acurrent -> [^\n]*v2\.0/\ndocs/\nlicense\nreadme\.md\nv1\.0/\nv2\.0/\n\Z'
 
   - id: without-marks
-    claim: Without -F, nothing tells the folder v1.0 from a file or a link.
+    claim: Without -F, nothing tells the folder v1.0 from a file; the link still has its arrow and target.
     run: snip list -1 project
     expect:
       exit: 0
-      stdout: "current\ndocs\nlicense\nreadme.md\nv1.0\nv2.0\n"
+      stdout-matches: '\Acurrent -> [^\n]*v2\.0\ndocs\nlicense\nreadme\.md\nv1\.0\nv2\.0\n\Z'
 
   - id: the-word-is-needed
     claim: Without the word always, -F marks nothing when the output does not go to a terminal.
     run: snip list -1 project -F
     expect:
       exit: 0
-      stdout: "current\ndocs\nlicense\nreadme.md\nv1.0\nv2.0\n"
+      stdout-matches: '\Acurrent -> [^\n]*v2\.0\ndocs\nlicense\nreadme\.md\nv1\.0\nv2\.0\n\Z'
 
   - id: the-next-word-is-taken
     claim: A folder written directly after -F is taken for its value, and the command exits 2.
@@ -56,17 +56,17 @@ cases:
     run: snip list -1 --classify=always project
     expect:
       exit: 0
-      stdout: "current@\ndocs/\nlicense\nreadme.md\nv1.0/\nv2.0/\n"
+      stdout-matches: '\Acurrent -> [^\n]*v2\.0/\ndocs/\nlicense\nreadme\.md\nv1\.0/\nv2\.0/\n\Z'
 
   - id: in-a-tree
     claim: In a tree, folders are marked at every level, the first line included.
     run: snip list -T -F always project
     expect:
       exit: 0
-      stdout: "project/\n├── current@\n├── docs/\n│   └── guide.md\n├── license\n├── readme.md\n├── v1.0/\n│   └── notes.txt\n└── v2.0/\n    └── notes.txt\n"
+      stdout-matches: '\Aproject/\n├── current -> [^\n]*v2\.0/\n├── docs/\n│   └── guide\.md\n├── license\n├── readme\.md\n├── v1\.0/\n│   └── notes\.txt\n└── v2\.0/\n    └── notes\.txt\n\Z'
 
   - id: with-columns
-    claim: The marks are added when the listing is in columns too.
+    claim: In columns the marks are added too, and the link to a folder has an at sign in place of its target.
     run: snip list -F always -w 80 project
     expect:
       exit: 0

@@ -21,13 +21,15 @@ include::.generated/solution.adoc[]
 
 `csvstack` writes the heading once and the rows of each file below it (<<csvkit>>). It changes no value: `020` keeps its zero. The files follow each other in the order of the search, which is by name, so names that sort by date give rows in order of date.
 
-Keep `all.csv` outside the folder you search. A copy of an old result there is found like any other file, and its rows are added again. If `>` itself writes into that folder, the command finds the file it is writing: on Windows it fails and leaves the file empty.
+Keep `all.csv` outside the folder you search. A copy of an old result there is found like any other file, and its rows are added again.
+
+If `>` itself writes into that folder, the command finds the file it is writing. Here that file is still empty when it is read, and adds nothing. Do not count on that for other names or larger files.
 
 Put the pattern and the folder before `-X`. Everything after it belongs to `csvstack`, and a folder there makes it fail.
 
 The search includes the folders below. `-d 1` stays in the first one. Hidden files are left out: see <<find-hidden-files>>. In a git repository, so are the files git ignores: see <<find-files-that-git-ignores>>.
 
-`--filenames` adds a first column named `group` with the name of the file each row came from. On Windows, 0.1.0-preview.2 leaves the folder in front of the name. Elsewhere the name stands alone, so rows from two files of the same name in different folders cannot be told apart.
+`--filenames` adds a first column named `group` with the name of the file each row came from. The folder is left out, so rows from two files of the same name in different folders cannot be told apart.
 
 The columns are matched by name, not by position. If one file has a column the others lack, the result has it too, empty where there was no value. A heading spelt in two ways therefore gives two columns, so look at the first line of the result.
 

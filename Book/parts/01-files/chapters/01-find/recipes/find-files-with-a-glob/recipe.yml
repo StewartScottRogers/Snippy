@@ -5,7 +5,7 @@ key: find-files-with-a-glob
 title: Finding Files with a Glob Pattern
 protocols: [find]
 tier: files
-snip-options: [--glob, -g, --no-ignore]
+snip-options: [--glob, -g, --no-ignore, --full-path]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -66,11 +66,19 @@ cases:
       stdout-matches: '\Aproject[\\/]App-Notes\.TXT\n\Z'
 
   - id: names-not-paths
-    claim: The glob is matched against the name alone, so one with a folder in it finds nothing.
+    claim: The glob is matched against the name alone, so one with a / in it is refused with exit 1 and a message that names --full-path.
     run: snip find -g "reports/*.txt" project
     expect:
-      exit: 0
+      exit: 1
       stdout: ""
+      stderr-contains: "contains a path-separation character"
+
+  - id: the-whole-path
+    claim: With --full-path, the glob is matched against the whole path, and two asterisks stand for any folders in front.
+    run: snip find -g --full-path "**/reports/*.txt" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]reports[\\/]q1\.txt\nproject[\\/]reports[\\/]q10\.txt\nproject[\\/]reports[\\/]q2\.txt\n\Z'
 
   - id: a-folder-goes-last
     claim: To stay in one folder, name it as the folder to search.
@@ -100,4 +108,4 @@ cases:
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "The glob 'q[1' is not valid"
+      stderr-contains: "error parsing glob 'q[1'"

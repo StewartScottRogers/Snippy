@@ -5,8 +5,8 @@ key: disk-leave-folders-out-of-the-count
 title: Leaving Folders out of the Count
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -i, -I, -G, -s, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, -i, -I, -G, -s]
+exit-codes: [0, 1]
 references: [gdu]
 
 fixtures:
@@ -118,11 +118,3 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\n +80 B readme\.txt\n\Z'
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive shop
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

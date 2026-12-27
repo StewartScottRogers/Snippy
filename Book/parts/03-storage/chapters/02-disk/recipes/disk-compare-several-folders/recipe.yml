@@ -5,8 +5,8 @@ key: disk-compare-several-folders
 title: Comparing the Sizes of Several Folders
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -s, --depth, -t, --reverse-sort, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, -s, --depth, -t, --reverse-sort]
+exit-codes: [0, 1]
 references: [gdu]
 
 fixtures:
@@ -107,11 +107,3 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing: "
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive music
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

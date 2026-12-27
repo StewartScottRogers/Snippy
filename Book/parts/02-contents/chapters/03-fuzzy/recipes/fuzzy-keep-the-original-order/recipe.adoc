@@ -23,9 +23,11 @@ Without `+s`, the line of 09:20 comes first here, because it is short and starts
 
 The same lines are found either way. Only the order differs. With no best match at the top, a poor match is harder to tell from a good one, so `-e` for exact words is often a good companion; see <<fuzzy-match-exact-words>>.
 
-`--tac` reverses the list, which puts the latest entry of a log first. `--tail 3` searches only the last three lines of the list, before any matching, so fewer than three may come out.
+`--tac` reverses the list, which puts the latest entry of a log first.
 
-The exit code is 1 when no line matches. `snip fuzzy` works on a list sent to it, with `-f`; the interactive screen of fzf is not there yet. The other commands are listed in <<snip-readme>>.
+`--tail 3` keeps only the last three lines of the list, before any matching, so fewer than three may come out. With `+s` and `-f` it is ignored without a message, unless you add `--sync` or `--tac`.
+
+The exit code is 1 when no line matches. Keep `-f` in a script: without it, `snip fuzzy` opens the interactive finder. The other commands are listed in <<snip-readme>>.
 
 include::.generated/claims.adoc[]
 

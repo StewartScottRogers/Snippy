@@ -7,40 +7,34 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You want the lines of a file that hold a word, and the search command is not ported yet.
+You want the lines of a file that hold a word.
 
 ==== Solution
 
-Send the file to `snip fuzzy`, and ask for the word as typed with `--exact` and the order of the file with `--no-sort`:
+Search the file with `snip search`, and add `-i` so that capitals do not matter:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The command made for this is `snip search`, and it only prints a message that it is not ported yet. Until it is, `snip view` (<<bat>>) and `snip fuzzy` (<<fzf>>) do the work for one file.
+`snip search` follows ripgrep (<<ripgrep>>). The word comes first and the file after it. The matching lines are printed in the order of the file.
 
-`snip fuzzy` ranks matches, which is not what you want here. `--exact` stops it from accepting letters that stand apart. `--no-sort` keeps the lines in the order of the file. `-f` gives the word.
+Without `-i`, the word is found only as typed, so `deadline` passes over `DEADLINE`.
 
-Capitals do not matter as long as you type none. `DEADLINE` finds only that spelling, unless you add `-i`.
+The word is also found inside a longer one, such as `deadlines`. `-w` asks for the whole word alone. `-n` puts the number of the line in front of each match.
 
-The word is also found inside a longer one, such as `deadlines`. For the whole word alone, put single quotes around it, inside the double ones.
+The word is read as a regular expression, a pattern in which some signs have a meaning: a dot stands for any character. `-F` takes the text as it is typed. Put quotation marks around a phrase.
 
-This is not a true search, and differs in ways that a script may trip over. A space does not search for a space: two words find the lines that hold both, wherever they stand.
+With more than one file, each line starts with the name of its file. `--sort path` keeps the files in order. The lines of another command can be searched through a pipe, as in `snip view notes.txt | snip search week`, where `snip view` (<<bat>>) prints the file.
 
-A `^`, `$`, `!`, `|` or single quote can have a meaning of its own. For a phrase, or text with such signs, add `+x`, which takes it all as typed.
+Accents count: `cafe` does not find `Café`.
 
-Plain letters find accented ones as well: `cafe` finds `Café`. There are no regular expressions.
-
-`-n` on `snip view` adds line numbers. These are then searched too, which matters when you look for a number. `-n 2..` on `snip fuzzy` starts the search after them.
-
-The exit code is 0 for a match and 1 for none. It is also 1 when the file cannot be read, so look for a message on standard error.
-
-Do not send several files this way: nothing says which file a line came from. In Windows PowerShell 5.1, a word with accents is not found, because the pipe turns its letters into question marks. PowerShell 7.4 and later find it.
+The exit code is 0 for a match, 1 for none, and 2 for an error, such as a file that does not exist.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<fuzzy-match-exact-words>> for more about words and phrases.
+* <<fuzzy-match-exact-words>> for words from a list, in any order.
 * <<view-the-lines-around-a-line>> for the lines around the one you found.
-* <<agents-recognise-a-part-not-yet-ported>> for telling such commands from a mistake.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

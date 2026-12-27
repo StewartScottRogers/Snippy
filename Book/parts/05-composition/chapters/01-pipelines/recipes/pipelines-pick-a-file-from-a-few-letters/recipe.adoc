@@ -27,7 +27,9 @@ The folders count as well as the name. That is the difference from giving the le
 
 Write the letters in lower case. A capital letter matches only a capital.
 
-Separate folder from file with a space, not a slash. On Windows the paths are printed with a backslash, so `inv/tot` finds nothing there.
+Separate folder from file with a space, not a slash. On Windows, in PowerShell and `cmd.exe`, the paths are printed with a backslash, so `inv/tot` finds nothing there. In Git Bash they are printed with a slash.
+
+To get slashes everywhere, add `--path-separator /` to `snip find`. In Git Bash leave it out, since that shell rewrites a lone `/` into a folder name.
 
 Files and folders whose names start with a dot are not listed. Add `-H` to `snip find` to include them.
 

@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. No faults found. The recipe says that the heading is left out of the output too, and that only the filter mode is ported.
+
+2026-12-27, preview.4: the interactive finder now exists, so the sentence saying it does not was replaced.

@@ -29,7 +29,7 @@ A mistake in the options exits 2, and `||` treats that like 1. If the difference
 
 The second command also runs if the first one after `&&` fails. Use your shell's `if` when that could do harm.
 
-The interactive screen of fzf is not there yet, so `-f` is always needed. The other commands are listed in <<snip-readme>>.
+With `-f`, `snip fuzzy` prints its matches and ends; without it, the interactive finder opens, so a script needs `-f`. The other commands are listed in <<snip-readme>>.
 
 include::.generated/claims.adoc[]
 

@@ -22,7 +22,7 @@ cases:
     run: snip find --absolute-path --extension txt . project
     expect:
       exit: 0
-      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]ideas\.txt\n([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
+      stdout-matches: '\A([A-Za-z]:[\\/]|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]ideas\.txt\n([A-Za-z]:[\\/]|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
 
   - id: relative-by-default
     claim: Without --absolute-path, each path starts with the folder as it was named.
@@ -36,28 +36,36 @@ cases:
     run: snip find -a plan project
     expect:
       exit: 0
-      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
+      stdout-matches: '\A([A-Za-z]:[\\/]|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
 
   - id: folders-too
     claim: A folder gets an absolute path as well.
     run: snip find -a notes project
     expect:
       exit: 0
-      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]\n\Z'
+      stdout-matches: '\A([A-Za-z]:[\\/]|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]\n\Z'
 
   - id: ended-by-nul
     claim: With --print0, each path ends with a NUL character instead of a line break.
     run: snip find -a --print0 --extension txt . project
     expect:
       exit: 0
-      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]ideas\.txt\x00([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\x00\Z'
+      stdout-matches: '\A([A-Za-z]:[\\/]|/)[^\n\x00]*[\\/]project[\\/]my notes[\\/]ideas\.txt\x00([A-Za-z]:[\\/]|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\x00\Z'
 
   - id: handed-to-a-command
     claim: A command run with -x is given the absolute path.
     run: snip find -a plan project -x snip list -1 --no-quotes
     expect:
       exit: 0
-      stdout-matches: '\A([A-Za-z]:\\|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
+      stdout-matches: '\A([A-Za-z]:[\\/]|/)[^\n\x00]*[\\/]project[\\/]plan\.txt\n\Z'
+
+  - id: git-bash-gets-forward-slashes
+    claim: On Windows, when the MSYSTEM environment variable is set, as it is in Git Bash, the path is written with /.
+    platforms: [windows]
+    run: set MSYSTEM=MINGW64&& snip find -a plan project
+    expect:
+      exit: 0
+      stdout-matches: '\A[A-Za-z]:/[^\n\\]*/project/plan\.txt\n\Z'
 
   - id: no-match-is-success
     claim: When nothing matches, snip prints nothing and exits 0.

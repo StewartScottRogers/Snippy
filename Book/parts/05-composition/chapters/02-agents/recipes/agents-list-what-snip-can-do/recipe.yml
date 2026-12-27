@@ -6,38 +6,38 @@ title: Listing What Snip Can Do
 protocols: [find]
 tier: composition
 snip-options: [--ai-help, --help]
-exit-codes: [0, 2]
+exit-codes: [0, 1, 2]
 references: [snip-readme]
 
 cases:
   - id: solution
     role: solution
-    claim: Every command is listed with what it does and whether it is ported.
+    claim: Every command is listed with what it does, the original it follows and whether it is ported.
     run: snip --ai-help
     expect:
       exit: 0
-      stdout-matches: '\A# snip --ai-help\n.*\n- `find`: `snip find`, [^\n]+ \(from fd, ported\)\n.*\n- `search`: `snip search`, [^\n]+ \(from ripgrep, not yet ported\)\n'
+      stdout-matches: '\A# snip --ai-help\n.*\n- `find`: `snip find`, [^\n]+ \(from fd, ported\)\n.*\n- `search`: `snip search`, [^\n]+ \(from ripgrep, ported\)\n'
 
-  - id: ready-commands-only
-    claim: The commands that are ported can be picked out of the list, and search is not among them.
-    run: snip --ai-help | snip fuzzy --exact --no-sort +x -f ", ported)"
+  - id: nothing-left-to-port
+    claim: In this version no command in the list is marked not yet ported.
+    run: snip --ai-help | snip fuzzy --exact --no-sort +x -f "not yet ported"
     expect:
-      exit: 0
-      stdout-matches: '\A(?!.*`search`)(- `[a-z]+`: `snip [a-z]+`, [^\n]+, ported\)\n)+\Z'
+      exit: 1
+      stdout: ""
 
   - id: the-help-for-people
-    claim: The option --help lists the same commands, but search is there without a word that it is not ported.
+    claim: The option --help lists the same commands, without saying whether they are ported.
     run: snip --help
     expect:
       exit: 0
-      stdout-matches: '\AUsage: snip <command> \[options\]\n(?!.*not yet ported).*\n  search  [^\n]+\(from ripgrep\)\n'
+      stdout-matches: '\AUsage: snip <command> \[options\]\n(?!.*ported).*\n  search  [^\n]+\(from ripgrep\)\n'
 
   - id: everything-at-once
     claim: The word all prints the help for every command, one after the other.
     run: snip --ai-help all
     expect:
       exit: 0
-      stdout-matches: '\n## snip view\n.*\n## snip find\n.*\n## snip search\n'
+      stdout-matches: '\n## snip view \([^\n]+\n.*\n## snip find \([^\n]+\n.*\n## snip search \('
 
   - id: what-its-own-exit-codes-mean
     claim: The category exit-codes says what snip returns itself, and that a ported command returns the codes of its original.
@@ -61,10 +61,9 @@ cases:
       exit: 0
       stdout-matches: '\Asnip \d+\.\d+\.\d+\S*\n\Z'
 
-  - id: the-output-option-is-refused
-    claim: The category output describes the option --output json, but snip find does not accept it and exits 2.
-    run: snip --ai-help output && snip find --output json .
+  - id: output-for-programs
+    claim: The category output says that snip has no option of its own for the form of the output, and names the options of the commands, such as --json of snip search.
+    run: snip --ai-help output
     expect:
-      exit: 2
-      stdout-matches: '`--output json` writes one JSON value per line'
-      stderr-contains: "unexpected argument '--output' found"
+      exit: 0
+      stdout-matches: 'Snip has no option of its own.*`snip search --json '

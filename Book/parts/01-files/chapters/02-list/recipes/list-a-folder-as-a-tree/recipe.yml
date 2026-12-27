@@ -75,7 +75,7 @@ cases:
     expect:
       exit: 3
       stdout: ""
-      stderr-contains: "Option --tree is useless given --all --all"
+      stderr-contains: "--tree cannot draw . and .."
 
   - id: a-missing-folder-fails
     claim: A folder that does not exist gets a message on standard error and exit 2.

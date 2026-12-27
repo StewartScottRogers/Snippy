@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. Reader, fixed: `-d "/"` does not split the backslashes that `snip find` prints on Windows, so folders match again and no error says so. The Discussion says it plainly, with a case. `--path-separator` would solve it, but `snip find` has not ported it.
+
+2026-12-27, preview.4: the interactive finder now exists, so the sentence saying it does not was replaced.

@@ -5,8 +5,8 @@ key: disk-count-the-files-in-each-folder
 title: Counting the Files in Each Folder
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -C, -T, -s, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, -C, -T, -s]
+exit-codes: [0, 1]
 references: [gdu]
 
 fixtures:
@@ -90,11 +90,3 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing: "
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive home
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

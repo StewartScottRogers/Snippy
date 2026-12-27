@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. No faults found. That only the filter mode is ported is said, and so is the loss of accents in Windows PowerShell 5.1, which rests on the fact sheet and not on a case.
+
+2026-12-27, Snip 0.1.0-preview.4: a query with an accent now finds both ways of writing the letter, as fzf does. What `--literal` does with the two is added, with two cases.

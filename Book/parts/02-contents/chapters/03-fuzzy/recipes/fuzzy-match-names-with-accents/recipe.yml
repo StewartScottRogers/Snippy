@@ -76,9 +76,23 @@ cases:
       exit: 0
       stdout: "José B\nJose\u0301 A\n"
 
-  - id: an-accent-typed-finds-one-of-them
-    claim: A query with the accent as one character finds only the first of those.
+  - id: an-accent-typed-finds-both
+    claim: A query with an accent finds both ways of writing the letter.
     run: snip view two-spellings.txt | snip fuzzy -f josé
+    expect:
+      exit: 0
+      stdout: "Jose\u0301 A\nJosé B\n"
+
+  - id: literal-plain-letters-and-two-spellings
+    claim: With --literal, plain letters find the letter with a separate accent and not the single character.
+    run: snip view two-spellings.txt | snip fuzzy --literal -f jose
+    expect:
+      exit: 0
+      stdout: "Jose\u0301 A\n"
+
+  - id: literal-accent-typed
+    claim: With --literal, an accent typed as one character finds only the single character.
+    run: snip view two-spellings.txt | snip fuzzy --literal -f josé
     expect:
       exit: 0
       stdout: "José B\n"

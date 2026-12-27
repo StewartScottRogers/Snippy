@@ -11,3 +11,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 2. Truth, fixed: no case showed that the printed path is the one read. A case for each platform now does, with `BAT_CONFIG_DIR` in place of the reader's own folder.
 3. Reader, fixed: the folder may not exist, and the file has no extension. Both are now said.
 4. Not run: the cases for Linux and macOS.
+
+2026-12-27, preview.4: line numbers set in the settings file now appear at a terminal and not in a pipe, as in bat (squeezing applies in both); the cases use `--decorations always`, two are new, and the Solution and the paragraph on pipes are corrected. The terminal output was checked in a Windows pseudo-console.

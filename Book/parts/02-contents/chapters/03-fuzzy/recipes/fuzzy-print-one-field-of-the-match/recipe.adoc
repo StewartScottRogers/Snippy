@@ -29,7 +29,7 @@ Without `-d`, the fields are what stands between spaces. That suits a table that
 
 Fields count from 1, and a 0 exits 2. A number past the last field prints an empty line with exit code 0, which looks like an answer to the next program. No match at all prints nothing and exits 1.
 
-`snip fuzzy` needs `-f`, since the interactive screen of fzf is not there yet. It splits at every comma, also one within quotation marks. For a CSV (comma-separated values) file that has those, use <<pipelines-search-one-column-of-a-csv>>.
+With `-f`, `snip fuzzy` prints its matches and ends; without it, the interactive finder opens, so a script needs `-f`. It splits at every comma, also one within quotation marks. For a CSV (comma-separated values) file that has those, use <<pipelines-search-one-column-of-a-csv>>.
 
 include::.generated/claims.adoc[]
 

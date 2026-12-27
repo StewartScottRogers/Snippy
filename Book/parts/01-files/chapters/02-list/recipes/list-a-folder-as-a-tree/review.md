@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 
 1. Truth, fixed: the Discussion said `-L` works on a tree. It also limits `-R`, so the sentence now speaks only of a plain listing.
 2. Truth, fixed: "does not warn you" had no test. The case now requires an empty standard error.
+
+2026-12-27, preview.4: only the message for `-aa` with `-T` changed; the case follows it.

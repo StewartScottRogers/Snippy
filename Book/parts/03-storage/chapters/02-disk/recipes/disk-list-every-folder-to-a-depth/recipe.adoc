@@ -21,7 +21,7 @@ The first line is `work` itself, with the total. Below it, each folder is follow
 
 `--depth 2` limits what is listed, not what is counted. `hero.jpg` is on the third level: it has no line, but its size is in `img`, in `web` and in `work`. Do not add the lines up, because the same file is in several of them.
 
-`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends, so put it in every script. Left to itself in a terminal, `snip disk` opens a screen that waits for keys, as gdu, the utility it follows, does (<<gdu>>). `-p` leaves out the progress display.
 
 `-a` shows the lengths of the files, not the space they take on disk.
 

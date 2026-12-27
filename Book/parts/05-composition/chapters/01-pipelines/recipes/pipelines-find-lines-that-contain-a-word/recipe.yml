@@ -3,11 +3,11 @@
 schema: 3
 key: pipelines-find-lines-that-contain-a-word
 title: Finding Lines That Contain a Word
-protocols: [view, fuzzy]
+protocols: [search, view]
 tier: composition
-snip-options: [--exact, --no-sort, -f, -n, -i, +x]
+snip-options: [-i, -w, -n, -F, --sort]
 exit-codes: [0, 1, 2]
-references: [bat, fzf]
+references: [ripgrep, bat]
 
 fixtures:
   notes.txt: |
@@ -20,117 +20,90 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: The lines that hold the word are printed, in the order of the file.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort -f deadline
+    claim: The lines that hold the word, in capitals or not, are printed in the order of the file.
+    run: snip search -i deadline notes.txt
     expect:
       exit: 0
       stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\nTwo deadlines, one week.\n"
 
-  - id: with-line-numbers
-    claim: With -n on snip view, each line carries its number in the file.
-    run: snip view -n notes.txt | snip fuzzy --exact --no-sort -f deadline
+  - id: capitals-count
+    claim: Without -i, only the lines with the word as typed are printed.
+    run: snip search deadline notes.txt
     expect:
       exit: 0
-      stdout: "   1 The deadline moved to Friday.\n   3 DEADLINE for tax: 15 April.\n   5 Two deadlines, one week.\n"
-
-  - id: numbers-are-searched-too
-    claim: The line numbers are searched as well, so 5 finds line 5 although its text has no 5.
-    run: snip view -n notes.txt | snip fuzzy --exact --no-sort -f 5
-    expect:
-      exit: 0
-      stdout: "   3 DEADLINE for tax: 15 April.\n   5 Two deadlines, one week.\n"
-
-  - id: numbers-left-out-of-the-search
-    claim: With -n 2.. on snip fuzzy, the search starts at the second field, after the number.
-    run: snip view -n notes.txt | snip fuzzy --exact --no-sort -n 2.. -f 5
-    expect:
-      exit: 0
-      stdout: "   3 DEADLINE for tax: 15 April.\n"
+      stdout: "The deadline moved to Friday.\nTwo deadlines, one week.\n"
 
   - id: the-whole-word
-    claim: Single quotes within the double quotes ask for the whole word, which leaves out deadlines.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort -f "'deadline'"
+    claim: With -w the whole word is asked for, which leaves out deadlines.
+    run: snip search -i -w deadline notes.txt
     expect:
       exit: 0
       stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\n"
 
-  - id: without-exact
-    claim: Without --exact, the letters may stand apart, and a line without the word is printed too.
-    run: snip view notes.txt | snip fuzzy --no-sort -f deadline
+  - id: with-line-numbers
+    claim: With -n, each line carries its number in the file.
+    run: snip search -i -n deadline notes.txt
     expect:
       exit: 0
-      stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\nThere is no dead end here, line up.\nTwo deadlines, one week.\n"
+      stdout: "1:The deadline moved to Friday.\n3:DEADLINE for tax: 15 April.\n5:Two deadlines, one week.\n"
 
-  - id: without-no-sort
-    claim: Without --no-sort, the lines come best match first, here the shortest, and not in the order of the file.
-    run: snip view notes.txt | snip fuzzy --exact -f deadline
+  - id: a-phrase
+    claim: Words in quotation marks are searched for together, in that order.
+    run: snip search "dead end" notes.txt
     expect:
       exit: 0
-      stdout: "Two deadlines, one week.\nDEADLINE for tax: 15 April.\nThe deadline moved to Friday.\n"
+      stdout: "There is no dead end here, line up.\n"
 
-  - id: a-capital-counts
-    claim: A word with a capital in it is found only as typed.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort -f DEADLINE
+  - id: a-pattern
+    claim: The pattern is a regular expression, so a dot stands for any character.
+    run: snip search "dead.end" notes.txt
     expect:
       exit: 0
-      stdout: "DEADLINE for tax: 15 April.\n"
+      stdout: "There is no dead end here, line up.\n"
 
-  - id: two-words
-    claim: Two words find the lines that hold both, in any place and order.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort -f "week deadline"
+  - id: plain-text
+    claim: With -F the dot stands only for itself, so nothing is found and the exit code is 1.
+    run: snip search -F "dead.end" notes.txt
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: several-files
+    claim: With more than one file, each line is prefixed with the name of its file.
+    fixtures:
+      other.txt: "No tax on books.\n"
+    run: snip search --sort path -i tax notes.txt other.txt
+    expect:
+      exit: 0
+      stdout: "notes.txt:DEADLINE for tax: 15 April.\nother.txt:No tax on books.\n"
+
+  - id: from-another-command
+    claim: With no file named, the lines of another command are searched.
+    run: snip view notes.txt | snip search -i -w week
     expect:
       exit: 0
       stdout: "Two deadlines, one week.\n"
 
-  - id: missing-file-looks-like-no-match
-    claim: When the file does not exist, there is a message, and the exit code is 1, the same as for no match.
-    run: snip view missing.txt | snip fuzzy --exact --no-sort -f deadline
+  - id: accents-count
+    claim: Plain letters do not find a word with accents.
+    fixtures:
+      menu.txt: "Café at noon\nCafe at one\n"
+    run: snip search -i cafe menu.txt
+    expect:
+      exit: 0
+      stdout: "Cafe at one\n"
+
+  - id: no-match
+    claim: When no line holds the word, nothing is printed and the exit code is 1.
+    run: snip search payday notes.txt
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "'missing.txt': "
 
-  - id: search-is-not-ported
-    claim: The command made for this, snip search, exits 2 and says that it is not ported.
-    run: snip search deadline notes.txt
+  - id: a-missing-file
+    claim: A file that does not exist exits 2, with a message.
+    run: snip search deadline missing.txt
     expect:
       exit: 2
       stdout: ""
-      stderr-contains: "snip search: not yet ported from ripgrep."
-
-  - id: capitals-passed-over
-    claim: With -i, a word typed in capitals is found in small letters as well.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort -i -f DEADLINE
-    expect:
-      exit: 0
-      stdout: "The deadline moved to Friday.\nDEADLINE for tax: 15 April.\nTwo deadlines, one week.\n"
-
-  - id: a-sign-with-a-meaning
-    claim: A ^ before a word is not searched for; it asks for lines that start with the word.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort -f "^two"
-    expect:
-      exit: 0
-      stdout: "Two deadlines, one week.\n"
-
-  - id: a-phrase-as-typed
-    claim: With +x, the text is searched for as typed, spaces included, and the words must stand together in that order.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort +x -f "deadline moved"
-    expect:
-      exit: 0
-      stdout: "The deadline moved to Friday.\n"
-
-  - id: a-phrase-in-another-order
-    claim: With +x, the same two words in the other order find nothing, and the exit code is 1.
-    run: snip view notes.txt | snip fuzzy --exact --no-sort +x -f "moved deadline"
-    expect:
-      exit: 1
-      stdout: ""
-
-  - id: accents-passed-over
-    claim: Plain letters find a word with accents too.
-    fixtures:
-      menu.txt: "Café at noon\nCafe at one\n"
-    run: snip view menu.txt | snip fuzzy --exact --no-sort -f cafe
-    expect:
-      exit: 0
-      stdout: "Café at noon\nCafe at one\n"
+      stderr-contains: "missing.txt: "

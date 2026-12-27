@@ -5,7 +5,7 @@ key: view-set-your-own-defaults
 title: Setting Your Own Defaults for View
 protocols: [view]
 tier: contents
-snip-options: [--config-file, -n, -s, --no-config]
+snip-options: [--config-file, -n, -s, --no-config, --decorations]
 exit-codes: [0, 2]
 references: [bat]
 
@@ -33,21 +33,21 @@ cases:
       stdout-matches: '[\\/]bat[\\/]config\n\Z'
 
   - id: the-printed-path-is-the-one-read-on-windows
-    claim: With the options saved at the path that --config-file prints, they apply by themselves; BAT_CONFIG_DIR moves the folder for this test.
+    claim: With the options saved at the path that --config-file prints, they apply by themselves; --decorations always stands in for the terminal, and BAT_CONFIG_DIR moves the folder for this test.
     platforms: [windows]
     fixtures:
       settings/config: "-n\n-s\n"
-    run: set BAT_CONFIG_DIR=settings&& snip view --config-file && snip view notes.txt
+    run: set BAT_CONFIG_DIR=settings&& snip view --config-file && snip view --decorations always notes.txt
     expect:
       exit: 0
       stdout: "settings\\config\n   1 first\n   2 \n   4 last\n"
 
   - id: the-printed-path-is-the-one-read
-    claim: With the options saved at the path that --config-file prints, they apply by themselves; BAT_CONFIG_DIR moves the folder for this test.
+    claim: With the options saved at the path that --config-file prints, they apply by themselves; --decorations always stands in for the terminal, and BAT_CONFIG_DIR moves the folder for this test.
     platforms: [linux, macos]
     fixtures:
       settings/config: "-n\n-s\n"
-    run: export BAT_CONFIG_DIR=settings && snip view --config-file && snip view notes.txt
+    run: export BAT_CONFIG_DIR=settings && snip view --config-file && snip view --decorations always notes.txt
     expect:
       exit: 0
       stdout: "settings/config\n   1 first\n   2 \n   4 last\n"
@@ -55,7 +55,7 @@ cases:
   - id: the-options-apply-on-windows
     claim: The options in the file named by BAT_CONFIG_PATH apply, and its lines that start with a number sign do nothing.
     platforms: [windows]
-    run: set BAT_CONFIG_PATH=view.conf&& snip view notes.txt
+    run: set BAT_CONFIG_PATH=view.conf&& snip view --decorations always notes.txt
     expect:
       exit: 0
       stdout: "   1 first\n   2 \n   4 last\n"
@@ -63,10 +63,33 @@ cases:
   - id: the-options-apply
     claim: The options in the file named by BAT_CONFIG_PATH apply, and its lines that start with a number sign do nothing.
     platforms: [linux, macos]
-    run: BAT_CONFIG_PATH=view.conf snip view notes.txt
+    run: BAT_CONFIG_PATH=view.conf snip view --decorations always notes.txt
     expect:
       exit: 0
       stdout: "   1 first\n   2 \n   4 last\n"
+
+  - id: in-a-pipe-on-windows
+    claim: When the output is not a terminal, -s from the settings file still squeezes blank lines, and -n from it adds no numbers.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=view.conf&& snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "first\n\nlast\n"
+
+  - id: in-a-pipe
+    claim: When the output is not a terminal, -s from the settings file still squeezes blank lines, and -n from it adds no numbers.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=view.conf snip view notes.txt
+    expect:
+      exit: 0
+      stdout: "first\n\nlast\n"
+
+  - id: n-on-the-command-line
+    claim: Typed on the command line, -n numbers the lines when the output is not a terminal too.
+    run: snip view -n notes.txt
+    expect:
+      exit: 0
+      stdout: "   1 first\n   2 \n   3 \n   4 last\n"
 
   - id: without-the-file-on-windows
     claim: With --no-config, the settings file is left out for this run.

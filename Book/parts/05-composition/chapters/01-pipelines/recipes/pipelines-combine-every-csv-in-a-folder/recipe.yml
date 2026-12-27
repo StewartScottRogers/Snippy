@@ -26,8 +26,7 @@ fixtures:
     item,date,price
     rug,2026-04-01,45
 
-# snip find passes the platform's own separator on, so a pattern takes \ or /. On Linux and macOS csvstack --filenames keeps
-# only the file's name; on Windows 0.1.0-preview.2 leaves the folder in front of it, so that part is optional.
+# snip find passes its separator on, \ or / on Windows, so a pattern takes either.
 cases:
   - id: solution
     role: solution
@@ -47,11 +46,11 @@ cases:
       stdout: "date,item,amount\n2026-03-02,desk,120.50\n2026-03-03,lamp,020\n"
 
   - id: where-each-row-came-from
-    claim: The option --filenames adds a first column, group, with the name of the file each row came from; on Windows the folder may stand in front of it.
+    claim: The option --filenames adds a first column, group, with the name of the file each row came from, without its folder.
     run: snip find -e csv . incoming -X snip csv csvstack --filenames
     expect:
       exit: 0
-      stdout-matches: '\Agroup,date,item,amount\n(?:incoming[\\/])?march-02\.csv,2026-03-02,desk,120\.50\n(?:incoming[\\/])?march-03\.csv,2026-03-03,lamp,020\n(?:incoming[\\/]week 2[\\/])?march-09\.csv,2026-03-09,"chair, oak",80\n\Z'
+      stdout: "group,date,item,amount\nmarch-02.csv,2026-03-02,desk,120.50\nmarch-03.csv,2026-03-03,lamp,020\nmarch-09.csv,2026-03-09,\"chair, oak\",80\n"
 
   - id: different-headings
     claim: Columns are matched by name; a column that only some files have is added, and is empty in the rows of the others.
@@ -74,18 +73,17 @@ cases:
       exit: 0
       stdout: "date,item,amount\n2026-03-02,desk,120.50\n2026-03-02,desk,120.50\n"
 
-  - id: writing-into-the-folder-searched-fails
-    claim: On Windows, a result written with > into the folder searched is found while it is open, so the command fails and leaves that file empty.
-    platforms: [windows]
+  - id: writing-into-the-folder-searched
+    claim: A result named all.csv, written with > into the folder searched, is found while it is still empty and adds no rows.
     fixtures:
       same/march-02.csv: |
         date,item,amount
         2026-03-02,desk,120.50
     run: snip find -e csv . same -X snip csv csvstack > same/all.csv
     expect:
-      exit: 1
+      exit: 0
       files:
-        same/all.csv: ""
+        same/all.csv: "date,item,amount\n2026-03-02,desk,120.50\n"
 
   - id: hidden-files-are-left-out
     claim: A file whose name starts with a dot is not found, so its rows are left out.

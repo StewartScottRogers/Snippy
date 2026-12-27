@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 Each line is one thing directly inside `home`: its size, then its name. A slash before the name marks a folder, and its size counts everything below it. The largest comes first, so the answer is at the top.
 
-`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends, so put it in every script. Left to itself in a terminal, `snip disk` opens a screen that waits for keys, as gdu, the utility it follows, does (<<gdu>>). `-p` leaves out the progress display.
 
 `-a` shows apparent sizes, which are the lengths of the files. Without it, Linux and macOS give the space they take on disk. That comes in whole blocks and depends on the file system, so two computers can disagree about the same files. On Windows `snip` gives the lengths either way.
 

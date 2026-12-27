@@ -25,9 +25,11 @@ If the list is still long, add a letter: `rdmd` leaves three names. The order co
 
 Small letters match capitals as well. One capital in a term makes the whole term keep to the case you typed, unless you add `-i`.
 
-`snip fuzzy` reads the list from standard input, not from a file it is given. `snip view` sends it a file, and any command that prints lines will do, such as `snip find`.
+`snip fuzzy` takes no file name. It reads the list from standard input. `snip view` sends it a file, and any command that prints lines will do, such as `snip find`.
 
-If you know fzf, you may expect a list that narrows as you type. `snip` does not have that yet: without `-f` it exits 2.
+Without `-f`, `snip fuzzy` opens the interactive finder of fzf, where you type and pick (<<fzf>>). A script needs `-f`.
+
+The option `-q` gives the finder its query. With `-1` and `-0` as well, the finder stays shut when there is one match or none: `-1` prints a sole match, and `-0` ends when there is none. With more, the finder opens.
 
 The exit code is 0 when something matches and 1 when nothing does. If you get too much, see <<fuzzy-match-exact-words>>. The other commands are listed in <<snip-readme>>.
 

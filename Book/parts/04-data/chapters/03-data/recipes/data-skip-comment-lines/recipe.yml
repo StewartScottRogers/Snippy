@@ -5,7 +5,7 @@ key: data-skip-comment-lines
 title: Skipping Comment Lines
 protocols: [data]
 tier: data
-snip-options: [--csv, --skip-comments, --pass-comments, --skip-comments-with, --ijsonl, --ocsv]
+snip-options: [--csv, --skip-comments, --pass-comments, --skip-comments-with, --icsvlite, --ijsonl, --ocsv]
 exit-codes: [0, 1]
 references: [miller]
 
@@ -55,7 +55,7 @@ cases:
         lamp,24.50
 
   - id: keep-the-comments
-    claim: With --pass-comments the comments are printed and not read; here they all come out before the records.
+    claim: With --pass-comments the comments are printed and not read; after sort they all come out before the records.
     run: snip data --csv --pass-comments sort -nr price prices.csv
     expect:
       exit: 0
@@ -65,6 +65,18 @@ cases:
         name,price
         lamp,24.50
         pen,1.10
+
+  - id: comments-stay-in-place
+    claim: With cat, which passes each record on as it comes, the comments stay at their places.
+    run: snip data --csv --pass-comments cat prices.csv
+    expect:
+      exit: 0
+      stdout: |
+        # exported 2026-01-02
+        name,price
+        pen,1.10
+        # discontinued
+        lamp,24.50
 
   - id: data-that-begins-with-the-mark
     claim: "A record that begins with # is left out as well, with exit code 0."
@@ -84,7 +96,7 @@ cases:
         lamp,24.50
 
   - id: a-longer-mark
-    claim: "With --skip-comments-with and a mark of # and a space, that record stays and the comment goes."
+    claim: "Read with --icsvlite, a mark of # and a space leaves that record in and the comment out."
     fixtures:
       stationery.csv: |
         name,price
@@ -92,7 +104,7 @@ cases:
         pen,1.10
         # discontinued
         lamp,24.50
-    run: snip data --csv --skip-comments-with "# " cat stationery.csv
+    run: snip data --icsvlite --ocsv --skip-comments-with "# " cat stationery.csv
     expect:
       exit: 0
       stdout: |
@@ -100,6 +112,14 @@ cases:
         #5 envelope,3
         pen,1.10
         lamp,24.50
+
+  - id: one-character-for-csv
+    claim: With --csv, a mark of more than one character is refused with exit code 1.
+    run: snip data --csv --skip-comments-with "# " cat prices.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: for CSV, the comment prefix must be a single character"
 
   - id: another-mark
     claim: The mark can be another, here a semicolon.

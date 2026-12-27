@@ -23,9 +23,9 @@ Here `snip find -e jpg` supplies the names of the files that end in `.jpg`. Any 
 
 If the list is already in a file, `snip view` sends it down the pipe. The names must make sense from the folder where you run the command.
 
-The lines must end as they do on Linux, with a line feed alone. A list saved with Windows line endings finds nothing: each name keeps an invisible character at its end, and gets a message on standard error.
+On Windows, a line may end in either way. On Linux and macOS it must end with a line feed alone. A list saved with Windows line endings finds nothing there: each name keeps an invisible character at its end, and gets a message on standard error.
 
-Windows PowerShell 5.1 puts those endings into every pipe, so the Solution finds nothing there. PowerShell 7.4 and later do not. In 5.1, use `snip find -e jpg . photos -X snip duplicates`, in which `snip find` hands the names over itself. For a very long list, see the limit of `-X` in <<pipelines-find-duplicates-among-recent-files>>.
+Windows PowerShell 5.1 also turns accented letters into question marks in a pipe, so such a file is not found by its name. `snip find -e jpg . photos -X snip duplicates` avoids the pipe: `snip find` hands the names over itself. For a very long list, see the limit of `-X` in <<pipelines-find-duplicates-among-recent-files>>.
 
 Lists go out of date. A name with no file behind it gets a message on standard error, and the rest are compared. The exit code is 0 all the same.
 
@@ -33,7 +33,7 @@ A folder in the list is skipped with a warning. Add `-r` to search it, which als
 
 Do not mix the two ways of naming files. When there is a file on the command line, the list from the pipe is ignored without a message.
 
-`-0` uses a null character between names instead of a new line, for names that a line cannot hold. Give it to both commands or to neither: see <<duplicates-handle-names-with-spaces>>.
+`-0` uses a null character between names instead of a new line, for names that a line cannot hold. Give it to both commands or to neither: see <<duplicates-handle-names-with-spaces>>. In Windows PowerShell 5.1, the pipe adds a line end after the last null character, and you also get a message about a name that cannot be read.
 
 To check everything under a folder, no list is needed: see <<duplicates-find-identical-files-under-a-folder>>.
 

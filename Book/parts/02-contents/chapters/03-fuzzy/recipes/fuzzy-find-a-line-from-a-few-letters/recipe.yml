@@ -5,7 +5,7 @@ key: fuzzy-find-a-line-from-a-few-letters
 title: Finding a Line from a Few Letters
 protocols: [fuzzy]
 tier: contents
-snip-options: [-f, -i]
+snip-options: [-f, -i, -q, "-1", "-0"]
 exit-codes: [0, 1, 2]
 references: [fzf, snip-readme]
 
@@ -83,13 +83,12 @@ cases:
       exit: 0
       stdout: "names.txt\n"
 
-  - id: no-interactive-finder
-    claim: Without -f, snip fuzzy exits 2.
-    run: snip view names.txt | snip fuzzy
+  - id: one-match-needs-no-finder
+    claim: Without -f, the options -q, -1 and -0 print a sole match and end without opening the interactive finder.
+    run: snip view names.txt | snip fuzzy -q ReadModel -1 -0
     expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from fzf"
+      exit: 0
+      stdout: "ReadModel.cs\n"
 
   - id: it-reads-no-file
     claim: A file name on the command line is refused, and the exit code is 2.

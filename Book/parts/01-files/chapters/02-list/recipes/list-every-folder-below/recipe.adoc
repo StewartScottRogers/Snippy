@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `-1` prints one name to a line. Without it, a terminal shows each listing in columns.
 
-`-D` keeps the folders and leaves out the files, so some headings have nothing below them. `-f` does not do the reverse. It drops the folders from the listing before they are opened, and you see the files of the first folder only.
+`-D` keeps the folders and leaves out the files, so some headings have nothing below them. `-f` does the reverse: each folder below is still opened, and only the files are listed.
 
 `-a` opens hidden folders too. In a project under Git that includes `.git`, which is large.
 

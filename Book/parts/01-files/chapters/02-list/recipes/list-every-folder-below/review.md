@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. Truth, fixed: the pattern for `-a` stopped after the second heading, so a wrong ending would have passed. It now covers the whole output.
+
+2026-12-27, preview.4: `-R -f` now opens every folder and lists its files, as current eza does; the case and the paragraph follow.

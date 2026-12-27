@@ -11,3 +11,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 2. The order of the matches is the same with `/` and with a backslash for these paths: the same list was ranked both ways on Windows.
 3. Truth, fixed: `-t f` had no case. One is added.
 4. Truth, fixed: Windows PowerShell 5.1 turns accented letters into question marks in a pipe, with no message. A warning is added. No case can show it; tried by hand in 5.1 and 7.6.6.
+
+2026-12-27, Snip 0.1.0-preview.4: `snip find` now prints `/` on Windows when `MSYSTEM` is set, as fd does, and takes `--path-separator`. The Windows case clears `MSYSTEM`; a case and two paragraphs are added. The remark about Git Bash rewriting a lone `/` has no case.

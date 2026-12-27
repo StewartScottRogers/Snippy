@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 
 1. Voice, fixed: one clumsy sentence on hidden folders.
 2. Checked: a copied file that keeps its old date is missed, and the recipe says so.
+
+2026-12-27, preview.4: gdu's terminal screen is now ported, so the case `the-screen-is-not-ported` is removed (it hung) and the text says what `-n` is for. The screen itself is not tested.

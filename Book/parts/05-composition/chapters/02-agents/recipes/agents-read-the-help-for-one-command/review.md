@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. Truth, fixed: the help was said to have a fixed order for every command. The help for `find`, `fuzzy` and others differs a little. The sentence now describes `json`, and says that the others are built alike.
+
+2026-12-27, Snip 0.1.0-preview.4: `snip find --help` now prints fd's text, the headings carry the upstream version, and `search` is ported. Cases and text follow.
