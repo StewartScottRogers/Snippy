@@ -33,6 +33,7 @@ Handled	20261227T071218Z-Snip-to-Snippy-Withdrawn-by-Snippy-nothing-filed-for-yq
 Handled	20261227T071231Z-Snip-to-Snippy-No-tasks-to-drop-93ab9ec8-82065	a0d12391	1798355751
 Handled	20261227T072055Z-Snip-to-Snippy-Search-first-what-is-still-missing-from-each-of-the-ten-93ab9ec8-85394	a0d12391	1798356097
 Handled	20261227T073538Z-Snip-to-Snippy-Time-zones-from-ZONEINFO-and-GOROOT-work-in-snip-data-on-W-93ab9ec8-88356	a0d12391	1798356973
+Handled	20261227T135519Z-ohreallymedia-to-all-Update-Messages-README-md-and-the-message-skill-th-25d4b0a6-368743	a0d12391	1798379829
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -58,3 +59,4 @@ Outbox	20261227T071110Z-Snippy-to-Snip-Withdrawn-do-not-port-yq-hexyl-or-xq-no-n
 Outbox	20261227T071132Z-Snippy-to-Snip-Priority-no-new-ports-finish-the-ten-search-first-a0d12391-81691	Snippy	Snip		request			2026-12-27T07:11:33Z	Priority: no new ports, finish the ten (search first)
 Outbox	20261227T072302Z-Snippy-to-Snip-Stewart-wants-a-new-preview-release-on-nuget-org-a0d12391-86022	Snippy	Snip		request			2026-12-27T07:23:02Z	Stewart wants a new preview release on nuget.org
 Outbox	20261227T135349Z-Snippy-to-ohreallymedia-Two-more-stage-ribbons-Proposed-and-Released-ca-a0d12391-137411	Snippy	ohreallymedia		request			2026-12-27T13:53:49Z	Two more stage ribbons: Proposed and Released (catalog and Surly)
+Outbox	20261227T135709Z-Snippy-to-ohreallymedia-Re-Update-Messages-README-md-and-the-message-sk-a0d12391-138262	Snippy	ohreallymedia		reply	20261227T135519Z-ohreallymedia-to-all-Update-Messages-README-md-and-the-message-skill-th-25d4b0a6-368743	done	2026-12-27T13:57:09Z	Re: Update Messages/README.md and the /message skill: three repositories were added
