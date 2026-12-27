@@ -69,13 +69,13 @@ cases:
       stdout: ""
 
   - id: several-files
-    claim: With more than one file, each line is prefixed with the name of its file.
+    claim: With more than one file, each line starts with the name of its file, and with --sort path the files come out in the order they are named.
     fixtures:
       other.txt: "No tax on books.\n"
-    run: snip search --sort path -i tax notes.txt other.txt
+    run: snip search --sort path -i tax other.txt notes.txt
     expect:
       exit: 0
-      stdout: "notes.txt:DEADLINE for tax: 15 April.\nother.txt:No tax on books.\n"
+      stdout: "other.txt:No tax on books.\nnotes.txt:DEADLINE for tax: 15 April.\n"
 
   - id: from-another-command
     claim: With no file named, the lines of another command are searched.

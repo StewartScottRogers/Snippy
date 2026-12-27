@@ -34,11 +34,21 @@ cases:
       stdout-matches: '\Aproject[\\/]app\.txt\n\Z'
 
   - id: the-exact-name-is-not-enough
-    claim: Naming the hidden file exactly does not show it without --hidden.
+    platforms: [windows]
+    claim: On Windows, naming the hidden file exactly does not show it without --hidden, and nothing says why.
     run: snip find --glob .app.yml project
     expect:
       exit: 0
       stdout: ""
+
+  - id: the-exact-name-gets-a-hint
+    platforms: [linux, macos]
+    claim: On Linux and macOS, naming the hidden file without --hidden exits 1 and suggests the option.
+    run: snip find --glob .app.yml project
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: files with a leading dot
 
   - id: the-exact-name
     claim: With -H, the short form, the exact name finds that file alone.

@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-24. Acc
 
 1. Fixed, truth (4): that `--hidden` opens the `.git` folder was claimed, and the case showed only the folder. It now finds `HEAD` inside it.
 2. Reader: the Solution's setup needs Git, and `run.sh` makes a repository in `project`. Running it inside another checkout leaves a nested repository there.
+
+2026-12-27, preview.4: on Linux and macOS a dot-only pattern now exits 1 with a hint, as in fd; the claim is split by system.

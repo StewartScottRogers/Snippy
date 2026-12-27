@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 1. Truth, fixed: a time a day or more before 1970 exits 5. Said, with a case.
 2. Fitness, fixed: how to keep the result, and the warning about the input file, are added, with a case for a new file.
 3. Checked, no change: the dates do not depend on the time zone or language of the machine.
+
+2026-12-27, preview.4: snip json now answers dates as each system's own jq build does; the two cases that exit 5 on Windows are split by system.

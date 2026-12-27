@@ -21,13 +21,17 @@ include::.generated/solution.adoc[]
 
 Without `-i`, the word is found only as typed, so `deadline` passes over `DEADLINE`.
 
-The word is also found inside a longer one, such as `deadlines`. `-w` asks for the whole word alone. `-n` puts the number of the line in front of each match.
+The word is also found inside a longer one, such as `deadlines`. `-w` asks for the whole word alone.
+
+`-n` puts the number of the line in front of each match.
 
 The word is read as a regular expression, a pattern in which some signs have a meaning: a dot stands for any character. `-F` takes the text as it is typed. Put quotation marks around a phrase.
 
-With more than one file, each line starts with the name of its file. `--sort path` keeps the files in order. The lines of another command can be searched through a pipe, as in `snip view notes.txt | snip search week`, where `snip view` (<<bat>>) prints the file.
+With more than one file, each line starts with the name of its file. With `--sort path`, the files you name come out in the order you named them, not in alphabetical order.
 
-Accents count: `cafe` does not find `Café`.
+The lines of another command can be searched through a pipe, as in `snip view notes.txt | snip search -i -w week`, where `snip view` (<<bat>>) prints the file.
+
+Accents count: even with `-i`, `cafe` does not find `Café`.
 
 The exit code is 0 for a match, 1 for none, and 2 for an error, such as a file that does not exist.
 
@@ -35,6 +39,6 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<fuzzy-match-exact-words>> for words from a list, in any order.
+* <<fuzzy-match-exact-words>> for several words in one line, in any order.
 * <<view-the-lines-around-a-line>> for the lines around the one you found.
 * <<ripgrep>>, the utility whose options and results `snip search` follows.

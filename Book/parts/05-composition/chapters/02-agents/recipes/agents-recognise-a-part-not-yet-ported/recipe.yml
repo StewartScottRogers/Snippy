@@ -46,6 +46,14 @@ cases:
       stdout: ""
       stderr-matches: "\\A(?!.*not yet ported).*unexpected argument '--gen-completion' found.*a similar argument exists: '--gen-completions'"
 
+  - id: the-tip-is-not-ported-either
+    claim: The option that the tip names is refused as not yet ported.
+    run: snip find --gen-completions bash
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "is not yet ported from fd."
+
   - id: a-misspelt-option-of-data
     claim: For snip data, a misspelt option exits 1, without those words.
     run: snip data --icsv --ocsv --nr-progres-mod 1000 cat orders.csv

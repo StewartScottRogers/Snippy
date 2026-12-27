@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-24. Acc
 ## Findings
 
 1. Fixed, truth (5): on Windows a file with the hidden attribute is left out too, whatever its name. Added with two cases for Windows only.
+
+2026-12-27, preview.4: on Linux and macOS the exact hidden name without --hidden now exits 1 with a hint, as in fd; the claim is split by system.

@@ -17,17 +17,19 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`snip data` follows Miller (<<miller>>), and an agent that knows Miller may reach for `--nr-progress-mod`, which reports progress through a long file. `snip` knows the option, does not have it yet, and says so: `snip data: --nr-progress-mod is not yet ported from Miller.`
+`snip data` follows Miller (<<miller>>). `--icsv --ocsv` reads and writes CSV (comma-separated values). An agent that knows Miller may reach for `--nr-progress-mod`, which reports progress through a long file. `snip` knows the option, does not have it yet, and says so: `snip data: --nr-progress-mod is not yet ported from Miller.`
 
-After those words, no other spelling will help. Leave the option out and run the command again. The other commands answer in the same way, `snip json --run-tests` for one.
+After those words, no other spelling will help. Leave the option out and run the command again. `snip json` answers in the same way, for `--run-tests` of jq.
 
 A spelling mistake looks different. `snip data` calls the option not recognized and exits 1. `snip find` calls the argument unexpected and exits 2, the same code as for a missing part, so read the words.
 
-Do not trust the tip in such a message. For `--gen-completion`, `snip find` proposes `--gen-completions`, an option of fd (<<fd>>) that is not ported either.
+The tip in such a message may not help. For `--gen-completion`, `snip find` proposes `--gen-completions`, an option of fd (<<fd>>) that is not ported either.
 
-`snip disk --interactive --mouse` gives a message that names no option. `snip disk` itself works. Try the command without the options before giving it up.
+`snip disk --interactive --mouse` gives a message that names no option. Try the command without the options before giving it up.
 
-In a pipe the exit code is lost, because it is that of the last command. The message on standard error is still there.
+`snip disk -np` works: `-n` prints a listing instead of opening a screen that waits for keys, and `-p` leaves out the progress display.
+
+A pipe reports the exit code of its last command, so here the 2 is lost. The message on standard error is still there.
 
 It is cheaper to ask first. `snip --ai-help` with the name of a command says what is not ported. `--help` after a command is the text of the original tool, and is no guide to what `snip` lacks.
 
