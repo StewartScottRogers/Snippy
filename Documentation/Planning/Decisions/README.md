@@ -10,6 +10,7 @@ Architecture decision records for the Snippy repository. One file per decision, 
 - [ADR-0004](ADR-0004-snip-placeholder-and-what-verify-still-needs.md) - `Snip/` is a placeholder for https://github.com/StewartScottRogers/Snip; the verify scripts still speak of surl and curl and are adapted with the first recipe.
 - [ADR-0005](ADR-0005-the-first-recipe-and-fixture-times.md) - The first recipe: the console verify path speaks of `snip`, three packages are pinned, and `recipe.yml` gains `fixture-times`. Lists what is still Surly's.
 - [ADR-0006](ADR-0006-commands-to-come-the-first-round.md) - Commands to Come: its fields, pass-or-fail checks, scores and first round; the appendix is now in the book too.
+- [ADR-0007](ADR-0007-no-new-commands-for-now.md) - No new commands for now: finish the ten, search first; Commands to Come stays public and says so.
 
 ## Inherited
 
