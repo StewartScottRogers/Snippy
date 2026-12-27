@@ -51,12 +51,12 @@ cases:
       stdout: "file,code,amount\nmay.csv,020,10.50\nmay.csv,031,4\n"
 
   - id: a-backslash
-    claim: With a backslash in the path the whole path is the label. Only Windows takes a backslash for a separator.
+    claim: On Windows, a backslash separates folders too, and the folder is left out of the label.
     platforms: [windows]
     run: snip csv csvstack --filenames -n file north\may.csv south/may.csv
     expect:
       exit: 0
-      stdout: "file,code,amount\nnorth\\may.csv,020,10.50\nmay.csv,031,4\n"
+      stdout: "file,code,amount\nmay.csv,020,10.50\nmay.csv,031,4\n"
 
   - id: your-own-labels
     claim: With -g each file gets a label of your own, in the order of the files.

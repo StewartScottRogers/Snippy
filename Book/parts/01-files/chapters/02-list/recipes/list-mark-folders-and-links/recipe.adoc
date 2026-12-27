@@ -17,15 +17,17 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-A slash after a name marks a folder, and an at sign marks a symbolic link, an entry that leads to another file or folder (<<eza>>). On Linux and macOS, a star marks a file that may be run as a program. Without the marks, `v1.0` could be either a folder or a file with an odd extension.
+A slash after a name marks a folder (<<eza>>). On Linux and macOS, a star marks a file that may be run as a program. Without the marks, `v1.0` could be either a folder or a file with an odd extension.
 
-The link is there to show its mark. `mklink` belongs to cmd.exe, so in PowerShell put `cmd /c` in front of it. In Git Bash on Windows, `ln -s` usually makes a copy, and `current` is then a folder like the others. On Linux and macOS a message says that `mklink` is missing, which does no harm.
+`current` is a symbolic link, an entry that leads to another file or folder. With one name to a line, or in a tree, it is followed by `->` and its target, and the slash goes after the target. In columns it gets an at sign and no target.
+
+The link is there to show how one looks. `mklink` belongs to cmd.exe, so in PowerShell put `cmd /c` in front of it. In Git Bash on Windows, `ln -s` usually makes a copy, and `current` is then a folder like the others. On Linux and macOS a message says that `mklink` is missing, which does no harm.
 
 `always` is there for two reasons. Without it, `-F` adds the marks only when the listing goes to a terminal, so they vanish in a saved file. And the word after `-F` is read as its value: `-F project` exits 2.
 
 At a terminal you can leave the word out by writing `-F` at the end of the line. The long name of the option is `--classify`, which takes its value after `=`.
 
-The mark is not part of the name. If a script is to use the list, leave `-F` out and ask for one kind of entry, as in <<list-only-folders-or-only-files>>.
+Neither a mark nor an arrow is part of the name. If a script is to use the list, leave `-F` out and ask for one kind of entry, as in <<list-only-folders-or-only-files>>. A link still has its arrow and target without `-F`.
 
 `-1` prints one name to a line. The marks also appear in columns, whose total width `-w` sets, and in a tree drawn with `-T`.
 

@@ -15,7 +15,7 @@ Write the options in a text file, one on each line, as in `view.conf` here, and 
 
 include::.generated/solution.adoc[]
 
-From then on `snip view notes.txt`, with no options, numbers the lines and squeezes the blank ones:
+From then on `snip view notes.txt`, typed at a terminal with no options, numbers the lines and squeezes the blank ones:
 
 [source,text]
 ----
@@ -34,7 +34,7 @@ You can keep the file elsewhere, for example in a project. Set the environment v
 
 If that path is wrong, nothing says so: the file is printed as if you had no defaults. A misspelt option in the file is noticed, and then every `snip view` exits 2 until you correct it.
 
-The settings apply in a pipe as well. With `-n` among them, the numbers go into whatever reads the output. In a script, use `--no-config`, which leaves the settings out for that run.
+In a pipe or a saved file, `-s` from the settings still squeezes the blank lines, but `-n` from the settings adds no numbers. Type `-n` on the command line, or add `--decorations always`, if you want them there. In a script, use `--no-config`, which leaves the settings out for that run.
 
 For options you want once in a while, give them on the command line instead: <<view-a-file-with-line-numbers>>.
 

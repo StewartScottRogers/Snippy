@@ -25,7 +25,7 @@ The file is in YAML (YAML Ain{apos}t Markup Language), a plain text format with 
 
 To have the settings apply without `--config-file`, save the file as `.gdu.yaml` in your home folder: `/home/ada/.gdu.yaml` on Linux, `/Users/ada/.gdu.yaml` on macOS, `C:\Users\ada\.gdu.yaml` on Windows, with your own name for `ada`. `snip --ai-help disk` names the places it looks in.
 
-The name is gdu{apos}s, and gdu reads the same file. If you use gdu for its screen, leave `non-interactive` out and give `-n` to `snip` yourself.
+The name is gdu{apos}s, and gdu reads the same file. If you use the screen of either program, leave `non-interactive` out and give `-n` when you want a list.
 
 The command line wins over the file. `--no-prefix=false` turns a setting off for one run. `-I` replaces the whole list of patterns, so repeat those you still want. `-i` leaves out one more folder by its path, and the patterns stay.
 
@@ -33,7 +33,9 @@ Watch the messages. A misspelled setting is skipped. A file with an error in it,
 
 Settings you no longer remember can mislead you too. If a folder is missing from a list, look in the file.
 
-You have to write the file yourself: `--write-config`, which makes one in gdu, is not ported and exits 2.
+`--write-config` writes the file for you, from the options on the same command line, and then lists as usual. Name the file with `--config-file`. Without it, the one written is `.gdu.yaml` in your home folder.
+
+Writing over a file keeps the settings it holds, but its comments and any misspelled settings are lost. If the file cannot be written, the command exits 1.
 
 For folders you leave out once, or a list that belongs to one project, use <<disk-leave-folders-out-of-the-count>>.
 

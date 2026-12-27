@@ -5,8 +5,8 @@ key: disk-skip-what-git-ignores
 title: Skipping What Git Ignores
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -s, --min-size, -G, -E, -i, -t, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, -s, --min-size, -G, -E, -i, -t]
+exit-codes: [0, 1]
 references: [gdu, fd]
 
 fixtures:
@@ -174,11 +174,3 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\A480 shop[\\/]src[\\/]main\.txt\n +80 shop[\\/]readme\.txt\n\Z'
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive shop
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

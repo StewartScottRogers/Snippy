@@ -10,4 +10,4 @@ DEADLINE for tax: 15 April.
 There is no dead end here, line up.
 Two deadlines, one week.
 EOF
-snip view notes.txt | snip fuzzy --exact --no-sort -f deadline
+snip search -i deadline notes.txt

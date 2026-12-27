@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 Without `--no-prefix` the sizes are made for people: `orders.csv` is `1.2 KiB`. A KiB (kibibyte) is 1,024 bytes, and the 1,200 bytes in the file cannot be worked out from the rounded figure. With the option the number is `1200`.
 
-`-npa` is three options in one. `-n` prints the result and ends. gdu, the utility `snip disk` follows, would open a screen of its own in a terminal (<<gdu>>). `snip` does not have that screen yet: without `-n` it exits 2 there, as it does with `--interactive`. `-p` leaves out the progress display.
+`-npa` is three options in one. `-n` prints the result and ends, so put it in every script. Left to itself in a terminal, `snip disk` opens a screen that waits for keys, as gdu, the utility it follows, does (<<gdu>>). `-p` leaves out the progress display.
 
 `-a` matters for a script too. It gives the lengths of the files. Without it, Linux and macOS give the space taken on disk, which changes with the file system. On Windows `snip` gives the lengths either way.
 

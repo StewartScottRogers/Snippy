@@ -29,7 +29,7 @@ Matching is fuzzy within the field, as it is without `-n`. Add `-e` for the word
 
 Every comma splits, even one within quotation marks. For a real CSV (comma-separated values) file, use <<csv-keep-rows-that-match-a-value>>.
 
-A field number that no line has matches nothing, and the exit code is 1. A 0 exits 2. `snip fuzzy` works on a list sent to it, with `-f`; the interactive screen of fzf is not there yet. The other commands are listed in <<snip-readme>>.
+A field number that no line has matches nothing, and the exit code is 1. A 0 exits 2. With `-f`, `snip fuzzy` prints its matches and ends; without it, the interactive finder opens, so a script needs `-f`. The other commands are listed in <<snip-readme>>.
 
 include::.generated/claims.adoc[]
 

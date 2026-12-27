@@ -34,12 +34,12 @@ cases:
       exit: 0
       stdout-matches: '\Adocs\nsrc\n\nproject[\\/]docs:\n\nproject[\\/]src:\nweb\n\nproject[\\/]src[\\/]web:\n\Z'
 
-  - id: files-only-stops-at-once
-    claim: With -f, only the files directly in project are listed, and no folder below it is opened.
+  - id: only-files
+    claim: With -f, the folders are left out of each listing, and they are still opened.
     run: snip list -1 -R -f project
     expect:
       exit: 0
-      stdout: "readme.md\n"
+      stdout-matches: '\Areadme\.md\n\nproject[\\/]docs:\nguide\.md\n\nproject[\\/]src:\napp\.js\n\nproject[\\/]src[\\/]web:\npage\.html\n\Z'
 
   - id: hidden-folders
     claim: With -a, hidden folders are listed and opened too.

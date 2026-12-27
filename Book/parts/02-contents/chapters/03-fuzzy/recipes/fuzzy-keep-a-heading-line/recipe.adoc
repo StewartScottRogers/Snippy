@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `--header-lines 1` takes the first line out of the search. Without it, `name` finds the heading, and here even ranks it first.
 
-The heading is left out of the output too. If you know fzf, you may expect to see it above the list. That belongs to the interactive screen, which `snip` does not have yet; `-f` prints matches and nothing else. To see the heading, run `snip view -r 1` on the same file first.
+The heading is left out of the output too. If you know fzf, you may expect to see it above the list. That belongs to the interactive finder; `-f` prints matches and nothing else. To see the heading, run `snip view -r 1` on the same file first.
 
 Some tables have a second line of dashes under the heading. Use `--header-lines 2` for those. If the number is too large, real lines are lost without a word, and a number that covers the whole list always gives no match.
 

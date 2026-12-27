@@ -4,5 +4,9 @@
 set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 mkdir -p project
+cat > orders.csv <<'EOF'
+item,amount
+desk,120
+EOF
 printf '%s\n' '# To do: write this' > project/readme.md
-snip find --size +1M . project || true
+snip data --icsv --ocsv --nr-progress-mod 1000 cat orders.csv || true

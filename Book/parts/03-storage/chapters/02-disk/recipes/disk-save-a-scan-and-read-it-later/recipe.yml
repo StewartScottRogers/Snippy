@@ -5,8 +5,8 @@ key: disk-save-a-scan-and-read-it-later
 title: Saving a Scan and Reading It Later
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -o, -f, -s, -t, -T, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, -o, -f, -s, -t, -T]
+exit-codes: [0, 1]
 references: [gdu, snip-readme]
 
 fixtures:
@@ -88,13 +88,19 @@ cases:
       files:
         second.json: null
 
-  - id: a-total-is-not-saved
-    claim: The options -s and -o together exit 2.
-    run: snip disk -nps -o total.json photos
+  - id: a-total-can-be-saved
+    claim: With -s and -o together the total is saved, and can be read back.
+    run: snip disk -nps -o total.json photos && snip disk -npas -f total.json
     expect:
-      exit: 2
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) photos\n\Z'
+
+  - id: a-saved-total-has-no-files
+    claim: A scan saved with -s holds no files, so its list is empty.
+    run: snip disk -nps -o total.json photos && snip disk -npa -f total.json
+    expect:
+      exit: 0
       stdout: ""
-      stderr-contains: "not yet ported from gdu"
 
   - id: filters-belong-to-the-scan
     claim: 'A filter given with -f has no effect: every file of the saved scan is counted.'
@@ -133,11 +139,3 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "reading analysis: "
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive photos
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

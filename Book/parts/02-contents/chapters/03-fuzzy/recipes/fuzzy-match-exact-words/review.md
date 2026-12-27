@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. No findings. Substring, whole word, phrase and capital are each a case that a wrong result would fail.
+
+2026-12-27, preview.4: the interactive finder now exists, so the sentence saying it does not was replaced.

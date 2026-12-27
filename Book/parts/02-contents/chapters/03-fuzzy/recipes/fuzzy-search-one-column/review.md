@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. No findings. `-n 1,3` was also run in PowerShell 5.1 and 7, where the comma does no harm.
+
+2026-12-27, preview.4: the interactive finder now exists, so the sentence saying it does not was replaced.

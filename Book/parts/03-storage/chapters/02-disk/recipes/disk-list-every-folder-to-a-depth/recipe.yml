@@ -5,8 +5,8 @@ key: disk-list-every-folder-to-a-depth
 title: Listing Sizes to a Given Depth
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, --depth, --min-size, -s, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, --depth, --min-size, -s]
+exit-codes: [0, 1]
 references: [gdu]
 
 fixtures:
@@ -104,11 +104,3 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing: "
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive work
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

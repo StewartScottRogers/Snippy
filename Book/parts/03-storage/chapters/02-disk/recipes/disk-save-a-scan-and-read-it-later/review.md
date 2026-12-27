@@ -11,3 +11,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 2. Fixed, Truth (4): the prose did not say what happens without `-n` in a terminal. It now says the command exits 2 there. Checked by hand in a console window; the case uses `--interactive`, since a case has no terminal.
 3. Fitness (1): the save command is a `setup:` line, and the build prints those at the head of the Solution block, so the reader sees both commands in order.
 4. `server.json` is written by hand in the form of a scan, as the comment in `recipe.yml` says. The prose tells it as a scan from another computer.
+
+2026-12-27, preview.4: gdu's terminal screen is now ported, so the case `the-screen-is-not-ported` is removed (it hung) and the text says what `-n` is for. The screen itself is not tested. `-s` with `-o` is now ported: it saves the total alone. The case `a-total-is-not-saved` is replaced by two cases that show this.

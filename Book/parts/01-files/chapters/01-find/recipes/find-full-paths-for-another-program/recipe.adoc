@@ -21,6 +21,8 @@ Without the option, each path starts with the folder as you named it, `project` 
 
 The short form is `-a`. Folders in the answer get absolute paths too.
 
+In Git Bash on Windows the paths are written with `/`, not `\`. `snip` goes by the `MSYSTEM` environment variable, which Git Bash sets, as fd does.
+
 `--extension txt` keeps the text files, and the dot is a pattern that matches every name.
 
 There is one path to a line, and a name with a space in it, such as `my notes`, is printed without quotation marks. A program that splits its input at spaces will break such a path in two.

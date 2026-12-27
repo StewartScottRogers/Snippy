@@ -5,8 +5,8 @@ key: disk-see-what-fills-a-folder
 title: Seeing What Fills a Folder
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -H, --reverse-sort, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, -H, --reverse-sort]
+exit-codes: [0, 1]
 references: [gdu, snip-readme]
 
 fixtures:
@@ -100,11 +100,3 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing: "
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive home
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

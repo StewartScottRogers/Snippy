@@ -39,11 +39,26 @@ cases:
       stdout-matches: '\Asite[\\/]latest\.txt\nsite[\\/]lost\.txt\n\Z'
 
   - id: where-they-lead
-    claim: With --show-symlink-target, snip disk prints the name a link leads to, for a broken link too.
+    claim: With --show-symlink-target, snip disk prints the name a link to a file leads to, for a broken link too.
     run: snip disk -np --show-symlink-target site
     expect:
       exit: 0
-      stdout-matches: '\A(?=.*\n@ [^\n]* latest\.txt -> readme\.txt\n)(?=.*\n@ [^\n]* lost\.txt -> nothing\.txt\n)(?=.*\n@ [^\n]* current -> [^\n]*v2\n)'
+      stdout-matches: '\A(?=.*\n@ [^\n]* latest\.txt -> readme\.txt\n)(?=.*\n@ [^\n]* lost\.txt -> nothing\.txt\n)'
+
+  - id: a-junction-is-not-marked-by-disk
+    claim: On Windows, snip disk gives a junction no at sign and no target.
+    platforms: [windows]
+    run: snip disk -np --show-symlink-target site
+    expect:
+      exit: 0
+      stdout-matches: '\n +0 B current\n'
+
+  - id: the-long-listing-shows-every-target
+    claim: A long listing shows where each link leads, the link to a folder included.
+    run: snip list -l site
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*current -> [^\n]*v2\n)(?=[\s\S]*latest\.txt -> readme\.txt\n)(?=[\s\S]*lost\.txt -> nothing\.txt\n)'
 
   - id: files-only
     claim: With --type f, links to files are left out.
@@ -66,13 +81,19 @@ cases:
       exit: 0
       stdout-matches: '\Asite[\\/]current[\\/]page\.txt\n\Z'
 
-  - id: following-is-not-ported
-    claim: The option -L, which follows links in fd, is refused with exit 2.
+  - id: following-links
+    claim: With -L, links are followed, so the page is found in the linked folder too.
     run: snip find -L page site
     expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "option '-L' is not yet ported from fd"
+      exit: 0
+      stdout-matches: '\Asite[\\/]current[\\/]page\.txt\nsite[\\/]v2[\\/]page\.txt\n\Z'
+
+  - id: only-the-broken-link
+    claim: With -L and --type l, only the link that leads nowhere is listed.
+    run: snip find -L --type l . site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]lost\.txt\n\Z'
 
   - id: no-links
     claim: A folder without links gives no output and exit 0.

@@ -5,8 +5,8 @@ key: disk-get-sizes-in-exact-bytes
 title: Getting Sizes in Exact Bytes
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, --no-prefix, -T, -k, --si, -s, --interactive]
-exit-codes: [0, 1, 2]
+snip-options: [-n, -p, -a, --no-prefix, -T, -k, --si, -s]
+exit-codes: [0, 1]
 references: [gdu]
 
 fixtures:
@@ -115,11 +115,3 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing: "
-
-  - id: the-screen-is-not-ported
-    claim: Asking for gdu's own screen with --interactive exits 2.
-    run: snip disk --interactive data
-    expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "not yet ported from gdu"

@@ -6,7 +6,7 @@ title: Setting Your Own Defaults for Disk
 protocols: [disk]
 tier: storage
 snip-options: [--config-file, -I, -i, --no-prefix, --write-config]
-exit-codes: [0, 2]
+exit-codes: [0, 1]
 references: [gdu]
 
 fixtures:
@@ -150,10 +150,37 @@ cases:
       exit: 0
       stdout-matches: '`--config-file`, else `\.gdu\.yaml` in the home directory'
 
-  - id: writing-it-is-not-ported
-    claim: The option --write-config, with which gdu writes such a file, exits 2.
-    run: snip disk --write-config
+  - id: writing-the-file
+    claim: With --write-config, the options given are written to the file named, which then applies on its own.
+    run: snip disk --config-file new.yaml --write-config -npa -I ".*/target" shop && snip disk --config-file new.yaml --depth 1 shop
     expect:
-      exit: 2
+      exit: 0
+      stdout-matches: '(?![\s\S]*[\\/]target\n)[\s\S]*[\\/]vendor\n'
+      files:
+        new.yaml: null
+
+  - id: rewriting-loses-comments
+    claim: Writing to a file that exists keeps its settings and drops its comments and unknown settings.
+    fixtures:
+      old.yaml: "# Ada's settings\nno-prefix: true\nignore-folders: vendor\n"
+    run: snip disk --config-file old.yaml --write-config -npa shop
+    expect:
+      exit: 0
+      stderr-contains: "ignoring unknown settings: ignore-folders (line 3)"
+      files:
+        old.yaml: "show-apparent-size: true\nnon-interactive: true\nno-progress: true\nno-prefix: true\n"
+
+  - id: where-it-is-written
+    claim: The built-in help says that --write-config writes to the file of --config-file, else to the default one.
+    run: snip --ai-help disk
+    expect:
+      exit: 0
+      stdout-matches: 'to the last `--config-file`, else the default one'
+
+  - id: a-file-that-cannot-be-written
+    claim: When the file cannot be written, nothing is listed and the exit code is 1.
+    run: snip disk --config-file no-such-folder/new.yaml --write-config -npa shop
+    expect:
+      exit: 1
       stdout: ""
-      stderr-contains: "not yet ported from gdu"
+      stderr-contains: "error writing config file"

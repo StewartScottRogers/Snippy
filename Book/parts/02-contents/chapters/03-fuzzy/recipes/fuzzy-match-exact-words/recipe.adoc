@@ -29,7 +29,7 @@ Small letters match capitals as well. One capital in a term makes the whole term
 
 The best match still comes first. To keep the order of the list, see <<fuzzy-keep-the-original-order>>.
 
-The exit code is 1 when no line matches. `snip fuzzy` works on a list sent to it, with `-f`; the interactive screen of fzf is not there yet. The other commands are listed in <<snip-readme>>.
+The exit code is 1 when no line matches. With `-f`, `snip fuzzy` prints its matches and ends; without it, the interactive finder opens, so a script needs `-f`. The other commands are listed in <<snip-readme>>.
 
 include::.generated/claims.adoc[]
 

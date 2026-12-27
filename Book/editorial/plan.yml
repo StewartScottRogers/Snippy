@@ -1793,9 +1793,9 @@ recipes:
   chapter: 01-pipelines
   surface: console
   protocols:
+  - search
   - view
-  - fuzzy
-  task: You want the lines of a file that hold a word, and the search command is not ported yet.
+  task: You want the lines of a file that hold a word.
   batch: pipelines-2
   status: accepted
 - key: pipelines-measure-space-by-file-type
@@ -1881,7 +1881,7 @@ recipes:
   chapter: 02-agents
   surface: console
   protocols:
-  - search
+  - data
   - find
   task: An AI (artificial intelligence) agent uses an option the original tool has, and snip does not have it yet.
   batch: agents-2

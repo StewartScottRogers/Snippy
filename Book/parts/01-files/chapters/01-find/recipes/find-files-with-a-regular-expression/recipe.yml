@@ -5,7 +5,7 @@ key: find-files-with-a-regular-expression
 title: Finding Files with a Regular Expression
 protocols: [find]
 tier: files
-snip-options: [--type, --extension, --hidden]
+snip-options: [--type, --extension, --hidden, --full-path]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -88,11 +88,19 @@ cases:
       stdout-matches: '\Astock[\\/]part-1234-56-78\.txt\n\Z'
 
   - id: names-not-paths
-    claim: The pattern is matched against the name alone, so one with a folder in it finds nothing, and the exit code is 0.
+    claim: The pattern is matched against the name alone, so one with a / in it is refused with exit 1 and a message that names --full-path.
     run: snip find "finance/budget" notes
     expect:
-      exit: 0
+      exit: 1
       stdout: ""
+      stderr-contains: "contains a path-separation character"
+
+  - id: the-whole-path
+    claim: With --full-path, the pattern is matched against the whole path; a dot stands for the separator, which differs between systems.
+    run: snip find --full-path "finance.budget" notes
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]finance[\\/]budget-2026-03-20-final\.csv\n\Z'
 
   - id: no-look-ahead
     claim: A pattern that looks ahead with (?=...) is refused with exit 1.

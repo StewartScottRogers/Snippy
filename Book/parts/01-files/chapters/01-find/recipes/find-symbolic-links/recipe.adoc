@@ -25,11 +25,15 @@ Windows refuses to make the other two unless Developer Mode is on or you are an 
 
 `mklink` belongs to cmd.exe, so in PowerShell put `cmd /c` in front of it. In Git Bash on Windows, `ln -s` usually makes a copy and not a link, and the list stays empty. On Linux and macOS a message says that `mklink` is missing, which does no harm.
 
-To see where the links lead, use `snip disk -np` with `--show-symlink-target`. It marks each link with `@` and prints an arrow and the target (<<gdu>>). It shows one folder at a time.
+To see where the links lead, use `snip disk -np` with `--show-symlink-target`. It marks a link with `@` and prints an arrow and the target (<<gdu>>). It shows one folder at a time.
 
-`--type f` leaves links out, those to files included. That matters when you count files or hand them to another program.
+On Windows `snip disk` does not treat a junction as a link: `current` gets no `@` and no target. `snip list -l site` shows the target of all three.
 
-A search does not go into a linked folder, so `page.txt` is found once here and not a second time through `current`. If you name the link as the folder to search, it is searched. fd has the option `-L` to follow every link; `snip` does not have it yet and exits 2.
+Without `-L`, `--type f` leaves links out, those to files included. That matters when you count files or hand them to another program.
+
+A search does not go into a linked folder, so `page.txt` is found once here and not a second time through `current`. If you name the link as the folder to search, it is searched.
+
+`-L` follows every link, and `page.txt` is then found twice. A link that leads somewhere now counts as what it leads to, so `snip find -L --type l . site` lists only the broken one, `lost.txt`.
 
 A folder without links prints nothing and exits 0. Hidden links are left out, as in every search: see <<find-hidden-files>>.
 

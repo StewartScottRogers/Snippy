@@ -5,7 +5,7 @@ key: pipelines-pick-a-file-from-a-few-letters
 title: Picking a File from a Few Letters
 protocols: [find, fuzzy]
 tier: composition
-snip-options: [-t, -H, --scheme, -f]
+snip-options: [-t, -H, --path-separator, --scheme, -f]
 exit-codes: [0, 1]
 references: [fd, fzf]
 
@@ -17,7 +17,7 @@ fixtures:
   project/app/menu.cs: "// menu\n"
   project/.drafts/invoice-total.cs: "// draft\n"
 
-# snip find prints the platform's own separator, so each pattern takes \ or /.
+# snip find prints \ on Windows, or / there when MSYSTEM is set, as in Git Bash; each pattern takes either.
 cases:
   - id: solution
     role: solution
@@ -78,9 +78,16 @@ cases:
       stderr-contains: 'Search path "missing" is not a directory.'
 
   - id: a-slash-finds-nothing-on-windows
-    claim: On Windows, where paths are printed with a backslash, a slash in the query matches nothing.
+    claim: On Windows outside Git Bash, where paths are printed with a backslash, a slash in the query matches nothing.
     platforms: [windows]
-    run: snip find -t f . project | snip fuzzy --scheme path -f "inv/tot"
+    run: set MSYSTEM=&& snip find -t f . project | snip fuzzy --scheme path -f "inv/tot"
     expect:
       exit: 1
       stdout: ""
+
+  - id: a-separator-of-your-choice
+    claim: With --path-separator /, the paths are printed with a slash everywhere, and a slash in the query matches.
+    run: snip find -t f --path-separator / . project | snip fuzzy --scheme path -f "inv/tot"
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject/billing/invoices/total\.cs\n'

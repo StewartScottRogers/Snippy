@@ -25,7 +25,7 @@ Use `-g` for labels of your own, separated by commas, in the order of the files:
 
 There must be a label for each file, or the command exits 2. Nothing checks that the order is right. If you give `--filenames` as well, your labels are ignored.
 
-On Windows, write the paths with `/`. With a backslash, this version of `snip` puts the whole path in the label, and PowerShell writes `.\` in front of a name it completes for you.
+On Windows you may write the paths with `\` or `/`. The folder is left out either way.
 
 `-n` only names the column. On its own it adds nothing, and the exit code is 0.
 

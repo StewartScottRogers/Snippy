@@ -26,14 +26,14 @@ cases:
       stdout: "File: notes/monday.txt\ncall the bank\n\nFile: notes/tuesday.txt\nsend the invoice\nbook the train\n"
 
   - id: without-the-options
-    claim: Without the options, the contents come one after the other, with no names.
+    claim: Without the options, when the output is not a terminal, the contents come one after the other, with no names.
     run: snip view notes/monday.txt notes/tuesday.txt
     expect:
       exit: 0
       stdout: "call the bank\nsend the invoice\nbook the train\n"
 
   - id: the-style-is-not-enough
-    claim: With --style header but not --decorations always, there are no names.
+    claim: With --style header but not --decorations always, there are no names when the output is not a terminal.
     run: snip view --style header notes/monday.txt notes/tuesday.txt
     expect:
       exit: 0
@@ -67,22 +67,12 @@ cases:
       exit: 0
       stdout-matches: '\AFile: notes[\\/]friday\.txt +<EMPTY>\n\nFile: notes[\\/]monday\.txt\ncall the bank\n\nFile: notes[\\/]tuesday\.txt\nsend the invoice\nbook the train\n\Z'
 
-  - id: no-wildcards-on-windows
-    claim: On Windows neither cmd.exe nor snip view expands a wildcard, and the exit code is 1.
-    platforms: [windows]
-    run: snip view --decorations always --style header notes/*day.txt
-    expect:
-      exit: 1
-      stdout: ""
-      stderr-contains: "'notes/*day.txt'"
-
-  - id: the-shell-expands-wildcards
-    claim: On Linux and macOS the shell expands the wildcard, and every file is printed.
-    platforms: [linux, macos]
+  - id: wildcards
+    claim: A wildcard is expanded on every system, on Windows by snip view itself, and every file it matches is printed.
     run: snip view --decorations always --style header notes/*day.txt
     expect:
       exit: 0
-      stdout: "File: notes/friday.txt   <EMPTY>\n\nFile: notes/monday.txt\ncall the bank\n\nFile: notes/tuesday.txt\nsend the invoice\nbook the train\n"
+      stdout-matches: '\AFile: notes[\\/]friday\.txt +<EMPTY>\n\nFile: notes[\\/]monday\.txt\ncall the bank\n\nFile: notes[\\/]tuesday\.txt\nsend the invoice\nbook the train\n\Z'
 
   - id: a-missing-file-does-not-stop-it
     claim: A missing file gets a message, the others are still printed, and the exit code is 1.

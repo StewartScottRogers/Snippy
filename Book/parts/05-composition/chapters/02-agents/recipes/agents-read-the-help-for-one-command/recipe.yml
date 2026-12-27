@@ -19,7 +19,7 @@ cases:
     run: snip --ai-help json
     expect:
       exit: 0
-      stdout-matches: '\A## snip json\n.*- `-e`, `--exit-status`: .*\nNot yet ported \(exit 2, .*\nExit codes:\n- 0: .*\n- 4: with `-e`, there was no output\.\n'
+      stdout-matches: '\A## snip json \(jq [0-9.]+\)\n.*- `-e`, `--exit-status`: .*\nNot yet ported \(exit 2, .*\nExit codes:\n- 0: .*\n- 4: with `-e`, there was no output\.\n'
 
   - id: the-exit-code-it-describes
     claim: As the help says, -e gives exit code 4 when there was no output.
@@ -43,13 +43,12 @@ cases:
       exit: 0
       stdout-matches: '\Ajq - (?!.*(Exit codes:|not yet ported))'
 
-  - id: some-have-no-help-of-their-own
-    claim: For snip find, --help itself is not ported, and the exit code is 2.
+  - id: the-help-of-fd
+    claim: For snip find, --help prints the text of fd, which has no list of exit codes.
     run: snip find --help
     expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "option '--help' is not yet ported from fd"
+      exit: 0
+      stdout-matches: '\A(?!.*(Exit codes:|not yet ported)).*Usage: fd(\.exe)? '
 
   - id: after-the-command-it-is-refused
     claim: Written after the command, --ai-help is an unknown option, and the exit code is 2.
@@ -67,9 +66,9 @@ cases:
       stdout: ""
       stderr-contains: "unknown --ai-help category 'jq'"
 
-  - id: a-command-that-is-not-ported
-    claim: The help for a command that is not ported says so, with exit code 0.
+  - id: the-status-line
+    claim: The help for a command has a line that says whether it is ported.
     run: snip --ai-help search
     expect:
       exit: 0
-      stdout-matches: '\A## snip search\n.*\n- Status: not yet ported\n'
+      stdout-matches: '\A## snip search \(ripgrep [0-9.]+\)\n.*\n- Status: ported\n'

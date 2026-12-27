@@ -25,11 +25,13 @@ An accent that you type counts in any case: `josé` finds José and not Jose.
 
 One letter never stands for two. `strauss` does not find Strauß. Type fewer letters, such as `strau`.
 
-An accented letter can be stored as one character or as a plain letter followed by an accent. The two look the same on the screen. Plain letters find both, and `josé` found only the first kind. If a name you can see is not found, search without the accent.
+An accented letter can be stored as one character or as a plain letter followed by an accent. The two look the same on the screen. Without `--literal`, both `jose` and `josé` find both.
+
+With `--literal` they differ. `jose` then finds the name stored as a letter followed by an accent, because the plain `e` is there. `josé`, typed as one character, finds the other.
 
 Windows PowerShell 5.1 turns accented letters into question marks in a pipe. José then is not found, and Jose Smith is, so nothing looks wrong. Use PowerShell 7.4 or later, or `cmd.exe`.
 
-The interactive screen of fzf is not in `snip` yet, so `-f` is needed. The exit code is 1 when nothing matches.
+Without `-f`, `snip fuzzy` opens the interactive finder, so a script needs `-f`. The exit code is 1 when nothing matches.
 
 include::.generated/claims.adoc[]
 

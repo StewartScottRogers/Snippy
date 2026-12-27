@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. No findings.
+
+2026-12-27, Snip 0.1.0-preview.4: with `--csv` a comment mark longer than one character is now refused, as Miller 6.24.0 does. `"# "` is shown with `--icsvlite`. `--pass-comments` now keeps comments in place with `cat`; text and cases follow.

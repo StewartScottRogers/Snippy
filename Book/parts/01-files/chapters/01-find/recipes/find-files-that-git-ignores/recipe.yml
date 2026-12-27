@@ -6,7 +6,7 @@ title: Finding Files That Git Ignores
 protocols: [find]
 tier: files
 snip-options: [--no-ignore, -I, --hidden]
-exit-codes: [0]
+exit-codes: [0, 1]
 references: [fd, snip-readme]
 
 fixtures:
@@ -91,11 +91,21 @@ cases:
       stdout-matches: '\Aloose[\\/]rates\.csv\n\Z'
 
   - id: hidden-files-stay-hidden
+    platforms: [windows]
     claim: With --no-ignore alone, names that start with a dot are still left out.
     run: snip find --no-ignore "^[.]git" project
     expect:
       exit: 0
       stdout: ""
+
+  - id: hidden-files-hint
+    platforms: [linux, macos]
+    claim: With --no-ignore alone, a pattern that can match only names starting with a dot exits 1 and suggests --hidden.
+    run: snip find --no-ignore "^[.]git" project
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: files with a leading dot
 
   - id: hidden-too
     claim: With --hidden as well, they are listed, and the search goes into the .git folder.

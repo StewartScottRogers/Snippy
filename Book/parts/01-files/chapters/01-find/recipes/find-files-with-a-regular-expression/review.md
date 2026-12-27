@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 ## Findings
 
 1. Truth, fixed: the recipe did not say when capitals count. A fixture now has them, and a sentence and a case show both sides: small letters match capitals, a capital in the pattern makes the case count.
+
+2026-12-27, preview.4: a pattern with a `/` is now refused with exit 1, as in fd, not answered with nothing; `--full-path` is now ported and has a case.

@@ -45,7 +45,19 @@ cases:
       stderr-contains: "photos/gone.jpg: No such file or directory"
 
   - id: windows-line-ends
-    claim: When the lines of the list end as Windows text does, none of the files is found, and each gets a message on standard error.
+    claim: On Windows, a list whose lines end as Windows text does is read like any other.
+    platforms: [windows]
+    fixtures:
+      windows.txt: "photos/beach.jpg\r\nphotos/phone/img-0042.jpg\r\n"
+    run: snip view windows.txt | snip duplicates
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(13 bytes, digest [0-9a-f]{40}\)\n(photos/beach\.jpg\nphotos/phone/img-0042\.jpg\n|photos/phone/img-0042\.jpg\nphotos/beach\.jpg\n)\Z'
+      stderr-matches: '\A\Z'
+
+  - id: windows-line-ends-elsewhere
+    claim: On Linux and macOS, when the lines of the list end as Windows text does, none of the files is found, and each gets a message on standard error.
+    platforms: [linux, macos]
     fixtures:
       windows.txt: "photos/beach.jpg\r\nphotos/phone/img-0042.jpg\r\n"
     run: snip view windows.txt | snip duplicates
