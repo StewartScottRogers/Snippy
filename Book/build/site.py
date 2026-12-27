@@ -136,9 +136,32 @@ def film_code_svg():
     return code.svg_inline(scale=4, dark="#1C1A17", light="#F3E6D0", border=2)
 
 
+def with_ribbon(cover, stage):
+    """The cover with the stage's ribbon across its foot, as Surly's cover has. The publisher's catalog lays
+    a ribbon over the lowest 13% of this picture, so the author, the line below and the imprint move up
+    clear of it. Without a stage the cover stays as images/cover.svg draws it."""
+    if not stage:
+        return cover
+    for low, clear in (('<text x="96" y="1380"', '<text x="96" y="1262"'),
+                       ('<text x="96" y="1430"', '<text x="96" y="1364"'),
+                       ('<text x="1104" y="1500"', '<text x="96" y="1310"'),
+                       ('fill="#1C1A17" text-anchor="end">Oh Really Media', 'fill="#2E8B8B">Oh Really Media')):
+        if cover.count(low) != 1:
+            sys.exit(f"images/cover.svg: expected one {low!r}, to move it clear of the stage's ribbon")
+        cover = cover.replace(low, clear)
+    ribbon = (f'  <g id="stage-ribbon"><rect x="0" y="1392" width="1200" height="208" fill="#E8752A"/>'
+              f'<text x="609" y="1528" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="90" '
+              f'font-weight="800" letter-spacing="18" fill="#1C1A17" text-anchor="middle">'
+              f'{html.escape(stage.upper())}</text></g>\n')
+    end = cover.rindex("</svg>")
+    return cover[:end] + ribbon + cover[end:]
+
+
 def cover_with_animal():
-    """images/cover.svg with the chihuahua nested in it."""
+    """images/cover.svg with the chihuahua nested in it, and the stage's ribbon from book.yml."""
     cover = (BOOK / "images" / "cover.svg").read_text(encoding="utf-8")
+    stage = yaml.safe_load((BOOK / "book.yml").read_text(encoding="utf-8")).get("stage")
+    cover = with_ribbon(cover, stage)
     return nest_svg(cover, "chihuahua.svg", (BOOK / "images" / "chihuahua.svg").read_text(encoding="utf-8"))
 
 

@@ -13,3 +13,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-24 | The plan for 100 more recipes, then a wider one: 182 in all, ten chapters and a new one on AI agents (`plan.yml`) | Go | "do more recipes if needed. be complet and thoughtful in the coverage." |
 | 2026-12-24 | All 182 new recipes, each reviewed by an AI that did not write it | Accepted | Verified on Windows, Linux and macOS before the decision; publish |
 | 2026-12-26 | Commands to Come: research about 15 utilities Snip might port next, score them and publish the appendix (ADR-0006) | Go | "yes, go ahead with the research and the Commands to Come appendix" |
+| 2026-12-27 | Cover: an ALPHA ribbon, the author and imprint moved up clear of it, and "Recipes that run, verified against the programs they describe" | Accepted | Seen as a picture first: "push it" |

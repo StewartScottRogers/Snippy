@@ -9,3 +9,5 @@ publisher: Oh Really Media
 edition: 1
 year: 2026
 copyright: "Copyright (c) 2026 Stewart Rogers."
+# The book's stage, shown as a ribbon across the foot of the cover. Remove the line when the book leaves it.
+stage: ALPHA
