@@ -27,7 +27,7 @@ For lines or areas, put a ready-made GeoJSON geometry in a column and name it wi
 
 A row with an empty coordinate stops the whole conversion with exit 1 and an error that does not name the row. Filter such rows out first with `csvgrep`: `-r "."` keeps a row only if each column named by `-c` holds at least one character.
 
-A coordinate of exactly `0`, on the equator or the prime meridian, fails the same way. This is a fault in the conversion, not a rule of GeoJSON. Writing `0.000001`, about four inches away, gets the place through.
+A coordinate of exactly `0`, on the equator or the prime meridian, fails the same way. `csvkit` does this too, and GeoJSON itself allows a zero (<<csvkit>>). Writing `0.000001`, about four inches away, gets the place through.
 
 Take care with `--no-bbox`. A `0`, or a word where a number belongs, then exits 0 and writes that place with a `null` geometry. Search the output for `null` before you use it.
 
