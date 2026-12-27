@@ -309,23 +309,25 @@ def write_book_pages(values, index, titles):
         body += [f'<li><a href="recipes/{k}.html">{html.escape(title_of[k])}</a></li>' for k in in_protocol]
         body.append("</ol></details>")
     body.append("</details>")
-    # Protocols to Come, as in the book's appendix (ADR-0024): ranked candidates, then the rejected.
+    # Commands to Come, as in the book's appendix (ADR-0024, ADR-0006): ranked candidates, then the rejected.
     from build import candidate_rows
     candidates = candidate_rows()
     ranked = [c for c in candidates if c["status"] == "candidate"]
     body.append(f'<details class="fold part" id="protocols-to-come"><summary><h2>Commands to Come</h2>'
                 f'<span class="count">{len(ranked)} candidates</span></summary>'
                 '<p>Utilities Snip might port next, ranked from the most appropriate to the least by '
-                'use (40%), need (30%), an open licence (15%) and ease of building (15%). None are listed yet.</p>')
+                'use (40%), need (30%), how freely the source may be followed (15%) and ease of porting (15%). '
+                'The scores are judgements and the command names are proposals.</p>')
     for c in candidates:
         label = f'{c["rank"]}.' if c["status"] == "candidate" else "Rejected:"
         reason = "Why it was rejected" if c["status"] == "rejected" else "Why it was chosen"
-        schemes = ", ".join(f"<code>{html.escape(s)}</code>" for s in c["schemes"]) or "No scheme of its own"
         body.append(f'<details class="fold chapter" id="{html.escape(c["id"])}">'
                     f'<summary><h3>{label} {html.escape(c["name"])}</h3><span class="count">{c["score"]:.2f}</span></summary>'
                     f'<p>{html.escape(c["what"])}</p>'
-                    f'<p><strong>{reason}:</strong> {html.escape(c["why"].removeprefix("Rejected. "))}</p>'
-                    f'<p>{schemes}. Standard: {html.escape(c["standard"])}. For {html.escape(c["for"])}; {html.escape(c["kind"])}.</p>'
+                    f'<p><strong>{reason}:</strong> {html.escape(c["why"])}</p>'
+                    f'<p>Proposed command <code>snip {html.escape(c["command"])}</code>. '
+                    f'<a href="{html.escape(c["repository"])}">{html.escape(c["name"])}</a> {html.escape(c["version"])}: '
+                    f'{html.escape(c["language"])}, {html.escape(c["licence"])}. Researched {c["researched"]}.</p>'
                     '</details>')
     body.append("</details>")
     (OUT / "contents.html").write_text(
@@ -463,7 +465,7 @@ def status_and_parts(index, titles):
 
 def appendix_entries(index):
     """The two appendices after the parts on the front page, so a reader finds them without opening
-    the contents: The Protocols, and the ranked Protocols to Come (ADR-0024). Each opens its folded
+    the contents: The Commands, and the ranked Commands to Come (ADR-0024). Each opens its folded
     section of the contents page; the counts come from the same files the appendices are made from."""
     protocols = yaml.safe_load((BOOK / "references" / "protocols.yml").read_text(encoding="utf-8"))["protocols"]
     from build import candidate_rows

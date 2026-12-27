@@ -1,5 +1,405 @@
 # Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; see ../LICENSE.txt.
-# Commands to Come (Surly's ADR-0024, carried over): utilities Snip and the book do not have yet, to pick
-# from when adding new ones. Same format as Surly's file: name, schemes, kind, for, standard, what, why,
-# scores {use, stand-in, open, ease}, status (candidate | rejected), researched. Empty until the first round.
-candidates: []
+# Commands to Come (Surly's ADR-0024, as adapted by ADR-0006): utilities Snip and the book do not have yet,
+# to pick from when adding new ones. build.py and site.py score, rank and print this list.
+# Scores are 1 to 10, judgements made without reading any upstream's source:
+#   use   how many people do this job with this tool        need  how much Snip lacks it
+#   open  how freely Snip may follow the source (copyleft scores low: Snip must write its own, Snip ADR-0003)
+#   ease  how little work the port is
+# command is a proposed name, not a decided one. version is the latest release seen on the researched date.
+candidates:
+- name: "GNU diffutils (diff)"
+  command: "diff"
+  repository: "https://www.gnu.org/software/diffutils/"
+  version: "3.12"
+  licence: "GPL-3.0"
+  language: "C"
+  kind: "changes"
+  what: "Prints the lines that differ between two files or two folders."
+  why: "An everyday job that none of the ten commands does. The formats are old and settled. The licence is copyleft, so Snip would write its own version from the documents and the program's behaviour."
+  scores: {use: 10, need: 9, open: 5, ease: 6}
+  status: candidate
+  researched: 2026-12-26
+- name: "yq"
+  command: "yaml"
+  repository: "https://github.com/mikefarah/yq"
+  version: "v4.55.1"
+  licence: "MIT"
+  language: "Go"
+  kind: "query"
+  what: "Cuts values out of YAML, and several other formats, by a query."
+  why: "The next format after JSON that people read every day. Only the reading would be ported; writing a file in place would be left out. The breadth of formats and the YAML rules make it a large job."
+  scores: {use: 9, need: 9, open: 8, ease: 4}
+  status: candidate
+  researched: 2026-12-26
+- name: "hexyl"
+  command: "bytes"
+  repository: "https://github.com/sharkdp/hexyl"
+  version: "v0.17.0"
+  licence: "Apache-2.0"
+  language: "Rust"
+  kind: "bytes"
+  what: "Shows a range of a file's bytes in hexadecimal and as characters."
+  why: "A small, well-bounded tool that fills a gap: none of the ten shows an exact byte range in hexadecimal."
+  scores: {use: 6, need: 8, open: 9, ease: 9}
+  status: candidate
+  researched: 2026-12-26
+- name: "GNU strings (binutils)"
+  command: "strings"
+  repository: "https://www.gnu.org/software/binutils/"
+  version: "2.47"
+  licence: "GPL-3.0"
+  language: "C"
+  kind: "bytes"
+  what: "Cuts the printable text out of a binary file."
+  why: "A plain cut, and very small to build. The licence is copyleft, so Snip would write its own version."
+  scores: {use: 7, need: 8, open: 5, ease: 10}
+  status: candidate
+  researched: 2026-12-26
+- name: "tokei"
+  command: "code"
+  repository: "https://github.com/XAMPPRocky/tokei"
+  version: "v15.0.0"
+  licence: "MIT or Apache-2.0"
+  language: "Rust"
+  kind: "code"
+  what: "Counts the lines of code, comments and blank lines in a source tree, by language."
+  why: "Much used. snip list already counts lines of code for one listing, so the need is lower. The table of languages is most of the work."
+  scores: {use: 8, need: 6, open: 9, ease: 6}
+  status: candidate
+  researched: 2026-12-26
+- name: "htmlq"
+  command: "html"
+  repository: "https://github.com/mgdm/htmlq"
+  version: "v0.4.0"
+  licence: "MIT"
+  language: "Rust"
+  kind: "query"
+  what: "Cuts parts out of HTML by a CSS selector."
+  why: "Nothing in Snip reads HTML. .NET has no HTML parser of its own, so the parser and the selectors are the work. Its last release was in 2022."
+  scores: {use: 6, need: 9, open: 9, ease: 5}
+  status: candidate
+  researched: 2026-12-26
+- name: "xq"
+  command: "xml"
+  repository: "https://github.com/sibprogrammer/xq"
+  version: "v1.5.1"
+  licence: "MIT"
+  language: "Go"
+  kind: "query"
+  what: "Formats XML and HTML, and cuts parts out by XPath."
+  why: "Nothing in Snip reads XML. .NET reads XML and XPath already, though matching the output byte for byte still has to be shown. Editing a file in place would be left out."
+  scores: {use: 6, need: 8, open: 9, ease: 7}
+  status: candidate
+  researched: 2026-12-26
+- name: "file"
+  command: "type"
+  repository: "https://github.com/file/file"
+  version: "5.48"
+  licence: "BSD-2-Clause"
+  language: "C"
+  kind: "bytes"
+  what: "Says what kind of data a file holds, from its contents."
+  why: "A very common question. The engine is moderate, but the large database of signatures and the rule language make exact matching hard."
+  scores: {use: 8, need: 7, open: 9, ease: 3}
+  status: candidate
+  researched: 2026-12-26
+- name: "difftastic"
+  command: "syntax-diff"
+  repository: "https://github.com/Wilfred/difftastic"
+  version: "0.72.0"
+  licence: "MIT"
+  language: "Rust"
+  kind: "changes"
+  what: "Compares two source files by their syntax, not their lines."
+  why: "Popular and unlike anything in Snip. It rests on a parser for every language, which makes it one of the largest jobs here."
+  scores: {use: 7, need: 9, open: 9, ease: 1}
+  status: candidate
+  researched: 2026-12-26
+- name: "ast-grep"
+  command: "structure"
+  repository: "https://github.com/ast-grep/ast-grep"
+  version: "0.51.4"
+  licence: "MIT"
+  language: "Rust"
+  kind: "code"
+  what: "Finds code by its structure, such as every call of one function."
+  why: "A strong fit for AI agents. Only searching would be ported, not rewriting. It rests on a parser for every language."
+  scores: {use: 7, need: 9, open: 8, ease: 1}
+  status: candidate
+  researched: 2026-12-26
+- name: "universal-ctags"
+  command: "symbols"
+  repository: "https://github.com/universal-ctags/ctags"
+  version: "v6.2.1"
+  licence: "GPL-2.0"
+  language: "C"
+  kind: "code"
+  what: "Lists the functions, classes and other names defined in source files."
+  why: "A clear need that Snip does not meet. It has its own parser for many languages, under a copyleft licence, so it is a very large job."
+  scores: {use: 8, need: 9, open: 5, ease: 1}
+  status: candidate
+  researched: 2026-12-26
+- name: "ouch (list)"
+  command: "archive"
+  repository: "https://github.com/ouch-org/ouch"
+  version: "0.8.3"
+  licence: "MIT"
+  language: "Rust"
+  kind: "archives"
+  what: "Lists the files inside a zip, tar or other archive without unpacking it."
+  why: "Only the list subcommand would be ported; compressing and unpacking write files. Snip already reads zip and tar inside snip disk. ouch is less widely used than tar or unzip."
+  scores: {use: 5, need: 9, open: 9, ease: 5}
+  status: candidate
+  researched: 2026-12-26
+- name: "mdq"
+  command: "markdown"
+  repository: "https://github.com/yshavit/mdq"
+  version: "v0.11.0"
+  licence: "Apache-2.0"
+  language: "Rust"
+  kind: "query"
+  what: "Cuts sections, links, tables and code blocks out of Markdown."
+  why: "A good fit, and useful to AI agents. It is young and below version 1, so its behaviour may still move."
+  scores: {use: 5, need: 8, open: 9, ease: 6}
+  status: candidate
+  researched: 2026-12-26
+- name: "ExifTool (read)"
+  command: "metadata"
+  repository: "https://github.com/exiftool/exiftool"
+  version: "13.71"
+  licence: "GPL-3.0 or Artistic"
+  language: "Perl"
+  kind: "bytes"
+  what: "Reads the information stored inside pictures, audio, video and documents."
+  why: "Much used, and reading leaves the file as it was. It covers a very large number of formats, so only a small part could be matched at first."
+  scores: {use: 7, need: 8, open: 7, ease: 1}
+  status: candidate
+  researched: 2026-12-26
+- name: "gron"
+  command: "paths"
+  repository: "https://github.com/tomnomnom/gron"
+  version: "v0.7.1"
+  licence: "MIT"
+  language: "Go"
+  kind: "query"
+  what: "Turns JSON into one line for each value, with its path, ready to search."
+  why: "Small and easy. snip json can already print paths, so the need is low. Fetching from a web address would be left out."
+  scores: {use: 6, need: 4, open: 9, ease: 9}
+  status: candidate
+  researched: 2026-12-26
+- name: "hck"
+  command: "fields"
+  repository: "https://github.com/sstadick/hck"
+  version: "v0.11.6"
+  licence: "Unlicense"
+  language: "Rust"
+  kind: "text"
+  what: "Cuts columns out of lines of text, split by a pattern."
+  why: "Small. snip data already does much of this, and hck is not widely used."
+  scores: {use: 4, need: 6, open: 9, ease: 8}
+  status: candidate
+  researched: 2026-12-26
+- name: "dyff"
+  command: "data-diff"
+  repository: "https://github.com/homeport/dyff"
+  version: "v1.12.0"
+  licence: "MIT"
+  language: "Go"
+  kind: "changes"
+  what: "Compares two YAML or JSON documents and reports what changed, by path."
+  why: "A real need for configuration files, with a small following. Reading from a web address would be left out."
+  scores: {use: 4, need: 7, open: 9, ease: 6}
+  status: candidate
+  researched: 2026-12-26
+- name: "angle-grinder"
+  command: "logs"
+  repository: "https://github.com/rcoh/angle-grinder"
+  version: "v0.19.6"
+  licence: "MIT"
+  language: "Rust"
+  kind: "text"
+  what: "Parses, filters and totals log lines with a small query language."
+  why: "Fits the long log example, but snip data covers part of it, and it has a query language of its own to port."
+  scores: {use: 4, need: 6, open: 9, ease: 4}
+  status: candidate
+  researched: 2026-12-26
+- name: "cloc"
+  command: "code"
+  repository: "https://github.com/AlDanial/cloc"
+  version: "v2.12"
+  licence: "GPL-2.0"
+  language: "Perl"
+  kind: "code"
+  what: "Counts lines of code."
+  why: "The same job as tokei, which has a permissive licence."
+  scores: {use: 9, need: 3, open: 5, ease: 3}
+  status: rejected
+  researched: 2026-12-26
+- name: "scc"
+  command: "code"
+  repository: "https://github.com/boyter/scc"
+  version: "v4.1.0"
+  licence: "MIT"
+  language: "Go"
+  kind: "code"
+  what: "Counts lines of code, with estimates of cost and complexity."
+  why: "The same job as tokei, with more besides counting."
+  scores: {use: 7, need: 3, open: 9, ease: 4}
+  status: rejected
+  researched: 2026-12-26
+- name: "delta"
+  command: "diff"
+  repository: "https://github.com/dandavison/delta"
+  version: "0.25.0"
+  licence: "MIT"
+  language: "Rust"
+  kind: "changes"
+  what: "Colours the output of git and diff."
+  why: "It presents a comparison another program made, and cuts nothing."
+  scores: {use: 9, need: 2, open: 9, ease: 4}
+  status: rejected
+  researched: 2026-12-26
+- name: "sd"
+  command: "replace"
+  repository: "https://github.com/chmln/sd"
+  version: "v1.1.0"
+  licence: "MIT"
+  language: "Rust"
+  kind: "text"
+  what: "Finds and replaces text."
+  why: "It changes what it reads; Snip leaves the source as it was."
+  scores: {use: 7, need: 4, open: 9, ease: 8}
+  status: rejected
+  researched: 2026-12-26
+- name: "yt-dlp"
+  command: "download"
+  repository: "https://github.com/yt-dlp/yt-dlp"
+  version: "2026.12.12"
+  licence: "Unlicense"
+  language: "Python"
+  kind: "network"
+  what: "Downloads audio and video."
+  why: "It uses the network, which Snip never does."
+  scores: {use: 9, need: 1, open: 9, ease: 1}
+  status: rejected
+  researched: 2026-12-26
+- name: "ripgrep-all"
+  command: "search-all"
+  repository: "https://github.com/phiresky/ripgrep-all"
+  version: "v0.10.10"
+  licence: "AGPL-3.0"
+  language: "Rust"
+  kind: "search"
+  what: "Searches inside documents and archives."
+  why: "It depends on running other programs to read the formats."
+  scores: {use: 6, need: 6, open: 3, ease: 3}
+  status: rejected
+  researched: 2026-12-26
+- name: "jless"
+  command: "browse"
+  repository: "https://github.com/PaulJuliusMartinez/jless"
+  version: "v0.9.0"
+  licence: "MIT"
+  language: "Rust"
+  kind: "query"
+  what: "A viewer for JSON at a terminal."
+  why: "It is interactive, so there is little output to compare, and snip json and snip fuzzy cover the job."
+  scores: {use: 5, need: 3, open: 9, ease: 4}
+  status: rejected
+  researched: 2026-12-26
+- name: "lnav"
+  command: "logs"
+  repository: "https://github.com/tstack/lnav"
+  version: "v0.14.1"
+  licence: "BSD-2-Clause"
+  language: "C++"
+  kind: "text"
+  what: "A log viewer at a terminal."
+  why: "A very large interactive program that can also reach other machines."
+  scores: {use: 7, need: 4, open: 9, ease: 1}
+  status: rejected
+  researched: 2026-12-26
+- name: "pup"
+  command: "html"
+  repository: "https://github.com/ericchiang/pup"
+  version: "v0.4.0"
+  licence: "MIT"
+  language: "Go"
+  kind: "query"
+  what: "Cuts parts out of HTML."
+  why: "The same job as htmlq, and no release since 2016."
+  scores: {use: 6, need: 3, open: 9, ease: 5}
+  status: rejected
+  researched: 2026-12-26
+- name: "dasel"
+  command: "yaml"
+  repository: "https://github.com/TomWright/dasel"
+  version: "v3.12.1"
+  licence: "MIT"
+  language: "Go"
+  kind: "query"
+  what: "Queries and changes several data formats."
+  why: "The same job as yq and snip json."
+  scores: {use: 6, need: 3, open: 9, ease: 4}
+  status: rejected
+  researched: 2026-12-26
+- name: "kislyuk/yq"
+  command: "yaml"
+  repository: "https://github.com/kislyuk/yq"
+  version: "v4.4.5"
+  licence: "Apache-2.0"
+  language: "Python"
+  kind: "query"
+  what: "Reads YAML and XML by handing them to jq."
+  why: "It runs jq to do its work; the other yq is the one proposed."
+  scores: {use: 5, need: 3, open: 9, ease: 6}
+  status: rejected
+  researched: 2026-12-26
+- name: "taplo"
+  command: "toml"
+  repository: "https://github.com/tamasfe/taplo"
+  version: "0.10.0"
+  licence: "MIT"
+  language: "Rust"
+  kind: "query"
+  what: "A toolkit for TOML."
+  why: "Mostly a formatter and checker; yq reads TOML."
+  scores: {use: 4, need: 4, open: 9, ease: 4}
+  status: rejected
+  researched: 2026-12-26
+- name: "choose"
+  command: "fields"
+  repository: "https://github.com/theryangeary/choose"
+  version: "v1.3.7"
+  licence: "GPL-3.0"
+  language: "Rust"
+  kind: "text"
+  what: "Cuts columns out of lines of text."
+  why: "The same job as hck, under a copyleft licence."
+  scores: {use: 4, need: 4, open: 5, ease: 8}
+  status: rejected
+  researched: 2026-12-26
+- name: "qsv"
+  command: "csv"
+  repository: "https://github.com/dathere/qsv"
+  version: "30.0.0"
+  licence: "MIT or Unlicense"
+  language: "Rust"
+  kind: "data"
+  what: "A large toolkit for CSV data."
+  why: "snip csv and snip data cover the job."
+  scores: {use: 6, need: 2, open: 9, ease: 1}
+  status: rejected
+  researched: 2026-12-26
+- name: "dust"
+  command: "disk"
+  repository: "https://github.com/bootandy/dust"
+  version: "v1.2.8"
+  licence: "Apache-2.0"
+  language: "Rust"
+  kind: "storage"
+  what: "Shows what takes the room on a disk."
+  why: "snip disk covers the job."
+  scores: {use: 8, need: 1, open: 9, ease: 7}
+  status: rejected
+  researched: 2026-12-26
