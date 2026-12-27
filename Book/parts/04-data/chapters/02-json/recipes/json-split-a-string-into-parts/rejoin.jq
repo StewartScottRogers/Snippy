@@ -1,0 +1,1 @@
+map(.code | split("-") | join("/"))

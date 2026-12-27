@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-quote-every-value-for-another-program]]
+=== Quoting a CSV File for Another Program
+
+==== Problem
+
+A program that reads your CSV (comma-separated values) file wants it quoted or escaped in a particular way.
+
+==== Solution
+
+Ask `csvformat` for the quoting style. Style 1 quotes every value:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvformat` rewrites a file and changes only its punctuation (<<csvkit>>). `-U` sets the quoting style of the output, and `1` means quote everything. The values are not interpreted: `007` stays `007`.
+
+Left alone, `csvformat` quotes a value only when it has to, as when it holds a comma or a quote mark. A quote mark inside a quoted value is written twice.
+
+`-Q` chooses another quote character. With an apostrophe, the quote marks in `says "M4", not M5` are ordinary characters and are not doubled.
+
+Some programs want a backslash before a quote mark, not a second quote mark. `-B` turns the doubling off, and `-P` names the character to put in its place. `sh` and the Windows Command Prompt turn `"\\"` into one backslash. PowerShell passes both and the command fails, so write `'\'` there.
+
+`-U 3` quotes nothing. Each comma or quote mark in a value then needs the `-P` character before it. Without `-P` the command exits 1. What came before that value, here the heading, has already been printed, so check the exit code.
+
+`-M` sets what ends each line. `-A` uses the unit and record separators of ASCII (American Standard Code for Information Interchange), which ordinary text does not contain.
+
+Style 2, quoting all that is not a number, is not in this version: it exits 2.
+
+When the other program only wants semicolons or tabs between the values, the quoting can be left alone: see <<csv-change-the-delimiter>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-change-the-delimiter>> for semicolons, tabs and other separators.
+* <<csv-convert-to-json>> when the other program reads JSON (JavaScript Object Notation).
+* <<snip-readme>> for the other `snip` commands.

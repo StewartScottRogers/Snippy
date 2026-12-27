@@ -1,0 +1,176 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-choose-the-json-layout
+title: Choosing the Layout of JSON Output
+protocols: [data]
+tier: data
+snip-options: [--json, --no-jvstack, --jvstack, --no-jlistwrap, --jlistwrap, --ijson, --ojson, --ojsonl, --icsv]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  people.json: |
+    [{"id": 1, "name": "Ada", "tags": ["a", "b"], "home": {"city": "Oslo"}},
+     {"id": 2, "name": "Bob", "tags": [], "home": {"city": "Rome"}}]
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With --no-jvstack each record is on one line, inside the list brackets."
+    run: "snip data --json --no-jvstack cat people.json"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {"id": 1, "name": "Ada", "tags": ["a", "b"], "home": {"city": "Oslo"}},
+        {"id": 2, "name": "Bob", "tags": [], "home": {"city": "Rome"}}
+        ]
+
+  - id: the-usual-layout
+    claim: "Without it each record is spread over several lines, with a list of plain values on one."
+    run: "snip data --json cat people.json"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "name": "Ada",
+          "tags": ["a", "b"],
+          "home": {
+            "city": "Oslo"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Bob",
+          "tags": [],
+          "home": {
+            "city": "Rome"
+          }
+        }
+        ]
+
+  - id: no-list-around
+    claim: "With --no-jlistwrap there are no brackets and no commas between the records."
+    run: "snip data --json --no-jlistwrap cat people.json"
+    expect:
+      exit: 0
+      stdout: |
+        {
+          "id": 1,
+          "name": "Ada",
+          "tags": ["a", "b"],
+          "home": {
+            "city": "Oslo"
+          }
+        }
+        {
+          "id": 2,
+          "name": "Bob",
+          "tags": [],
+          "home": {
+            "city": "Rome"
+          }
+        }
+
+  - id: both-together
+    claim: "The two options together give one object to a line and nothing else."
+    run: "snip data --json --no-jvstack --no-jlistwrap cat people.json"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 1, "name": "Ada", "tags": ["a", "b"], "home": {"city": "Oslo"}}
+        {"id": 2, "name": "Bob", "tags": [], "home": {"city": "Rome"}}
+
+  - id: json-lines-does-the-same
+    claim: "The option --ojsonl gives that same output."
+    run: "snip data --ijson --ojsonl cat people.json"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 1, "name": "Ada", "tags": ["a", "b"], "home": {"city": "Oslo"}}
+        {"id": 2, "name": "Bob", "tags": [], "home": {"city": "Rome"}}
+
+  - id: json-lines-stays-one-line
+    claim: "With --ojsonl, --jvstack and --jlistwrap change nothing."
+    run: "snip data --ijson --ojsonl --jvstack --jlistwrap cat people.json"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 1, "name": "Ada", "tags": ["a", "b"], "home": {"city": "Oslo"}}
+        {"id": 2, "name": "Bob", "tags": [], "home": {"city": "Rome"}}
+
+  - id: the-last-choice-wins
+    claim: "Of --no-jvstack and --jvstack, the one written last counts."
+    run: "snip data --json --no-jvstack --jvstack head -n 1 people.json"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "name": "Ada",
+          "tags": ["a", "b"],
+          "home": {
+            "city": "Oslo"
+          }
+        }
+        ]
+
+  - id: from-another-format
+    claim: "The options work on JSON made from other formats too."
+    fixtures:
+      orders.csv: |
+        order,qty
+        007,3
+        008,10
+    run: "snip data --icsv --ojson --no-jvstack cat orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {"order": "007", "qty": 3},
+        {"order": "008", "qty": 10}
+        ]
+
+  - id: loose-objects-can-be-read-back
+    claim: "Objects written one after another with no list are read back as records."
+    fixtures:
+      loose.json: |
+        {"id": 1}
+        {"id": 2}
+    run: "snip data --json --no-jvstack cat loose.json"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {"id": 1},
+        {"id": 2}
+        ]
+
+  - id: no-records-with-brackets
+    claim: "When no record passes, the list brackets are still written."
+    run: "snip data --json head -n 0 people.json"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        ]
+
+  - id: no-records-without-brackets
+    claim: "With --no-jlistwrap, no records means no output at all."
+    run: "snip data --json --no-jlistwrap filter false people.json"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: an-empty-file-writes-nothing
+    claim: "An input file with nothing in it gives no output, not even an empty list."
+    fixtures:
+      empty.json: |
+    run: "snip data --json cat empty.json"
+    expect:
+      exit: 0
+      stdout: ""

@@ -1,0 +1,178 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-convert-with-a-short-flag
+title: Converting Between Formats with One Flag
+protocols: [data]
+tier: data
+snip-options: [--c2j, --c2l, --c2d, --c2n, --c2b, --c2y, --t2c, --t2j, --j2c, --io, --quote-all]
+exit-codes: [0, 1, 2]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    order,customer,qty
+    007,Ada,3
+    008,"Bob, Jr.",10
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The option --c2j reads CSV and writes a JSON list; 007 stays text and qty is a number."
+    run: "snip data --c2j cat orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "order": "007",
+          "customer": "Ada",
+          "qty": 3
+        },
+        {
+          "order": "008",
+          "customer": "Bob, Jr.",
+          "qty": 10
+        }
+        ]
+
+  - id: to-one-object-per-line
+    claim: "With --c2l each record is one JSON object on a line."
+    run: "snip data --c2l cat orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        {"order": "007", "customer": "Ada", "qty": 3}
+        {"order": "008", "customer": "Bob, Jr.", "qty": 10}
+
+  - id: to-keys-and-values
+    claim: "With --c2d each record is a line of name=value pairs joined by commas, and a comma inside a value is not marked."
+    run: "snip data --c2d cat orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        order=007,customer=Ada,qty=3
+        order=008,customer=Bob, Jr.,qty=10
+
+  - id: to-bare-values
+    claim: "With --c2n only the values are written, separated by spaces, with no names."
+    run: "snip data --c2n cat orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        007 Ada 3
+        008 Bob, Jr. 10
+
+  - id: to-a-boxed-table
+    claim: "With --c2b the records are drawn as a table with borders."
+    run: "snip data --c2b cat orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        +-------+----------+-----+
+        | order | customer | qty |
+        +-------+----------+-----+
+        | 007   | Ada      | 3   |
+        | 008   | Bob, Jr. | 10  |
+        +-------+----------+-----+
+
+  - id: tab-separated-to-csv
+    claim: "The option --t2c reads tab-separated values and writes CSV."
+    fixtures:
+      staff.tsv: "order\tcustomer\n007\tAda Lovelace\n"
+    run: "snip data --t2c cat staff.tsv"
+    expect:
+      exit: 0
+      stdout: |
+        order,customer
+        007,Ada Lovelace
+
+  - id: tab-separated-to-json
+    claim: "The option --t2j reads tab-separated values and writes JSON."
+    fixtures:
+      staff.tsv: "order\tcustomer\n007\tAda Lovelace\n"
+    run: "snip data --t2j cat staff.tsv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "order": "007",
+          "customer": "Ada Lovelace"
+        }
+        ]
+
+  - id: json-to-csv
+    claim: "The option --j2c reads JSON and writes CSV, with a nested value under a dotted name."
+    fixtures:
+      homes.json: |
+        [
+          {"order": "007", "home": {"city": "Oslo"}},
+          {"order": "008", "home": {"city": "Rome"}}
+        ]
+    run: "snip data --j2c cat homes.json"
+    expect:
+      exit: 0
+      stdout: |
+        order,home.city
+        007,Oslo
+        008,Rome
+
+  - id: quote-every-value
+    claim: "With --quote-all every CSV name and value is written in quotation marks."
+    fixtures:
+      homes.json: |
+        [
+          {"order": "007", "home": {"city": "Oslo"}},
+          {"order": "008", "home": {"city": "Rome"}}
+        ]
+    run: "snip data --j2c --quote-all cat homes.json"
+    expect:
+      exit: 0
+      stdout: |
+        "order","home.city"
+        "007","Oslo"
+        "008","Rome"
+
+  - id: one-format-for-both-sides
+    claim: "The option --io with a format name reads and writes that format."
+    fixtures:
+      staff.tsv: "order\tcustomer\n007\tAda Lovelace\n"
+    run: "snip data --io tsv head -n 1 staff.tsv"
+    expect:
+      exit: 0
+      stdout: "order\tcustomer\n007\tAda Lovelace\n"
+
+  - id: the-wrong-first-letter
+    claim: "The first letter names the input, so --j2c on a CSV file exits 1."
+    run: "snip data --j2c cat orders.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: invalid character"
+
+  - id: tsv-letter-on-a-csv-file
+    claim: "With --t2c on a CSV file each line is read as one value, and the exit code is 0."
+    run: "snip data --t2c cat orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        "order,customer,qty"
+        "007,Ada,3"
+        "008,""Bob, Jr."",10"
+
+  - id: an-unknown-format-name
+    claim: "A name that --io does not know exits 1."
+    run: "snip data --io xls cat orders.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: unrecognized I/O format \"xls\"."
+
+  - id: yaml-is-not-there-yet
+    claim: "The option --c2y, for YAML, is not yet ported and exits 2."
+    run: "snip data --c2y cat orders.csv"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "snip data: the yaml format is not yet ported from Miller."

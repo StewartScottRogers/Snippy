@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-convert-with-a-short-flag]]
+=== Converting Between Formats with One Flag
+
+==== Problem
+
+You want to turn one table format into another without naming both sides at length.
+
+==== Solution
+
+One option names both ends: `--c2j` is from comma-separated values (CSV) to JSON (JavaScript Object Notation).
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The option reads as "from, 2, to". The verb `cat` passes every record through, so only the format changes.
+
+With `c` for CSV first, the last letter picks the output. `--c2j` writes a JSON list, `--c2l` writes JSON Lines (one object to a line), and `--c2b` draws a table with borders.
+
+`--c2d` writes `name=value` pairs and `--c2n` writes the values alone, separated by spaces. Neither marks a comma or a space inside a value, so use them for reading, not for passing on.
+
+`t` stands for tab-separated values (TSV): `--t2c` and `--t2j` read them. `--j2c` reads JSON, and an object inside an object becomes a column with a dotted name.
+
+`--quote-all` puts every CSV name and value in quotation marks, for a program that expects them.
+
+When the format stays the same and only a verb does the work, `--io` with a name such as `tsv` sets both sides.
+
+The first letter has to match the file. `--j2c` on a CSV file exits 1, and so does a format name that `--io` does not know.
+
+Not every wrong letter is caught. `--t2c` on a CSV file exits 0, and each line comes out as one quoted value. YAML (YAML Ain't Markup Language) output, `--c2y`, is not ported yet and exits 2.
+
+The long forms say the same and take more typing; see <<data-convert-between-formats>>, which also covers records whose fields differ.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-convert-between-formats>> for the long forms and for uneven records.
+* <<data-write-a-markdown-table>> for `--c2m`.
+* <<miller>>, the utility whose options and results `snip data` follows.

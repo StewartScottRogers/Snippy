@@ -1,0 +1,1 @@
+getpath($path | split("."))

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-change-values-at-any-depth]]
+=== Changing Values at Any Depth
+
+==== Problem
+
+You want to change every text, key or list of a kind in a JSON (JavaScript Object Notation) document, however deeply it is nested.
+
+==== Solution
+
+Give `walk` a filter that changes one kind of value and passes the rest, here trimming every text:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`walk` applies its filter to every value in the document, the innermost first, and rebuilds the document around the results (<<jq>>). The `if` picks the kind to change and `else .` keeps everything else.
+
+`type` is `"string"`, `"object"`, `"array"`, `"number"`, `"boolean"` or `"null"`. Without that test the filter meets values it cannot handle.
+
+With objects, `with_entries` sees each field as a key and a value. It can rename the key, or `select` can drop the field. Two keys renamed alike leave only one, without a word.
+
+A rule that applies everywhere applies where you did not mean it: `"0150"` became 150. Name the field instead when only some should change.
+
+`recurse(.children[]?)` does not rebuild anything. It gives the starting object, then each one found under `children`. The `?` lets a leaf without that field end the branch.
+
+The filters are in files, named with `-f`. `-c` prints the document on one line, and `-r` prints texts without quotation marks.
+
+For a change to the fields of one name, a path is shorter: see <<json-change-many-values-at-once>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-change-many-values-at-once>> to change every field of one name.
+* <<json-find-a-value-anywhere>> to look without changing.
+* <<json-convert-text-to-numbers>> for conversion in named fields.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

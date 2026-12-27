@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-read-many-files-named-in-a-list]]
+=== Reading Many Files Named in a List
+
+==== Problem
+
+The files to read are listed in another file, one name to a line, and you want their records together.
+
+==== Solution
+
+Give the list to `--files`, ahead of the verb:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` says that the files are comma-separated values (CSV). `--files` reads each name in `months.txt` in turn, and `cat` passes the records through under one heading.
+
+The verb sees one stream. `stats1` with `-a` `sum` and `-f` `qty` adds up all the files at once.
+
+To keep track of where a record came from, have `put` copy the variable `FILENAME` into a field. The `-f` option reads that one line of program from a file.
+
+A file named after the verb is read too, after the listed ones. Naming one that is already listed reads it twice.
+
+For a few names, `--mfrom` takes them on the command line. It goes ahead of the verb and must be closed with `--`, or the exit code is 1.
+
+The list is taken literally. A blank line or a `#` comment is a file name that cannot be opened. So is a name from a list saved with Windows line endings, so save the list with plain newlines.
+
+The last name needs a newline after it. Without one it is left out, with exit 0 and no message. Some editors do not add it.
+
+A missing file gives exit 1, but the run goes on: records and totals come out without it. Check the exit code before using the output.
+
+An empty list is not an empty result. With no file named, `snip data` reads standard input, and in a terminal it waits there. A list of one name with no newline is such a list.
+
+CSV output has one heading. A later file with the same names in another order stops it with exit 1.
+
+A later file with an extra column at the end does not stop it. Its records have one more value than the heading has names. See <<data-make-records-uniform>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-split-a-file-by-a-field>> for the opposite job.
+* <<data-make-records-uniform>> for records whose fields differ.
+* <<miller>>, the utility whose options and results `snip data` follows.

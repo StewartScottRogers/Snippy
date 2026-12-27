@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-make-repeatable-random-picks]]
+=== Making Random Picks You Can Repeat
+
+==== Problem
+
+You want random numbers, or a random choice of records, that comes out the same the next time.
+
+==== Solution
+
+Give each record a random number from a fixed seed, sort by it, keep the first two, and remove the number:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV). `--seed` fixes the starting point of the random numbers. It goes ahead of the verb; after it, the exit code is 1.
+
+`draw.mlr` sets `draw` with `urand`, a number from 0 up to 1. `put` with `-f` runs it, `sort` with `-nf` orders by the result, `head` with `-n` keeps two, and `cut` with `-x` `-f` drops the column.
+
+Leave out `head` and `cut` to shuffle the whole list. With `-g` `team`, `head -n 2` keeps two records from each team.
+
+For a number to keep rather than an order, `urandint` with 1 and 100 gives a whole number in that range.
+
+The same seed gives the same numbers, and seed 8 gives others than seed 7. Write it as a whole number, in decimal or hexadecimal. A word or `7.0` exits 1.
+
+Different seeds are not promised different numbers: -7 and 4294967303 draw alike.
+
+The numbers are handed out in the order records arrive. Add, remove or reorder records and the picks change, so keep the input with the seed if you need to show the draw again.
+
+Miller's `sample` verb, which takes `-k` for the number of records, and its `shuffle` verb are not ported yet. Both exit 2.
+
+A seeded draw is predictable. Do not use it for passwords, keys or a lottery that someone might want to cheat.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-take-the-first-records-of-each-group>> for more on `head` with `-g`.
+* <<data-sort-by-several-fields>> for more on `sort`.
+* <<miller>>, the utility whose options and results `snip data` follows.

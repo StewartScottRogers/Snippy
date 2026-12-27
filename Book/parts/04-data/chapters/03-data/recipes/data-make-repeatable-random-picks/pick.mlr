@@ -1,0 +1,1 @@
+$pick = urandint(1, 100)

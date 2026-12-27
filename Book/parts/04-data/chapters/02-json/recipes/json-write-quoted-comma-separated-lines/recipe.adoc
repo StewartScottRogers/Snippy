@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-write-quoted-comma-separated-lines]]
+=== Writing Comma-Separated Lines from JSON
+
+==== Problem
+
+Another program needs comma-separated values (CSV) from your JSON (JavaScript Object Notation) records, properly quoted, and you do not want to type the name of every field.
+
+==== Solution
+
+Take the column names from the first record, then send the names and every record through `@csv`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`keys_unsorted` gives the names of the first record in the order they are written. `as $cols` keeps them, and `.[$cols[]]` takes those fields from each record in that order (<<jq>>).
+
+The first record decides. A field that only a later record has is left out without a word. `map(keys_unsorted) | add | unique` collects the names from all records, sorted.
+
+`@csv` puts every text in quotation marks and doubles a quotation mark inside it. Numbers stay bare unless `tostring` made texts of them; `map` does that to the whole row.
+
+A list or an object cannot be a cell, and `snip` stops at the first one. Join or drop such fields first.
+
+`-r` prints the lines as they are; `-f` names the filter file.
+
+`--raw-output0` is for a program that splits its input at zero bytes, which keeps a line break inside a value from looking like the end of a record. The case that shows this pipes the lines to a second `snip json`: `-R` with `-s` reads them as one text, and `-c` prints the pieces on one line.
+
+On Windows, `snip` ends lines with a carriage return and a line feed, inside a value as well. Add `-b` to write line breaks as they are.
+
+For columns you name yourself, and for tab-separated lines, see <<json-write-a-table-from-records>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-write-a-table-from-records>> for columns named by hand and for `@tsv`.
+* <<json-list-the-field-names>> to see what the records hold.
+* <<csv-convert-json-to-csv>> to convert a whole file.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

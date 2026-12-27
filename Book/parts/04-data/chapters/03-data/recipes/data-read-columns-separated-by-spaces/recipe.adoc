@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-read-columns-separated-by-spaces]]
+=== Reading Columns Separated by Runs of Spaces
+
+==== Problem
+
+The output of another program is lined up with spaces and you want its fields.
+
+==== Solution
+
+Read the text with `--ipprint`, which takes the first line for the names and any number of spaces for one separator:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--ipprint` reads the "pretty print" layout: columns padded with spaces under a line of names. `--ocsv` writes comma-separated values (CSV). Spaces at the start of a line are ignored.
+
+Once the columns are fields, the verbs work on them by name. `sort` with `-nr` orders by a number, largest first.
+
+If there is no line of names, use `--inidx`. It calls the fields 1, 2, 3 and so on, and a heading, if there is one, comes through as a record.
+
+Watch `--ifs`, which names the separator. Giving it, even as a single space, makes every space count, and the padding turns into empty fields. Add `--repifs` to count a run as one again.
+
+Tabs are not spaces here. A file padded with tabs alone is read without complaint, each line as one field. Tabs mixed with spaces can stop it with exit 1.
+
+`--inidx` with `--ifs-regex` and a pattern for "spaces or tabs" reads such files, but treats the names as a record.
+
+A value with a space in it is split in two, so the line has a field too many and stops the output with exit 1.
+
+If its heading has a space as well, as `FULL NAME` does, the counts can agree and `snip` does not complain. If the columns are at least two spaces apart, give `--ifs-regex` a pattern for two spaces or more.
+
+No setting of the separator finds an empty column, because spaces are all there is to see. The line has one field too few, and the output stops with exit 1. Ask the program for CSV or JSON (JavaScript Object Notation) if it can write either.
+
+A column holding a lone `-` is not missing: `--ipprint` reads that as an empty value. A real dash is lost the same way.
+
+A file that does not exist exits 1.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-read-a-file-without-a-heading>> to give names to numbered fields.
+* <<data-line-up-columns-to-read>> to write this layout.
+* <<miller>>, the utility whose options and results `snip data` follows.

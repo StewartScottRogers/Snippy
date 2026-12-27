@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-tidy-the-header-row]]
+=== Tidying the Header Row
+
+==== Problem
+
+The column names of a CSV (comma-separated values) file hold extra spaces and line breaks that get in the way.
+
+==== Solution
+
+Have `csvclean` normalise the space in the header:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--header-normalize-space` trims both ends of every column name and turns each run of spaces and line breaks inside it into one space (<<csvkit>>). The values below are not changed: the value ` Blue  pen ` keeps its spaces.
+
+It matters because other commands want the name exactly. The name with a line break cannot be typed as `unit price` until it has been cleaned. Pipe the cleaned file straight into the next command, here `csvcut`, whose `-c` names the column to keep.
+
+`csvclean` must be told what to do. With no check or fix it exits 2.
+
+A check can run at the same time. `--length-mismatch` reports rows of the wrong length on standard error, and exits 1 if it finds one. The faulty row stays in the output.
+
+`--label` puts a column of your choosing before each reported error, so that reports from several files can be told apart. A hyphen means the file's own name.
+
+To give columns different names, rather than tidier ones, see <<data-rename-and-reorder-fields>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-list-the-column-names>> to see the names before and after.
+* <<csv-find-broken-rows>> for more on the checks.
+* <<data-rename-and-reorder-fields>> to rename columns.
+* <<snip-readme>> for the other `snip` commands.

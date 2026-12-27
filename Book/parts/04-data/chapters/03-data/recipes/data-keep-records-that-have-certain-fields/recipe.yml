@@ -1,0 +1,159 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-keep-records-that-have-certain-fields
+title: Keeping Records That Have Certain Fields
+protocols: [data]
+tier: data
+snip-options: [--ijsonl, --ojsonl, --ocsv, --at-least, --which-are, --at-most, --any-matching, --all-matching, --none-matching, -f, -o]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  contacts.jsonl: |
+    {"id": 1, "email": "a@example.com", "phone": "555-0101"}
+    {"id": 2, "email": ""}
+    {"id": 3, "phone": "555-0103"}
+    {"email": "d@example.com", "id": 4}
+    {}
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Records with both an id and an email pass, in either order and with other fields besides."
+    run: "snip data --ijsonl --ojsonl having-fields --at-least id,email contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 1, "email": "a@example.com", "phone": "555-0101"}
+        {"id": 2, "email": ""}
+        {"email": "d@example.com", "id": 4}
+
+  - id: an-empty-value-still-counts
+    claim: "A field with an empty value is present; a filter is needed to drop it."
+    fixtures:
+      filled.mlr: |
+        is_not_empty($email)
+    run: "snip data --ijsonl --ojsonl having-fields --at-least id,email then filter -f filled.mlr contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 1, "email": "a@example.com", "phone": "555-0101"}
+        {"email": "d@example.com", "id": 4}
+
+  - id: a-null-passes-is-not-empty
+    claim: "A field holding JSON null passes is_not_empty."
+    fixtures:
+      filled.mlr: |
+        is_not_empty($email)
+      nulls.jsonl: |
+        {"id": 6, "email": null}
+        {"id": 7, "email": ""}
+    run: "snip data --ijsonl --ojsonl having-fields --at-least id,email then filter -f filled.mlr nulls.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 6, "email": null}
+
+  - id: nested-names-do-not-count
+    claim: "The name a.b does not match a field b inside an object a."
+    fixtures:
+      nested.jsonl: |
+        {"a": {"b": 1}}
+    run: "snip data --ijsonl --ojsonl having-fields --at-least a.b nested.jsonl"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: exactly-these
+    claim: "With --which-are the record must have the named fields and no others, in any order."
+    run: "snip data --ijsonl --ojsonl having-fields --which-are id,email contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 2, "email": ""}
+        {"email": "d@example.com", "id": 4}
+
+  - id: nothing-beyond-these
+    claim: "With --at-most a record may lack some of the names but have no other field, and a record with no fields passes."
+    run: "snip data --ijsonl --ojsonl having-fields --at-most id,email contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 2, "email": ""}
+        {"email": "d@example.com", "id": 4}
+        {}
+
+  - id: any-name-matching
+    claim: "With --any-matching one field name matching the pattern is enough."
+    run: "snip data --ijsonl --ojsonl having-fields --any-matching \"^ph\" contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 1, "email": "a@example.com", "phone": "555-0101"}
+        {"id": 3, "phone": "555-0103"}
+
+  - id: every-name-matching
+    claim: "With --all-matching every field name must match, and a record with no fields passes."
+    run: "snip data --ijsonl --ojsonl having-fields --all-matching \"^(id|email)$\" contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 2, "email": ""}
+        {"email": "d@example.com", "id": 4}
+        {}
+
+  - id: no-name-matching
+    claim: "With --none-matching the records with a matching name are dropped."
+    run: "snip data --ijsonl --ojsonl having-fields --none-matching \"^ph\" contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        {"id": 2, "email": ""}
+        {"email": "d@example.com", "id": 4}
+        {}
+
+  - id: case-matters
+    claim: "Names are compared with their capitals, so Email keeps nothing, with exit code 0."
+    run: "snip data --ijsonl --ojsonl having-fields --at-least Email contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: uneven-records-stop-csv
+    claim: "The records kept can still differ, and CSV output then stops with exit 1."
+    run: "snip data --ijsonl --ocsv having-fields --at-least id,email contacts.jsonl"
+    expect:
+      exit: 1
+      stdout: |
+        id,email,phone
+        1,a@example.com,555-0101
+        2,,
+      stderr-contains: "mlr: CSV schema change"
+
+  - id: cut-to-the-same-columns
+    claim: "Following with cut -o -f gives every record the same columns for CSV."
+    run: "snip data --ijsonl --ocsv having-fields --at-least id,email then cut -o -f id,email contacts.jsonl"
+    expect:
+      exit: 0
+      stdout: |
+        id,email
+        1,a@example.com
+        2,
+        4,d@example.com
+
+  - id: an-option-is-required
+    claim: "Without a condition the exit code is 1."
+    run: "snip data --ijsonl --ojsonl having-fields contacts.jsonl"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr having-fields: "
+
+  - id: a-misspelt-option
+    claim: "A misspelt option exits 1."
+    run: "snip data --ijsonl --ojsonl having-fields --at-leest id contacts.jsonl"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr having-fields: option \"--at-leest\" not recognized"

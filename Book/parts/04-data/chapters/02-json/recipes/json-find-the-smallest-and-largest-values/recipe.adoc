@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-find-the-smallest-and-largest-values]]
+=== Finding the Smallest and Largest Values
+
+==== Problem
+
+You want the lowest and highest value of a field in a JSON (JavaScript Object Notation) list, and the records that hold them.
+
+==== Solution
+
+Ask `min_by` and `max_by` for the whole records:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`min_by(.score)` and `max_by(.score)` give one whole record each; `min` and `max` of `map(.score)` give the values alone (<<jq>>). `{low: ..., high: ...}` puts both in one result.
+
+When two records share the highest score only one comes back. To have them all, keep the value with `as $top`, then `select` the records equal to it.
+
+`sort_by` with `reverse` puts the highest first, and `.[:2]` takes two. `group_by` makes one list for each team, and `max_by` runs on each.
+
+null is below every number, so a record without the field wins the contest for lowest. `map(select(.score))` removes such records first.
+
+Text is compared as text. Convert it with `tonumber` before asking which is larger. An empty list has no smallest value: null, not an error.
+
+The longer filters are in files, named with `-f`. `-c` prints each result on one line, and `-n` runs a filter with no input file.
+
+For the sum and the average in the same pass, see <<json-get-the-total-and-average>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-get-the-total-and-average>> for sums and averages.
+* <<json-sort-the-records>> to see all the records in order.
+* <<json-group-and-total>> for a total per group.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

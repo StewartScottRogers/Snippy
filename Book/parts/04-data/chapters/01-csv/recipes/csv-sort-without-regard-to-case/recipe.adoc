@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-sort-without-regard-to-case]]
+=== Sorting a CSV File Without Regard to Case
+
+==== Problem
+
+Sorting a CSV (comma-separated values) file by a name puts every capital letter before every small one, and you want the two together.
+
+==== Solution
+
+Add `-i` to ignore case, and `-I` to leave the values as they are:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Text is sorted by the code of each character, and the capitals have the lower codes. `-i` compares the names as though they were all in one case (<<csvkit>>). The names are printed as they were written.
+
+Rows that differ only in case count as equal. They stay in the order they had in the file, with `-r` too. Name a second column in `-c` to order them.
+
+`-i` does not give dictionary order for accented letters. `Éluard` comes after `smith`.
+
+`-I` stops `csvsort` from guessing types. Without it the member numbers lose their leading zeros: `012` comes out as `12`. The price of `-I` is that numbers sort as text.
+
+`snip data --icsv --ocsv sort -c surname` gives the same order and rewrites no values: see <<data-sort-by-several-fields>>.
+
+For numbers and dates, or for what `csvsort` rewrites, see <<csv-sort-by-a-column>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-sort-by-a-column>> for sorting numbers and dates.
+* <<data-sort-by-several-fields>> to mix text and number order.
+* <<snip-readme>> for the other `snip` commands.

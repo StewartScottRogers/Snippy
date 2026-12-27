@@ -1,0 +1,2 @@
+name,latitude,longitude,shape
+River,51.5,-0.1,"{""type"": ""LineString"", ""coordinates"": [[-0.1, 51.5], [-0.2, 51.6]]}"

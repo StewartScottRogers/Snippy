@@ -1,0 +1,1 @@
+map(.tags |= split("[,;] *"; null))

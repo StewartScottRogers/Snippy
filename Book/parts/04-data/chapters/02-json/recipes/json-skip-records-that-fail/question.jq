@@ -1,0 +1,1 @@
+.[] | {id, price: (.price | tonumber?)}

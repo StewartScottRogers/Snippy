@@ -1,0 +1,180 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-make-repeatable-random-picks
+title: Making Random Picks You Can Repeat
+protocols: [data]
+tier: data
+snip-options: [--csv, --seed, -f, -nf, -n, -g, -x, -k]
+exit-codes: [0, 1, 2]
+references: [miller]
+
+fixtures:
+  staff.csv: |
+    name,team
+    Ada,red
+    Bob,blue
+    Cleo,red
+    Dan,blue
+    Eve,red
+  pick.mlr: |
+    $pick = urandint(1, 100)
+  draw.mlr: |
+    $draw = urand()
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Sorting by a seeded random number and keeping two records picks Dan and Eve."
+    run: "snip data --csv --seed 7 put -f draw.mlr then sort -nf draw then head -n 2 then cut -x -f draw staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Dan,blue
+        Eve,red
+
+  - id: two-from-each-group
+    claim: "With head -g the same draw keeps two records of each team."
+    run: "snip data --csv --seed 7 put -f draw.mlr then sort -nf draw then head -n 2 -g team then cut -x -f draw staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Dan,blue
+        Eve,red
+        Ada,red
+        Bob,blue
+
+  - id: the-whole-list-shuffled
+    claim: "Without head the sort is a shuffle, and each record shows the number it drew."
+    run: "snip data --csv --seed 7 put -f draw.mlr then sort -nf draw then cat staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,draw
+        Dan,blue,0.052261705534654534
+        Eve,red,0.36643333237917786
+        Ada,red,0.38322046929189024
+        Cleo,red,0.6609386227377405
+        Bob,blue,0.8712556827213874
+
+  - id: a-number-for-each-record
+    claim: "The function urandint gives a whole number from 1 to 100, and seed 7 gives these."
+    run: "snip data --csv --seed 7 put -f pick.mlr staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,pick
+        Ada,red,39
+        Bob,blue,88
+        Cleo,red,67
+        Dan,blue,6
+        Eve,red,37
+
+  - id: another-seed-another-result
+    claim: "Seed 8 gives other numbers."
+    run: "snip data --csv --seed 8 put -f pick.mlr staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,pick
+        Ada,red,91
+        Bob,blue,17
+        Cleo,red,36
+        Dan,blue,27
+        Eve,red,82
+
+  - id: hexadecimal-is-the-same
+    claim: "A seed written as hexadecimal 0x7 is the same as 7."
+    run: "snip data --csv --seed 0x7 put -f pick.mlr staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,pick
+        Ada,red,39
+        Bob,blue,88
+        Cleo,red,67
+        Dan,blue,6
+        Eve,red,37
+
+  - id: two-seeds-that-draw-alike
+    claim: "Seed -7 gives the same numbers."
+    run: "snip data --csv --seed -7 put -f pick.mlr staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,pick
+        Ada,red,87
+        Bob,blue,58
+        Cleo,red,97
+        Dan,blue,84
+        Eve,red,92
+
+  - id: the-other-seed-of-the-pair
+    claim: "Seed 4294967303 gives the numbers that seed -7 gives."
+    run: "snip data --csv --seed 4294967303 put -f pick.mlr staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,pick
+        Ada,red,87
+        Bob,blue,58
+        Cleo,red,97
+        Dan,blue,84
+        Eve,red,92
+
+  - id: the-seed-goes-before-the-verb
+    claim: "A --seed written after the verb exits 1."
+    run: "snip data --csv cat --seed 7 staff.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr cat: option \"--seed\" not recognized"
+
+  - id: draws-go-by-position
+    claim: "A record added at the top takes the first number and moves the rest down."
+    fixtures:
+      joined.csv: |
+        name,team
+        Zed,red
+        Ada,red
+        Bob,blue
+        Cleo,red
+        Dan,blue
+        Eve,red
+    run: "snip data --csv --seed 7 put -f pick.mlr joined.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,pick
+        Zed,red,39
+        Ada,red,88
+        Bob,blue,67
+        Cleo,red,6
+        Dan,blue,37
+        Eve,red,68
+
+  - id: a-seed-that-is-not-a-number
+    claim: "A seed that is not a whole number exits 1."
+    run: "snip data --csv --seed lucky cat staff.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: --seed argument must be a decimal or hexadecimal integer; got \"lucky\"."
+
+  - id: the-sample-verb-is-not-there-yet
+    claim: "The verb sample is not yet ported and exits 2."
+    run: "snip data --csv --seed 7 sample -k 2 staff.csv"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "snip data: verb sample is not yet ported from Miller."
+
+  - id: the-shuffle-verb-is-not-there-yet
+    claim: "The verb shuffle is not yet ported and exits 2."
+    run: "snip data --csv --seed 7 shuffle staff.csv"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "snip data: verb shuffle is not yet ported from Miller."

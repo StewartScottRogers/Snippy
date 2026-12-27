@@ -1,0 +1,222 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-read-many-files-named-in-a-list
+title: Reading Many Files Named in a List
+protocols: [data]
+tier: data
+snip-options: [--csv, --files, --mfrom, -f, -a]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  january.csv: |
+    item,qty
+    pen,3
+    ink,1
+  february.csv: |
+    item,qty
+    ink,5
+  march.csv: |
+    item,qty
+    pad,7
+  months.txt: |
+    january.csv
+    february.csv
+    march.csv
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The files named in months.txt are read in the order listed, and their records come out under one heading."
+    run: "snip data --csv --files months.txt cat"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty
+        pen,3
+        ink,1
+        ink,5
+        pad,7
+
+  - id: one-total-for-all
+    claim: "A verb sees the records of all the files as one stream, so stats1 gives one total."
+    run: "snip data --csv --files months.txt stats1 -a sum -f qty"
+    expect:
+      exit: 0
+      stdout: |
+        qty_sum
+        16
+
+  - id: say-which-file
+    claim: "The variable FILENAME holds the name of the file a record came from."
+    fixtures:
+      source.mlr: |
+        $file = FILENAME
+    run: "snip data --csv --files months.txt put -f source.mlr"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty,file
+        pen,3,january.csv
+        ink,1,january.csv
+        ink,5,february.csv
+        pad,7,march.csv
+
+  - id: names-after-the-verb-are-added
+    claim: "A file named after the verb is read as well, after those in the list."
+    run: "snip data --csv --files months.txt cat march.csv"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty
+        pen,3
+        ink,1
+        ink,5
+        pad,7
+        pad,7
+
+  - id: names-on-the-command-line
+    claim: "The option --mfrom takes the names themselves, up to --, ahead of the verb."
+    run: "snip data --csv --mfrom january.csv march.csv -- cat"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty
+        pen,3
+        ink,1
+        pad,7
+
+  - id: mfrom-needs-its-end-mark
+    claim: "Without the -- the exit code is 1."
+    run: "snip data --csv --mfrom january.csv march.csv cat"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: \"--mfrom\" must be terminated by \"--\"."
+
+  - id: a-blank-line-is-a-name
+    claim: "A blank line in the list is taken for a file name that cannot be opened: the exit code is 1, and the other files are still read."
+    fixtures:
+      gap.txt: |
+        january.csv
+
+        february.csv
+        march.csv
+    run: "snip data --csv --files gap.txt cat"
+    expect:
+      exit: 1
+      stdout: |
+        item,qty
+        pen,3
+        ink,1
+        ink,5
+        pad,7
+      stderr-contains: "mlr: open : "
+
+  - id: there-are-no-comments
+    claim: "A line starting with # is a file name like any other."
+    fixtures:
+      noted.txt: |
+        january.csv
+        february.csv
+        # spring
+        march.csv
+    run: "snip data --csv --files noted.txt cat"
+    expect:
+      exit: 1
+      stdout: |
+        item,qty
+        pen,3
+        ink,1
+        ink,5
+        pad,7
+      stderr-contains: "mlr: open # spring: "
+
+  - id: windows-line-endings-fail
+    claim: "A list saved with Windows line endings does not open its files, and the exit code is 1."
+    fixtures:
+      windows.txt: "january.csv\r\nmarch.csv\r\n"
+    run: "snip data --csv --files windows.txt cat"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open "
+
+  - id: the-last-line-needs-a-newline
+    claim: "A last name with no newline after it is left out, with exit code 0."
+    fixtures:
+      unended.txt: "january.csv\nmarch.csv"
+    run: "snip data --csv --files unended.txt cat"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty
+        pen,3
+        ink,1
+
+  - id: one-unended-name-is-an-empty-list
+    claim: "A list of one name with no newline names no file, so standard input is read."
+    fixtures:
+      alone.txt: "january.csv"
+    run: "snip data --csv --files alone.txt cat < february.csv"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty
+        ink,5
+
+  - id: a-listed-file-is-missing
+    claim: "A listed file that does not exist gives exit 1, and the files after it are still read, so a total is worked out without it."
+    fixtures:
+      short.txt: |
+        january.csv
+        april.csv
+        march.csv
+    run: "snip data --csv --files short.txt stats1 -a sum -f qty"
+    expect:
+      exit: 1
+      stdout: |
+        qty_sum
+        11
+      stderr-contains: "mlr: open april.csv: "
+
+  - id: an-empty-list-reads-standard-input
+    claim: "An empty list names no file, so the records are read from standard input, here redirected from a file."
+    fixtures:
+      none.txt: |
+    run: "snip data --csv --files none.txt cat < february.csv"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty
+        ink,5
+
+  - id: another-column-order-stops
+    claim: "A later file with its columns in another order stops the CSV output with exit 1."
+    fixtures:
+      swapped.csv: |
+        qty,item
+        9,nib
+    run: "snip data --csv --mfrom january.csv swapped.csv -- cat"
+    expect:
+      exit: 1
+      stdout: |
+        item,qty
+        pen,3
+        ink,1
+      stderr-contains: "mlr: CSV schema change"
+
+  - id: an-extra-column-does-not-stop
+    claim: "A later file with one more column at the end is written under the first heading, with exit code 0."
+    fixtures:
+      noted.csv: |
+        item,qty,note
+        nib,9,new
+    run: "snip data --csv --mfrom march.csv noted.csv -- cat"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty
+        pad,7
+        nib,9,new

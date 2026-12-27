@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-look-records-up-in-another-list]]
+=== Looking Records Up in Another List
+
+==== Problem
+
+Your JSON (JavaScript Object Notation) records hold a code, such as a country code, and you want to add what a second file says about that code.
+
+==== Solution
+
+Build a lookup table from the second file with `INDEX`, then take each record’s entry from it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--slurpfile countries countries.json` reads the second file into `$countries`, a list of the documents in it, so `$countries[0]` is the list itself (<<jq>>).
+
+`INDEX(.code)` turns that list into an object with one field for each code. `$by[.country]` picks the field named by the record, and `.name` what is wanted from it.
+
+A code that is not found gives null without complaint. Codes are compared exactly, so make both sides alike before looking, and use `//` to say what a miss should give.
+
+The later of two entries with one code replaces the earlier. Look for repeats if that would be wrong.
+
+A record with no code, or with a number for one, stops the run at `$by[.country]`. `INDEX` makes its field names texts, so give a number `tostring` first.
+
+`IN` asks whether a value is among others, which is all you need to filter.
+
+`-c` prints on one line, `-f` names the filter file, and `-n` builds the table without reading any input. To add every field of the matching record, or to find unused entries, see <<json-join-two-lists>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-join-two-lists>> to join whole records and find the unmatched.
+* <<json-pass-a-shell-value-safely>> for other ways to give a filter values.
+* <<csv-join-two-files>> for the same task on tables.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-add-up-with-reduce]]
+=== Building One Result from Many Records
+
+==== Problem
+
+You want to carry a result from one JSON (JavaScript Object Notation) record to the next, such as a tally for each name or a running total.
+
+==== Solution
+
+Let `reduce` start with an empty object and add each record to it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`reduce .[] as $sale (start; update)` sets the result to `start`, then runs `update` once for each record, with `.` as the result so far (<<jq>>). Only the final result is printed.
+
+`.[$sale.who]` is the field named by the record. It is null the first time, and null plus a number is the number.
+
+The update can change several fields, joined with `|`. `foreach` has the same parts and a third, which is printed after each step.
+
+`inputs` reads the documents in the file one by one, and `-n` keeps `snip` from taking the first of them before the filter starts.
+
+A record without the name stops the run, since null cannot name a field. One without an amount adds nothing.
+
+`-f` names the filter file, and `-c` prints each result on one line.
+
+For a plain sum, `map(.amount) | add` is shorter, and `group_by` suits work on each group as a list: see <<json-group-and-total>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-group-and-total>> to total groups with `group_by`.
+* <<json-get-the-total-and-average>> for one sum.
+* <<json-read-one-record-per-line>> for files of records.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

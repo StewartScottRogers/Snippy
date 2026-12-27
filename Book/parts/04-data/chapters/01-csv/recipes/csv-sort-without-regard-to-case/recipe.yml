@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-sort-without-regard-to-case
+title: Sorting a CSV File Without Regard to Case
+protocols: [csv]
+tier: data
+snip-options: [-c, -i, -I, -r]
+exit-codes: [0]
+references: [csvkit, snip-readme]
+
+fixtures:
+  people.csv: |
+    surname,first,member
+    smith,Zoe,007
+    Brown,bob,012
+    Smith,adam,100
+    brown,Cleo,009
+    Éluard,Paul,020
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -i, Brown and brown come together and so do smith and Smith; names equal but for case stay in the order of the file, and É comes after z.
+    run: snip csv csvsort -c surname -i -I people.csv
+    expect:
+      exit: 0
+      stdout: "surname,first,member\nBrown,bob,012\nbrown,Cleo,009\nsmith,Zoe,007\nSmith,adam,100\nÉluard,Paul,020\n"
+
+  - id: capitals-first
+    claim: Without -i every name with a capital comes before every name without.
+    run: snip csv csvsort -c surname -I people.csv
+    expect:
+      exit: 0
+      stdout: "surname,first,member\nBrown,bob,012\nSmith,adam,100\nbrown,Cleo,009\nsmith,Zoe,007\nÉluard,Paul,020\n"
+
+  - id: then-by-first-name
+    claim: With a second column, rows with the same surname in either case are ordered by first name, also without regard to case.
+    run: snip csv csvsort -c surname,first -i -I people.csv
+    expect:
+      exit: 0
+      stdout: "surname,first,member\nBrown,bob,012\nbrown,Cleo,009\nSmith,adam,100\nsmith,Zoe,007\nÉluard,Paul,020\n"
+
+  - id: reversed
+    claim: -r reverses the order of the names, and rows equal but for case still stay in the order of the file.
+    run: snip csv csvsort -c surname -i -r -I people.csv
+    expect:
+      exit: 0
+      stdout: "surname,first,member\nÉluard,Paul,020\nsmith,Zoe,007\nSmith,adam,100\nBrown,bob,012\nbrown,Cleo,009\n"
+
+  - id: numbers-are-rewritten
+    claim: Without -I the member numbers are read as numbers and lose their zeros.
+    run: snip csv csvsort -c surname -i people.csv
+    expect:
+      exit: 0
+      stdout: "surname,first,member\nBrown,bob,12\nbrown,Cleo,9\nsmith,Zoe,7\nSmith,adam,100\nÉluard,Paul,20\n"
+
+  - id: with-data
+    claim: snip data sort -c gives the same order without rewriting any value.
+    run: snip data --icsv --ocsv sort -c surname people.csv
+    expect:
+      exit: 0
+      stdout: "surname,first,member\nBrown,bob,012\nbrown,Cleo,009\nsmith,Zoe,007\nSmith,adam,100\nÉluard,Paul,020\n"
+
+  - id: numbers-as-text
+    claim: With -I numbers sort as text, so 10 comes before 9.
+    run: snip csv csvsort -c count -I counts.csv
+    fixtures:
+      counts.csv: |
+        item,count
+        nut,9
+        bolt,10
+    expect:
+      exit: 0
+      stdout: "item,count\nbolt,10\nnut,9\n"

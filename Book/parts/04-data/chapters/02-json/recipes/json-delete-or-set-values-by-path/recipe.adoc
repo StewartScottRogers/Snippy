@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-delete-or-set-values-by-path]]
+=== Setting and Deleting Values by Path
+
+==== Problem
+
+You have the path to a value in a JSON (JavaScript Object Notation) document as data, such as `server.tls.port` typed by a user, and want to read, set or delete it.
+
+==== Solution
+
+Split the path into a list of its steps and give it to `setpath`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A path is a list of keys and positions, such as `["server", "tls", "port"]`. `split(".")` makes one from a dotted name, which only works when no key holds a dot.
+
+`--arg` passes the path as text and `--argjson` passes the value as JSON, so 8443 is a number (<<jq>>). Neither is read as part of the filter.
+
+`getpath` and `delpaths` shrug at a path that is not there, and `setpath` creates it. A typing mistake is therefore silent. Read with `getpath` first if that matters.
+
+In a list the step is a number, counted from 0. `split` gives only texts, so write such a path out in the filter.
+
+`delpaths` removes all its paths from the original document. Deleting one at a time shifts the positions that follow.
+
+`pick` is the opposite of deleting: it takes paths written as filters, not as lists. The filters are in files, named with `-f`, and `-c` prints each result on one line.
+
+The file is not changed. When the name is known in advance, `del(.server.tls)` is shorter: see <<json-remove-a-field>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-remove-a-field>> to delete a field named in the filter.
+* <<json-find-a-value-anywhere>> to get the paths to a value.
+* <<json-pass-a-shell-value-safely>> for `--arg` and `--argjson`.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

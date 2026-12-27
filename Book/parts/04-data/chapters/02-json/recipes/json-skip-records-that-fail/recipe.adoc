@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-skip-records-that-fail]]
+=== Skipping Records That Cause an Error
+
+==== Problem
+
+One bad record in a JSON (JavaScript Object Notation) list stops the whole run, and you want the results for the others.
+
+==== Solution
+
+Put `try` in front of the work done on each record:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`try` runs what follows and, if it fails, gives nothing for that input. Because `.[]` hands over one record at a time, only the bad one is lost (<<jq>>).
+
+With `catch`, something is printed instead. Inside `catch`, `.` is the error message and no longer the record, so keep the record with `as $order` before the `try`.
+
+`error("...")` turns a rule of your own into a failure. A negative quantity is good arithmetic and bad bookkeeping; without the check it passes.
+
+`?` is `try` without a `catch`, written after one step. When that step gives nothing, the object being built around it is not produced either.
+
+Where `try` stands decides how much is lost. Around `map` it throws away the whole list.
+
+Skipping hides trouble: the exit code is 0 however many records were dropped. Run the `catch` form once to see what that was. `-f` names the filter file and `-c` prints each result on one line.
+
+To keep a bad value as it was instead of dropping the record, see <<json-convert-text-to-numbers>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-convert-text-to-numbers>> to convert what can be and keep the rest.
+* <<json-read-one-record-per-line>> to skip lines that are not JSON.
+* <<json-check-that-a-file-is-valid>> to find a broken file.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

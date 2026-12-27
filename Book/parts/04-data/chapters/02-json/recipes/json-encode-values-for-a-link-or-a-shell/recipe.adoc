@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-encode-values-for-a-link-or-a-shell]]
+=== Encoding Values for a Link or a Shell
+
+==== Problem
+
+You want a value from a JSON (JavaScript Object Notation) file made safe to put in a web address, a command line or a web page, or encoded in Base64.
+
+==== Solution
+
+Put `@uri` in front of a text with holes in it, so that only what fills the holes is encoded:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A name starting with `@` formats a text. Before a text containing `\(...)`, it applies to each inserted value and leaves the rest alone (<<jq>>). After a `|` it applies to everything it is given.
+
+`@uri` percent-encodes for a Uniform Resource Identifier (URI), the general form of a web address.
+
+`@sh` quotes for the POSIX (Portable Operating System Interface) shell, such as `sh` or `bash`. It is wrong for PowerShell and cmd.exe, which quote differently. Nothing is run; the line is only printed.
+
+`@html` handles the characters `<`, `>`, `&` and both quotation marks, for HyperText Markup Language (HTML). It is no defence inside a script or a style.
+
+Base64 writes a text in letters, digits, `+` and `/`, with `=` to fill the end. It hides nothing: `@base64d` gives the text back to anyone.
+
+`-r` prints the result without the quotation marks of JSON, which you want before pasting it anywhere. `-f` names a filter file, which keeps your own shell out of the quoting.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-pass-a-shell-value-safely>> for values going the other way, into a filter.
+* <<json-write-quoted-comma-separated-lines>> for `@csv`.
+* <<json-replace-part-of-a-text>> for changes of your own.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

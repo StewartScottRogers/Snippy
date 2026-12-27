@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-read-plain-text-lines]]
+=== Turning Plain Text Lines into JSON
+
+==== Problem
+
+You have a plain text file with one item on each line, and you want JSON (JavaScript Object Notation).
+
+==== Solution
+
+Read the lines as texts with `-R`, and gather them into a list:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-R` reads each line as a text instead of parsing it as JSON. `-n` stops `snip` from taking the first line before the filter runs, and `inputs` yields them all (<<jq>>). `-c` prints the list on one line.
+
+Lines are kept as they are. `trim` removes the spaces and `select(length > 0)` the blank ones.
+
+A file written on Windows ends each line with a carriage return and a line feed. Some systems leave the carriage return on the text, so cut it with `rtrimstr("\r")`.
+
+Some editors begin a file with an invisible byte order mark. It stays on the first line; `ltrimstr("\ufeff")` removes it.
+
+Given several files, `snip` reads them end to end. If one does not end in a line break, its last line and the next file’s first become one item.
+
+`-s` reads everything into one text, and `split("\n")` then gives a last empty item when the file ends with a line break.
+
+Without `-c` the output is indented; `--tab` uses tabs for that. `-f` names a filter file. To save the result, redirect it to a new file with `>`.
+
+For lines that are themselves JSON, see <<json-read-one-record-per-line>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-read-one-record-per-line>> when each line is already JSON.
+* <<json-split-a-string-into-parts>> for `split`.
+* <<data-read-key-value-log-lines>> for lines of names and values.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

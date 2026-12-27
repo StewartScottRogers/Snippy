@@ -1,0 +1,1 @@
+.[] | strings | select(startswith("inv-"))

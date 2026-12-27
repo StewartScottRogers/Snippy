@@ -1,0 +1,120 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-look-records-up-in-another-list
+title: Looking Records Up in Another List
+protocols: [json]
+tier: data
+snip-options: [-c, --slurpfile, -f, -n]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  countries.json: |
+    [
+      {"code": "no", "name": "Norway"},
+      {"code": "pe", "name": "Peru"}
+    ]
+  visits.json: |
+    [
+      {"id": 1, "country": "no"},
+      {"id": 2, "country": "PE"},
+      {"id": 3, "country": "xx"}
+    ]
+  twice.json: |
+    [{"code": "no", "name": "Norway"}, {"code": "no", "name": "Norge"}]
+  gaps.json: |
+    [{"id": 4}]
+  lookup.jq: |
+    ($countries[0] | INDEX(.code)) as $by
+    | map(.name = $by[.country].name)
+  default.jq: |
+    ($countries[0] | INDEX(.code)) as $by
+    | map(.name = ($by[.country | ascii_downcase].name // "unknown"))
+  table.jq: |
+    $countries[0] | INDEX(.code)
+  known.jq: |
+    map(select(.country | IN($countries[0][].code)))
+  unknown.jq: |
+    map(select(.country | IN($countries[0][].code) | not))
+  numbered.json: |
+    [{"code": 47, "name": "Norway"}]
+  dialled.json: |
+    [{"id": 5, "country": 47}]
+  as-text.jq: |
+    ($countries[0] | INDEX(.code)) as $by
+    | map(.name = $by[.country | tostring].name)
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'Each visit gets the name for its code; a code written in capitals or not in the list gets null.'
+    run: 'snip json -c --slurpfile countries countries.json -f lookup.jq visits.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"country":"no","name":"Norway"},{"id":2,"country":"PE","name":null},{"id":3,"country":"xx","name":null}]
+
+  - id: the-table
+    claim: 'INDEX gives an object whose keys are the codes.'
+    run: 'snip json -c -n --slurpfile countries countries.json -f table.jq'
+    expect:
+      exit: 0
+      stdout: |
+        {"no":{"code":"no","name":"Norway"},"pe":{"code":"pe","name":"Peru"}}
+
+  - id: default
+    claim: 'With the code made small and // for a default, PE is found and xx is named unknown.'
+    run: 'snip json -c --slurpfile countries countries.json -f default.jq visits.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"country":"no","name":"Norway"},{"id":2,"country":"PE","name":"Peru"},{"id":3,"country":"xx","name":"unknown"}]
+
+  - id: twice
+    claim: 'A code listed twice keeps its last entry, and the exit code is 0.'
+    run: 'snip json -c --slurpfile countries twice.json -f lookup.jq visits.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"country":"no","name":"Norge"},{"id":2,"country":"PE","name":null},{"id":3,"country":"xx","name":null}]
+
+  - id: only-known
+    claim: 'IN keeps the visits whose code is in the list.'
+    run: 'snip json -c --slurpfile countries countries.json -f known.jq visits.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"country":"no"}]
+
+  - id: only-unknown
+    claim: 'With not, the visits whose code is not in the list are left.'
+    run: 'snip json -c --slurpfile countries countries.json -f unknown.jq visits.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":2,"country":"PE"},{"id":3,"country":"xx"}]
+
+  - id: no-code
+    claim: 'A record without a code exits 5.'
+    run: 'snip json -c --slurpfile countries countries.json -f lookup.jq gaps.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: 'Cannot index object with null'
+
+  - id: number-code
+    claim: 'A code that is a number cannot name a field, and exits 5.'
+    run: 'snip json -c --slurpfile countries numbered.json -f lookup.jq dialled.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: 'Cannot index object with number'
+
+  - id: number-as-text
+    claim: 'Made a text with tostring, a number code is found.'
+    run: 'snip json -c --slurpfile countries numbered.json -f as-text.jq dialled.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":5,"country":47,"name":"Norway"}]

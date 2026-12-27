@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-round-and-convert-numbers]]
+=== Rounding and Converting Numbers in JSON
+
+==== Problem
+
+You want the numbers in a JSON (JavaScript Object Notation) file made whole or rounded, or turned into text.
+
+==== Solution
+
+Update the field with `round`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`|=` replaces each temperature with the result of `round`. The temperatures here are in degrees Fahrenheit. `round` takes a half away from zero: 68.5 becomes 69 and -2.5 becomes -3 (<<jq>>).
+
+Below zero the four functions part company. For -2.5, `floor` gives -3, `ceil` and `trunc` give -2.
+
+`round` takes no argument for decimal places. Scale up, round, and scale down again.
+
+Most decimal fractions are held only nearly, so a half can go either way: to two places 2.675 becomes 2.68, but 1.005 becomes 1. Do not round money this way; count in cents.
+
+`tostring` gives a text. Inside a text, `\(...)` does the same for any value, and `-r` prints the line without quotation marks.
+
+`1.50` passes through as written, but the result of arithmetic is written the shortest way, so `1.50 * 1` is `1.5`. To show two places you have to build the text yourself.
+
+`sqrt` of a negative number is not an error here: it is printed as null. Check the sign first where that matters.
+
+Rounding a missing value exits 5. `(.temp | numbers) |= round` changes only numbers.
+
+The longer filters are in files, named with `-f`. `-c` prints each result on one line, and `-n` runs a filter with no input file. For texts that need to become numbers, see <<json-convert-text-to-numbers>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-convert-text-to-numbers>> for the other direction.
+* <<json-add-a-calculated-field>> to keep the original beside the rounded value.
+* <<json-get-the-total-and-average>> for sums and averages.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

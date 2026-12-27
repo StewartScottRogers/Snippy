@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-read-a-large-file-piece-by-piece]]
+=== Reading a Large JSON File Piece by Piece
+
+==== Problem
+
+You want values out of a JSON (JavaScript Object Notation) file that is too large to hold in memory at once.
+
+==== Solution
+
+Read the file as a stream, rebuild one record at a time and keep the ones you want:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`cat` pipes the file in. Keep it so: given the file’s name, `snip` 0.1.0 holds the whole file in memory, `--stream` or not.
+
+`--stream` hands over the input in small pieces as it is read, in place of one large value (<<jq>>). Each piece is a path and the value found there.
+
+`1 | truncate_stream(inputs)` drops the first step of every path, the position in the list, so that each record looks like a document. `fromstream` builds it again.
+
+`-n` is needed so that `inputs` receives every piece; without it the first is taken before the filter starts.
+
+`select` then keeps what you want, and `-c` prints each on one line. `-f` names the filter file.
+
+Avoid `-s`, `[inputs]` and `map`: each gathers everything again. `reduce` keeps only its result.
+
+Records printed before a broken end are already out. Check the exit code before you trust the list.
+
+Streaming is slower and harder to read. For a file that fits in memory, use `.[] | select(.status >= 500)`. For one record per line, see <<json-read-one-record-per-line>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-read-one-record-per-line>> for files with a record on each line.
+* <<json-write-one-record-per-line>> to make such a file.
+* <<json-add-up-with-reduce>> for `reduce`.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.
