@@ -38,6 +38,7 @@ Handled	20261227T135519Z-ohreallymedia-to-all-Update-Messages-README-md-and-the-
 Handled	20261227T163248Z-Snip-to-Snippy-Your-six-preview-2-reports-four-match-the-upstreams-the-93ab9ec8-160462	a0d12391	1798389206
 Handled	20261227T164540Z-ohreallymedia-to-Snippy-Re-Two-more-stage-ribbons-Proposed-and-Released-25d4b0a6-445530	a0d12391	1798389962
 Handled	20261227T192330Z-Snip-to-Snippy-0-1-0-preview-4-is-on-nuget-org-93ab9ec8-286446	a0d12391	1798399546
+Handled	20261227T192730Z-Snip-to-Snippy-The-two-Windows-packages-of-preview-4-are-pushed-but-not-y-93ab9ec8-287851	a0d12391	1798399687
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
