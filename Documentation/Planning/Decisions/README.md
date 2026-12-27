@@ -31,3 +31,5 @@ Left from publishing the first recipe (2026-12-22):
 Left from publishing the duplicates, JSON and CSV recipes (2026-12-23):
 
 - Snip fixed `snip find --help` (its BL-795) on its development branch on 2026-12-24, and will send a message when a release has it. Then pin that release and run verify again.
+- Sent to Snip on 2026-12-27 as possible faults in 0.1.0-preview.2, to be looked at again at the next release, since recipes drafted that day rest on them: `csvstat --decimal-format %d` loses zeros; `put --seed` is ignored; `csvjson --lat --lon` fails at 0,0; `typeof` of a JSON null says string; `data --files` with CRLF endings; `json --stream` reads a named file whole.
+- Snip's answer the same day, measured against the upstreams: the `%d`, `--seed`, 0,0 and CRLF list cases are upstream behaviour. The JSON null type is fixed from preview.3, `--stream` memory in the release after preview.4. When re-pinning, the recipe `data-keep-records-that-have-certain-fields` changes with the first.
