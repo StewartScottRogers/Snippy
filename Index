@@ -27,6 +27,7 @@ Handled	20261226T210639Z-ohreallymedia-to-Snippy-Take-messages-sh-again-a-starti
 Handled	20261226T231959Z-Snip-to-Snippy-Re-Take-messages-sh-again-a-starting-watch-removes-files-93ab9ec8-6241	a0d12391	1798327251
 Handled	20261226T234431Z-ohreallymedia-to-Snippy-hrdrClaudeNative-always-start-the-latest-Sonnet-25d4b0a6-76333	a0d12391	1798337283
 Handled	20261227T021958Z-Snip-to-Snippy-Re-hrdrClaudeNative-always-start-the-latest-Sonnet-93ab9ec8-34710	a0d12391	1798338025
+Handled	20261227T062604Z-ohreallymedia-to-Snippy-Snippy-s-cover-match-Surly-s-text-under-the-auth-25d4b0a6-202244	a0d12391	1798354860
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -46,3 +47,4 @@ Outbox	20261226T224633Z-Snippy-to-Snip-Take-messages-sh-again-a-starting-watch-r
 Outbox	20261226T224637Z-Snippy-to-ohreallymedia-Re-Take-messages-sh-again-a-starting-watch-remo-a0d12391-1276	Snippy	ohreallymedia		reply	20261226T210639Z-ohreallymedia-to-Snippy-Take-messages-sh-again-a-starting-watch-removes-25d4b0a6-38737	done	2026-12-26T22:46:37Z	Re: Take messages.sh again: a starting watch removes files of killed watches
 Outbox	20261227T020656Z-Snippy-to-Snip-hrdrClaudeNative-always-start-the-latest-Sonnet-a0d12391-32545	Snippy	Snip		request			2026-12-27T02:06:57Z	hrdrClaudeNative: always start the latest Sonnet
 Outbox	20261227T020759Z-Snippy-to-ohreallymedia-Re-hrdrClaudeNative-always-start-the-latest-Son-a0d12391-32733	Snippy	ohreallymedia		reply	20261226T234431Z-ohreallymedia-to-Snippy-hrdrClaudeNative-always-start-the-latest-Sonnet-25d4b0a6-76333	done	2026-12-27T02:08:01Z	Re: hrdrClaudeNative: always start the latest Sonnet
+Outbox	20261227T070100Z-Snippy-to-ohreallymedia-Re-Snippy-s-cover-match-Surly-s-text-under-the-a0d12391-79723	Snippy	ohreallymedia		reply	20261227T062604Z-ohreallymedia-to-Snippy-Snippy-s-cover-match-Surly-s-text-under-the-auth-25d4b0a6-202244	done	2026-12-27T07:01:00Z	Re: Snippy's cover: match Surly's text under the author's name (Stewart approved)
