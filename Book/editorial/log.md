@@ -15,3 +15,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-26 | Commands to Come: research about 15 utilities Snip might port next, score them and publish the appendix (ADR-0006) | Go | "yes, go ahead with the research and the Commands to Come appendix" |
 | 2026-12-27 | Cover: an ALPHA ribbon, the author and imprint moved up clear of it, and "Recipes that run, verified against the programs they describe" | Accepted | Seen as a picture first: "push it" |
 | 2026-12-27 | No new ports for now; finish the ten. Commands to Come stays public with a note (ADR-0007) | Decided | "Lets get what we have working. maybe we will pick up new ones some time in the future." |
+| 2026-12-27 | Stage ribbons: Proposed and Released beside Alpha and Beta, same look; Snippy stays Alpha | Accepted | "yes, approved" |

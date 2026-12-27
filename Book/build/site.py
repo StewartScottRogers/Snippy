@@ -136,6 +136,18 @@ def film_code_svg():
     return code.svg_inline(scale=4, dark="#1C1A17", light="#F3E6D0", border=2)
 
 
+def stage_of(ident):
+    """The stage book.yml gives the book ({"label"}), or None. An unknown stage stops the build: a typo
+    must not publish the book without its ribbon."""
+    name = ident.get("stage")
+    if not name:
+        return None
+    stages = ident.get("stages") or {}
+    if name not in stages:
+        sys.exit(f"book.yml: unknown stage {name!r}; stages defines: {', '.join(stages) or 'none'}")
+    return stages[name]
+
+
 def with_ribbon(cover, stage):
     """The cover with the stage's ribbon across its foot, as Surly's cover has. The publisher's catalog lays
     a ribbon over the lowest 13% of this picture, so the author, the line below and the imprint move up
@@ -152,7 +164,7 @@ def with_ribbon(cover, stage):
     ribbon = (f'  <g id="stage-ribbon"><rect x="0" y="1392" width="1200" height="208" fill="#E8752A"/>'
               f'<text x="609" y="1528" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="90" '
               f'font-weight="800" letter-spacing="18" fill="#1C1A17" text-anchor="middle">'
-              f'{html.escape(stage.upper())}</text></g>\n')
+              f'{html.escape(stage["label"].upper())}</text></g>\n')
     end = cover.rindex("</svg>")
     return cover[:end] + ribbon + cover[end:]
 
@@ -160,8 +172,7 @@ def with_ribbon(cover, stage):
 def cover_with_animal():
     """images/cover.svg with the chihuahua nested in it, and the stage's ribbon from book.yml."""
     cover = (BOOK / "images" / "cover.svg").read_text(encoding="utf-8")
-    stage = yaml.safe_load((BOOK / "book.yml").read_text(encoding="utf-8")).get("stage")
-    cover = with_ribbon(cover, stage)
+    cover = with_ribbon(cover, stage_of(yaml.safe_load((BOOK / "book.yml").read_text(encoding="utf-8"))))
     return nest_svg(cover, "chihuahua.svg", (BOOK / "images" / "chihuahua.svg").read_text(encoding="utf-8"))
 
 

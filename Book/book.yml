@@ -9,5 +9,12 @@ publisher: Oh Really Media
 edition: 1
 year: 2026
 copyright: "Copyright (c) 2026 Stewart Rogers."
-# The book's stage, shown as a ribbon across the foot of the cover. Remove the line when the book leaves it.
-stage: ALPHA
+# The book's stage, shown as a ribbon across the foot of the cover: one of the names under stages.
+# Without the line there is no ribbon. The publisher's catalog marks its own pages (`stage` in
+# ohreallymedia's site/catalog.json): change both.
+stage: alpha
+stages:
+  proposed: {label: Proposed}   # planned, not being written yet
+  alpha: {label: Alpha}         # in the works
+  beta: {label: Beta}           # still being tested
+  released: {label: Released}   # finished and published
