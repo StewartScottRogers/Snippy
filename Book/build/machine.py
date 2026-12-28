@@ -19,6 +19,7 @@ and, through agent.py, recipes/<key>.json, index.jsonl, schema/recipe.schema.jso
 Every link in them is an absolute address, so a file read on its own still leads somewhere.
 """
 import html, json, re
+import yaml
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -576,13 +577,15 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
     total = len(index)
     status = status_sentence(index)
     small, full = size(out / SMALL_INDEX_PATH), size(out / "index.json")
-    llms = [f"# {values['title']}: {values['subtitle']}",
+    ident = yaml.safe_load((BOOK / "book.yml").read_text(encoding="utf-8"))
+    stage = (ident.get("stages") or {}).get(ident.get("stage"))
+    llms = [f"# {values['title']}: {values['subtitle']}" + (f" ({stage['label'].lower()})" if stage else ""),
             f"> A cookbook for Snip, one cross-platform C# console (.NET 10) for finding, searching and "
             f"transforming files and data, with ports of fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and "
             f"Miller. Each recipe will show one task as a `snip` command, as a C# program, or as an AI agent driving "
             f"`snip-mcp`. Every claim a recipe makes is a test, and the recipe shows the command that checks it "
             f"and the result.",
-            f"Status: in the works. {status} The chapters below marked planned have no recipe yet. The program is "
+            (f"{stage['line']} " if stage else "") + f"{status} The program is "
             "built at https://github.com/StewartScottRogers/Snip.",
             "## For agents",
             "\n".join([
@@ -629,6 +632,8 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
                         f"- [Source repository]({repo}): the book's AsciiDoc and test specifications, and how the "
                         f"book is written (Book/AI.md)",
                         f"- [Surly]({values['surly']}): the sibling cookbook, for Surl and Curl"])]
+    if any("(planned)" in part for part in llms):
+        llms.insert(3, "The chapters below marked planned have no recipe yet.")
     (out / "llms.txt").write_text("\n\n".join(llms) + "\n", encoding="utf-8")
 
     (out / "getting-started.md").write_text(getting_started_markdown(site, index), encoding="utf-8")

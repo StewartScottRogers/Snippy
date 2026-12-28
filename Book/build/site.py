@@ -684,7 +684,8 @@ def main():
     index = json.loads((BOOK / "generated" / "index.json").read_text(encoding="utf-8"))["recipes"]
     total, verified = len(index), sum(1 for r in index if r.get("status") == "verified")
     # Counted from the verify results this build has, as the status sentence is (machine.status_sentence).
-    headline = (f"In the works: {plural(total, 'executable recipe')} so far · {verified:,} verified" if total else
+    stage = stage_of(ident)
+    headline = (f"{stage['label'] if stage else 'In the works'}: {plural(total, 'executable recipe')} so far · {verified:,} verified" if total else
                 "Coming soon: the recipes are written as the Snippy packages reach nuget.org")
     titles = part_and_chapter_titles()
     status_html, parts_html = status_and_parts(index, titles)
@@ -751,7 +752,7 @@ The same recipe is documentation, a test and an AI's source.
 [Snip]({SNIP}) is one cross-platform C# console, built on the .NET base class library, that brings together ports of ten open-source utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller. Each recipe shows one task done with `snip`, as a command, as a C# program, or as an AI agent driving the `snip-mcp` host. Snippy is the sibling of [Surly]({SURLY}): the same method, for local files and data instead of the network.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against the released packages, and the book prints the result beside the claim.
-- **In the works.** Recipes are written one command at a time, against the `Snippy.*` packages on nuget.org.
+- **{stage['line'] if stage else 'In the works.'}** Recipes are written one command at a time, against the `Snippy.*` packages on nuget.org.
 
 ## How it is made
 

@@ -22,7 +22,7 @@ copyright: "Copyright (c) 2026 Stewart Rogers."
 # When the book reaches a new stage, send ohreallymedia a message, so the book and its catalog change together.
 stage: beta
 stages:
-  proposed: {label: Proposed}   # planned, not being written yet
-  alpha: {label: Alpha}         # in the works
-  beta: {label: Beta}           # still being tested
-  released: {label: Released}   # finished and published
+  proposed: {label: Proposed, line: "Proposed: planned, with no recipes yet."}   # planned, not being written yet
+  alpha: {label: Alpha, line: "Alpha, in the works."}         # in the works
+  beta: {label: Beta, line: "Beta, still being tested."}           # still being tested
+  released: {label: Released, line: "Released."}   # finished and published
