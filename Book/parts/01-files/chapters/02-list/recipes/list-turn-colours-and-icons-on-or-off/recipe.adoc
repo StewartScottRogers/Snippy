@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-turn-colours-and-icons-on-or-off]]
+=== Turning Colours and Icons On or Off
+
+==== Problem
+
+Colour codes or missing colours spoil the listing where you send it.
+
+==== Solution
+
+Say which you want. `--color=never` and `--icons=never` give names and nothing else; `--color=always`, described below, keeps colours that are missing:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--color` and `--icons` each take `always`, `auto` or `never` (<<eza>>). The usual value is `auto`, which decorates a terminal and leaves a file or a pipe plain.
+
+`never` is for a command, an alias or a setting that asks for colour when you do not want it. The last `--color` given counts, so adding one at the end overrides an alias.
+
+With `-l`, the long listing, `always` colours the columns as well.
+
+`--color=always` keeps the colours in a pipe or a file, for a pager or a log viewer that can show them. Elsewhere they look like `[1;34m` around a name. `--colour` is the same option.
+
+`--icons=always` puts a small picture before each name. The pictures are characters that many fonts lack; if you see boxes or gaps, use `never`.
+
+Write the value with `=`. Alone, `--color` or `--icons` means `auto`, and the next word is read as the value: `--color project` exits 2.
+
+The `NO_COLOR` environment variable turns colour off when the value is `auto` (<<eza>>). On Linux and macOS an explicit `always` still colours when it is set.
+
+`-1` prints one name to a line. A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-mark-folders-and-links>> for marks that need no colour.
+* <<list-files-one-per-line>> for a plain list.
+* <<list-lay-names-out-in-a-grid>> for columns.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

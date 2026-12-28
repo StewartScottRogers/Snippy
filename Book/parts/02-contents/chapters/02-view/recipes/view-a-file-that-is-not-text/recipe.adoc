@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-a-file-that-is-not-text]]
+=== Viewing a File That Is Not Text
+
+==== Problem
+
+A file holds bytes that are not text and you want to see what happens.
+
+==== Solution
+
+Draw every byte as something you can read with `-A`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A file that holds a zero byte is taken to be binary, that is, not text. So is one that starts as a PDF (Portable Document Format) file does.
+
+`-A` shows what is there. A zero byte is `␀`, and the other control characters have marks of their own. The letters between them can be read.
+
+With no options, a pipe or a saved file gets the bytes as they are. Do that to copy the file, not to read it: control characters can upset a terminal.
+
+As soon as numbers or a heading are asked for, the content is left out, and a terminal asks for both by itself (<<bat>>).
+
+To see the heading elsewhere, add `--decorations always` and `--style` with `header`: the name is marked `<BINARY>`.
+
+`-n` prints a warning instead, and it goes to standard output with exit code 0, so a script will not notice. The warning speaks of `bat`, the utility `snip view` follows.
+
+`--binary as-text` prints the content anyway. Use it when you know the file is mostly text with a stray zero byte.
+
+This is not a hex viewer: it does not give byte offsets. A wrong `--binary` value exits 2, and a missing file exits 1. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-invisible-characters>> for tabs and line endings in text.
+* <<view-remove-colour-codes-from-a-log>> for colour codes.
+* <<bat>>, the utility whose options and results `snip view` follows.

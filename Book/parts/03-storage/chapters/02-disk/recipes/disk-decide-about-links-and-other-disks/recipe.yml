@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-decide-about-links-and-other-disks
+title: Deciding Whether to Count Links and Other Disks
+protocols: [disk]
+tier: storage
+snip-options: [-n, -p, -a, -L, -x, -s, -t, --no-prefix]
+exit-codes: [0]
+references: [gdu]
+
+fixtures:
+  data/film.bin: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  site/pages/a.html: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  kept/one.bin: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+
+# mklink makes the links on Windows, where it is part of cmd.exe, and ln on Linux and macOS. The junction and the hard link
+# need no rights on Windows; the other links need Developer Mode or an administrator. "|| cd ." lets a second run pass.
+setup:
+  - mklink "site\film.bin" "..\data\film.bin" || ln -s ../data/film.bin site/film.bin || cd .
+  - mklink /J "site\assets" "data" || ln -sn ../data site/assets || cd .
+  - mklink "site\lost" "nothing" || ln -s nothing site/lost || cd .
+  - mklink /H "kept\two.bin" "kept\one.bin" || ln kept/one.bin kept/two.bin || cd .
+
+# /dev of Linux holds /dev/shm, which is a file system of its own, so that case needs no disk to be mounted.
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -L the link to the film counts the film's 800 bytes, and -x keeps the scan to one file system.
+    run: snip disk -npa -L -x site
+    expect:
+      exit: 0
+      stdout-matches: '\A +800 B film\.bin\n +80 B /pages\n[@ ]+\d+ B assets\n\Z'
+      stderr-contains: "lost"
+
+  - id: a-link-is-small
+    claim: Without -L, the link to the film counts as next to nothing and is marked with an at sign.
+    run: snip disk -npa site
+    expect:
+      exit: 0
+      stdout-matches: '\n@ +\d{1,2} B film\.bin\n'
+
+  - id: total-without
+    claim: Without -L, the total of the folder holds little more than the page.
+    run: snip disk -npas --no-prefix site
+    expect:
+      exit: 0
+      stdout-matches: '\A +1?\d\d site\n\Z'
+
+  - id: total-with
+    claim: With -L, the total holds the film as well.
+    run: snip disk -npas --no-prefix -L site
+    expect:
+      exit: 0
+      stdout-matches: '\A +8[89]\d site\n\Z'
+
+  - id: a-broken-link
+    claim: With -L, a link that leads nowhere gets a message on standard error, and the exit code is still 0.
+    run: snip disk -npa -L site
+    expect:
+      exit: 0
+      stdout-matches: ' B film\.bin\n'
+      stderr-contains: "cannot access"
+
+  - id: linked-folders-are-not-entered
+    claim: With -L, a link to a folder is still not gone into, so the film is counted through the link to the file only.
+    run: snip disk -npa -L -t 20 site
+    expect:
+      exit: 0
+      stdout-matches: '\A +800 B [^\n]*site[\\/]film\.bin\n(?![\s\S]*assets[\\/])'
+
+  - id: the-link-named
+    claim: A link to a folder named as the folder to scan is followed without -L.
+    run: snip disk -npa site/assets
+    expect:
+      exit: 0
+      stdout-matches: '\A +800 B film\.bin\n\Z'
+
+  - id: hard-links-once
+    platforms: [linux, macos]
+    claim: On Linux and macOS, a file with two names counts once in the total.
+    run: snip disk -npas --no-prefix kept
+    expect:
+      exit: 0
+      stdout-matches: '\A +800 kept\n\Z'
+
+  - id: hard-links-marked
+    platforms: [linux, macos]
+    claim: On Linux and macOS, both names are listed at full size and marked H.
+    run: snip disk -npa kept
+    expect:
+      exit: 0
+      stdout-matches: '\A(H +800 B (one|two)\.bin\n){2}\Z'
+
+  - id: hard-links-twice-on-windows
+    platforms: [windows]
+    claim: On Windows, the two names count twice.
+    run: snip disk -npas --no-prefix kept
+    expect:
+      exit: 0
+      stdout-matches: '\A +1600 kept\n\Z'
+
+  - id: another-file-system-counted
+    platforms: [linux]
+    claim: On Linux, a scan of /dev goes into shm, a file system of its own.
+    run: snip disk -npa /dev
+    expect:
+      exit: 0
+      stdout-matches: ' /shm\n'
+
+  - id: another-file-system-left-out
+    platforms: [linux]
+    claim: With -x, the scan of /dev leaves shm out.
+    run: snip disk -npa -x /dev
+    expect:
+      exit: 0
+      stdout-matches: '\A(?![\s\S]* /shm\n)[\s\S]* null\n'
+
+  - id: nothing-mounted
+    claim: In a folder with no other file system below it, -x changes nothing.
+    run: snip disk -npa -x site/pages
+    expect:
+      exit: 0
+      stdout-matches: '\A +80 B a\.html\n\Z'

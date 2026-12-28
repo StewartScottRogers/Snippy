@@ -1,0 +1,93 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-choose-the-sort-order
+title: Choosing the Order of a Listing
+protocols: [list]
+tier: files
+snip-options: [-1, -s, --sort, -r, --reverse, -a]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/Changes.md: "1.0\n"
+  project/README.md: "read me\n"
+  project/app.py: "print(1)\n"
+  project/notes.TXT: "a\n"
+  project/todo.txt: "b\n"
+  project/Zones.txt: "c\n"
+  project/.editorconfig: "root = true\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -s Name, names that begin with a capital come before names that begin with a small letter.
+    run: snip list -1 -s Name project
+    expect:
+      exit: 0
+      stdout: "Changes.md\nREADME.md\nZones.txt\napp.py\nnotes.TXT\ntodo.txt\n"
+
+  - id: usual-order-ignores-case
+    claim: Without -s, names are in alphabetical order and capitals make no difference.
+    run: snip list -1 project
+    expect:
+      exit: 0
+      stdout: "app.py\nChanges.md\nnotes.TXT\nREADME.md\ntodo.txt\nZones.txt\n"
+
+  - id: by-extension
+    claim: With -s ext, the order is by extension, then by name, ignoring case in both.
+    run: snip list -1 -s ext project
+    expect:
+      exit: 0
+      stdout: "Changes.md\nREADME.md\napp.py\nnotes.TXT\ntodo.txt\nZones.txt\n"
+
+  - id: by-extension-with-case
+    claim: With -s Ext, the order is still by extension, but among names with the same extension those with a capital come first.
+    run: snip list -1 -s Ext project
+    expect:
+      exit: 0
+      stdout: "Changes.md\nREADME.md\napp.py\nZones.txt\nnotes.TXT\ntodo.txt\n"
+
+  - id: reversed
+    claim: With -r, the usual order is turned round.
+    run: snip list -1 -r project
+    expect:
+      exit: 0
+      stdout: "Zones.txt\ntodo.txt\nREADME.md\nnotes.TXT\nChanges.md\napp.py\n"
+
+  - id: a-dot-comes-first
+    claim: With -a, a name that begins with a dot comes before the letters.
+    run: snip list -1 -a project
+    expect:
+      exit: 0
+      stdout: ".editorconfig\napp.py\nChanges.md\nnotes.TXT\nREADME.md\ntodo.txt\nZones.txt\n"
+
+  - id: the-dot-skipped
+    claim: With -s .name, the leading dot is passed over and .editorconfig is placed among the e names.
+    run: snip list -1 -a -s .name project
+    expect:
+      exit: 0
+      stdout: "app.py\nChanges.md\n.editorconfig\nnotes.TXT\nREADME.md\ntodo.txt\nZones.txt\n"
+
+  - id: the-field-is-case-sensitive
+    claim: A field that is not in the list, such as NAME, gives exit 2.
+    run: snip list -1 -s NAME project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'NAME' for '--sort <FIELD>'"
+
+  - id: the-long-names
+    claim: The long names of the options are --sort and --reverse.
+    run: snip list -1 --sort Name --reverse project
+    expect:
+      exit: 0
+      stdout: "todo.txt\nnotes.TXT\napp.py\nZones.txt\nREADME.md\nChanges.md\n"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 -s Name missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

@@ -1,0 +1,3 @@
+u17,Ann Lee,Leeds
+u23,Bo Mandel,Oslo
+u31,Cleo Berg,Annecy

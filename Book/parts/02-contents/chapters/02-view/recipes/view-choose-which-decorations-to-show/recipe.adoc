@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-choose-which-decorations-to-show]]
+=== Choosing What Is Drawn Around a File
+
+==== Problem
+
+You want line numbers or the file name, and nothing else around the text.
+
+==== Solution
+
+Name the parts you want with `--style`, and ask for them to be drawn with `--decorations always`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The things drawn around a file are called decorations. `--style` takes their names, with commas between: `header` for the file name, `numbers` for line numbers, `grid` for lines around them.
+
+`header-filesize` prints the size of the file. `full` asks for every part.
+
+For line numbers alone, `-n` is shorter, and it numbers the lines in a pipe too. `-p` is the short form of `--style plain`.
+
+A minus sign takes a part out, as in `full,-grid`. A list that starts with a sign needs an equals sign, as in `--style=-grid`, or it is read as an option and the command exits 2.
+
+When `--style` is given twice, a plain second list replaces the first, and one with a plus sign adds to it.
+
+`--decorations always` keeps the parts when the output is piped or saved. Without it a `--style` list draws nothing there, though at a terminal it does (<<bat>>). `never` leaves the parts out.
+
+The decorations become part of the text, so do not save the result over the file. For no decorations at all, see <<view-print-a-file-without-decorations>>. To make your choice the default, see <<view-set-your-own-defaults>>.
+
+An unknown style exits 2, and a missing file exits 1. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-a-file-with-line-numbers>> for numbers with the short option `-n`.
+* <<view-several-files-with-their-names>> for names between files.
+* <<bat>>, the utility whose options and results `snip view` follows.

@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-by-owner]]
+=== Finding the Files That Belong to a User
+
+==== Problem
+
+You want the files that one user or group owns.
+
+==== Solution
+
+On Linux or macOS, give the owner to `-o`. Here `id -u` supplies your own user number:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-e txt` keeps only names with that extension. `-o`, or `--owner`, keeps what one user owns. Give a name, such as `root`, or the number the system keeps for that user. `$(id -u)` is replaced by your own number.
+
+`:staff`, with a colon first, asks for a group, and `user:group` asks for both.
+
+An exclamation mark in front means anyone but: `'!root'` finds what root does not own. Use single quotation marks, because an interactive shell may act on a `!` inside double ones.
+
+The files here are all yours, so asking for another owner lists nothing and still exits 0.
+
+The Solution does not work on Windows, under any shell: there is no `-o` there, as fd has none, and `snip` exits 2. The one claim checked on Windows is that refusal. `run.ps1` is for PowerShell on Linux or macOS.
+
+An unknown user name is refused with exit code 2. To narrow by name or age instead, see <<find-files-by-extension>> and <<find-files-changed-in-the-last-24-hours>>. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-extension>> for choosing by the end of the name.
+* <<find-symbolic-links>> for the links themselves.
+* <<fd>>, the utility whose options and results `snip find` follows.

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-choose-how-sizes-are-shown]]
+=== Choosing How File Sizes Are Shown
+
+==== Problem
+
+You want sizes in bytes, in powers of 1000 or in powers of 1024.
+
+==== Solution
+
+The long listing uses powers of 1000 as it stands; add `-b` for powers of 1024 or `-B` for bytes. The three commands show the same files each way:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` is the long listing. Its usual sizes count in thousands: `k` is 1,000 bytes (<<eza>>).
+
+`-b`, or `--binary`, counts in powers of 1024: `Ki` is 1,024 bytes. A file under 1,024 bytes is still shown in bytes, as `1,000`.
+
+`-B`, or `--bytes`, prints every byte, with commas at the thousands. A script must remove the commas before it does arithmetic.
+
+The two letters differ only in their case. Give both and `-b` wins, in either order.
+
+A folder has a dash. `-f` keeps only files, so the example has no dash to explain.
+
+`--no-filesize` drops the column altogether. `--no-permissions`, `--no-user` and `--no-time` drop the others, so that only the size and the name remain.
+
+Without `-l` there is no size column, and these options change nothing. A folder that does not exist exits 2.
+
+For the size of everything inside a folder, see <<disk-get-the-total-size-of-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-exact-sizes-and-dates>> for bytes with dates that sort.
+* <<list-the-largest-files-first>> for ordering by size.
+* <<disk-get-the-total-size-of-a-folder>> for the size of a folder.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -168,8 +168,10 @@ def time_lines_sh(times):
 
 
 def time_lines_ps(times):
-    """The same for run.ps1. -Force finds a file whose name starts with a dot on Linux and macOS."""
-    return [f"(Get-Item -Force -LiteralPath '{path.replace(chr(39), chr(39) * 2)}').LastWriteTime = [datetime]'{when:%Y-%m-%dT%H:%M:00}'"
+    """The same for run.ps1, which like touch sets the time last read as well. -Force finds a file
+    whose name starts with a dot on Linux and macOS."""
+    return [f"$f = Get-Item -Force -LiteralPath '{path.replace(chr(39), chr(39) * 2)}'; "
+            f"$f.LastWriteTime = $f.LastAccessTime = [datetime]'{when:%Y-%m-%dT%H:%M:00}'"
             for path, when in times.items()]
 
 

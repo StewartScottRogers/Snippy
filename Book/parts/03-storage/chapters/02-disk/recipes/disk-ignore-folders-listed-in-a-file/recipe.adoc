@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-ignore-folders-listed-in-a-file]]
+=== Leaving Out Folders Listed in a File
+
+==== Problem
+
+You leave the same folders out every time, and you want the list kept in a file.
+
+==== Solution
+
+Write a pattern to a line in a file, and give the file to `-X`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Each line of `skip.txt` is a regular expression for a folder's path (<<gdu>>). `.*/node_modules` means any folder of that name, at any depth.
+
+A line can also spell a path from where you are, such as `shop/build`. It then fits that folder alone. A bare name, `build`, fits nothing, and nothing warns you.
+
+The lines leave out folders. A line that fits a file does not leave it out. A line that starts with `#` leaves nothing out, so you can keep notes.
+
+`-npa` is three options: `-n` prints the result and ends instead of opening a screen, `-p` hides the progress display, and `-a` counts file lengths, not space on disk. `-s` gives the total alone, and `-t 20` lists the largest files left.
+
+`-X` works alongside `-i`, which adds folders named on the command line. Give `-X` twice and only the second file is read.
+
+To stop typing it, put `ignore-from-file: skip.txt` in a settings file and name that with `--config-file`. A name like that is looked for where you run the command.
+
+A list that does not exist exits 1, and so does a line that is not a valid pattern.
+
+If you already have a `.gitignore`, use `-G`, which reads names in that style: <<disk-skip-what-git-ignores>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-leave-folders-out-of-the-count>> for naming folders on the command line.
+* <<disk-set-your-own-defaults>> for the settings file.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

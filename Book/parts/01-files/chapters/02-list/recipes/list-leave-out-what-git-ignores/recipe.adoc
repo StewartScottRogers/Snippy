@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-leave-out-what-git-ignores]]
+=== Listing Without the Files Git Ignores
+
+==== Problem
+
+The listing is crowded with build results and downloads that Git ignores.
+
+==== Solution
+
+Add `--git-ignore`; the example first makes the folder a Git repository, which the option needs:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--git-ignore` leaves out what Git ignores in the repository that holds the folder you name (<<eza>>). Here `.gitignore` names the folder `build` and every file ending in `.log`.
+
+`-1` prints one name to a line. The option works in a tree drawn with `-T`, and in a folder below the top of the repository.
+
+A tracked file stays in the listing even if a pattern matches it, as `server.log` does after `git add -f`.
+
+So does an ignored file that you name yourself. An ignored folder that you name lists as empty, with exit 0: the files in it are still ignored.
+
+With `-a`, hidden entries such as `.gitignore` are listed, and the repository's own `.git` folder is not.
+
+Outside a repository there is nothing for Git to ignore, and a `.gitignore` there is not obeyed. To leave names out of such a folder, give patterns to `-I`: see <<list-without-some-files>>.
+
+A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-without-some-files>> for leaving out names by pattern.
+* <<list-hidden-files-too>> for hidden entries.
+* <<list-a-folder-as-a-tree>> for the tree view.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

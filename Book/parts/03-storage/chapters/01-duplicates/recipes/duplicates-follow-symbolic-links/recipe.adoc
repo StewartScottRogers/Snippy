@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-follow-symbolic-links]]
+=== Deciding What Happens to Symbolic Links
+
+==== Problem
+
+A folder has symbolic links, and you need to know whether they count as copies.
+
+==== Solution
+
+By default they do not. Search the folders as usual:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A symbolic link holds the path of another file. `site/film.bin` is a link to `data/film.bin`, and only `site/copy.bin` is reported as a copy. `-r` searches the folders.
+
+`-L` follows every link, and the link then counts as a third file (<<duff>>). `-H` follows only links you name on the command line. `-P`, the default, follows none; of `-L` and `-P` the last one wins.
+
+With `-L`, a link that leads nowhere gets a message on standard error. `-q` silences it.
+
+A link to a folder is not searched, with `-L` or when you name it with `-H`. Name the real folder instead.
+
+`-p` treats names that lead to one file as one file, so with `-L` a link and its target are no pair.
+
+Be careful with `-L` and `-e`, which lists all but one of each group. The name listed can be the real file, and the one kept a link to it. Delete the real file and the link leads nowhere.
+
+Making the links needs Developer Mode or an administrator on Windows; in PowerShell put `cmd /c` before `mklink`. On Linux and macOS a message says that `mklink` is missing, which does no harm.
+
+For two names that are both the file itself, see <<duplicates-leave-out-hard-links>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-leave-out-hard-links>> for hard links.
+* <<find-symbolic-links>> for finding the links.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.

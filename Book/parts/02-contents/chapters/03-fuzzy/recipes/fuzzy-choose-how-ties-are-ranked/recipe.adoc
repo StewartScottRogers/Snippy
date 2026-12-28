@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-choose-how-ties-are-ranked]]
+=== Choosing Which of Two Equal Matches Comes First
+
+==== Problem
+
+Several lines match equally well, and you want a particular one of them first.
+
+==== Solution
+
+Name what decides between equals with `--tiebreak`, the most important first:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Each match gets a score, and the best score comes first. `--tiebreak` orders only the lines whose scores are the same. `old/report.txt` and the weekly report score lower here, and they stay at the bottom whatever you ask for.
+
+`begin` prefers a match near the start of the line, and `length` a short line. In `begin,length`, the second decides what the first leaves equal.
+
+`length` alone is the default, so `report.md` leads without the option. With `begin` alone, two lines that start with the match stay in the order of the file.
+
+`end` prefers a match near the end of the line, which puts `an old report` first. `chunk` prefers a short word around the match, a word being what stands between spaces.
+
+`index` is the order of the file, and it must be last in a list. A name that is not known exits 2 (<<fzf>>). For paths, `--scheme path` changes the scoring as well: see <<fuzzy-rank-file-paths>>.
+
+The cases use `-f` to print the ranking without opening the finder. If you want the file's order for every match, whatever its score, use `+s` instead: <<fuzzy-keep-the-original-order>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-keep-the-original-order>> for no ranking at all.
+* <<fuzzy-rank-file-paths>> for lists of paths.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

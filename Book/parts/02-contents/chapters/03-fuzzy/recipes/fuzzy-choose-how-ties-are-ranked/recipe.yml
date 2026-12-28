@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-choose-how-ties-are-ranked
+title: Choosing Which of Two Equal Matches Comes First
+protocols: [fuzzy]
+tier: contents
+snip-options: [--tiebreak, -f]
+exit-codes: [0, 2]
+references: [fzf]
+
+fixtures:
+  files.txt: |
+    weekly-report-final.txt
+    old/report.txt
+    report-2026.txt
+    an old report
+    report.md
+
+cases:
+  - id: solution
+    role: solution
+    claim: Among equal matches, the one nearest the start of its line comes first, and the shorter of two that start alike.
+    run: snip view files.txt | snip fuzzy --tiebreak begin,length -f report
+    expect:
+      exit: 0
+      stdout: "report.md\nreport-2026.txt\nan old report\nold/report.txt\nweekly-report-final.txt\n"
+
+  - id: the-default-is-length
+    claim: Without the option, the shorter of the equal lines comes first.
+    run: snip view files.txt | snip fuzzy -f report
+    expect:
+      exit: 0
+      stdout: "report.md\nan old report\nreport-2026.txt\nold/report.txt\nweekly-report-final.txt\n"
+
+  - id: by-the-start
+    claim: With begin alone, two lines that start with the match keep the order of the file.
+    run: snip view files.txt | snip fuzzy --tiebreak begin -f report
+    expect:
+      exit: 0
+      stdout: "report-2026.txt\nreport.md\nan old report\nold/report.txt\nweekly-report-final.txt\n"
+
+  - id: by-the-end
+    claim: With end, the line whose match is nearest its end comes first.
+    run: snip view files.txt | snip fuzzy --tiebreak end -f report
+    expect:
+      exit: 0
+      stdout: "an old report\nreport.md\nreport-2026.txt\nold/report.txt\nweekly-report-final.txt\n"
+
+  - id: by-the-word
+    claim: With chunk, the line whose matching word is shortest comes first, the word being what stands between spaces.
+    run: snip view files.txt | snip fuzzy --tiebreak chunk -f report
+    expect:
+      exit: 0
+      stdout: "an old report\nreport.md\nreport-2026.txt\nold/report.txt\nweekly-report-final.txt\n"
+
+  - id: by-the-file
+    claim: With index, equal lines keep the order of the file, and a lower score still comes after them.
+    run: snip view files.txt | snip fuzzy --tiebreak index -f report
+    expect:
+      exit: 0
+      stdout: "report-2026.txt\nan old report\nreport.md\nold/report.txt\nweekly-report-final.txt\n"
+
+  - id: an-unknown-name
+    claim: A name that is not a tie-break exits 2.
+    run: snip view files.txt | snip fuzzy --tiebreak newest -f report
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid sort criterion: newest"
+
+  - id: index-goes-last
+    claim: In a list, index must be the last.
+    run: snip view files.txt | snip fuzzy --tiebreak index,length -f report
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "index should be the last criterion"

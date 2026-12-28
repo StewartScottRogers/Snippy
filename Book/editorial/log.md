@@ -18,3 +18,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-27 | Stage ribbons: Proposed and Released beside Alpha and Beta, same look; Snippy stays Alpha | Accepted | "yes, approved" |
 | 2026-12-27 | Snip 0.1.0-preview.4: 39 accepted recipes broke and were fixed to match it (snip now does what was missing, or follows its upstream); two were rewritten and reviewed again (`pipelines-find-lines-that-contain-a-word`, `agents-recognise-a-part-not-yet-ported`) | Fixed for the release; not put to the author | 186 of 186 pass on Windows, Linux and macOS |
 | 2026-12-28 | 28 more recipes for `json`, `csv` and `data`, each reviewed, verified on Windows, Linux and macOS against Snip 0.1.0-preview.4 | Accepted | "accept" |
+| 2026-12-28 | 25 more recipes for `list`, `view`, `fuzzy`, `disk`, `duplicates` and `find`, each reviewed by an AI that did not write it | Proposed | Every verdict accept; awaiting the author |

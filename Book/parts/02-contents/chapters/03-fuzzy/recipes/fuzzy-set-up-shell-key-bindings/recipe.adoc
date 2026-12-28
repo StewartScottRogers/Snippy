@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-set-up-shell-key-bindings]]
+=== Adding the Finder to Your Shell
+
+==== Problem
+
+You want key presses in your shell to open the finder.
+
+==== Solution
+
+Put the two lines of `finder.sh` in `~/.bashrc`; the command below loads them into an interactive bash and names the functions they made:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--bash` prints a script of key bindings and completion, and `eval` runs it (<<fzf>>). Ctrl+T puts chosen file names on the command line, Ctrl+R searches your history and Alt+C changes folder.
+
+The script runs a program called `fzf`, not `snip fuzzy`. The first line of `finder.sh` gives it one, a function that passes everything on.
+
+A case shows the chain: the function behind Ctrl+T reaches `snip fuzzy`, with `--filter`, the long name of `-f`, in place of the screen.
+
+The bindings are for a person at a prompt. In a script they are not defined. The check of the keys themselves is for bash 4 or later; macOS comes with an older bash, which binds the keys another way.
+
+`--zsh`, `--fish` and `--nushell` print the scripts for those shells; only the bash one is loaded here. fish asks for a command named `fzf` that is not a function, so it needs a program of that name on your `PATH`.
+
+Given with `-f`, these options still print the script. On Windows use Git Bash for this recipe. If you want a list filtered in a script, you need none of this: see <<fuzzy-find-a-line-from-a-few-letters>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-search-saved-command-history>> for searching history without a key press.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.
+* <<snip-readme>> for installing `snip`.

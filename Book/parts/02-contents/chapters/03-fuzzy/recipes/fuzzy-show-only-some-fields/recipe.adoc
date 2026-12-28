@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-show-only-some-fields]]
+=== Matching and Showing Only Some Fields
+
+==== Problem
+
+Each line of your list has several fields, and only some of them should be searched and shown.
+
+==== Solution
+
+Say what separates the fields with `-d`, and name the ones to show with `--with-nth`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--with-nth 2,3` shows the second and third fields, so the finder's list would read as names and cities (<<fzf>>). `-d ","` says that a comma separates them.
+
+What is not shown is not searched: the identifier `u23` finds nothing. Without `--with-nth` it does.
+
+The output is another matter. The matching line is printed whole, identifier and all. Add `--accept-nth 1` to get the identifier alone, the usual arrangement when a script needs a key and a person needs a name.
+
+`-n` narrows the search further, and it counts the shown fields: after `--with-nth 2,3`, `-n 2` is the city.
+
+A template in braces, such as `"{3}: {2}"`, shows the city, a colon and the name. The query is matched against that text, colon included.
+
+The cases use `-f`, which prints matches and draws nothing, so what changes there is what is searched. The shown text appears in the interactive finder, when you leave `-f` out. `-q` gives a starting query and `-1` takes a single match without opening the screen.
+
+To search one field while showing the whole line, use `-n` alone: <<fuzzy-search-one-column>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-print-one-field-of-the-match>> for printing one field.
+* <<fuzzy-search-one-column>> for searching one field.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

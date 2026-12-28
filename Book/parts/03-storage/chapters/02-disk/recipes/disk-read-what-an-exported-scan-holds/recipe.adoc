@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-read-what-an-exported-scan-holds]]
+=== Reading What a Saved Scan Holds
+
+==== Problem
+
+You saved a disk scan, and you want another program to use what is in it.
+
+==== Solution
+
+The saved scan is JSON (JavaScript Object Notation), so walk it with `snip json`, here with the program in `files.jq`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-o` saves a scan; here `scan.json` was made with `snip disk -np -o scan.json shop`, `-n` for no screen and `-p` for no progress display (<<gdu>>).
+
+The export is one array: two format numbers, an object about the program and the time, then the folder scanned.
+
+A folder is an array. Its first member describes the folder, and the rest are its contents. A file is an object. The folder scanned has its full path as its name; everything inside has only its own.
+
+So a program has to carry the path down as it goes. `files.jq` does that, starting below the top so that the paths are relative. `-f` reads the program from the file, and `-r` prints text without quotation marks (<<jq>>).
+
+`asize` is a file's length. It is left out when it is zero, so read it as `.asize // 0`. Folder totals are in `gdu_asize`. `-c` prints each result on one line.
+
+`-o -` writes to a pipe. With `-s` the export holds totals and no files. `--output-attrs asize` leaves out the space on disk; a name it does not know exits 1.
+
+Do not count on the order of the entries. Sort in your program if order matters.
+
+To read a saved scan back as a listing, you need none of this: <<disk-save-a-scan-and-read-it-later>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-save-a-scan-and-read-it-later>> for listing a saved scan.
+* <<gdu>>, the utility whose options and results `snip disk` follows.
+* <<jq>>, the utility whose language `snip json` follows.

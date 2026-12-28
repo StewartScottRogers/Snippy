@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-files-by-owner
+title: Finding the Files That Belong to a User
+protocols: [find]
+tier: files
+snip-options: [-o, --owner, -e]
+exit-codes: [0, 2]
+references: [fd, snip-readme]
+
+fixtures:
+  report.txt: "totals\n"
+  notes/todo.txt: "call\n"
+  run.md: "started\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The text files that belong to the user with your number are listed.
+    platforms: [linux, macos]
+    run: snip find -e txt -o "$(id -u)"
+    expect:
+      exit: 0
+      stdout: "notes/todo.txt\nreport.txt\n"
+
+  - id: by-name
+    claim: A user can be given by name as well as by number.
+    platforms: [linux, macos]
+    run: snip find -e txt --owner "$(id -un)"
+    expect:
+      exit: 0
+      stdout: "notes/todo.txt\nreport.txt\n"
+
+  - id: everyone-else
+    claim: An exclamation mark asks for another owner, and here there is none.
+    platforms: [linux, macos]
+    run: snip find -e txt -o '!'"$(id -u)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: by-group
+    claim: A colon before a number asks for the group. Checked on Linux, as macOS gives a new file its folder's group.
+    platforms: [linux]
+    run: snip find -e txt -o ":$(id -g)"
+    expect:
+      exit: 0
+      stdout: "notes/todo.txt\nreport.txt\n"
+
+  - id: group-by-name
+    claim: A group can be given by name. Checked on Linux, for the same reason.
+    platforms: [linux]
+    run: snip find -e txt -o ":$(id -gn)"
+    expect:
+      exit: 0
+      stdout: "notes/todo.txt\nreport.txt\n"
+
+  - id: user-and-group
+    claim: A user and a group given together must both match. Checked on Linux, as macOS gives a new file its folder's group.
+    platforms: [linux]
+    run: snip find -e txt -o "$(id -u):"'!'"$(id -g)"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: an-unknown-user
+    claim: A name that is no user of the system is refused.
+    platforms: [linux, macos]
+    run: snip find -o no-such-user-here
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "no-such-user-here"
+
+  - id: not-on-windows
+    claim: On Windows the option does not exist, and the exit code is 2.
+    platforms: [windows]
+    run: snip find -e txt -o someone
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument '-o' found"

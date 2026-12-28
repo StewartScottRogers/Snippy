@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-add-column-headings]]
+=== Naming the Columns of a Long Listing
+
+==== Problem
+
+A long listing shows columns and you do not know what each one is.
+
+==== Solution
+
+Add `-h` to the long listing, and a row of titles names each column:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` gives each entry a row of facts. `-h`, or `--header`, puts the title of each fact above its column (<<eza>>). Here `-h` does not mean help, which is `-?` or `--help`.
+
+On Windows the first column is `Mode`. It begins with `d` for a folder, and its letters show attributes of the file, such as `a` for archive.
+
+On Linux and macOS the first column is `Permissions`, and a `User` column names the owner. A folder begins with `d`; an ordinary file begins with a dot.
+
+A folder has a dash in the `Size` column. `Date Modified` is when the contents last changed. `Name` comes last.
+
+A date column is titled for the time it holds. `-m` asks for the modified time and `-U` for the created time, and with both you see which is which.
+
+With `-T`, one row of titles stands above the whole tree. With `-R`, each folder's listing gets its own.
+
+Without `-l` there are no columns to name, as in the one-name-to-a-line listing of `-1`, and `-h` does nothing.
+
+`--no-permissions`, `--no-user` and `--no-time` drop columns, and their titles with them. See <<list-choose-the-columns-of-the-long-view>>.
+
+A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-choose-the-columns-of-the-long-view>> for fewer or more columns.
+* <<list-show-when-files-were-created-or-opened>> for the other date columns.
+* <<list-exact-sizes-and-dates>> for sizes in bytes and full dates.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

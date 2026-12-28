@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-list-the-known-languages]]
+=== Finding the Languages and Themes snip Knows
+
+==== Problem
+
+You want to know which names you can give for highlighting.
+
+==== Solution
+
+List the languages with `-L`, and pick out a line with `snip fuzzy`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-L`, or `--list-languages`, prints one line for each language: the name, a colon, and the file names and extensions that select it. The list is long, so filter it.
+
+`snip fuzzy -f` prints the lines that match what follows `-f`, and asks nothing. `^` ties the match to the start of the line. An apostrophe, as in `':rs,`, asks for those characters together.
+
+The name before the colon, or an extension after it, can be given to `-l`.
+
+`--decorations always` turns the list into a table that is easier to read, and `--terminal-width` sets how wide it is.
+
+A theme is a set of colours. `--list-themes` lists them and `--theme` picks one. Watch the spelling: a wrong theme is a warning and the default, not a failure.
+
+To see a theme in a pipe, add `--color=always`. A pipe has no colour otherwise.
+
+A wrong language is a failure, with exit code 1. When nothing in the list matches, `snip fuzzy` exits 1 too.
+
+To use a name on a file, see <<view-highlight-a-file-as-a-language>>. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-highlight-a-file-as-a-language>> for using a name.
+* <<view-set-your-own-defaults>> for keeping a theme.
+* <<bat>>, the utility whose options and results `snip view` follows.

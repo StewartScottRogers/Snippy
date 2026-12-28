@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-highlight-a-file-as-a-language]]
+=== Telling snip Which Language a File Is In
+
+==== Problem
+
+A file has a name that does not say what language it holds.
+
+==== Solution
+
+Name the language with `--language`, or `-l`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip view` colours the words of a file by the rules of a language. It takes the language from the name, or from a first line such as `#!/usr/bin/env python3`. `build.job` gives it neither.
+
+`--language`, or `-l`, takes the name of a language, or one of its extensions, such as `py`.
+
+`--color=always` is here so that the colours show when the output is piped or saved. In a pipe without it the text has no colour, whatever the language.
+
+For many files, give a pattern instead, with `--map-syntax` or `-m`: `"*.job:Python"`. Keep the quotation marks, so that the shell does not expand the `*`.
+
+`--fallback-syntax` applies only when nothing else decides. `--file-name` gives the name to judge by, which helps with piped input.
+
+A backup suffix such as `.bak` is ignored by itself. `--ignored-suffix` adds one of your own.
+
+To find the names you can give, see <<view-list-the-known-languages>>. An unknown language exits 1. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-list-the-known-languages>> for the names.
+* <<view-name-piped-input>> for a heading over piped input.
+* <<bat>>, the utility whose options and results `snip view` follows.

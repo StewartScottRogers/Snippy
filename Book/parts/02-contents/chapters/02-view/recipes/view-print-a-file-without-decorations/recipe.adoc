@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-print-a-file-without-decorations]]
+=== Printing a File Exactly as It Is
+
+==== Problem
+
+You want the text of a file with no line numbers, borders or colours added.
+
+==== Solution
+
+Ask for plain text with `-pp`, and for no colour with `--color=never`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first `-p` means plain: no line numbers, no frame, no file name. The second turns off the pager, the program that shows one screen at a time.
+
+`--color=never` is a separate choice, because `-pp` alone does not take colour away.
+
+What comes out is what the file holds. Tabs, spaces at the end of a line, Windows line endings, blank lines and a last line with no line feed all come through.
+
+Piped or redirected, `snip view` with no options does the same. The two options matter at a terminal, where it adds a frame and numbers (<<bat>>), and when a settings file asks for more, with `--decorations=always`. What you type wins over the file.
+
+`-p` alone leaves paging as it was: with `--paging=always` it still looks for the pager named by `--pager`. Use `-pp` when nothing must wait for a key.
+
+To check for characters you cannot see, use <<view-invisible-characters>>. To remove colour codes that are already in the file, use <<view-remove-colour-codes-from-a-log>>. A missing file exits 1. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-set-your-own-defaults>> for the settings file.
+* <<view-choose-which-decorations-to-show>> when you want some of the additions.
+* <<bat>>, the utility whose options and results `snip view` follows.
