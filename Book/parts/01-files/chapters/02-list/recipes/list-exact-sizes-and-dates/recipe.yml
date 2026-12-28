@@ -65,11 +65,20 @@ cases:
       stdout: "1.2k customers.csv\n"
 
   - id: commas-in-large-sizes
-    claim: With -B, a size of a thousand bytes or more is printed with commas.
+    platforms: [windows]
+    claim: On Windows, with -B, a size of a thousand bytes or more is printed with commas.
     run: snip list -l -B --no-permissions --no-user --no-time archive
     expect:
       exit: 0
       stdout: "1,234 customers.csv\n"
+
+  - id: no-commas-elsewhere
+    platforms: [linux, macos]
+    claim: On Linux and macOS, with -B in the C locale, the digits are not grouped.
+    run: LC_ALL=C snip list -l -B --no-permissions --no-user --no-time archive
+    expect:
+      exit: 0
+      stdout: "1234 customers.csv\n"
 
   - id: binary-units
     claim: With -b in lower case, the size is rounded in units of 1,024 bytes.

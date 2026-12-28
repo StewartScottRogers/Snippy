@@ -9,4 +9,4 @@ item,amount
 desk,120
 EOF
 printf '%s\n' '# To do: write this' > project/readme.md
-snip data --icsv --ocsv --nr-progress-mod 1000 cat orders.csv || true
+snip data --icsv --ocsv --zstdin cat orders.csv || true

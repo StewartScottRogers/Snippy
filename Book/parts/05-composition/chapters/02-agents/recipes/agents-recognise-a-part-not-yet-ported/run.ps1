@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 New-Item -ItemType Directory -Force -Path 'project' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'orders.csv'), "item,amount`ndesk,120`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/readme.md'), "# To do: write this`n")
-snip data --icsv --ocsv --nr-progress-mod 1000 cat orders.csv
+snip data --icsv --ocsv --zstdin cat orders.csv

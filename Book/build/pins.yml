@@ -2,4 +2,4 @@
 # The Snip commit the book is verified against, on Windows and in CI (.github/workflows/verify.yml).
 # A full 40-character commit (actions/checkout needs it). It is the commit
 # the pinned Snippy.Snip package was built from. https://github.com/StewartScottRogers/Snip
-snip: c38683c4e32f14c9577b549f7a2c6bb0246b69c3   # Snip v0.1.0-preview.4
+snip: ecb9c9e606d4d2aea22aeab31c57bf94888314b3   # Snip v0.1.0-preview.5
