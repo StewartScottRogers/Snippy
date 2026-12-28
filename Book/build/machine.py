@@ -470,6 +470,15 @@ def getting_started_markdown(site, index):
 
 {packages}
 
+## Windows: `snip csv` may be blocked by Microsoft Defender
+
+With Snip 0.1.0-preview.5 on 64-bit Windows, Microsoft Defender may block `Snip.Csvkit.Sqlite.UnitLibrary.dll` and report
+it as `Trojan:Win32/Wacatac.B!ml`. Every `snip csv` command then fails with "Could not load file or assembly", as do
+`snip --help` and `snip --ai-help`. Snip's developers believe this is a false positive and are reporting it to Microsoft.
+Do not switch Defender off or add an exclusion. If `snip csv` is needed now, install the previous release
+(`dotnet tool uninstall -g Snippy.Snip`, then `dotnet tool install -g Snippy.Snip --version 0.1.0-preview.4`); some
+recipes, checked against preview.5, may differ with it. Linux and macOS are not affected. Updated 28 December 2026.
+
 All the packages, published or planned: `Snippy.Snip` (the `snip` .NET tool), `Snippy.Snip.Api` (run snip commands in your
 own process), `Snippy.Snip.Mcp` (the `snip-mcp` host for AI agents), and one library per ported utility:
 `Snippy.Fd`, `Snippy.Eza`, `Snippy.Ripgrep`, `Snippy.Bat`, `Snippy.Fzf`, `Snippy.Duff`, `Snippy.Gdu`,

@@ -86,7 +86,7 @@ def part_and_chapter_titles():
     titles = {}
     adocs = list((BOOK / "parts").glob("*/part.adoc")) + list((BOOK / "parts").glob("*/chapters/*/chapter.adoc"))
     for adoc in adocs:
-        lines = [l for l in adoc.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("//")]
+        lines = [l for l in adoc.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith(("//", "include::"))]
         title = re.sub(r"^=+\s*", "", lines[0]) if lines else adoc.parent.name
         titles[adoc.parent.name] = (title, without_asciidoc_marks(" ".join(lines[1:])))
     return titles
@@ -286,6 +286,23 @@ FOLDBAR = ('<div class="foldbar"><button type="button" data-fold="open">Expand a
            '<button type="button" data-fold="close">Collapse all</button>{extra}</div>')
 
 
+# Remove with parts/04-data/chapters/01-csv/notice.adoc and the note in getting-started.md (machine.py or here).
+DEFENDER_NOTE = (
+    '<div class="card note"><h3>Windows: <code>snip csv</code> may be blocked by Microsoft Defender</h3>'
+    '<p>With Snip 0.1.0-preview.5 on 64-bit Windows, Microsoft Defender may block one of the program&#8217;s files, '
+    '<code>Snip.Csvkit.Sqlite.UnitLibrary.dll</code>, and report it as <code>Trojan:Win32/Wacatac.B!ml</code>. When it '
+    'does, every <code>snip csv</code> command fails with a &#8220;Could not load file or assembly&#8221; error, and so '
+    'do <code>snip --help</code> and <code>snip --ai-help</code>.</p>'
+    '<p>Snip&#8217;s developers believe this is a false positive of Defender&#8217;s machine-learning detection, and are '
+    'reporting it to Microsoft. We don&#8217;t suggest switching Defender off or adding an exclusion.</p>'
+    '<p>If you need <code>snip csv</code> now, you can use the previous release, which was not blocked on the computer '
+    'where we found the problem:</p>'
+    '<pre><code>dotnet tool uninstall -g Snippy.Snip\ndotnet tool install -g Snippy.Snip --version 0.1.0-preview.4</code></pre>'
+    '<p>The book&#8217;s recipes are checked against preview.5, so a few may behave differently with preview.4. For '
+    'example, preview.4 puts commas in large file sizes on Linux and macOS too.</p>'
+    '<p><em>Last updated 28 December 2026. Linux and macOS are not affected.</em></p></div>')
+
+
 def write_book_pages(values, index, titles):
     """contents.html, recipes/<key>.html and book.html, all in the site's look, folded."""
     keys = {r["key"] for r in index}
@@ -315,7 +332,8 @@ def write_book_pages(values, index, titles):
             chapter_title, chapter_about = titles.get(chapter, (chapter, ""))
             body.append(f'<details class="fold chapter"><summary><h3>{html.escape(chapter_title)}</h3>'
                         f'<span class="count">{len(in_chapter) or "planned"}</span></summary>'
-                        + ("" if in_chapter else f'<p>{inline(chapter_about)}</p>') + '<ol>')
+                        + ("" if in_chapter else f'<p>{inline(chapter_about)}</p>')
+                        + (DEFENDER_NOTE if chapter == "01-csv" else "") + '<ol>')
             for r in in_chapter:
                 body.append(f'<li data-search="{search_text(r)}"><a href="recipes/{r["key"]}.html">{html.escape(r["title"])}</a>'
                             f'{badges(r)}<p>{inline(r["problem"])}</p></li>')
@@ -439,7 +457,8 @@ def write_book_pages(values, index, titles):
             chapter_title, chapter_about = titles.get(chapter, (chapter, ""))
             in_chapter = [r for r in index if r["chapter"] == chapter and r["part"] == part]
             book.append(f'<details class="fold chapter"><summary><h3>{html.escape(chapter_title)}</h3>'
-                        f'<span class="count">{len(in_chapter)}</span></summary><p>{inline(chapter_about)}</p>')
+                        f'<span class="count">{len(in_chapter)}</span></summary><p>{inline(chapter_about)}</p>'
+                        + (DEFENDER_NOTE if chapter == "01-csv" else ""))
             for r in in_chapter:
                 content = colour(bodies[r["key"]])
                 if '<h2 id="_references">' in content:
@@ -695,7 +714,7 @@ def main():
                                 "and transforming files and data.", "date": today,
               "repo": REPO, "snip": SNIP, "surly": SURLY,
               "first_recipe": f'recipes/{index[0]["key"]}.html' if index else "contents.html",
-              "status_html": status_html, "parts_html": parts_html, "site_url": SITE_URL,
+              "defender_note": DEFENDER_NOTE, "status_html": status_html, "parts_html": parts_html, "site_url": SITE_URL,
               "keywords": html.escape(", ".join(SEO_KEYWORDS))}
     values["cover_jsonld"] = json_ld({
         "@context": "https://schema.org", "@type": "Book", "name": f'{ident["title"]}: {ident["subtitle"]}',

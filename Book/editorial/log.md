@@ -24,3 +24,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-28 | 21 recipes for `search`, the new chapter, each reviewed by an AI that did not write it, verified on Windows, Linux and macOS against Snip 0.1.0-preview.5 | Proposed | Every verdict accept; awaiting the author |
 | 2026-12-28 | The 21 recipes of the `search` chapter; Snippy goes from Alpha to Beta, every planned chapter now having recipes | Accepted | "accept", the move to Beta having been stated with the question |
 | 2026-12-28 | The plan for full coverage and stronger verification: the readers' scripts, about 50 command-line recipes, about 30 C# and MCP (ADR-0008) | Go | "approve" |
+| 2026-12-28 | A note on the front page, the getting-started page and the csv chapter: Microsoft Defender may block `snip csv` of preview.5 on Windows; remove it when a release installs cleanly | Publish | "publish it" |
