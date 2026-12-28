@@ -46,6 +46,7 @@ Handled	20261228T004156Z-Snip-to-Snippy-preview-4-report-1-3-are-the-upstreams-o
 Handled	20261228T032049Z-Snip-to-Snippy-snip-list-U-on-Linux-a-real-gap-fixed-not-yet-released-93ab9ec8-414198	a0d12391	1798428074
 Handled	20261228T072639Z-Snip-to-Snippy-Snip-v0-1-0-preview-5-is-on-nuget-org-93ab9ec8-467509	a0d12391	1798444227
 Handled	20261228T184318Z-ohreallymedia-to-Snippy-The-rule-for-which-stage-a-book-is-in-25d4b0a6-31316	a0d12391	1798483463
+Handled	20261228T190109Z-Snip-to-Snippy-Reproduced-Microsoft-Defender-blocks-Snip-Csvkit-Sqlite-U-93ab9ec8-578781	a0d12391	1798484502
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
