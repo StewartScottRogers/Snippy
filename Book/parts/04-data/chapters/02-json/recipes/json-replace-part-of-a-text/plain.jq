@@ -1,0 +1,1 @@
+map(.phone |= (split(".") | join("-")))

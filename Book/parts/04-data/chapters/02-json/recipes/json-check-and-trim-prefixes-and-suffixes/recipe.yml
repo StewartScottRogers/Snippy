@@ -1,0 +1,110 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-check-and-trim-prefixes-and-suffixes
+title: Checking and Trimming the Ends of a Text
+protocols: [json]
+tier: data
+snip-options: [-r, -f, -c]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  files.json: |
+    ["inv-1001.pdf", "inv-1002.PDF", "note-7.pdf", "inv-1003.txt", "inv-inv-9.pdf"]
+  padded.json: |
+    ["  inv-1001.pdf", "inv-1002.pdf \n"]
+  mixed.json: |
+    ["inv-1001.pdf", null]
+  numbers.jq: |
+    .[] | select(startswith("inv-") and endswith(".pdf")) | ltrimstr("inv-") | rtrimstr(".pdf")
+  any-case.jq: |
+    .[] | select(ascii_downcase | endswith(".pdf"))
+  cut-only.jq: |
+    map(ltrimstr("inv-"))
+  starts.jq: |
+    map(startswith("inv-"))
+  trimmed.jq: |
+    map(trim)
+  one-side.jq: |
+    map([ltrim, rtrim])
+  strings.jq: |
+    .[] | strings | select(startswith("inv-"))
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'The number of each invoice file is printed, without the inv- in front and the .pdf behind.'
+    run: 'snip json -r -f numbers.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        1001
+        inv-9
+
+  - id: cut-when-there
+    claim: 'ltrimstr alone cuts the beginning once where it is found, and leaves the other names as they were.'
+    run: 'snip json -c -f cut-only.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["1001.pdf","1002.PDF","note-7.pdf","1003.txt","inv-9.pdf"]
+
+  - id: true-or-false
+    claim: 'startswith gives true or false for each name.'
+    run: 'snip json -c -f starts.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        [true,true,false,true,true]
+
+  - id: any-case
+    claim: 'Made small with ascii_downcase first, the ending .PDF counts too, and the name printed keeps its capitals.'
+    run: 'snip json -r -f any-case.jq files.json'
+    expect:
+      exit: 0
+      stdout: |
+        inv-1001.pdf
+        inv-1002.PDF
+        note-7.pdf
+        inv-inv-9.pdf
+
+  - id: padded
+    claim: 'A space in front makes a name fail the test, and nothing is printed for it, with exit code 0.'
+    run: 'snip json -c -f numbers.jq padded.json'
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: trim
+    claim: 'trim removes spaces and line breaks from both ends.'
+    run: 'snip json -c -f trimmed.jq padded.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["inv-1001.pdf","inv-1002.pdf"]
+
+  - id: one-side
+    claim: 'ltrim removes them from the start only, and rtrim from the end only.'
+    run: 'snip json -c -f one-side.jq padded.json'
+    expect:
+      exit: 0
+      stdout: |
+        [["inv-1001.pdf","  inv-1001.pdf"],["inv-1002.pdf \n","inv-1002.pdf"]]
+
+  - id: not-a-text
+    claim: 'A null in the list exits 5, after the results before it were printed.'
+    run: 'snip json -r -f numbers.jq mixed.json'
+    expect:
+      exit: 5
+      stdout: |
+        1001
+      stderr-contains: 'startswith() requires string inputs'
+
+  - id: strings-first
+    claim: 'With strings first, what is not a text is passed over.'
+    run: 'snip json -r -f strings.jq mixed.json'
+    expect:
+      exit: 0
+      stdout: |
+        inv-1001.pdf

@@ -1886,3 +1886,283 @@ recipes:
   task: An AI (artificial intelligence) agent uses an option the original tool has, and snip does not have it yet.
   batch: agents-2
   status: accepted
+- key: json-replace-part-of-a-text
+  title: Replacing Part of a Text in JSON
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want to change some characters inside the text of a field, such as a separator or a domain name.
+  batch: json-full
+  status: accepted
+- key: json-split-a-string-into-parts
+  title: Splitting a JSON String into Parts
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want to break one text field into its parts, such as a name and a number.
+  batch: json-full
+  status: accepted
+- key: json-check-and-trim-prefixes-and-suffixes
+  title: Checking and Trimming the Ends of a Text
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want to find values that start or end a certain way, and cut that part off.
+  batch: json-full
+  status: accepted
+- key: json-round-and-convert-numbers
+  title: Rounding and Converting Numbers in JSON
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want whole or rounded numbers, or numbers turned into text.
+  batch: json-full
+  status: accepted
+- key: json-find-the-smallest-and-largest-values
+  title: Finding the Smallest and Largest Values
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want the lowest and highest value of a field, and the record that holds it.
+  batch: json-full
+  status: accepted
+- key: json-find-the-days-between-two-dates
+  title: Finding the Days Between Two Dates
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want to know how much time lies between two dates in a record.
+  batch: json-full
+  status: accepted
+- key: json-change-values-at-any-depth
+  title: Changing Values at Any Depth
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want to change every matching value however deeply it is nested.
+  batch: json-full
+  status: accepted
+- key: json-delete-or-set-values-by-path
+  title: Setting and Deleting Values by Path
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You have the path to a value as a list and want to read, set or delete it.
+  batch: json-full
+  status: accepted
+- key: json-add-up-with-reduce
+  title: Building One Result from Many Records
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want to carry a result from record to record, such as a tally by name.
+  batch: json-full
+  status: accepted
+- key: json-write-quoted-comma-separated-lines
+  title: Writing Comma-Separated Lines from JSON
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want lines another program can read, with text properly quoted.
+  batch: json-full
+  status: accepted
+- key: json-encode-values-for-a-link-or-a-shell
+  title: Encoding Values for a Link or a Shell
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want a value made safe for a web address, a command line or a web page, or encoded in Base64.
+  batch: json-full
+  status: accepted
+- key: json-look-records-up-in-another-list
+  title: Looking Records Up in Another List
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want to add to each record what a second list says about its key.
+  batch: json-full
+  status: accepted
+- key: json-skip-records-that-fail
+  title: Skipping Records That Cause an Error
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: One bad record stops the whole run and you want the others.
+  batch: json-full
+  status: accepted
+- key: json-read-a-large-file-piece-by-piece
+  title: Reading a Large JSON File Piece by Piece
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You want values out of a file too large to hold all at once.
+  batch: json-full
+  status: accepted
+- key: json-read-plain-text-lines
+  title: Turning Plain Text Lines into JSON
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: You have a list of lines and want JSON.
+  batch: json-full
+  status: accepted
+- key: csv-quote-every-value-for-another-program
+  title: Quoting a CSV File for Another Program
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: A program that reads your file wants it quoted or escaped in a particular way.
+  batch: csv-full
+  status: accepted
+- key: csv-measure-the-spread-of-a-column
+  title: Measuring the Spread of a Column
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You want to know how far the values of a column lie from their mean, and how long its texts are.
+  batch: csv-full
+  status: accepted
+- key: csv-convert-places-to-geojson
+  title: Turning a List of Places into GeoJSON
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: You have latitude and longitude columns and want a file a map program reads.
+  batch: csv-full
+  status: accepted
+- key: csv-read-numbers-written-with-a-decimal-comma
+  title: Reading Numbers Written with a Decimal Comma
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: A file from a European system writes 1.234,50, and the numbers come out wrong.
+  batch: csv-full
+  status: accepted
+- key: csv-remove-empty-columns-and-rows
+  title: Removing Empty Columns and Rows
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: An export is padded with rows or columns that hold nothing.
+  batch: csv-full
+  status: accepted
+- key: csv-tidy-the-header-row
+  title: Tidying the Header Row
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: The column names hold spaces and line breaks that get in the way.
+  batch: csv-full
+  status: accepted
+- key: csv-sort-without-regard-to-case
+  title: Sorting a CSV File Without Regard to Case
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: Capital letters sort before small ones and you want them together.
+  batch: csv-full
+  status: accepted
+- key: data-read-columns-separated-by-spaces
+  title: Reading Columns Separated by Runs of Spaces
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: The output of another program is lined up with spaces and you want its fields.
+  batch: data-full
+  status: accepted
+- key: data-convert-with-a-short-flag
+  title: Converting Between Formats with One Flag
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want to turn one table format into another without naming both sides at length.
+  batch: data-full
+  status: accepted
+- key: data-read-many-files-named-in-a-list
+  title: Reading Many Files Named in a List
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: The files to read are listed in another file.
+  batch: data-full
+  status: accepted
+- key: data-choose-the-json-layout
+  title: Choosing the Layout of JSON Output
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want one record on each line, or no list brackets around the records.
+  batch: data-full
+  status: accepted
+- key: data-keep-records-that-have-certain-fields
+  title: Keeping Records That Have Certain Fields
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: Records differ in their fields and you want only those that have the ones you need.
+  batch: data-full
+  status: accepted
+- key: data-make-repeatable-random-picks
+  title: Making Random Picks You Can Repeat
+  part: 04-data
+  chapter: 03-data
+  surface: console
+  protocols:
+  - data
+  task: You want random numbers or a random choice of records that comes out the same next time.
+  batch: data-full
+  status: accepted

@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-measure-the-spread-of-a-column
+title: Measuring the Spread of a Column
+protocols: [csv]
+tier: data
+snip-options: [--stdev, --len, --mean, --sum, --decimal-format, -G, -c]
+exit-codes: [0, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  runs.csv: |
+    runner,minutes
+    Ada,2
+    Bob,4
+    Cleo,4
+    Dee,4
+    Eve,5
+    Fay,5
+    Gus,7
+    Hal,9
+  towns.csv: |
+    town,visitors
+    Zürich,12000
+    Christchurch,
+    Oslo,15500
+
+cases:
+  - id: solution
+    role: solution
+    claim: The standard deviation of the eight times is 2.138, the sample figure, which divides by one less than the count.
+    run: snip csv csvstat --stdev -c minutes runs.csv
+    expect:
+      exit: 0
+      stdout: "2.138\n"
+
+  - id: the-mean
+    claim: The mean the deviation is measured from is 5.
+    run: snip csv csvstat --mean -c minutes runs.csv
+    expect:
+      exit: 0
+      stdout: "5\n"
+
+  - id: fewer-decimals
+    claim: --decimal-format sets how a figure with decimals is written.
+    run: snip csv csvstat --stdev --decimal-format "%.1f" -c minutes runs.csv
+    expect:
+      exit: 0
+      stdout: "2.1\n"
+
+  - id: longest-text
+    claim: --len gives the number of characters in the longest value, and Christchurch has 12.
+    run: snip csv csvstat --len -c town towns.csv
+    expect:
+      exit: 0
+      stdout: "12\n"
+
+  - id: each-column
+    claim: Over two columns each answer is labelled, and the length of a column of numbers is None.
+    run: snip csv csvstat --len towns.csv
+    expect:
+      exit: 0
+      stdout: "  1. town: 12\n  2. visitors: None\n"
+
+  - id: deviation-of-each-column
+    claim: A column of text has no standard deviation and gets None.
+    run: snip csv csvstat --stdev runs.csv
+    expect:
+      exit: 0
+      stdout: "  1. runner: None\n  2. minutes: 2.138\n"
+
+  - id: empty-values-are-left-out
+    claim: The town with no number is left out, and the mean of the other two is 13,750, written with a comma between the thousands.
+    run: snip csv csvstat --mean -c visitors towns.csv
+    expect:
+      exit: 0
+      stdout: "13,750\n"
+
+  - id: no-grouping
+    claim: With -G the comma between the thousands is left out.
+    run: snip csv csvstat --mean -G -c visitors towns.csv
+    expect:
+      exit: 0
+      stdout: "13750\n"
+
+  - id: trailing-zeros
+    claim: Zeros at the end of the decimals are dropped, so a sum asked for with two decimals has none.
+    run: snip csv csvstat --sum -G --decimal-format "%.2f" -c visitors towns.csv
+    expect:
+      exit: 0
+      stdout: "27500\n"
+
+  - id: one-figure-at-a-time
+    claim: Asking for --stdev and --len together exits 2.
+    run: snip csv csvstat --stdev --len -c minutes runs.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Only one operation argument may be specified"

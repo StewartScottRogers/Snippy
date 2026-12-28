@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-keep-records-that-have-certain-fields]]
+=== Keeping Records That Have Certain Fields
+
+==== Problem
+
+Records differ in their fields, and you want only those that have the ones you need.
+
+==== Solution
+
+Name the fields to `having-fields` with `--at-least`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--ijsonl` reads JSON (JavaScript Object Notation) Lines, one object to a line, and `--ojsonl` writes them. `having-fields` looks only at the names of the fields.
+
+`--at-least` passes a record that has every name listed, and may have more. So an empty `email` still counts. To ask for a value too, follow with `filter` and `is_not_empty`; here `-f` reads that test from a file.
+
+A JSON `null` passes that test too, so it is no proof of a usable value.
+
+A name inside another object does not count: `a.b` does not match the `b` inside `a`.
+
+`--which-are` wants exactly the names given, in any order. `--at-most` allows fewer but no others, so an empty record passes.
+
+For patterns, `--any-matching` needs one name to match, `--all-matching` needs all of them, and `--none-matching` allows none. The last two let an empty record through.
+
+Capitals count. Asking for `Email` keeps nothing and still exits 0, so an empty result may be a misspelt name.
+
+The records that pass may still differ. Comma-separated values (CSV) output, `--ocsv`, then stops with exit 1. Follow with `cut` and `-o` `-f` to keep the same columns in the same order.
+
+A missing condition or a misspelt option exits 1.
+
+If you want to keep every record and fill the gaps, use <<data-make-records-uniform>> instead.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-make-records-uniform>> to give every record every field.
+* <<data-filter-records-by-a-condition>> to choose by value.
+* <<miller>>, the utility whose options and results `snip data` follows.

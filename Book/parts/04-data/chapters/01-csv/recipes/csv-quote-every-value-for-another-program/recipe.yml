@@ -1,0 +1,106 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-quote-every-value-for-another-program
+title: Quoting a CSV File for Another Program
+protocols: [csv]
+tier: data
+snip-options: [-U, -Q, -P, -B, -M, -A]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  stock.csv: |
+    code,name,note
+    007,"Nut, small","says ""M4"", not M5"
+    020,Bolt,
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -U 1 every value is quoted, the column names and the empty value among them.
+    run: snip csv csvformat -U 1 stock.csv
+    expect:
+      exit: 0
+      stdout: "\"code\",\"name\",\"note\"\n\"007\",\"Nut, small\",\"says \"\"M4\"\", not M5\"\n\"020\",\"Bolt\",\"\"\n"
+
+  - id: only-where-needed
+    claim: Without options only the values that hold a comma or a quote mark are quoted, and 007 keeps its zeros.
+    run: snip csv csvformat stock.csv
+    expect:
+      exit: 0
+      stdout: "code,name,note\n007,\"Nut, small\",\"says \"\"M4\"\", not M5\"\n020,Bolt,\n"
+
+  - id: another-quote-character
+    claim: With -Q the values are quoted with an apostrophe, and the quote marks inside them are no longer doubled.
+    run: snip csv csvformat -Q "'" stock.csv
+    expect:
+      exit: 0
+      stdout: "code,name,note\n007,'Nut, small','says \"M4\", not M5'\n020,Bolt,\n"
+
+  - id: escape-the-quotes
+    claim: With -B and -P a quote mark inside a value is written with a backslash before it instead of being doubled.
+    run: snip csv csvformat -B -P "\\" stock.csv
+    expect:
+      exit: 0
+      stdout: "code,name,note\n007,\"Nut, small\",\"says \\\"M4\\\", not M5\"\n020,Bolt,\n"
+
+  - id: no-quoting
+    claim: With -U 3 nothing is quoted, and each comma and quote mark in a value is written after the -P character.
+    run: snip csv csvformat -U 3 -P "\\" stock.csv
+    expect:
+      exit: 0
+      stdout: "code,name,note\n007,Nut\\, small,says \\\"M4\\\"\\, not M5\n020,Bolt,\n"
+
+  - id: no-quoting-needs-an-escape
+    claim: -U 3 without -P fails with exit 1 at the first value that needs protecting, after the heading has been printed.
+    run: snip csv csvformat -U 3 stock.csv
+    expect:
+      exit: 1
+      stdout: "code,name,note\n"
+      stderr-contains: "need to escape, but no escapechar set"
+
+  - id: end-of-line
+    claim: -M ends each line with the text given instead of a newline, the last line too.
+    run: snip csv csvformat -M ";" stock.csv
+    expect:
+      exit: 0
+      stdout: "code,name,note;007,\"Nut, small\",\"says \"\"M4\"\", not M5\";020,Bolt,;"
+
+  - id: windows-expands-a-wildcard
+    platforms: [windows]
+    claim: On Windows an argument that is a wildcard, quoted or not, is replaced by the file names it matches, so -M "*.csv" ends each line with stock.csv.
+    run: snip csv csvformat -M "*.csv" stock.csv
+    expect:
+      exit: 0
+      stdout: "\"code\",name,\"note\"stock.csv007,\"Nut, small\",\"says \"\"M4\"\", not M5\"stock.csv020,\"Bolt\",stock.csv"
+
+  - id: windows-expands-a-variable
+    platforms: [windows]
+    claim: On Windows an environment variable in an argument is filled in by csvformat itself, so -M "$OS" ends each line with Windows_NT.
+    run: snip csv csvformat -M "$OS" stock.csv
+    expect:
+      exit: 0
+      stdout-matches: '020,"Bolt",Windows_NT'
+
+  - id: elsewhere-a-quoted-wildcard-stays
+    platforms: [linux, macos]
+    claim: On Linux and macOS a quoted argument arrives as written.
+    run: snip csv csvformat -M "*.csv" stock.csv
+    expect:
+      exit: 0
+      stdout: "\"code\",name,note*.csv007,\"Nut, small\",\"says \"\"M4\"\", not M5\"*.csv020,Bolt,*.csv"
+
+  - id: ascii-separators
+    claim: -A separates values with the unit separator character and rows with the record separator character, so the comma needs no quotes.
+    run: snip csv csvformat -A stock.csv
+    expect:
+      exit: 0
+      stdout: "code\x1fname\x1fnote\x1e007\x1fNut, small\x1f\"says \"\"M4\"\", not M5\"\x1e020\x1fBolt\x1f\x1e"
+
+  - id: quote-non-numeric
+    claim: With -U 2 all but the numbers are quoted, and the column of codes is read as numbers, so 007 is written 7.
+    run: snip csv csvformat -U 2 stock.csv
+    expect:
+      exit: 0
+      stdout: "\"code\",\"name\",\"note\"\n7,\"Nut, small\",\"says \"\"M4\"\", not M5\"\n20,\"Bolt\",\"\"\n"

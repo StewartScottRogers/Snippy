@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-choose-the-json-layout]]
+=== Choosing the Layout of JSON Output
+
+==== Problem
+
+You want one record on each line of your JavaScript Object Notation (JSON) output, or no list brackets around the records.
+
+==== Solution
+
+Turn off the stacking of fields with `--no-jvstack`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--json` reads and writes JSON; `--ijson` and `--ojson` name one side each. By default each field has a line of its own, though a list of plain values such as `tags` stays on one. `--no-jvstack` puts the whole record on one line.
+
+The brackets and the commas between records are the other choice. `--no-jlistwrap` drops them and leaves one object after another.
+
+Use both and each line is a complete object. That is the layout called JSON Lines, and `--ojsonl` asks for it in one option. `--jvstack` and `--jlistwrap` change nothing there.
+
+`--jvstack` is the default. It is useful to undo an earlier `--no-jvstack`, since the last one written counts.
+
+The options shape output whatever the input was, such as comma-separated values (CSV) read with `--icsv` and written with `--ojson`.
+
+Without brackets the whole output is not one JSON document. `snip data` reads such objects back as records.
+
+If nothing passes, the usual layout still writes an empty list. With `--no-jlistwrap` there is no output, which a program expecting JSON may not like. The exit code is 0 either way.
+
+An input file with nothing in it is different: nothing at all is written, not even the brackets.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-convert-between-formats>> for the other output formats.
+* <<data-convert-with-a-short-flag>> for one-option conversions.
+* <<miller>>, the utility whose options and results `snip data` follows.

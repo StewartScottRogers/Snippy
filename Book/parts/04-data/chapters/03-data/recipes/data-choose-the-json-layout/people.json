@@ -1,0 +1,2 @@
+[{"id": 1, "name": "Ada", "tags": ["a", "b"], "home": {"city": "Oslo"}},
+ {"id": 2, "name": "Bob", "tags": [], "home": {"city": "Rome"}}]

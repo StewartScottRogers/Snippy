@@ -1,0 +1,124 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-write-quoted-comma-separated-lines
+title: Writing Comma-Separated Lines from JSON
+protocols: [json]
+tier: data
+snip-options: [-r, -f, --raw-output0, -c, -R, -s, -b]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  books.json: |
+    [
+      {"title": "Say \"when\"", "author": "Ng, A.", "year": 2001},
+      {"year": 1999, "author": "", "title": "Salt", "note": null}
+    ]
+  nested.json: |
+    [{"title": "Salt", "tags": ["a", "b"]}]
+  columns.jq: |
+    (.[0] | keys_unsorted) as $cols
+    | $cols, (.[] | [.[$cols[]]])
+    | @csv
+  every.jq: |
+    (map(keys_unsorted) | add | unique) as $cols
+    | $cols, (.[] | [.[$cols[]]])
+    | @csv
+  quoted.jq: |
+    .[] | [.title, .author, .year] | map(tostring) | @csv
+  nulls.jq: |
+    .[1] | [.author, .note, .missing] | @csv
+  zero.jq: |
+    split("\u0000")
+  values.jq: |
+    .[] | [.[]] | @csv
+  broken.json: |
+    [{"note": "two\nlines"}]
+  codes.jq: |
+    explode | map(select(. == 10 or . == 13))
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'A heading and one line for each record are printed, the columns in the order of the first record; a quotation mark is doubled and a comma stays inside its quotation marks.'
+    run: 'snip json -r -f columns.jq books.json'
+    expect:
+      exit: 0
+      stdout: |
+        "title","author","year"
+        "Say ""when""","Ng, A.",2001
+        "Salt","",1999
+
+  - id: by-position
+    claim: 'Without the list of names, the values of each record come in its own order, so the columns do not line up.'
+    run: 'snip json -r -f values.jq books.json'
+    expect:
+      exit: 0
+      stdout: |
+        "Say ""when""","Ng, A.",2001
+        1999,"","Salt",
+
+  - id: every-field
+    claim: 'With the names of all records, a field that only a later record has gets a column, and the names come in alphabetical order.'
+    run: 'snip json -r -f every.jq books.json'
+    expect:
+      exit: 0
+      stdout: |
+        "author","note","title","year"
+        "Ng, A.",,"Say ""when""",2001
+        "",,"Salt",1999
+
+  - id: numbers-quoted
+    claim: 'After tostring the numbers are quoted like the texts.'
+    run: 'snip json -r -f quoted.jq books.json'
+    expect:
+      exit: 0
+      stdout: |
+        "Say ""when""","Ng, A.","2001"
+        "Salt","","1999"
+
+  - id: empty-and-null
+    claim: 'An empty text is two quotation marks, while null and an absent field are nothing at all.'
+    run: 'snip json -r -f nulls.jq books.json'
+    expect:
+      exit: 0
+      stdout: |
+        "",,
+
+  - id: nested
+    claim: 'A list inside a record exits 5, after the heading was printed.'
+    run: 'snip json -r -f columns.jq nested.json'
+    expect:
+      exit: 5
+      stdout: |
+        "title","tags"
+      stderr-contains: 'is not valid in a csv row'
+
+  - id: nul-separated
+    claim: 'With --raw-output0 each line ends in a zero byte and no line break, as a second snip json shows by splitting at the zero bytes.'
+    run: 'snip json --raw-output0 -f quoted.jq books.json | snip json -c -R -s -f zero.jq'
+    expect:
+      exit: 0
+      stdout: |
+        ["\"Say \"\"when\"\"\",\"Ng, A.\",\"2001\"","\"Salt\",\"\",\"1999\"",""]
+
+  - id: to-a-file
+    claim: 'With > the lines go to a file.'
+    run: 'snip json -r -f columns.jq books.json > books.csv'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        books.csv: |
+          "title","author","year"
+          "Say ""when""","Ng, A.",2001
+          "Salt","",1999
+
+  - id: break-in-a-value
+    claim: 'With -b a line break inside a value is written as one line feed on every system, with no carriage return.'
+    run: 'snip json -b -r -f columns.jq broken.json | snip json -b -c -R -s -f codes.jq'
+    expect:
+      exit: 0
+      stdout: |
+        [10,10,10]

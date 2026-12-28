@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-read-numbers-written-with-a-decimal-comma]]
+=== Reading Numbers Written with a Decimal Comma
+
+==== Problem
+
+A CSV (comma-separated values) file from a European system writes `1.234,50` for a number, and it comes out wrong.
+
+==== Solution
+
+Say which locale wrote the numbers with `-L`, and how the dates are written with `--date-format`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A locale is a language and a country, and it settles how numbers are written. `-L de_DE` means German in Germany: a comma before the decimals and a dot between thousands (<<csvkit>>).
+
+Without `-L` the reading is English, and the result is wrong without any warning: `9,5` becomes `95`.
+
+`-L` alone is not enough here. A date such as `03.02.2026` then looks like a number with dots between its thousands. `--date-format "%d.%m.%Y"` says it is day, month and year, and it is written year first, the ISO (International Organization for Standardization) way.
+
+The output is separated by commas, although the file used semicolons. `csvsort` noticed the semicolons by itself.
+
+`-c` names the column to sort by. `csvstat` takes `-L` too, here with `--sum`, but writes its answer the English way: `1,244` is one thousand two hundred and forty-four. `csvjson`, for JSON (JavaScript Object Notation), takes both options.
+
+A file with one column has no semicolon to notice, and each decimal comma can be taken for a separator. The command then exits 1. Name the separator with `-d ";"`.
+
+If the numbers only need to pass through, use `-I`. Nothing is interpreted, so the commas stay, and sorting by amount is by text.
+
+A locale that is not known exits 1.
+
+When the only trouble is the semicolons, this is more than you need: see <<csv-change-the-delimiter>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-change-the-delimiter>> to change the separator and nothing else.
+* <<csv-sort-by-a-column>> for how sorting treats numbers and dates.
+* <<snip-readme>> for the other `snip` commands.

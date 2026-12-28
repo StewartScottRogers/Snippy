@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-remove-empty-columns-and-rows]]
+=== Removing Empty Columns and Rows
+
+==== Problem
+
+An exported CSV (comma-separated values) file is padded with columns or rows that hold nothing.
+
+==== Solution
+
+Leave out the empty column with `-C`, and the empty rows with `-x`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-C` lists the columns to leave out (<<csvkit>>). The empty one here has no name, so it is given by its number. `-c` is the opposite, the list of columns to keep.
+
+`-x` drops each row that is completely empty after the cutting. A row whose only value was in a column you removed is dropped with the rest.
+
+A space is a value, and so is `N/A`. Rows holding them stay.
+
+Neither option finds empty columns for you. `csvclean` does, with `--empty-columns`: it reports them on standard error, with the `csvcut -C` option that would leave them out. It removes nothing, prints the file as it was and exits 1.
+
+Use both options. `-x` alone keeps the empty column, and `-C` alone leaves the empty rows as lines of commas.
+
+Nothing is written back to the file, so redirect the output to a new one.
+
+When the columns you do not want hold data, the same `-c` and `-C` apply: see <<csv-keep-some-columns-of-a-file>>. When rows are short or long rather than empty, see <<csv-find-broken-rows>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-keep-some-columns-of-a-file>> for choosing columns by name.
+* <<csv-find-broken-rows>> for rows with too many or too few values.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-find-the-days-between-two-dates]]
+=== Finding the Days Between Two Dates
+
+==== Problem
+
+You want to know how many days lie between two dates in each JSON (JavaScript Object Notation) record.
+
+==== Solution
+
+Turn both dates into seconds, subtract, and divide by the 86400 seconds of a day:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`strptime` reads a text according to a pattern: `%Y` is the year, `%m` the month and `%d` the day. `mktime` turns the parts into seconds since the start of 1970 (<<jq>>). Both work in Coordinated Universal Time (UTC), where every day has 86400 seconds.
+
+`def day:` names that pair of steps so it can be used twice. The filter is in a file, named with `-f`.
+
+A missing date exits 5 at `strptime`. Test for it with `if .delivered`.
+
+A wrong layout is refused, but not everything odd is. 30 February counts on into March, and words after a space are ignored, both with exit code 0. Check dates that were typed by hand.
+
+Keep to dates from 1970 on. On Windows, `mktime` refuses an earlier one with exit code 5, so these filters will not do for birth dates.
+
+`fromdate` needs the form `2026-03-01T22:00:00Z`, with time and `Z`. A plain date needs `strptime`.
+
+The result counts the days from one date to the other, so 1 March to 9 March is 8. To count both ends, add 1. `-c` prints the list on one line.
+
+To write seconds back out as dates, see <<json-convert-dates>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-convert-dates>> to turn seconds into dates and back.
+* <<json-add-a-calculated-field>> for arithmetic between other fields.
+* <<data-convert-timestamps-to-dates>> for timestamps in a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,5 @@
+{"id": 1, "email": "a@example.com", "phone": "555-0101"}
+{"id": 2, "email": ""}
+{"id": 3, "phone": "555-0103"}
+{"email": "d@example.com", "id": 4}
+{}

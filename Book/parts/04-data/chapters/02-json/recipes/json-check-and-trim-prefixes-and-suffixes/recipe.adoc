@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-check-and-trim-prefixes-and-suffixes]]
+=== Checking and Trimming the Ends of a Text
+
+==== Problem
+
+You want the values in a JSON (JavaScript Object Notation) file that start or end a certain way, and you want that part cut off.
+
+==== Solution
+
+Keep the texts with `startswith` and `endswith`, and cut the ends off with `ltrimstr` and `rtrimstr`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`select` keeps the values for which the test is true. `startswith` and `endswith` compare characters as they are, with no pattern, so a dot means a dot (<<jq>>).
+
+`ltrimstr` cuts a given text from the start and `rtrimstr` from the end. Each cuts once, and gives the value unchanged when the text is not there. `inv-inv-9.pdf` loses only its first `inv-`.
+
+The tests mind capital letters. `ascii_downcase | endswith(".pdf")` tests a copy made small, and `select` still passes the original on.
+
+Stray spaces defeat both the test and the cut. `trim`, `ltrim` and `rtrim` take no argument and remove white space.
+
+A value that is not a text exits 5. Results already printed stay printed, so check the exit code before using them. `strings` passes only texts.
+
+The filters are in files, named with `-f`. `-r` prints texts without quotation marks, and `-c` prints a list on one line.
+
+When the part to cut is not the same every time, such as any year at the end, use a pattern: see <<json-replace-part-of-a-text>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-replace-part-of-a-text>> for a pattern in place of a fixed text.
+* <<json-split-a-string-into-parts>> to cut a text at a separator.
+* <<json-match-text-with-a-pattern>> to select records by a pattern.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

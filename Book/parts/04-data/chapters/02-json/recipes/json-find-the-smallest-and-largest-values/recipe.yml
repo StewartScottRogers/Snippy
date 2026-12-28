@@ -1,0 +1,117 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-find-the-smallest-and-largest-values
+title: Finding the Smallest and Largest Values
+protocols: [json]
+tier: data
+snip-options: [-c, -f, -n]
+exit-codes: [0]
+references: [jq, snip-readme]
+
+fixtures:
+  scores.json: |
+    [
+      {"name": "Ada", "team": "red", "score": 91},
+      {"name": "Bo", "team": "blue", "score": 78},
+      {"name": "Cy", "team": "red", "score": 91},
+      {"name": "Di", "team": "blue", "score": 85}
+    ]
+  gaps.json: |
+    [{"name": "Ed", "score": 70}, {"name": "Fay"}]
+  text.json: |
+    [{"name": "Gil", "score": "9"}, {"name": "Hal", "score": "100"}]
+  range.jq: |
+    map(.score) | {low: min, high: max}
+  holders.jq: |
+    (map(.score) | max) as $top | map(select(.score == $top) | .name)
+  top.jq: |
+    sort_by(.score) | reverse | .[:2] | map(.name)
+  per-team.jq: |
+    group_by(.team) | map(max_by(.score) | {team, name, score})
+  present.jq: |
+    map(select(.score)) | min_by(.score)
+  numbers.jq: |
+    map(.score | tonumber) | {low: min, high: max}
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'The record with the lowest score and one with the highest are printed; of two equal highest, max_by gives the later one.'
+    run: 'snip json -c "{low: min_by(.score), high: max_by(.score)}" scores.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"low":{"name":"Bo","team":"blue","score":78},"high":{"name":"Cy","team":"red","score":91}}
+
+  - id: values-only
+    claim: 'min and max of the scores give the two numbers alone.'
+    run: 'snip json -c -f range.jq scores.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"low":78,"high":91}
+
+  - id: all-holders
+    claim: 'Every record that holds the highest score is found by comparing each with it.'
+    run: 'snip json -c -f holders.jq scores.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["Ada","Cy"]
+
+  - id: top-two
+    claim: 'Sorted and reversed, the first two are the two highest.'
+    run: 'snip json -c -f top.jq scores.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["Cy","Ada"]
+
+  - id: per-team
+    claim: 'Grouped first, each team has its own highest, in order of team.'
+    run: 'snip json -c -f per-team.jq scores.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"team":"blue","name":"Di","score":85},{"team":"red","name":"Cy","score":91}]
+
+  - id: missing-is-lowest
+    claim: 'A record without a score is the lowest, because null sorts before every number.'
+    run: 'snip json -c "min_by(.score)" gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"Fay"}
+
+  - id: leave-out
+    claim: 'Left out first, the record without a score cannot be the lowest.'
+    run: 'snip json -c -f present.jq gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"Ed","score":70}
+
+  - id: text
+    claim: 'Scores stored as text are compared character by character, so 9 is above 100, and the exit code is 0.'
+    run: 'snip json -c "max_by(.score)" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"name":"Gil","score":"9"}
+
+  - id: converted
+    claim: 'With tonumber they are compared as numbers.'
+    run: 'snip json -c -f numbers.jq text.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"low":9,"high":100}
+
+  - id: empty
+    claim: 'An empty list gives null, and the exit code is 0.'
+    run: 'snip json -n -c "[] | [min, max]"'
+    expect:
+      exit: 0
+      stdout: |
+        [null,null]

@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-replace-part-of-a-text]]
+=== Replacing Part of a Text in JSON
+
+==== Problem
+
+You want to change some characters inside one text field of each JSON (JavaScript Object Notation) record, such as a separator or a domain name.
+
+==== Solution
+
+Update the field with `gsub`, which replaces every match of a pattern; the filter is in a file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`|=` hands the old value of `.phone` to the filter on its right and stores the result. `gsub` takes a pattern, a regular expression, and a replacement, and changes every match (<<jq>>). `sub` changes only the first.
+
+In a pattern a dot matches any character. Put it in square brackets to mean a dot, or every character is replaced, with exit code 0. When the text to find has no pattern in it, `split` and `join` take it as it is.
+
+A part of the pattern written `(?<last>...)` is a named group. The replacement reaches it as `\(.last)`, so the parts can be put back in another order. The replacement is a filter: `.c | ascii_upcase` capitalises what was matched. `[a-z]` and `ascii_upcase` know only the 26 letters without accents, so the `é` of `émile` stays small.
+
+`$` ties a pattern to the end of the text, so an old domain in the middle of an address is not touched. Matching minds capital letters unless the third argument is `"i"`.
+
+`gsub` on a missing field exits 5. `(.phone | strings) |= ...` changes only the values that are texts.
+
+The filters are in files, named with `-f`, so that no shell reads their backslashes, dollar signs or quotation marks. `-c` prints the list on one line. The file that was read is not changed.
+
+To replace a text wherever it stands in a document, whatever the field, see <<json-change-many-values-at-once>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-change-many-values-at-once>> to replace a text at any depth.
+* <<json-check-and-trim-prefixes-and-suffixes>> to cut a fixed beginning or ending.
+* <<json-split-a-string-into-parts>> to break a text into fields.
+* <<json-match-text-with-a-pattern>> to select records by a pattern.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,202 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-read-columns-separated-by-spaces
+title: Reading Columns Separated by Runs of Spaces
+protocols: [data]
+tier: data
+snip-options: [--ipprint, --ocsv, --inidx, --ifs, --repifs, --ifs-regex, -nr]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  processes.txt: |
+    NAME      PID   MEM
+    sshd      812   12.5
+    nginx    1044  140
+    backup   2001  7
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The heading line names the fields, and any number of spaces counts as one separator."
+    run: "snip data --ipprint --ocsv cat processes.txt"
+    expect:
+      exit: 0
+      stdout: |
+        NAME,PID,MEM
+        sshd,812,12.5
+        nginx,1044,140
+        backup,2001,7
+
+  - id: sort-by-a-column
+    claim: "The columns are fields, so sort -nr puts the largest memory figure first."
+    run: "snip data --ipprint --ocsv sort -nr MEM processes.txt"
+    expect:
+      exit: 0
+      stdout: |
+        NAME,PID,MEM
+        nginx,1044,140
+        sshd,812,12.5
+        backup,2001,7
+
+  - id: leading-spaces
+    claim: "Spaces at the start of a line are ignored."
+    fixtures:
+      lead.txt: |
+          NAME  PID
+            sshd   812
+    run: "snip data --ipprint --ocsv cat lead.txt"
+    expect:
+      exit: 0
+      stdout: |
+        NAME,PID
+        sshd,812
+
+  - id: without-a-heading
+    claim: "With --inidx the heading line is read as a record and the fields are named by number."
+    run: "snip data --inidx --ocsv cat processes.txt"
+    expect:
+      exit: 0
+      stdout: |
+        1,2,3
+        NAME,PID,MEM
+        sshd,812,12.5
+        nginx,1044,140
+        backup,2001,7
+
+  - id: a-given-separator-is-not-repeated
+    claim: "Giving --ifs with a space makes each space a separator of its own, so the empty stretches become fields."
+    run: "snip data --inidx --ifs \" \" --ocsv head -n 2 processes.txt"
+    expect:
+      exit: 0
+      stdout: |
+        1,2,3,4,5,6,7,8,9,10
+        NAME,,,,,,PID,,,MEM
+        sshd,,,,,,812,,,12.5
+
+  - id: repifs-counts-a-run-as-one
+    claim: "With --repifs a run of the separator counts as one again."
+    run: "snip data --inidx --ifs \" \" --repifs --ocsv cat processes.txt"
+    expect:
+      exit: 0
+      stdout: |
+        1,2,3
+        NAME,PID,MEM
+        sshd,812,12.5
+        nginx,1044,140
+        backup,2001,7
+
+  - id: tabs-mixed-in-stop-the-heading-reader
+    claim: "With tabs among the spaces --ipprint splits the lines wrongly and stops with exit 1."
+    fixtures:
+      mixed.txt: "NAME\tPID  \t MEM\nsshd \t812\t\t12.5\n"
+    run: "snip data --ipprint --ocsv cat mixed.txt"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: CSV header/data length mismatch 3 != 2 at filename mixed.txt line 2"
+
+  - id: tabs-alone-make-one-field
+    claim: "With tabs and no spaces --ipprint reads each line as one field, with exit code 0."
+    fixtures:
+      tabbed.txt: "NAME\tPID\nsshd\t812\n"
+    run: "snip data --ipprint --ojson cat tabbed.txt"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "NAME\tPID": "sshd\t812"
+        }
+        ]
+
+  - id: a-pattern-takes-tabs-and-spaces
+    claim: "With --inidx and --ifs-regex any mix of spaces and tabs is one separator."
+    fixtures:
+      mixed.txt: "NAME\tPID  \t MEM\nsshd \t812\t\t12.5\n"
+    run: "snip data --inidx --ifs-regex \"[ \\t]+\" --ocsv cat mixed.txt"
+    expect:
+      exit: 0
+      stdout: |
+        1,2,3
+        NAME,PID,MEM
+        sshd,812,12.5
+
+  - id: a-value-with-a-space-is-split
+    claim: "A value that holds a space is split in two, under a second name ending in _2."
+    fixtures:
+      people.txt: |
+        NAME    FULL NAME
+        ada     Ada Lovelace
+        alan    Alan Turing
+    run: "snip data --ipprint --ocsv cat people.txt"
+    expect:
+      exit: 0
+      stdout: |
+        NAME,FULL,NAME_2
+        ada,Ada,Lovelace
+        alan,Alan,Turing
+
+  - id: a-spaced-value-under-a-one-word-heading
+    claim: "A value with a space under a heading without one gives a field too many and exit 1."
+    fixtures:
+      names.txt: |
+        NAME    FULLNAME
+        ada     Ada Lovelace
+    run: "snip data --ipprint --ocsv cat names.txt"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: CSV header/data length mismatch 2 != 3 at filename names.txt line 2"
+
+  - id: two-spaces-or-more
+    claim: "With --ifs-regex asking for two spaces or more, single spaces stay inside their values."
+    fixtures:
+      people.txt: |
+        NAME    FULL NAME
+        ada     Ada Lovelace
+        alan    Alan Turing
+    run: "snip data --ipprint --ifs-regex \"  +\" --ocsv cat people.txt"
+    expect:
+      exit: 0
+      stdout: |
+        NAME,FULL NAME
+        ada,Ada Lovelace
+        alan,Alan Turing
+
+  - id: an-empty-column-stops
+    claim: "A line with nothing in a middle column has one field too few and stops the output with exit 1."
+    fixtures:
+      hole.txt: |
+        NAME    STATE      SIZE
+        alpha   running    12
+        beta               7
+    run: "snip data --ipprint --ocsv cat hole.txt"
+    expect:
+      exit: 1
+      stdout: |
+        NAME,STATE,SIZE
+        alpha,running,12
+      stderr-contains: "mlr: CSV header/data length mismatch 3 != 2 at filename hole.txt line 3"
+
+  - id: a-lone-dash-is-empty
+    claim: "With --ipprint a value written as a lone - is read as empty."
+    fixtures:
+      dash.txt: |
+        NAME    STATE
+        beta    -
+    run: "snip data --ipprint --ocsv cat dash.txt"
+    expect:
+      exit: 0
+      stdout: |
+        NAME,STATE
+        beta,
+
+  - id: a-missing-file-fails
+    claim: "A file that does not exist exits 1."
+    run: "snip data --ipprint --ocsv cat missing.txt"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: open missing.txt: "

@@ -1,0 +1,162 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-make-repeatable-random-picks
+title: Making Random Picks You Can Repeat
+protocols: [data]
+tier: data
+snip-options: [--csv, --seed, -k, -g, -n, -f]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  staff.csv: |
+    name,team
+    Ada,red
+    Bob,blue
+    Cleo,red
+    Dan,blue
+    Eve,red
+  pick.mlr: |
+    $pick = urandint(1, 100)
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With seed 7, sample -k 2 picks Dan and Cleo."
+    run: "snip data --csv --seed 7 sample -k 2 staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Dan,blue
+        Cleo,red
+
+  - id: two-from-each-group
+    claim: "With -g the same verb picks two records of each team."
+    run: "snip data --csv --seed 7 sample -k 2 -g team staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Eve,red
+        Cleo,red
+        Bob,blue
+        Dan,blue
+
+  - id: more-than-there-are
+    claim: "A -k larger than the file gives every record once, in the order of the file."
+    run: "snip data --csv --seed 7 sample -k 9 staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Ada,red
+        Bob,blue
+        Cleo,red
+        Dan,blue
+        Eve,red
+
+  - id: the-whole-list-shuffled
+    claim: "The verb shuffle writes every record in a random order."
+    run: "snip data --csv --seed 7 shuffle staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Ada,red
+        Bob,blue
+        Dan,blue
+        Eve,red
+        Cleo,red
+
+  - id: with-replacement
+    claim: "The verb bootstrap draws with replacement, so a record can come out twice."
+    run: "snip data --csv --seed 7 bootstrap -n 5 staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Ada,red
+        Eve,red
+        Cleo,red
+        Eve,red
+        Bob,blue
+
+  - id: a-number-for-each-record
+    claim: "The function urandint gives a whole number from 1 to 100, and seed 7 gives these."
+    run: "snip data --csv --seed 7 put -f pick.mlr staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team,pick
+        Ada,red,92
+        Bob,blue,24
+        Cleo,red,25
+        Dan,blue,92
+        Eve,red,70
+
+  - id: another-seed-another-result
+    claim: "Seed 8 picks Cleo and Eve."
+    run: "snip data --csv --seed 8 sample -k 2 staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Cleo,red
+        Eve,red
+
+  - id: hexadecimal-is-the-same
+    claim: "A seed written as hexadecimal 0x7 is the same as 7."
+    run: "snip data --csv --seed 0x7 sample -k 2 staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Dan,blue
+        Cleo,red
+
+  - id: two-seeds-that-draw-alike
+    claim: "Seed 2147483654 picks what seed 7 picks."
+    run: "snip data --csv --seed 2147483654 sample -k 2 staff.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Dan,blue
+        Cleo,red
+
+  - id: the-seed-goes-before-the-verb
+    claim: "A --seed written after the verb exits 1."
+    run: "snip data --csv sample -k 2 --seed 7 staff.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'mlr sample: option "--seed" not recognized'
+
+  - id: picks-go-by-position
+    claim: "A record added at the top changes which two are picked."
+    fixtures:
+      joined.csv: |
+        name,team
+        Zed,red
+        Ada,red
+        Bob,blue
+        Cleo,red
+        Dan,blue
+        Eve,red
+    run: "snip data --csv --seed 7 sample -k 2 joined.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,team
+        Cleo,red
+        Bob,blue
+
+  - id: a-seed-that-is-not-a-number
+    claim: "A seed that is not a whole number exits 1."
+    run: "snip data --csv --seed lucky sample -k 2 staff.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'mlr: --seed argument must be a decimal or hexadecimal integer; got "lucky".'

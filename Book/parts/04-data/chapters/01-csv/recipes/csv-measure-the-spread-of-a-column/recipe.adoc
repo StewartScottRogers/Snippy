@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-measure-the-spread-of-a-column]]
+=== Measuring the Spread of a Column
+
+==== Problem
+
+You want to know how far the values of a column in a CSV (comma-separated values) file lie from their mean, and how long its texts are.
+
+==== Solution
+
+Ask `csvstat` for the standard deviation of the column:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--stdev` prints one figure and nothing else, so a script can use it (<<csvkit>>). `-c` names the column. `--mean` gives the middle it is measured from.
+
+It is the sample standard deviation, which divides by one less than the number of values. The population figure for these eight times would be 2, not 2.138.
+
+`--len` answers the other question: the number of characters in the longest text. That tells you how wide a field must be to hold every value.
+
+Without `-c`, every column is reported, one to a line. A column the figure does not apply to gets `None`: text has no deviation, and here numbers have no length.
+
+Empty values are left out of the calculation, not counted as zero. The same is true of `--mean` and `--sum`.
+
+`--decimal-format` takes a `printf` pattern such as `%.1f`. Zeros at the end of the decimals are still dropped. `-G` leaves out the commas between thousands, which a script would otherwise have to remove.
+
+One figure is allowed for each run. Asking for two exits 2.
+
+For every figure at once, use <<csv-summarise-the-columns>>. A standard deviation says little about a column with a few very large values; <<data-get-medians-and-percentiles>> suits that better.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-summarise-the-columns>> for the smallest, largest and average values.
+* <<data-get-medians-and-percentiles>> when a few large values distort the mean.
+* <<snip-readme>> for the other `snip` commands.

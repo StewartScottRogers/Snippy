@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-make-repeatable-random-picks]]
+=== Making Random Picks You Can Repeat
+
+==== Problem
+
+You want random numbers, or a random choice of records, that comes out the same the next time.
+
+==== Solution
+
+Give `sample` a fixed seed and the number of records you want:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV). `--seed` fixes the starting point of the random numbers. It goes ahead of the verb; after it, the exit code is 1.
+
+`sample` picks records without replacement, and `-k` says how many. The picks do not necessarily come out in the order of the file. Ask for more than there are and you get them all.
+
+With `-g` `team`, `sample` picks that many from each team.
+
+To put the whole list in a random order, use `shuffle`. To draw with replacement, so that one record can be picked twice, use `bootstrap`; its `-n` says how many draws.
+
+For a number to keep for each record, `put` with `-f` runs `pick.mlr`, where `urandint` with 1 and 100 gives a whole number in that range.
+
+The same seed gives the same picks, and seed 8 picks others than seed 7. Write it as a whole number, in decimal or hexadecimal. A word exits 1.
+
+Different seeds are not promised different picks: 7 and 2147483654 draw alike.
+
+The draws are handed out in the order records arrive. Add, remove or reorder records and the picks can change, so keep the input with the seed if you need to show the draw again.
+
+A seeded draw is predictable. Do not use it for passwords, keys or a lottery that someone might want to cheat.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-take-the-first-records-of-each-group>> when the first records of each group will do, not random ones.
+* <<data-sort-by-several-fields>> when the order should follow the values.
+* <<miller>>, the utility whose options and results `snip data` follows.

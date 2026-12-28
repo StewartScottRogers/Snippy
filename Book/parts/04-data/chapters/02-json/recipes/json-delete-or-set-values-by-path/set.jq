@@ -1,0 +1,1 @@
+setpath($path | split("."); $value)

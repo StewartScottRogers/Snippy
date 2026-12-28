@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-convert-places-to-geojson]]
+=== Turning a List of Places into GeoJSON
+
+==== Problem
+
+You have latitude and longitude columns in a CSV (comma-separated values) file and want a file a map program reads.
+
+==== Solution
+
+Name the two columns, and `csvjson` writes GeoJSON, the form of JSON (JavaScript Object Notation) that describes places:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--lat` and `--lon` turn `csvjson` from a list of records into a `FeatureCollection` (<<csvkit>>). Each row is one feature. GeoJSON puts longitude before latitude, and the command does that for you. The columns that are not coordinates become properties.
+
+The `bbox` is the smallest box around all the points; `--no-bbox` leaves it out. `-k` takes a column as the feature's id.
+
+`--crs` records the name of a coordinate reference system. It converts nothing, so the numbers must already be in that system.
+
+For lines or areas, put a ready-made GeoJSON geometry in a column and name it with `--geometry`. The latitude and longitude columns must still be named, or the command exits 2.
+
+A row with an empty coordinate stops the whole conversion with exit 1 and an error that does not name the row. Filter such rows out first with `csvgrep`: `-r "."` keeps a row only if each column named by `-c` holds at least one character.
+
+A coordinate of exactly `0`, on the equator or the prime meridian, fails the same way. `csvkit` does this too, and GeoJSON itself allows a zero (<<csvkit>>). Writing `0.000001`, about four inches away, gets the place through.
+
+Take care with `--no-bbox`. A `0`, or a word where a number belongs, then exits 0 and writes that place with a `null` geometry. Search the output for `null` before you use it.
+
+Naming only one of the two columns exits 2.
+
+The output has no newline at the end. Redirect it to a file, such as `places.geojson`, and open that in the map program.
+
+If nothing needs to go on a map, <<csv-convert-to-json>> gives plain records.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-convert-to-json>> for ordinary JSON.
+* <<csv-keep-rows-that-match-a-pattern>> for more on `-r`.
+* <<snip-readme>> for the other `snip` commands.

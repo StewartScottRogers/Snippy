@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-split-a-string-into-parts]]
+=== Splitting a JSON String into Parts
+
+==== Problem
+
+You want to break one text field of a JSON (JavaScript Object Notation) record into its parts, such as a code into a series and a number.
+
+==== Solution
+
+Cut the text at its separator with `split`, and give each piece a name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`split("-")` gives a list of the pieces between the hyphens (<<jq>>). `.[0]` is the first and `.[-1]` the last. The pieces are texts, so `tonumber` makes a number of the second.
+
+A piece that is not there is null. That goes unnoticed for the colour and exits 5 at `tonumber`, with nothing printed.
+
+`split(", ")` cuts only where exactly those characters stand. With a second argument, here `null` for no flags, the first is a regular expression. `[,;] *` is a comma or a semicolon and any spaces after it. An empty text is where the two forms differ: `[""]` with a pattern, `[]` without.
+
+`splits` takes a pattern too, and gives the pieces one after another instead of in a list. With `-r` each is printed on its own line, without quotation marks.
+
+Text typed by people often has two spaces. Cut at `" "`, that leaves an empty piece; `" +"` takes a run of spaces as one separator.
+
+The filters are in files, named with `-f`. `-c` prints each result on one line.
+
+When the parts are told apart by their shape, not by a separator, `capture` with named groups does it: see <<json-match-text-with-a-pattern>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-match-text-with-a-pattern>> for `capture` and patterns.
+* <<json-replace-part-of-a-text>> to change characters without splitting.
+* <<json-convert-text-to-numbers>> for `tonumber` and texts that are not numbers.
+* <<data-split-a-list-in-a-field>> for a list held in one field of a table.
+* <<jq>>, the utility whose language, options and results `snip json` follows.
+* <<snip-readme>> for the other `snip` commands.
