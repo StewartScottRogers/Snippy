@@ -12,6 +12,14 @@ copyright: "Copyright (c) 2026 Stewart Rogers."
 # The book's stage, shown as a ribbon across the foot of the cover: one of the names under stages.
 # Without the line there is no ribbon. The publisher's catalog marks its own pages (`stage` in
 # ohreallymedia's site/catalog.json): change both.
+# Which stage (the rule Stewart approved for every book, 2026-12-28; its full text is in ohreallymedia's
+# README, under "A book that isn't finished"):
+#   proposed  planned, but no recipes yet
+#   alpha     it has recipes, but some planned chapters are missing
+#   beta      every planned chapter has recipes, but some checks or the program itself are not final
+#   released  every recipe is verified on Windows, Linux and macOS, the program is no longer a preview,
+#             and Stewart says yes
+# When the book reaches a new stage, send ohreallymedia a message, so the book and its catalog change together.
 stage: alpha
 stages:
   proposed: {label: Proposed}   # planned, not being written yet
