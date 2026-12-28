@@ -2416,3 +2416,213 @@ recipes:
   task: You want the files that one user or group owns.
   batch: find-full
   status: accepted
+- key: search-find-text-in-a-folder
+  title: Finding Text in the Files of a Folder
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want every line in a folder that holds a word, with the file and line number.
+  batch: search-full
+  status: drafted
+- key: search-ignore-letter-case
+  title: Searching Without Regard to Capitals
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want to find a word however it is capitalised.
+  batch: search-full
+  status: drafted
+- key: search-for-literal-text
+  title: Searching for Text That Has Special Characters
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: The text has dots or brackets that a pattern would read as something else.
+  batch: search-full
+  status: drafted
+- key: search-for-whole-words
+  title: Matching Whole Words or Whole Lines
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: A search for a short word also finds it inside longer ones, and you want the word or the line by itself.
+  batch: search-full
+  status: drafted
+- key: search-show-lines-around-a-match
+  title: Showing the Lines Around Each Match
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want to see the lines before and after each match.
+  batch: search-full
+  status: drafted
+- key: search-list-files-that-match
+  title: Listing the Files That Have a Match, or Have None
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want the names of the files that hold a text, or of those that lack it.
+  batch: search-full
+  status: drafted
+- key: search-count-matches
+  title: Counting Matches in Each File
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want to know how many lines in each file hold a text, not to read them.
+  batch: search-full
+  status: drafted
+- key: search-only-some-file-types
+  title: Searching Only One Kind of File
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want to search source code or documents and nothing else.
+  batch: search-full
+  status: drafted
+- key: search-choose-files-with-a-glob
+  title: Choosing Which Files Are Searched by Name
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want to include or leave out files and folders by their names.
+  batch: search-full
+  status: drafted
+- key: search-ignored-and-hidden-files
+  title: Searching Files That Are Skipped by Default
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: A text you know is there is not found because the file is hidden or ignored.
+  batch: search-full
+  status: drafted
+- key: search-lines-that-do-not-match
+  title: Finding Lines That Lack a Text
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want the lines that do not contain something.
+  batch: search-full
+  status: drafted
+- key: search-for-several-patterns
+  title: Searching for Several Texts at Once
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You have more than one word to look for, perhaps listed in a file.
+  batch: search-full
+  status: drafted
+- key: search-print-only-the-matched-text
+  title: Printing Only the Part That Matched
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want the matched text itself, such as every address in a log.
+  batch: search-full
+  status: drafted
+- key: search-replace-in-the-printed-results
+  title: Rewriting Matches in the Results
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want the found text shown in another form without changing any file.
+  batch: search-full
+  status: drafted
+- key: search-across-lines
+  title: Matching Text That Runs Over Several Lines
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: What you look for starts on one line and ends on another.
+  batch: search-full
+  status: drafted
+- key: search-with-look-around
+  title: Matching Text by What Surrounds It
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You want a match only when something comes before or after it.
+  batch: search-full
+  status: drafted
+- key: search-files-in-another-encoding
+  title: Searching Files That Are Not UTF-8
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: A file from an older program or from Windows does not match.
+  batch: search-full
+  status: drafted
+- key: search-read-results-as-json
+  title: Reading Search Results From a Program
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: A script or an agent needs the matches in a form it can parse.
+  batch: search-full
+  status: drafted
+- key: search-test-for-a-match-in-a-script
+  title: Testing Whether a Text Is There
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: A script must act on whether anything matches.
+  batch: search-full
+  status: drafted
+- key: search-keep-your-own-defaults
+  title: Keeping Your Usual Search Options
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: You type the same options for every search.
+  batch: search-full
+  status: drafted
+- key: search-choose-the-order-of-results
+  title: Getting Results in the Same Order Every Time
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: The files come out in a different order from one run to the next.
+  batch: search-full
+  status: drafted

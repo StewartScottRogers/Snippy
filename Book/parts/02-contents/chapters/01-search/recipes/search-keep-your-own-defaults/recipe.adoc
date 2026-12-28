@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-keep-your-own-defaults]]
+=== Keeping Your Usual Search Options
+
+==== Problem
+
+You type the same options for every search and want them to apply by themselves.
+
+==== Solution
+
+Write the options in a text file, one argument to a line, as in `rg.conf` here, and name the file in the environment variable `RIPGREP_CONFIG_PATH`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The Solution{apos}s last line runs only in `sh`. PowerShell and `cmd.exe` have no `export`, so `run.ps1`, which carries the same line, does not work.
+
+In PowerShell, write `$env:RIPGREP_CONFIG_PATH = "rg.conf"` and then run the search. In `cmd.exe`, write `set RIPGREP_CONFIG_PATH=rg.conf` on a line of its own. The claims below check both.
+
+There is no default place for the file: without the variable, it is not read. To keep it for later sessions, set the variable in your shell{apos}s start-up settings, with a full path.
+
+The name is ripgrep{apos}s own, so if you use ripgrep, both read the same file <<ripgrep>>.
+
+`--smart-case` ignores case unless the pattern has a capital. `--line-number` numbers the lines. `--sort=path` puts the files in order. A line that starts with `#` is a note to yourself.
+
+Each line is one argument. Join an option to its value with `=`, as `--sort=path` does, or put the value on the next line: `--glob` and then `!b.txt`. Both on one line, with a space, are refused, and the search exits 2.
+
+An option on the command line overrides the file, so `-s` brings case matching back for one run. `--no-config` leaves the whole file out <<snip-readme>>; use it in scripts, which should not depend on who runs them.
+
+A wrong path gives a message on standard error, and the search runs without your options. If results surprise you, `--debug` lists the arguments that came from the file. For options you want once, type them: <<search-ignore-letter-case>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-choose-the-order-of-results>> for `--sort`.
+* <<search-ignore-letter-case>> for case.
+* <<view-set-your-own-defaults>> for the same idea with `snip view`.
+* <<ripgrep>>, the utility whose configuration file `snip search` reads.

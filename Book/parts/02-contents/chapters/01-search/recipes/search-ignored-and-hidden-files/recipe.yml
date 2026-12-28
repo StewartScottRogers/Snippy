@@ -1,0 +1,115 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-ignored-and-hidden-files
+title: Searching Files That Are Skipped by Default
+protocols: [search]
+tier: contents
+snip-options: [--hidden, --no-ignore, -u, -g, --debug, --sort, -l]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  project/app.py: "key = load('api_key')\n"
+  project/.env: "api_key=abc\n"
+  project/debug.log: "api_key rejected\n"
+  project/cache.bin: "api_key\0\n"
+
+setup:
+  - git init -q project
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --hidden and --no-ignore, the hidden file and the ignored file are searched with the rest.
+    fixtures:             # here, not above, so that no .gitignore is committed beside the recipe
+      project/.gitignore: "*.log\n"
+    run: snip search --sort path --hidden --no-ignore "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.env:api_key=abc\nproject[\\/]app\.py:key = load\(''api_key''\)\nproject[\\/]debug\.log:api_key rejected\n\Z'
+
+  - id: skipped-by-default
+    claim: Without the options, only the ordinary file is found, with no message.
+    run: snip search "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.py:key = load\(''api_key''\)\n\Z'
+
+  - id: hidden-only
+    claim: With --hidden alone, the file that .gitignore excludes is still skipped.
+    run: snip search --sort path -l --hidden "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.env\nproject[\\/]app\.py\n\Z'
+
+  - id: one-u
+    claim: One -u reads no ignore files, and the hidden file is still skipped.
+    run: snip search --sort path -l -u "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.py\nproject[\\/]debug\.log\n\Z'
+
+  - id: two-u
+    claim: Two, as -uu, search hidden files too.
+    run: snip search --sort path -l -uu "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.env\nproject[\\/]app\.py\nproject[\\/]debug\.log\n\Z'
+
+  - id: three-u
+    claim: Three, as -uuu, search binary files too.
+    run: snip search --sort path -l -uuu "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.env\nproject[\\/]app\.py\nproject[\\/]cache\.bin\nproject[\\/]debug\.log\n\Z'
+
+  - id: a-named-file
+    claim: A file named on the command line is searched although it is ignored.
+    run: snip search "api_key" project/debug.log
+    expect:
+      exit: 0
+      stdout: "api_key rejected\n"
+
+  - id: a-glob-reaches-them
+    claim: A glob that matches a hidden file searches it without further options.
+    run: snip search -g ".env" "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.env:api_key=abc\n\Z'
+
+  - id: a-glob-reaches-ignored-files
+    claim: A glob that matches an ignored file searches it, and only the files it matches.
+    run: snip search -g "*.log" "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]debug\.log:api_key rejected\n\Z'
+
+  - id: leave-out-git
+    claim: With the glob !.git added, the .git folder is left out and the other three files are still found.
+    run: snip search --sort path -l -uu -g "!.git" "api_key|refs/heads" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.env\nproject[\\/]app\.py\nproject[\\/]debug\.log\n\Z'
+
+  - id: git-folder-is-read
+    claim: With -uu and no glob, the .git folder is searched too.
+    run: snip search -l -uu "refs/heads" project
+    expect:
+      exit: 0
+      stdout-matches: '\.git[\\/]HEAD'
+
+  - id: why-ignored
+    claim: With --debug, standard error names the ignored file and the rule that excludes it.
+    run: snip search --debug "api_key" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.py:key = load\(''api_key''\)\n\Z'
+      stderr-matches: 'debug\.log: Ignore\(IgnoreMatch\(Gitignore'
+
+  - id: why-hidden
+    claim: With --debug, standard error says which file is skipped as hidden.
+    run: snip search --debug "api_key" project
+    expect:
+      exit: 0
+      stderr-contains: ".env: Ignore(IgnoreMatch(Hidden))"

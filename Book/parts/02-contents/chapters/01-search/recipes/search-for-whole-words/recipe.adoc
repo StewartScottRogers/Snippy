@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-for-whole-words]]
+=== Matching Whole Words or Whole Lines
+
+==== Problem
+
+A search for a short word also finds it inside longer ones. You want the word by itself, or only the lines that are exactly it.
+
+==== Solution
+
+Add `-w`, short for `--word-regexp`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With `-w` a match counts only when no letter, digit or underscore touches it. So `concat`, `cat_food` and `cat9` drop out.
+
+A hyphen is none of those, so `cat-flap` stays. If that is one word to you, `-w` is not enough.
+
+`-x`, short for `--line-regexp`, asks for more: the match must be the whole line. Give one of the two; when both are given the later wins.
+
+A line written on Windows usually ends with a carriage return and a line feed. The carriage return is then part of the line, and `-x cat` finds nothing. `--crlf` treats the pair as the ending.
+
+`-w` does not ignore capitals; add `-i` for that, as in <<search-ignore-letter-case>>. The options are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-for-literal-text>> when the word has dots or brackets.
+* <<search-print-only-the-matched-text>> to see what matched and not the whole line.

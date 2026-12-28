@@ -1,0 +1,127 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-files-in-another-encoding
+title: Searching Files That Are Not UTF-8
+protocols: [search]
+tier: contents
+snip-options: [-E, -c]
+exit-codes: [0, 1, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  export.txt: "c\u0000a\u0000f\u0000e\u0000 \u0000o\u0000p\u0000e\u0000n\u0000\n\u0000"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With -E utf-16le, a UTF-16 file without a byte-order mark is searched as text."
+    run: 'snip search -E utf-16le cafe export.txt'
+    expect:
+      exit: 0
+      stdout: "cafe open\n"
+
+  - id: without-e
+    claim: "Without -E, the same file does not match and the exit code is 1."
+    run: 'snip search cafe export.txt'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: every-file
+    claim: "-E applies to every file searched, so a UTF-8 file no longer matches."
+    fixtures:
+      mixed/plain.txt: "cafe\n"
+    run: 'snip search -E utf-16le cafe mixed'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: unknown-label
+    claim: "An encoding that is not known exits 2."
+    run: 'snip search -E utf16x cafe export.txt'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown encoding"
+
+  - id: byte-order-mark-on-windows
+    claim: "A UTF-16 file that starts with a byte-order mark matches without -E."
+    platforms: [windows]
+    run: 'powershell -NoProfile -Command "[IO.File]::WriteAllBytes(''bom.txt'', [byte[]](255,254,99,0,97,0,102,0,101,0,10,0))" && snip search cafe bom.txt'
+    expect:
+      exit: 0
+      stdout: "cafe\n"
+
+  - id: mark-wins-on-windows
+    claim: "The byte-order mark wins over a -E that says otherwise."
+    platforms: [windows]
+    run: 'powershell -NoProfile -Command "[IO.File]::WriteAllBytes(''bom.txt'', [byte[]](255,254,99,0,97,0,102,0,101,0,10,0))" && snip search -E latin1 cafe bom.txt'
+    expect:
+      exit: 0
+      stdout: "cafe\n"
+
+  - id: latin1-unread-on-windows
+    claim: "In a Latin-1 file, a full stop does not match the accented letter, so nothing is found."
+    platforms: [windows]
+    run: 'powershell -NoProfile -Command "[IO.File]::WriteAllBytes(''old.txt'', [byte[]](99,97,102,233,32,97,117,32,108,97,105,116,10))" && snip search "caf. au" old.txt'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: latin1-plain-part-on-windows
+    claim: "The plain letters around it still match without -E."
+    platforms: [windows]
+    run: 'powershell -NoProfile -Command "[IO.File]::WriteAllBytes(''old.txt'', [byte[]](99,97,102,233,32,97,117,32,108,97,105,116,10))" && snip search -c caf old.txt'
+    expect:
+      exit: 0
+      stdout: "1\n"
+
+  - id: latin1-read-on-windows
+    claim: "With -E latin1 the line matches, and it is printed as UTF-8."
+    platforms: [windows]
+    run: 'powershell -NoProfile -Command "[IO.File]::WriteAllBytes(''old.txt'', [byte[]](99,97,102,233,32,97,117,32,108,97,105,116,10))" && snip search -E latin1 "caf. au" old.txt'
+    expect:
+      exit: 0
+      stdout: "caf\u00e9 au lait\n"
+
+  - id: byte-order-mark
+    claim: "A UTF-16 file that starts with a byte-order mark matches without -E."
+    platforms: [linux, macos]
+    run: 'printf ''\377\376c\000a\000f\000e\000\n\000'' > bom.txt && snip search cafe bom.txt'
+    expect:
+      exit: 0
+      stdout: "cafe\n"
+
+  - id: mark-wins
+    claim: "The byte-order mark wins over a -E that says otherwise."
+    platforms: [linux, macos]
+    run: 'printf ''\377\376c\000a\000f\000e\000\n\000'' > bom.txt && snip search -E latin1 cafe bom.txt'
+    expect:
+      exit: 0
+      stdout: "cafe\n"
+
+  - id: latin1-unread
+    claim: "In a Latin-1 file, a full stop does not match the accented letter, so nothing is found."
+    platforms: [linux, macos]
+    run: 'printf ''caf\351 au lait\n'' > old.txt && snip search "caf. au" old.txt'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: latin1-plain-part
+    claim: "The plain letters around it still match without -E."
+    platforms: [linux, macos]
+    run: 'printf ''caf\351 au lait\n'' > old.txt && snip search -c caf old.txt'
+    expect:
+      exit: 0
+      stdout: "1\n"
+
+  - id: latin1-read
+    claim: "With -E latin1 the line matches, and it is printed as UTF-8."
+    platforms: [linux, macos]
+    run: 'printf ''caf\351 au lait\n'' > old.txt && snip search -E latin1 "caf. au" old.txt'
+    expect:
+      exit: 0
+      stdout: "caf\u00e9 au lait\n"
+

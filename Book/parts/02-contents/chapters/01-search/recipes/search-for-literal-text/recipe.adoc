@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-for-literal-text]]
+=== Searching for Text That Has Special Characters
+
+==== Problem
+
+The text has dots or brackets that a pattern would read as something else.
+
+==== Solution
+
+Add `-F`, short for `--fixed-strings`, and put the text in quotation marks:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+What `snip search` takes is a regular expression. In one, `[0]` means the character `0` and a dot means any character, so `price[0].value` matches `price0xvalue` and not itself.
+
+`-F` turns that off: every character stands for itself. `-n` numbers the lines.
+
+The quotation marks are for the shell, which has its own uses for brackets; `-F` is for `snip`. You need both.
+
+Some text is no pattern at all. An opening bracket that is never closed is refused with exit code 2, and the message points at the fault.
+
+A backslash before each special character also works. Use it when the rest of the pattern must stay a pattern.
+
+A text that starts with a hyphen looks like an option. Give it with `-e`, which says that the next argument is the pattern.
+
+For several fixed texts at once, repeat `-e` or read them from a file, as in <<search-for-several-patterns>>. The pattern syntax is that of <<ripgrep>>, and the options are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-for-whole-words>> when the text also turns up inside longer words.
+* <<search-with-look-around>> when what surrounds the text matters.

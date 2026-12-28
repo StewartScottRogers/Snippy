@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-choose-files-with-a-glob]]
+=== Choosing Which Files Are Searched by Name
+
+==== Problem
+
+You want to include or leave out files and folders by their names.
+
+==== Solution
+
+Give a glob with `-g`, and start it with `!` to leave files out. At an interactive `bash` or `zsh` prompt, put such a glob in single quotes:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A glob is a file name pattern: `*` stands for any run of characters. `-g "*.js"` searches the files it matches, and `-g "!*.min.js"` takes the minified ones back out (<<ripgrep>>). `--sort path` lists the files in name order.
+
+Repeat `-g` as often as needed. When two globs match the same file, the later one decides, so put the exception after the rule.
+
+Quote every glob, so the shell does not expand it. In double quotes, an interactive shell may read `!` as a request for an earlier command. The Windows Command Prompt takes double quotes only.
+
+`-g "!vendor"` leaves out a folder of that name and everything in it.
+
+A glob with a slash is matched from the folder you are in, not from the folder you search. So `vendor/**` finds nothing here; write `**/vendor/**`, or `project/vendor/**`.
+
+`-g` tells capitals from small letters on every system, Windows included. `--iglob` does not.
+
+A file you name yourself is searched whatever the globs say. When a glob leaves nothing that matches, the exit code is 1.
+
+For a whole kind of file, a type name is shorter than a glob: see <<search-only-some-file-types>>. A glob also brings back ignored files, as <<search-ignored-and-hidden-files>> shows.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-only-some-file-types>> for kinds of file by name.
+* <<search-ignored-and-hidden-files>> for files that are skipped by default.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

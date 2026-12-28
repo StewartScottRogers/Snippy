@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-for-several-patterns]]
+=== Searching for Several Texts at Once
+
+==== Problem
+
+You have more than one word to look for, perhaps listed in a file.
+
+==== Solution
+
+Give each pattern with `-e`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A line is printed when any one of the patterns matches it (<<ripgrep>>). It is printed once, where it stands in the file. `-n` numbers it.
+
+Once `-e` or `-f` is used, every bare argument is a path. Leave out the second `-e` and `FATAL` is taken for a file: an error, and exit 2.
+
+For two short words, one pattern with a bar, `"ERROR|FATAL"`, does the same. Keep the quotes, or the shell reads the bar as a pipe.
+
+`-f levels.txt` reads one pattern from each line, with Unix or Windows line endings. It can be mixed with `-e`.
+
+Check the list for blank lines. A blank line is a pattern that matches every line, while an empty file matches nothing.
+
+The lines of the file are regular expressions, so `v1.0` also finds `v100`. Add `-F` to read them as plain text: see <<search-for-literal-text>>.
+
+These options mean "either". For lines that hold both words, search the output of the first search again. For lines that hold none of them, add `-v`, as in <<search-lines-that-do-not-match>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-for-literal-text>> for patterns with special characters.
+* <<search-lines-that-do-not-match>> for lines that hold none of the words.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

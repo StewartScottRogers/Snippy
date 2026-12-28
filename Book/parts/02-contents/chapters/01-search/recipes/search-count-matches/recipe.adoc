@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-count-matches]]
+=== Counting Matches in Each File
+
+==== Problem
+
+You want to know how many lines in each file hold a text, not to read them.
+
+==== Solution
+
+Add `-c`, short for `--count`; `--sort path` keeps the files in order:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-c` counts lines, not occurrences: a line that holds the word twice counts once. `--count-matches` counts each occurrence.
+
+A file with no match is left out. `--include-zero` lists it with 0, for a report that names every file.
+
+When one file is named, the number stands alone, ready for a script. `-H` adds the name.
+
+The exit code is 1 when nothing matched, also when `--include-zero` has printed a 0. Do not take a printed number for success.
+
+`--sort path` orders the files by path; without it the order can change from one run to the next.
+
+There is one count for each file and no total. The options are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-list-files-that-match>> when the names are enough.
+* <<search-print-only-the-matched-text>> to read the occurrences themselves.

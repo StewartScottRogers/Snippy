@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-list-files-that-match]]
+=== Listing the Files That Have a Match, or Have None
+
+==== Problem
+
+You want the names of the files that hold a text, or of those that lack it.
+
+==== Solution
+
+Ask for names alone with `-l`, short for `--files-with-matches`, and `--sort path` to keep them in order:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` names each file once, however many lines in it match, and prints none of them.
+
+`--files-without-match` is the other list: the files where the text is nowhere. It has no short form.
+
+`--sort path` orders the names by path; without it the order can change from one run to the next.
+
+The exit code answers for the list, not for the text: 0 when at least one name was printed, 1 when none was. So `--files-without-match` exits 1 when no file lacks the text.
+
+A file that the search skips, such as a hidden one, is in neither list. See <<search-ignored-and-hidden-files>>.
+
+To list files by name, size or age, with nothing read, use <<find-files-by-part-of-the-name>> and its neighbours. The options are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-count-matches>> to see how often each file matches.
+* <<search-test-for-a-match-in-a-script>> when a yes or no is enough.

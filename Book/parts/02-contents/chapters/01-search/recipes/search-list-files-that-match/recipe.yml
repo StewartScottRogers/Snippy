@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-list-files-that-match
+title: Listing the Files That Have a Match, or Have None
+protocols: [search]
+tier: contents
+snip-options: [-l, --files-without-match, --sort]
+exit-codes: [0, 1]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  src/cart.cs: |
+    // TODO: discounts
+    // TODO: tax
+  src/menu.cs: |
+    // finished
+  src/web/page.cs: |
+    // TODO: footer
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -l each file that has a match is named once, and no lines are printed.
+    run: snip search --sort path -l TODO src
+    expect:
+      exit: 0
+      stdout-matches: '\Asrc[\\/]cart\.cs\nsrc[\\/]web[\\/]page\.cs\n\Z'
+
+  - id: without-match
+    claim: With --files-without-match the files that have no match are named.
+    run: snip search --sort path --files-without-match TODO src
+    expect:
+      exit: 0
+      stdout-matches: '\Asrc[\\/]menu\.cs\n\Z'
+
+  - id: none-to-list
+    claim: When no file has a match, -l prints nothing and exits 1.
+    run: snip search -l FIXME src
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: none-lacking
+    claim: When every file has a match, --files-without-match prints nothing and exits 1.
+    run: snip search --files-without-match TODO src/cart.cs
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-file-that-lacks-it
+    claim: A named file that lacks the text is listed, and the exit code is 0.
+    run: snip search --files-without-match TODO src/menu.cs
+    expect:
+      exit: 0
+      stdout: "src/menu.cs\n"
+
+  - id: skipped-in-neither
+    claim: A hidden file is in neither list.
+    fixtures:
+      src/.draft.cs: "// TODO: hidden\n"
+    run: snip search --sort path --files-without-match FIXME src
+    expect:
+      exit: 0
+      stdout-matches: '\Asrc[\\/]cart\.cs\nsrc[\\/]menu\.cs\nsrc[\\/]web[\\/]page\.cs\n\Z'
+
+  - id: skipped-not-listed-as-match
+    claim: A hidden file that holds the text is not named by -l either.
+    fixtures:
+      src/.draft.cs: "// TODO: hidden\n"
+    run: snip search --sort path -l hidden src
+    expect:
+      exit: 1
+      stdout: ""

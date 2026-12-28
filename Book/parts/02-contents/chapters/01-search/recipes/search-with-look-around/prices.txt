@@ -1,0 +1,3 @@
+price: 40 USD
+price: 55 EUR
+cost: 12 USD

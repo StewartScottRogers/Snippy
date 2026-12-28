@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-read-results-as-json]]
+=== Reading Search Results From a Program
+
+==== Problem
+
+A script or an agent needs the matches in a form it can parse.
+
+==== Solution
+
+Ask for JSON (JavaScript Object Notation) with `--json`, and read it with `snip json`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--json` writes one JSON object on each line. Its `type` says what it is: `begin` and `end` around each file that has a match, `match` for a matching line, and `summary` last. Read the type, not the position.
+
+A `match` message holds `data.path.text`, `data.line_number`, `data.lines.text` with its line end, and `data.submatches`. The filter given to `snip json` keeps the messages that have a line number and takes two fields of each; `-c` prints each result on one line.
+
+`start` and `end` in a submatch count bytes from the start of the line, not characters. In a language whose strings count characters, convert them before cutting.
+
+With `-C`, `-A` or `-B` there are also `context` messages, which have line numbers too. Filter on `type` if you want only the matches.
+
+A line that is not UTF-8 (Unicode Transformation Format, 8-bit) has no `text`. It has `bytes`, its contents in base64. A program that reads any file must handle both. `snip`{apos}s messages are those of ripgrep <<ripgrep>> <<snip-readme>>.
+
+No match leaves the summary alone and exits 1. An error exits 2 and writes its message to standard error. In a pipe, the shell reports the exit code of the last command, so test `snip search` on its own.
+
+For a number or a list of names, JSON is more than you need: `-c` and `-l` print those. Put after `--json`, either one replaces it; a `--json` put after them wins. For yes or no, see <<search-test-for-a-match-in-a-script>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-count-matches>> for counting.
+* <<search-list-files-that-match>> for names alone.
+* <<search-test-for-a-match-in-a-script>> for the exit code alone.
+* <<ripgrep>>, the utility whose message format `snip search` follows.

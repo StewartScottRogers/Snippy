@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-choose-the-order-of-results]]
+=== Getting Results in the Same Order Every Time
+
+==== Problem
+
+The files come out in a different order from one run to the next.
+
+==== Solution
+
+Sort them by path with `--sort path`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip search` searches several files at once, on several threads, so their order can vary from run to run. `--sort path` gives a fixed order, on one thread <<snip-readme>>. Lines within a file come in the order they have in the file.
+
+Names are compared folder by folder, and capitals come before small letters: `Zulu.txt` is ahead of `alpha.txt`, and what is inside `beta` is ahead of `beta-old.txt`.
+
+`--sortr path` reverses the order. `--sort modified` puts the file changed longest ago first, and `--sortr modified` the newest. `-l` prints the names alone, which shows the order.
+
+With `--sort path`, files you name yourself are not rearranged: they come in the order you typed them. The other three sorts do rearrange them. An order that is not known exits 2.
+
+One thread may take longer on a large tree. If only a person reads the output, leave the sort out. If you want it on every run, put `--sort=path` in your settings: <<search-keep-your-own-defaults>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-keep-your-own-defaults>> for sorting without typing it.
+* <<search-list-files-that-match>> for `-l`.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

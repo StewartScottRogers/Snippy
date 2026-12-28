@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-show-lines-around-a-match]]
+=== Showing the Lines Around Each Match
+
+==== Problem
+
+You want to see the lines before and after each match, because the matching line alone does not say enough.
+
+==== Solution
+
+Ask for the lines around each match with `-C` and how many, for context:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-C 1` prints one line each side. `-A` is for the lines after only, `-B` for the lines before only, when what you need is all on one side.
+
+With `-n`, a colon after the number marks a match and a hyphen marks context. Without `-n` the two look the same.
+
+A line of two hyphens separates groups that are not next to each other in the file. Groups that touch or overlap are printed as one.
+
+`-A` and `-B` override `-C` for their own side, so `-C 1 -A 2` is one line before and two after.
+
+`--context-separator` changes the two hyphens and `--no-context-separator` drops them, which suits output that another program reads.
+
+To see a whole file, use <<view-print-a-file-without-decorations>>; for one stretch of it by line number, <<view-some-lines-of-a-file>>. The options are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-find-text-in-a-folder>> for the plain search.
+* <<search-across-lines>> when the match itself runs over several lines.
