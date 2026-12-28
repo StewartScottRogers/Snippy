@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-print-only-the-matched-text]]
+=== Printing Only the Part That Matched
+
+==== Problem
+
+You want the matched text itself, such as every address in a log.
+
+==== Solution
+
+`-o` prints what the pattern matched and nothing else:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-o`, or `--only-matching`, puts each match on a line of its own (<<ripgrep>>). A line with two addresses gives two lines of output.
+
+The pattern is rough on purpose: letters, digits, underscores and dots, with an `@` between. It is enough for a log, not a test of what a valid address is.
+
+`-n` adds the line number and `--column` the position in the line where the match starts.
+
+With more than one file, each match is preceded by the file name. `--sort path` takes the files in name order. `-I` leaves the names out, which suits a list you feed to something else.
+
+Repeats are kept: `ann@example.com` is printed each time it occurs. `snip search` does not remove duplicates.
+
+To count instead of listing, note the difference: `-c` counts matching lines, `--count-matches` counts matches. <<search-count-matches>> has more.
+
+To print only a piece of each match, such as the domain, capture it and use `-r`: see <<search-replace-in-the-printed-results>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-replace-in-the-printed-results>> for printing matches in another form.
+* <<search-count-matches>> for counts.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

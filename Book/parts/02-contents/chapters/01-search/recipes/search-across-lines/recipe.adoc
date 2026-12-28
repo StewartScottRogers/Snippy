@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-across-lines]]
+=== Matching Text That Runs Over Several Lines
+
+==== Problem
+
+What you look for starts on one line and ends on another.
+
+==== Solution
+
+Give `snip search` the `-U` option, and write a pattern that can take in the line ends:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip search` matches line by line. `-U`, or `--multiline`, lets one match cross lines. The pattern here reads from `greet(` to the first `)`: `[^)]*` takes any character but a closing bracket, line ends included. `-n` numbers the lines.
+
+To name the end of a line, write `\n`, and `\s*` for whatever space or indent follows. Without `-U`, a pattern with `\n` is refused and the exit code is 2.
+
+A full stop still stops at the end of a line. `--multiline-dotall`, or `(?s)` at the start of the pattern, lets it cross. Then prefer `+.*?+` to `+.*+`: the greedy form runs on to the last place the pattern can end.
+
+Whole lines are printed. `-o` prints the matched text alone. With a pattern that may cross lines, `-c` counts matches rather than lines.
+
+A file from Windows usually ends each line with CRLF, a carriage return and a line feed. `name,\n` misses there, because the carriage return comes first. `\s*` takes both.
+
+The exit code is 0 for a match, 1 for none and 2 for an error. With `-U` each file is read into memory whole, and a file of more than about one gigabyte is refused <<snip-readme>>. For text on one line, leave `-U` out.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-show-lines-around-a-match>> for context when one line matches.
+* <<search-print-only-the-matched-text>> for more about `-o`.
+* <<search-with-look-around>> for matching by what comes before or after.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

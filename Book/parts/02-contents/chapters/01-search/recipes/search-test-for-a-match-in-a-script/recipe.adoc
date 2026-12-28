@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-test-for-a-match-in-a-script]]
+=== Testing Whether a Text Is There
+
+==== Problem
+
+A script must act on whether anything matches.
+
+==== Solution
+
+Use `-q`, which prints no matches, and let the exit code decide:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-q`, or `--quiet`, leaves the answer to the exit code: 0 when something matched and 1 when nothing did. `&&` and `||` act on that. Put your own commands in place of the two `snip view` commands.
+
+`&&` and `||` work in `sh`, in `cmd.exe` and in PowerShell 7. Windows PowerShell 5.1 has neither, and will not run that line: there, test `$LASTEXITCODE`.
+
+An error exits 2, such as a file that is not there or a pattern that cannot be read. `||` treats 2 like 1. Where the difference matters, test the exit code itself.
+
+With `-q`, one match is enough for 0, even if another path could not be read. Without `-q`, the same run exits 2.
+
+Name the file or folder. Without a path, `snip search` reads standard input when something is piped to it, which in a script may not be what you meant <<snip-readme>>.
+
+A folder search skips some files, hidden ones among them, so "no match" speaks only for the files searched: see <<search-ignored-and-hidden-files>>. To read the matches themselves, see <<search-read-results-as-json>>.
+
+The command after `||` also runs if the one after `&&` fails. Use your shell{apos}s `if` when that could do harm.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-test-for-a-match-in-a-script>> for testing lines already in a pipe by fuzzy match.
+* <<search-for-literal-text>> when the text has characters a pattern would read as its own.
+* <<ripgrep>>, the utility whose options and exit codes `snip search` follows.

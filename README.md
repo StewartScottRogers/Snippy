@@ -25,7 +25,7 @@
 
 ## In the works
 
-Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [239 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
+Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [260 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
 
 | Command | Recipes | Command | Recipes |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Recipes are written, run and checked one command at a time, against the preview 
 | `snip duplicates` | 9 | Snip for AI agents | 4 |
 | `snip disk` | 14 | | |
 
-The chapter on `snip search` is planned: that command is not ported yet.
+The chapter on `snip search` covers content search, after ripgrep.
 
 The program is being built in the open at **[StewartScottRogers/Snip](https://github.com/StewartScottRogers/Snip)**.
 

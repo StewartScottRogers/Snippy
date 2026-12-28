@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-with-look-around]]
+=== Matching Text by What Surrounds It
+
+==== Problem
+
+You want a match only when something comes before or after it.
+
+==== Solution
+
+Turn on look-around with `-P` and put the surrounding text in a look-behind or a look-ahead:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`+(?<=price: )+` is a look-behind: the match must come straight after `price:` and a space, and neither is part of it. So `-o`, which prints the matched text alone, prints the number only.
+
+The default pattern syntax has no look-around. `-P` switches to the syntax of PCRE2, Perl Compatible Regular Expressions 2. `--engine auto` accepts such a pattern too. `snip` runs these patterns on .NET{apos}s regular expressions instead, so ripgrep and `snip` can differ at the edges <<snip-readme>>.
+
+`-n` in the claims numbers the lines. There are four forms: `+(?<=x)+` for x before, `+(?<!x)+` for no x before, `+(?=x)+` for x after and `+(?!x)+` for no x after. Quote the pattern, or the shell reads `<` and `>` as redirections. At an interactive `bash` or `zsh` prompt, a `!` needs single quotes.
+
+A look-behind needs a length that is limited, so `\s+` is refused inside one. Write `\K` instead: what comes before it must match, and is left out of the result.
+
+The exit code is 2 for a pattern that is refused. If the surrounding text may as well be printed, leave `-P` out and search for all of it. To keep one part of each match, see <<search-replace-in-the-printed-results>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-print-only-the-matched-text>> for more about `-o`.
+* <<search-replace-in-the-printed-results>> for printing a captured group.
+* <<search-across-lines>> when the surrounding text is on another line.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

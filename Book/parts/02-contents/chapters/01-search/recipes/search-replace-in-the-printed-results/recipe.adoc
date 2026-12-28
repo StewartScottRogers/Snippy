@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-replace-in-the-printed-results]]
+=== Rewriting Matches in the Results
+
+==== Problem
+
+You want the found text shown in another form without changing any file.
+
+==== Solution
+
+`-r` prints each match as the text you give, here to hide secrets before a log is shared:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-r`, or `--replace`, changes what is printed, never the file (<<ripgrep>>). Only lines with a match are shown, and `-n` numbers them.
+
+Add `--passthru` to print every line, which gives a copy of the whole log with the secrets masked. Send it to a new file, not back to the one being read.
+
+The replacement can reuse parts of the match. `$1` and `$2` are the first and second bracketed groups; `(?P<name>...)` makes a group you call `${name}`. With `-o`, only the replacement is printed.
+
+The shell also reads `$`. In `bash`, `zsh` and PowerShell put the replacement in single quotes. In `bash` or `zsh` double quotes, `$1` is gone before `snip` starts. The Command Prompt takes double quotes.
+
+Write `${1}_x` when letters, digits or an underscore follow. `$1_x` means a group called `1_x`, and a group that does not exist is empty, with no warning. `$$` prints a dollar sign.
+
+Masking is only as good as the pattern. A secret written another way is printed as it is, so read the result before sharing it.
+
+For the matched text unchanged, use <<search-print-only-the-matched-text>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-print-only-the-matched-text>> for the match alone.
+* <<search-show-lines-around-a-match>> for context around each match.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

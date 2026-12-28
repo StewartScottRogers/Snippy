@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-ignored-and-hidden-files]]
+=== Searching Files That Are Skipped by Default
+
+==== Problem
+
+A text you know is there is not found because the file is hidden or ignored.
+
+==== Solution
+
+Add `--hidden` for hidden files and `--no-ignore` for ignored ones:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip search` skips files whose names start with a dot, files that ignore files such as `.gitignore` exclude, and binary files (<<ripgrep>>). Nothing tells you it did.
+
+The two options answer two different reasons. `--hidden` alone still skips `debug.log`, which `.gitignore` excludes; it takes `--no-ignore` to bring it back. `--sort path` only fixes the order of the answer.
+
+The short form counts. `-u` is `--no-ignore`, `-uu` adds `--hidden`, and `-uuu` also searches binary files.
+
+To find out why one file is missing, add `--debug`. Standard error then names the files skipped as hidden or ignored, with the reason, and the results are unchanged.
+
+If you know which file it is, name it. A named file is always searched. A `-g` glob that matches it works too, but then only the files it matches are searched.
+
+Expect more noise with both options. In a Git repository `--hidden --no-ignore` reads the `.git` folder as well as downloads and build results. Add `-g "!.git"` to leave it out.
+
+To list file names rather than lines, add `-l`, as in <<search-list-files-that-match>>. To look for files by name instead of contents, see <<find-hidden-files>> and <<find-files-that-git-ignores>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-choose-files-with-a-glob>> for picking files by name.
+* <<find-files-that-git-ignores>> for finding ignored files by name.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

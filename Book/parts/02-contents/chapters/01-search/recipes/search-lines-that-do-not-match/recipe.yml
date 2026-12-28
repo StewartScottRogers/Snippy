@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-lines-that-do-not-match
+title: Finding Lines That Lack a Text
+protocols: [search]
+tier: contents
+snip-options: [-v, -n, -e, -c, -l, --files-without-match, --sort]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  app.conf: "# server\nport=80\n\n  # where to listen\nhost=example.org\n"
+  old.conf: "host=example.net\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -v, the lines printed are those that are neither comments nor blank, with their numbers.
+    run: snip search -n -v "^\s*(#|$)" app.conf
+    expect:
+      exit: 0
+      stdout: "2:port=80\n5:host=example.org\n"
+
+  - id: one-text
+    claim: A pattern anchored at the start leaves an indented comment in.
+    run: snip search -v "^#" app.conf
+    expect:
+      exit: 0
+      stdout: "port=80\n\n  # where to listen\nhost=example.org\n"
+
+  - id: none-of-several
+    claim: With several -e patterns, a line is printed only when it matches none of them.
+    run: snip search -v -e "port" -e "#" app.conf
+    expect:
+      exit: 0
+      stdout: "\nhost=example.org\n"
+
+  - id: count-them
+    claim: With -c, the lines that do not match are counted.
+    run: snip search -c -v "^\s*(#|$)" app.conf
+    expect:
+      exit: 0
+      stdout: "2\n"
+
+  - id: nothing-left
+    claim: When every line matches, nothing is printed and the exit code is 1.
+    run: snip search -v "host" old.conf
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: files-that-lack-it
+    claim: The --files-without-match option names the files that do not hold the text anywhere.
+    run: snip search --files-without-match "port" app.conf old.conf
+    expect:
+      exit: 0
+      stdout: "old.conf\n"
+
+  - id: l-with-v-is-different
+    claim: With -l and -v, every file with at least one line lacking the text is named.
+    run: snip search --sort path -l -v "port" app.conf old.conf
+    expect:
+      exit: 0
+      stdout: "app.conf\nold.conf\n"

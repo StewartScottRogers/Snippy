@@ -1,0 +1,106 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-for-several-patterns
+title: Searching for Several Texts at Once
+protocols: [search]
+tier: contents
+snip-options: [-e, -f, -F, -n]
+exit-codes: [0, 1, 2]
+references: [ripgrep]
+
+fixtures:
+  app.log: "ERROR disk full\nINFO started\nWARN disk slow\nFATAL out of memory\n"
+  levels.txt: "ERROR\nFATAL\n"
+  windows.txt: "ERROR\r\nFATAL\r\n"
+  blank.txt: "ERROR\n\n"
+  none.txt: ""
+  names.txt: "v1.0\n"
+  builds.txt: "v1.0 ok\nv100 ok\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With two -e options, a line that matches either pattern is printed, in the order of the file.
+    run: snip search -n -e "ERROR" -e "FATAL" app.log
+    expect:
+      exit: 0
+      stdout: "1:ERROR disk full\n4:FATAL out of memory\n"
+
+  - id: printed-once
+    claim: A line that matches both patterns is printed once.
+    run: snip search -e "disk" -e "full" app.log
+    expect:
+      exit: 0
+      stdout: "ERROR disk full\nWARN disk slow\n"
+
+  - id: one-pattern-with-a-bar
+    claim: One pattern with a bar between the words finds the same lines.
+    run: snip search -n "ERROR|FATAL" app.log
+    expect:
+      exit: 0
+      stdout: "1:ERROR disk full\n4:FATAL out of memory\n"
+
+  - id: from-a-file
+    claim: With -f, the patterns are read from a file, one on each line.
+    run: snip search -n -f levels.txt app.log
+    expect:
+      exit: 0
+      stdout: "1:ERROR disk full\n4:FATAL out of memory\n"
+
+  - id: windows-line-endings
+    claim: A pattern file with Windows line endings works the same.
+    run: snip search -n -f windows.txt app.log
+    expect:
+      exit: 0
+      stdout: "1:ERROR disk full\n4:FATAL out of memory\n"
+
+  - id: file-and-option
+    claim: The -f and -e options add up.
+    run: snip search -f levels.txt -e "WARN" app.log
+    expect:
+      exit: 0
+      stdout: "ERROR disk full\nWARN disk slow\nFATAL out of memory\n"
+
+  - id: a-blank-line-matches-everything
+    claim: A blank line in the pattern file is a pattern that matches every line.
+    run: snip search -f blank.txt app.log
+    expect:
+      exit: 0
+      stdout: "ERROR disk full\nINFO started\nWARN disk slow\nFATAL out of memory\n"
+
+  - id: an-empty-file-matches-nothing
+    claim: An empty pattern file matches nothing and exits 1.
+    run: snip search -f none.txt app.log
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-dot-is-any-character
+    claim: A line in the pattern file is a regular expression, so the dot in v1.0 also matches v100.
+    run: snip search -f names.txt builds.txt
+    expect:
+      exit: 0
+      stdout: "v1.0 ok\nv100 ok\n"
+
+  - id: literal-patterns
+    claim: With -F, the lines of the file are plain text.
+    run: snip search -F -f names.txt builds.txt
+    expect:
+      exit: 0
+      stdout: "v1.0 ok\n"
+
+  - id: the-second-word-is-a-path
+    claim: After -e, a bare word is a path, so a missing -e gives an error and exit 2.
+    run: snip search -e "ERROR" FATAL app.log
+    expect:
+      exit: 2
+      stdout-matches: '\Aapp\.log:ERROR disk full\n\Z'
+      stderr-contains: FATAL
+
+  - id: both-on-one-line
+    claim: Searching the output of one search with another keeps the lines that hold both words.
+    run: snip search "disk" app.log | snip search "WARN"
+    expect:
+      exit: 0
+      stdout: "WARN disk slow\n"

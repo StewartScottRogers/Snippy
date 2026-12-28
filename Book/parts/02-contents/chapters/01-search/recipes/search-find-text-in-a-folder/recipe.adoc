@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-find-text-in-a-folder]]
+=== Finding Text in the Files of a Folder
+
+==== Problem
+
+You want every line in a folder that holds a word, with the file and line number.
+
+==== Solution
+
+Give `snip search` the word and the folder, and ask for line numbers with `-n`. `--sort path` keeps the files in order:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first argument is what to look for and the rest are where to look. A folder is searched to the bottom, so the file in `jobs` is found. The line in `readme.txt` is not: it says `Timeout`, and capitals count. See <<search-ignore-letter-case>>.
+
+Files are searched several at a time, so their order can change from one run to the next. `--sort path` orders them by path; see <<search-choose-the-order-of-results>>.
+
+`-n` adds the line number, which captured or piped output otherwise lacks. When one file is named, the file name is left off, because you know it; `-H` puts it back.
+
+The word is a regular expression, so a dot or a bracket in it means something. For text to be taken as written, see <<search-for-literal-text>>.
+
+Hidden files and files that an ignore file lists are passed over. See <<search-ignored-and-hidden-files>>.
+
+The exit code is 0 when something matched, 1 when nothing did, and 2 after an error, even if other files had matches. <<search-test-for-a-match-in-a-script>> uses this.
+
+This searches what is in files. To find files by their names, use <<find-files-by-part-of-the-name>>. The options and output follow <<ripgrep>>; the other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-show-lines-around-a-match>> when the line alone does not say enough.
+* <<search-only-some-file-types>> to leave the other files out.

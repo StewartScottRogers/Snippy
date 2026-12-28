@@ -20,7 +20,7 @@ copyright: "Copyright (c) 2026 Stewart Rogers."
 #   released  every recipe is verified on Windows, Linux and macOS, the program is no longer a preview,
 #             and Stewart says yes
 # When the book reaches a new stage, send ohreallymedia a message, so the book and its catalog change together.
-stage: alpha
+stage: beta
 stages:
   proposed: {label: Proposed}   # planned, not being written yet
   alpha: {label: Alpha}         # in the works

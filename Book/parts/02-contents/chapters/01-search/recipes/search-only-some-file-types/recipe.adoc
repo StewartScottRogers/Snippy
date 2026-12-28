@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-only-some-file-types]]
+=== Searching Only One Kind of File
+
+==== Problem
+
+You want to search source code or documents and nothing else.
+
+==== Solution
+
+Name the kind of file with `-t`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-t py` searches the files whose names mark them as Python, and no others (<<ripgrep>>). The other files hold the word too and are not read.
+
+A type is a set of name patterns. The `--type-list` option prints every type with its patterns, which is the place to look before guessing a name.
+
+The name decides, not the contents. `deploy` is a Python script by its first line, but it has no `.py`, so `-t py` passes it by.
+
+Repeat `-t` to search more than one kind. `-T md` is the reverse: everything except Markdown. `--sort path` keeps the answer in one order, because files are otherwise searched several at a time.
+
+`--type-add "web:*.{js,md}"` makes a type of your own. It lasts for that command only; the next one that says `-t web` stops with exit 2. For options you want every time, see <<search-keep-your-own-defaults>>.
+
+Finding nothing exits 1. A type name that does not exist exits 2, so a script can tell a mistake from an empty result.
+
+A file you name yourself is searched even if it is of another type. To pick files by any part of their names or folders, use <<search-choose-files-with-a-glob>> instead.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-choose-files-with-a-glob>> for choosing files by name pattern.
+* <<search-find-text-in-a-folder>> for a search of every file.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

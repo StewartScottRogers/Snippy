@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-lines-that-do-not-match]]
+=== Finding Lines That Lack a Text
+
+==== Problem
+
+You want the lines that do not contain something.
+
+==== Solution
+
+`-v` turns the search round; here it drops the comments and blank lines of a configuration file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-v`, or `--invert-match`, prints the lines the pattern does not match (<<ripgrep>>). `-n` puts the line number in front.
+
+The pattern reads: the start of the line, any amount of space, then either `#` or the end of the line. Without the space part, an indented comment stays in the answer.
+
+To leave out several texts, give each with `-e`. A line survives only if it matches none of them.
+
+`-c` counts the surviving lines. When no line survives, nothing is printed and the exit code is 1.
+
+`-v` is about lines, not files. For files that never mention a text, use `--files-without-match`. `-l -v` answers another question and names every file with at least one line that lacks the text. `--sort path` lists them in name order.
+
+No file is changed. To leave out files by name rather than lines by content, see <<search-choose-files-with-a-glob>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-list-files-that-match>> for names of files with or without a match.
+* <<search-for-several-patterns>> for giving more than one pattern.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-find-text-in-a-folder
+title: Finding Text in the Files of a Folder
+protocols: [search]
+tier: contents
+snip-options: [-H, -n, --sort]
+exit-codes: [0, 1, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  app/server.conf: |
+    port = 8080
+    timeout = 30
+  app/jobs/nightly.conf: |
+    name = nightly
+    timeout = 600
+  app/readme.txt: |
+    Timeout values are in seconds.
+
+cases:
+  - id: solution
+    role: solution
+    claim: Every line below the folder that holds the word is printed after its file and line number.
+    run: snip search --sort path -n timeout app
+    expect:
+      exit: 0
+      stdout-matches: '\Aapp[\\/]jobs[\\/]nightly\.conf:2:timeout = 600\napp[\\/]server\.conf:2:timeout = 30\n\Z'
+
+  - id: no-line-numbers
+    claim: Without -n, output that is piped or captured has the file name and the line, and no number.
+    run: snip search --sort path timeout app
+    expect:
+      exit: 0
+      stdout-matches: '\Aapp[\\/]jobs[\\/]nightly\.conf:timeout = 600\napp[\\/]server\.conf:timeout = 30\n\Z'
+
+  - id: one-file
+    claim: When one file is named, its name is left off.
+    run: snip search -n timeout app/server.conf
+    expect:
+      exit: 0
+      stdout: "2:timeout = 30\n"
+
+  - id: one-file-with-name
+    claim: With -H the name of the one file is printed too.
+    run: snip search -H -n timeout app/server.conf
+    expect:
+      exit: 0
+      stdout: "app/server.conf:2:timeout = 30\n"
+
+  - id: nothing-found
+    claim: When no line matches, nothing is printed and the exit code is 1.
+    run: snip search -n retries app
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: missing-path
+    claim: A path that does not exist is reported, the other paths are still searched, and the exit code is 2.
+    run: snip search -H timeout app/server.conf nowhere
+    expect:
+      exit: 2
+      stdout: "app/server.conf:timeout = 30\n"
+      stderr-contains: "nowhere"
+
+  - id: skipped-files
+    claim: A hidden file and a file that an ignore file lists are not searched.
+    fixtures:
+      app/.env: "timeout = 5\n"
+      app/.ignore: "old.conf\n"
+      app/old.conf: "timeout = 10\n"
+    run: snip search --sort path timeout app
+    expect:
+      exit: 0
+      stdout-matches: '\Aapp[\\/]jobs[\\/]nightly\.conf:timeout = 600\napp[\\/]server\.conf:timeout = 30\n\Z'
+
+  - id: a-pattern
+    claim: A dot in what you search for stands for any character.
+    run: snip search -n "time.ut" app/server.conf
+    expect:
+      exit: 0
+      stdout: "2:timeout = 30\n"

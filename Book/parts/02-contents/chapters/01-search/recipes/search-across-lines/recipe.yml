@@ -1,0 +1,117 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-across-lines
+title: Matching Text That Runs Over Several Lines
+protocols: [search]
+tier: contents
+snip-options: [-n, -U, --multiline-dotall, -o, -c]
+exit-codes: [0, 1, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  code.py: "def greet(\n    name,\n    greeting):\n    print(greeting, name)\n"
+  windows.py: "def greet(\r\n    name,\r\n    greeting):\r\n    print(greeting, name)\r\n"
+  pairs.txt: "ab ab\nab\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With -U a match may cross lines; every line it touches is printed with its number."
+    run: 'snip search -n -U "greet\([^)]*\)" code.py'
+    expect:
+      exit: 0
+      stdout: "1:def greet(\n2:    name,\n3:    greeting):\n"
+
+  - id: without-u
+    claim: "Without -U, the same pattern matches nothing and the exit code is 1."
+    run: 'snip search -n "greet\([^)]*\)" code.py'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: newline-without-u
+    claim: "Without -U, a pattern that names a line feed is refused with exit code 2."
+    run: 'snip search "name,\n" code.py'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not allowed"
+
+  - id: newline-with-u
+    claim: "With -U, \\n matches the end of a line and \\s* the indent after it."
+    run: 'snip search -n -U "name,\n\s*greeting" code.py'
+    expect:
+      exit: 0
+      stdout: "2:    name,\n3:    greeting):\n"
+
+  - id: dot-stops
+    claim: "With -U alone, a full stop does not match a line feed."
+    run: 'snip search -U "greet.*greeting" code.py'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: dotall
+    claim: "With --multiline-dotall, a full stop matches a line feed too."
+    run: 'snip search -U --multiline-dotall "greet.*name," code.py'
+    expect:
+      exit: 0
+      stdout: "def greet(\n    name,\n"
+
+  - id: inline-s
+    claim: "(?s) at the start of the pattern does the same as --multiline-dotall."
+    run: 'snip search -U "(?s)greet.*name," code.py'
+    expect:
+      exit: 0
+      stdout: "def greet(\n    name,\n"
+
+  - id: greedy
+    claim: "A greedy .* runs on to the last place the rest of the pattern fits."
+    run: 'snip search -U -o "(?s)def greet.*name" code.py'
+    expect:
+      exit: 0
+      stdout: "def greet(\n    name,\n    greeting):\n    print(greeting, name\n"
+
+  - id: lazy
+    claim: "A lazy .*? stops at the first place."
+    run: 'snip search -U -o "(?s)def greet.*?name" code.py'
+    expect:
+      exit: 0
+      stdout: "def greet(\n    name\n"
+
+  - id: only-the-match
+    claim: "With -o, only the matched text is printed, not the whole lines."
+    run: 'snip search -U -o "greet\([^)]*\)" code.py'
+    expect:
+      exit: 0
+      stdout: "greet(\n    name,\n    greeting)\n"
+
+  - id: count-lines
+    claim: "Without -U, -c counts the lines that match."
+    run: 'snip search -c "ab" pairs.txt'
+    expect:
+      exit: 0
+      stdout: "2\n"
+
+  - id: count-matches
+    claim: "With -U and a pattern that may cross lines, -c counts matches, not lines."
+    run: 'snip search -U -c "ab\s*" pairs.txt'
+    expect:
+      exit: 0
+      stdout: "3\n"
+
+  - id: crlf-newline
+    claim: "In a file whose lines end CRLF, \\n alone does not match straight after the comma."
+    run: 'snip search -U "name,\n" windows.py'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: crlf-space
+    claim: "\\s* matches the carriage return and the line feed, so it finds the text whichever way the lines end."
+    run: 'snip search -n -U "name,\s*greeting" windows.py'
+    expect:
+      exit: 0
+      stdout: "2:    name,\n3:    greeting):\n"
+

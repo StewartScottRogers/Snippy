@@ -21,3 +21,5 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-28 | 25 more recipes for `list`, `view`, `fuzzy`, `disk`, `duplicates` and `find`, each reviewed by an AI that did not write it | Proposed | Every verdict accept; awaiting the author |
 | 2026-12-28 | Snip 0.1.0-preview.5: two accepted recipes broke and were fixed (`snip list` groups digits only on Windows, as eza does; `--nr-progress-mod` is ported) | Fixed for the release; not put to the author | 214 of 214 to pass on Windows, Linux and macOS before publishing |
 | 2026-12-28 | The 25 recipes for `list`, `view`, `fuzzy`, `disk`, `duplicates` and `find`, verified on Windows, Linux and macOS against Snip 0.1.0-preview.5 | Accepted | "accept" |
+| 2026-12-28 | 21 recipes for `search`, the new chapter, each reviewed by an AI that did not write it, verified on Windows, Linux and macOS against Snip 0.1.0-preview.5 | Proposed | Every verdict accept; awaiting the author |
+| 2026-12-28 | The 21 recipes of the `search` chapter; Snippy goes from Alpha to Beta, every planned chapter now having recipes | Accepted | "accept", the move to Beta having been stated with the question |

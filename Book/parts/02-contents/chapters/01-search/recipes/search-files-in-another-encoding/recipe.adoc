@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-files-in-another-encoding]]
+=== Searching Files That Are Not UTF-8
+
+==== Problem
+
+A file from an older program or from Windows does not match, though the text is there when you open it.
+
+==== Solution
+
+Name the file{apos}s encoding with `-E`; `export.txt` here is UTF-16, two bytes to each letter:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+By default `snip search` reads UTF-8 (Unicode Transformation Format, 8-bit), and UTF-16 in a file that starts with a byte-order mark. A byte-order mark is a few bytes at the start of a file that name its encoding.
+
+`export.txt` is UTF-16 with no mark, so there is a zero byte after every letter and `cafe` is not found. `-E utf-16le` says to read two bytes to a letter, low byte first.
+
+A file with a mark needs no `-E`, and its mark wins if `-E` says otherwise. The claims below make one of each, byte by byte.
+
+An older program may write Latin-1, one byte to a letter. The plain letters match anyway, so `-c`, which counts matching lines, finds one. But an accented letter is not UTF-8 and matches nothing, not even a full stop. `-E latin1` reads it, and the output is UTF-8. The encodings are named as in ripgrep{apos}s help, which `snip` follows <<snip-readme>>.
+
+`-E` holds for every file in the run. Search the odd ones by name, or a UTF-8 file in the same folder may stop matching.
+
+A label that is not known exits 2. No match exits 1, which is also what a wrong encoding looks like: check the encoding before you conclude that the text is absent. For UTF-8 files, leave `-E` out.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-find-text-in-a-folder>> for the plain search.
+* <<search-only-some-file-types>> to keep `-E` to the files that need it.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

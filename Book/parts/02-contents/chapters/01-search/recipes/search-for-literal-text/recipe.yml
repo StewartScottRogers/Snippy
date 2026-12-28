@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-for-literal-text
+title: Searching for Text That Has Special Characters
+protocols: [search]
+tier: contents
+snip-options: [-F, -e, -n]
+exit-codes: [0, 1, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  cart.js: |
+    total = price[0].value;
+    total = price0xvalue;
+    run("--dry-run");
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -F the dot and brackets are ordinary characters.
+    run: snip search -n -F "price[0].value" cart.js
+    expect:
+      exit: 0
+      stdout: "1:total = price[0].value;\n"
+
+  - id: as-a-pattern
+    claim: Without -F the same text is a pattern, which misses the line that holds it and matches another.
+    run: snip search -n "price[0].value" cart.js
+    expect:
+      exit: 0
+      stdout: "2:total = price0xvalue;\n"
+
+  - id: broken-pattern
+    claim: Text that is not a valid pattern is refused with exit code 2.
+    run: snip search -n "run(" cart.js
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unclosed group"
+
+  - id: bracket-with-f
+    claim: With -F an unclosed bracket is searched for like any other character.
+    run: snip search -n -F "run(" cart.js
+    expect:
+      exit: 0
+      stdout: "3:run(\"--dry-run\");\n"
+
+  - id: backslashes
+    claim: A backslash before each special character does the same without -F.
+    run: snip search -n "price\[0\]\.value" cart.js
+    expect:
+      exit: 0
+      stdout: "1:total = price[0].value;\n"
+
+  - id: leading-hyphen-refused
+    claim: Text that begins with a hyphen is read as an option, and an unknown one exits 2.
+    run: snip search -n -F "--dry-run" cart.js
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unrecognized flag --dry-run"
+
+  - id: leading-hyphen
+    claim: After -e the text is the pattern, hyphens and all.
+    run: snip search -n -F -e "--dry-run" cart.js
+    expect:
+      exit: 0
+      stdout: "3:run(\"--dry-run\");\n"

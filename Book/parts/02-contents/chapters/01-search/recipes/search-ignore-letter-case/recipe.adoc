@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-ignore-letter-case]]
+=== Searching Without Regard to Capitals
+
+==== Problem
+
+You want to find a word however it is capitalised: `error`, `Error` or `ERROR`.
+
+==== Solution
+
+Add `-i`, short for `--ignore-case`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Capitals count unless you say otherwise, so `error` alone misses `Error` and `ERROR`. With `-i` all three are one word.
+
+`-S`, smart case, lets the pattern decide. All small letters means ignore case; one capital means you meant it, and only that spelling matches.
+
+`-s` makes capitals count. The later of `-i` and `-s` wins, which is of use when `-i` is among the options you keep; see <<search-keep-your-own-defaults>>.
+
+`-i` changes what matches, not what is printed: each line comes out as it is in the file.
+
+Nothing found, in any capitals, is exit code 1. The option names are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-for-whole-words>> when the word also turns up inside longer ones.
+* <<search-for-several-patterns>> for words that differ by more than capitals.
