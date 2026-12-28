@@ -273,6 +273,11 @@ def fold_claims_and_references(content):
     return content
 
 
+def as_own_page(content):
+    """A recipe's headings on its own page: the title is the h1, and those below move up with it."""
+    return re.sub(r"<(/?)h([2-5])\b", lambda m: f"<{m.group(1)}h{int(m.group(2)) - 1}", content)
+
+
 def search_text(r):
     """What the contents page's search looks in besides the item's own text (its title and Problem,
     which snippy.js reads from the page): key, surface, protocols, options, types, tools."""
@@ -403,6 +408,7 @@ def write_book_pages(values, index, titles):
         content = re.sub(r'href="#([a-z0-9-]+)"',
                          lambda m: f'href="{m.group(1)}.html"' if m.group(1) in keys else m.group(0), content)
         content = fold_claims_and_references(content)
+        content = '<div class="recipe-page">' + as_own_page(content + recipe_types_html(r)) + "</div>"
         n = part_numbers[r["part"]]
         part_title = titles.get(r["part"], (r["part"], ""))[0]
         chapter_title = titles.get(r["chapter"], (r["chapter"], ""))[0]
@@ -418,7 +424,7 @@ def write_book_pages(values, index, titles):
             links.append(f'<a class="next" href="{nxt["key"]}.html"><span>Next</span><b>{html.escape(nxt["title"])}</b></a>')
         prevnext = '<nav class="prevnext" aria-label="Recipe">' + "".join(links) + "</nav>"
         (OUT / "recipes" / f'{r["key"]}.html').write_text(
-            page(values, r["title"], r["problem"], content + recipe_types_html(r), root="../", crumbs=crumbs, prevnext=prevnext,
+            page(values, r["title"], r["problem"], content, root="../", crumbs=crumbs, prevnext=prevnext,
                  path=f'recipes/{r["key"]}.html', og_type="article", ld=recipe_ld(values, r),
                  markdown=f'recipes/{r["key"]}.md'), encoding="utf-8")
 
@@ -708,7 +714,8 @@ def main():
                 "Coming soon: the recipes are written as the Snippy packages reach nuget.org")
     titles = part_and_chapter_titles()
     status_html, parts_html = status_and_parts(index, titles)
-    values = {**ident, "pitch": pitch, "tagline": tagline, "headline": headline, "recipe_total": f"{total:,}",
+    suffix = f" ({stage['label'].lower()})" if stage else ""
+    values = {**ident, "stage_suffix": suffix, "pitch": pitch, "tagline": tagline, "headline": headline, "recipe_total": f"{total:,}",
               # The search-result snippet: under 160 characters, so it is not cut.
               "pitch_one_line": f"{tagline} Executable recipes for snip, one C# console for finding, searching "
                                 "and transforming files and data.", "date": today,
