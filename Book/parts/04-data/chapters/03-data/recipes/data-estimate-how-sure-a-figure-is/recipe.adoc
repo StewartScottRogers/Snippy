@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-estimate-how-sure-a-figure-is]]
+=== Estimating How Sure a Figure Is
+
+==== Problem
+
+Eight measurements give a mean, but how far could it be from the truth?
+
+==== Solution
+
+`bootstrap-ci` resamples the data many times and reports the spread:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the column, `-a` the statistic and `-c` the confidence level. For `surv`, `-d` names the field of durations and `-s` the field that says whether the thing failed.
+
+The interval comes from drawing the values again and again, with replacement. `--seed` fixes the draws, so the same command gives the same answer; without it the ends move a little from run to run. `-n` sets the number of draws.
+
+With eight values the interval is wide, and it cannot repair a sample that was not typical to begin with.
+
+`surv` answers another question: of things that fail over time, what share lasts beyond each moment (the Kaplan-Meier estimate). A record with status 0 had not failed when last seen, and still counts until then.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-get-medians-and-percentiles>>
+* <<data-make-repeatable-random-picks>>
+* <<miller>>, the utility whose options and results `snip data` follows.

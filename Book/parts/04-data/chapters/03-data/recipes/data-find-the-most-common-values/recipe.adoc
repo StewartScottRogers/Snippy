@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-find-the-most-common-values]]
+=== Finding the Most and Least Common Values
+
+==== Problem
+
+You want to know which values turn up most often in a column.
+
+==== Solution
+
+Name the column with `-f`, and ask for `most-frequent`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-f` names the column to count.
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. Each distinct value of the column is one line, with the number of records that hold it.
+
+`least-frequent` starts from the other end. Both stop after ten values; `-n` sets another number, and `-b` leaves the counts off, which suits a script.
+
+To keep every record and write the count beside it, use `count-similar -g region`. It brings the records of one region together, so the order of the file is not kept.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-count-distinct-values>>
+* <<data-get-the-top-records-of-each-group>>
+* <<miller>>, the utility whose options and results `snip data` follows.

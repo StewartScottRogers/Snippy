@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-show-each-value-as-a-share-of-the-total]]
+=== Showing Each Value as a Share of the Total
+
+==== Problem
+
+You want to say what part of the total each row is.
+
+==== Solution
+
+Ask `fraction` for the column, with `-p` for percentages:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the column to take shares of.
+
+The new field is named after the old one, with `_percent` on the end, or `_fraction` without `-p`. The verb reads the whole file before it prints, because it needs the total first.
+
+`-g team` computes each share against its team's total. `-c` gives the cumulative figure: each line holds its own share and the shares of all the lines above it, so the last is 100.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-add-a-running-total>>
+* <<data-total-a-field-for-each-group>>
+* <<miller>>, the utility whose options and results `snip data` follows.

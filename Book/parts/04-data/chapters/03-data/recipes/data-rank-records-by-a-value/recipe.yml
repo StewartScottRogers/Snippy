@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-rank-records-by-a-value
+title: Ranking Records by a Value
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--opprint", "-f", "-g", "--sorted"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  scores.csv: |
+    class,name,score
+    a,ada,91
+    a,bob,77
+    b,cleo,91
+    b,dan,60
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each record gains its rank by score, counted from the smallest, in the file's order."
+    run: "snip data --icsv --opprint rank -f score scores.csv"
+    expect:
+      exit: 0
+      stdout: |
+        class name score score_rank
+        a     ada  91    3
+        a     bob  77    2
+        b     cleo 91    3
+        b     dan  60    1
+
+  - id: largest-first
+    claim: "To give the largest first place, sort and then rank."
+    run: "snip data --icsv --opprint sort -nr score then rank -f score --sorted scores.csv"
+    expect:
+      exit: 0
+      stdout: |
+        class name score score_rank
+        a     ada  91    1
+        b     cleo 91    1
+        a     bob  77    3
+        b     dan  60    4
+
+  - id: within-each-group
+    claim: "-g ranks within each group."
+    run: "snip data --icsv --opprint rank -f score -g class scores.csv"
+    expect:
+      exit: 0
+      stdout: |
+        class name score score_rank
+        a     ada  91    2
+        a     bob  77    1
+        b     cleo 91    2
+        b     dan  60    1

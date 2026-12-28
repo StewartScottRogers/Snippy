@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-summarise-every-field]]
+=== Summarising Every Field at Once
+
+==== Problem
+
+You were handed a file and want to know what is in it: what kind of values, how many are empty, how small and how large.
+
+==== Solution
+
+Give the file to `summary`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns.
+
+`summary` reads the whole file and describes each field: the kind of value, how many there are, how many are empty (`null_count`), how many differ, and the smallest, mean and largest.
+
+`-a` picks the figures. `median`, `p25`, `p75`, `sum`, `mode` and others can be asked for by name, and `--all` prints every one. `--transpose` turns the table the other way.
+
+An empty value is counted in `null_count` and left out of the mean, but it can take the place of the largest value: here the `max` of `quantity` is blank, shown as `-`. The mean of a field of words is blank too.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-get-medians-and-percentiles>>
+* <<data-count-distinct-values>>
+* <<miller>>, the utility whose options and results `snip data` follows.

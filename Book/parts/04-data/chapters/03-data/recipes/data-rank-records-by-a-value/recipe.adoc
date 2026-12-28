@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-rank-records-by-a-value]]
+=== Ranking Records by a Value
+
+==== Problem
+
+You want to know who is first, second and third, without losing the order of the file.
+
+==== Solution
+
+Use `rank` on the field to compare:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the field to rank, and `-g` a field whose groups are ranked separately.
+
+`rank` adds a field ending in `_rank`. The smallest value is 1, equal values share a rank, and the next rank is skipped: 1, 2, 3, 3 is written as competition ranking does it.
+
+For the usual league table, where the largest is first, sort with `sort -nr` and add `--sorted`, which ranks in one pass in the order it reads. Do not use `--sorted` on data that is not sorted: the ranks are then wrong, with no warning.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-sort-by-several-fields>>
+* <<data-get-the-top-records-of-each-group>>
+* <<miller>>, the utility whose options and results `snip data` follows.

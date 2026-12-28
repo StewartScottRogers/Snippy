@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-read-json-inside-a-field]]
+=== Reading JSON Stored Inside a Field
+
+==== Problem
+
+A database export keeps a small JSON document in one column.
+
+==== Solution
+
+Parse the column with `json-parse`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+JSON is JavaScript Object Notation. `--icsv` reads comma-separated values (CSV), `--ojson` writes JSON, and `-f` names the fields to work on.
+
+`json-parse` reads the text of the named fields and puts the structure in their place. `-k` keeps a value that is not JSON; without it you get `(error)`, and the exit code is still 0.
+
+A CSV output cannot hold an object, so it is flattened: each part becomes a column whose name joins the two with a dot. `unflatten` does the reverse, and `json-stringify` turns a structure back into one text. A value that was kept as plain text comes out of it with quotation marks of its own.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-choose-the-json-layout>>
+* <<data-split-a-list-in-a-field>>
+* <<miller>>, the utility whose options and results `snip data` follows.

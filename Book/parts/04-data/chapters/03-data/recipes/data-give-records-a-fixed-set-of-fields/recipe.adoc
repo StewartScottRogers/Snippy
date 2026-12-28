@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-give-records-a-fixed-set-of-fields]]
+=== Giving Records a Fixed Set of Fields
+
+==== Problem
+
+The program that reads your file wants exactly these columns, in this order.
+
+==== Solution
+
+Name them to `template`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--ijson` reads JavaScript Object Notation (JSON) and `--ocsv` writes comma-separated values (CSV). `-f` lists the fields wanted.
+
+`template` builds each record from your list: present fields move into place, absent ones are filled with `--fill-with`, or left empty, and any others are dropped without notice.
+
+`-t` reads the list from the heading of a file, which keeps the shape in one place. When you want every field kept and only the order fixed, use `sort-within-records`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-make-records-uniform>>
+* <<data-rename-and-reorder-fields>>
+* <<miller>>, the utility whose options and results `snip data` follows.

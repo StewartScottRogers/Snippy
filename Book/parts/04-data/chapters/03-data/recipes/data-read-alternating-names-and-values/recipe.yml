@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-read-alternating-names-and-values
+title: Reading Lines of Alternating Names and Values
+protocols: [data]
+tier: data
+snip-options: ["--inidx", "--ifs", "--ocsv", "--ojson", "-i", "-v", "-a"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  pairs.txt: |
+    name ada age 36
+    name bob age 41
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each pair of words becomes a field and its value."
+    run: "snip data --inidx --ifs space --ocsv altkv pairs.txt"
+    expect:
+      exit: 0
+      stdout: |
+        name,age
+        ada,36
+        bob,41
+
+  - id: search-the-records
+    claim: "grep keeps the records that hold the text in a name or a value."
+    run: "snip data --inidx --ifs space --ocsv altkv then grep ada pairs.txt"
+    expect:
+      exit: 0
+      stdout: |
+        name,age
+        ada,36
+
+  - id: leave-them-out
+    claim: "-v keeps the others, and -i ignores case."
+    run: "snip data --inidx --ifs space --ocsv altkv then grep -i -v ADA pairs.txt"
+    expect:
+      exit: 0
+      stdout: |
+        name,age
+        bob,41

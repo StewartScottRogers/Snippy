@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-replace-text-in-fields
+title: Replacing Text in Some Fields
+protocols: [data]
+tier: data
+snip-options: ["--csv", "-f", "-a"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  contacts.csv: |
+    name,phone,note
+    ada,555.010.4477,v1.0 v1.0
+    bob,555.010.2231,v1.0
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Every dot in the phone column becomes a hyphen; the other columns are unchanged."
+    run: "snip data --csv gsub -f phone \"\\.\" \"-\" contacts.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,phone,note
+        ada,555-010-4477,v1.0 v1.0
+        bob,555-010-2231,v1.0
+
+  - id: first-match-only
+    claim: "sub changes only the first match in the value."
+    run: "snip data --csv sub -f note v1 v2 contacts.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,phone,note
+        ada,555.010.4477,v2.0 v1.0
+        bob,555.010.2231,v2.0
+
+  - id: plain-text
+    claim: "ssub takes the text as written, so a dot is only a dot, and changes the first one."
+    run: "snip data --csv ssub -f phone . - contacts.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,phone,note
+        ada,555-010.4477,v1.0 v1.0
+        bob,555-010.2231,v1.0
+
+  - id: all-fields
+    claim: "-a changes every field."
+    run: "snip data --csv gsub -a ada ADA contacts.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,phone,note
+        ADA,555.010.4477,v1.0 v1.0
+        bob,555.010.2231,v1.0

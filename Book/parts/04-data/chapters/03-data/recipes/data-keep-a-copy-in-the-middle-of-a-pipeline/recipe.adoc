@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-keep-a-copy-in-the-middle-of-a-pipeline]]
+=== Keeping a Copy Partway Through
+
+==== Problem
+
+A chain of verbs gives a result, and you also want what it looked like halfway.
+
+==== Solution
+
+Put `tee` where the copy should be taken:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV).
+
+`tee` writes every record that reaches it to the file and hands it on unchanged. Here the file holds both large orders while the screen shows the first.
+
+The file is replaced each time; `-a` appends to it instead. `tee` takes output flags of its own, so the copy can be in another format.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-split-a-file-by-a-field>>
+* <<data-filter-records-by-a-condition>>
+* <<miller>>, the utility whose options and results `snip data` follows.

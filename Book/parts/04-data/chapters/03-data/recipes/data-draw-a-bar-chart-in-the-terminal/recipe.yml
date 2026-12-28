@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-draw-a-bar-chart-in-the-terminal
+title: Drawing a Bar Chart in the Terminal
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--opprint", "-f", "--auto", "--lo", "--hi", "-w"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  visits.csv: |
+    day,visits
+    Mon,20
+    Tue,45
+    Wed,30
+    Thu,80
+    Fri,120
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each number is replaced by a bar 20 characters wide, scaled from 0 to 150."
+    run: "snip data --icsv --opprint bar -f visits --lo 0 --hi 150 -w 20 visits.csv"
+    expect:
+      exit: 0
+      stdout: |
+        day visits
+        Mon **..................
+        Tue ******..............
+        Wed ****................
+        Thu **********..........
+        Fri ****************....
+
+  - id: a-value-over-the-limit
+    claim: "Without --lo and --hi the scale runs from 0 to 100, and a larger value is marked with #."
+    run: "snip data --icsv --opprint bar -f visits -w 20 visits.csv"
+    expect:
+      exit: 0
+      stdout: |
+        day visits
+        Mon ****................
+        Tue *********...........
+        Wed ******..............
+        Thu ****************....
+        Fri *******************#
+
+  - id: limits-from-the-data
+    claim: "--auto takes the limits from the data and names them above and below the bars."
+    run: "snip data --icsv --opprint bar -f visits --auto -w 20 visits.csv"
+    expect:
+      exit: 0
+      stdout: |
+        day visits
+        Mon [20]#...................[120]
+        Tue [20]*****...............[120]
+        Wed [20]**..................[120]
+        Thu [20]************........[120]
+        Fri [20]*******************#[120]

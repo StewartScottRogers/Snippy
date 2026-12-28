@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-give-records-a-fixed-set-of-fields
+title: Giving Records a Fixed Set of Fields
+protocols: [data]
+tier: data
+snip-options: ["--ijson", "--ocsv", "-f", "-t", "--fill-with"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  in.json: "[{\"b\":2,\"a\":1,\"extra\":true},{\"a\":3}]\n"
+  shape.csv: "a,b,c\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each record has a, b and c in that order; a missing one is filled and the extra one is dropped."
+    run: "snip data --ijson --ocsv template -f a,b,c --fill-with - in.json"
+    expect:
+      exit: 0
+      stdout: |
+        a,b,c
+        1,2,-
+        3,-,-
+
+  - id: shape-from-a-file
+    claim: "-t takes the names from the heading of a CSV file."
+    run: "snip data --ijson --ocsv template -t shape.csv in.json"
+    expect:
+      exit: 0
+      stdout: |
+        a,b,c
+        1,2,
+        3,,
+
+  - id: sorting-the-names
+    claim: "sort-within-records puts the fields of each record in order of name and keeps them all."
+    run: "snip data --ijson --ojson sort-within-records in.json"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "a": 1,
+          "b": 2,
+          "extra": true
+        },
+        {
+          "a": 3
+        }
+        ]

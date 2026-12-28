@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-summarise-every-field
+title: Summarising Every Field at Once
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--opprint", "-a", "--transpose"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    item,price,quantity
+    lamp,24.50,2
+    desk,180,
+    pen,1.10,3
+    lamp,24.50,1
+
+cases:
+  - id: solution
+    role: solution
+    claim: "One line of figures is printed for each kind of summary, with a column for each field."
+    run: "snip data --icsv --opprint summary orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        field_name field_type count null_count distinct_count mean   min  max
+        item       string     4     0          3              -      desk pen
+        price      float-int  4     0          3              57.525 1.1  180
+        quantity   int-empty  4     1          4              2      1    -
+
+  - id: chosen-figures
+    claim: "-a prints only the figures you name."
+    run: "snip data --icsv --opprint summary -a count,distinct_count,null_count orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        field_name count null_count distinct_count
+        item       4     0          3
+        price      4     0          3
+        quantity   4     1          4
+
+  - id: fields-as-rows
+    claim: "--transpose changes which way the table runs."
+    run: "snip data --icsv --opprint summary -a min,max --transpose orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        field_name item price quantity
+        min        desk 1.1   1
+        max        pen  180   -

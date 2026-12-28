@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-make-numbered-test-data]]
+=== Making Numbered Test Data
+
+==== Problem
+
+You want a few hundred rows to try something on.
+
+==== Solution
+
+`seqgen` counts, and another verb fills in the fields:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--ocsv` writes comma-separated values (CSV).
+
+`-n` reads no file, since `seqgen` makes the records itself. The counter is `i`, or the name you give `-f`; it runs from `--start` to `--stop` inclusive, by `--step`.
+
+`repeat` multiplies records you already have, a fixed number of times or by the number in a field.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-make-repeatable-random-picks>>
+* <<data-add-a-calculated-field>>
+* <<miller>>, the utility whose options and results `snip data` follows.

@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-change-upper-and-lower-case
+title: Changing Upper and Lower Case
+protocols: [data]
+tier: data
+snip-options: ["--csv", "-u", "-l", "-s", "-t", "-f", "-k"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  people.csv: |
+    Name,City
+    ada LOVELACE,london
+    grace hopper,NEW YORK
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Every word of the two fields starts with a capital; the headings are not touched with -v."
+    run: "snip data --csv case -v -t -f Name,City people.csv"
+    expect:
+      exit: 0
+      stdout: |
+        Name,City
+        Ada Lovelace,London
+        Grace Hopper,New York
+
+  - id: all-capitals
+    claim: "-u writes capitals."
+    run: "snip data --csv case -v -u -f City people.csv"
+    expect:
+      exit: 0
+      stdout: |
+        Name,City
+        ada LOVELACE,LONDON
+        grace hopper,NEW YORK
+
+  - id: sentence-case
+    claim: "-s capitalises only the first letter of the value."
+    run: "snip data --csv case -v -s -f Name people.csv"
+    expect:
+      exit: 0
+      stdout: |
+        Name,City
+        Ada lovelace,london
+        Grace hopper,NEW YORK
+
+  - id: headings
+    claim: "-k changes the field names and not the values."
+    run: "snip data --csv case -k -l -f Name,City people.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,city
+        ada LOVELACE,london
+        grace hopper,NEW YORK
+
+  - id: an-inner-capital-is-lost
+    claim: "Title case lowers every letter but the first of each word."
+    fixtures:
+      mc.csv: |
+        Name
+        ann McCOY
+    run: "snip data --csv case -v -t -f Name mc.csv"
+    expect:
+      exit: 0
+      stdout: |
+        Name
+        Ann Mccoy

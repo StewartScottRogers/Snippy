@@ -55,3 +55,11 @@ protocols:
     standard: after Miller (johnkerl/miller); library Snippy.Miller
     summary: Field-oriented transformations of records in CSV, TSV and JSON, a staged subset at first.
     cites: [miller]
+    start-here:
+      Convert between formats: [data-convert-between-formats]
+      Keep the records you want: [data-filter-records-by-a-condition]
+      Add a calculated field: [data-add-a-calculated-field]
+      Sort: [data-sort-by-several-fields]
+      Total for each group: [data-total-a-field-for-each-group]
+      Join two files: [data-join-two-files]
+      See what is in a file: [data-summarise-every-field]

@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-remove-empty-fields-and-records]]
+=== Removing Empty Columns and Blank Records
+
+==== Problem
+
+An export is padded with columns nobody filled in and rows of bare commas.
+
+==== Solution
+
+Run `skip-trivial-records` and then `remove-empty-columns`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV). `--ojson` writes JavaScript Object Notation (JSON), where records may differ in their fields.
+
+A trivial record is one with no fields, or with every value empty. A column is removed only when it is empty in every record, so one late note keeps `note`.
+
+`sparsify` works on one record at a time and removes each empty field, so records end up with different fields. That is fine in JSON and not in CSV; `-s` removes another filler, such as a dash, instead.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-fill-in-empty-values>>
+* <<data-make-records-uniform>>
+* <<miller>>, the utility whose options and results `snip data` follows.

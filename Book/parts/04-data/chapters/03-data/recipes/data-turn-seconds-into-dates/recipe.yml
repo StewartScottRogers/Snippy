@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-turn-seconds-into-dates
+title: Turning Seconds Since 1970 Into Dates
+protocols: [data]
+tier: data
+snip-options: ["--csv"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  logins.csv: |
+    user,at
+    ada,1767225600
+    bob,1772500000
+    cleo,never
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The field becomes a date in the form year-month-day; a value that is not a number is left as it was."
+    run: "snip data --csv sec2gmtdate at logins.csv"
+    expect:
+      exit: 0
+      stdout: |
+        user,at
+        ada,2026-01-01
+        bob,2026-03-03
+        cleo,never
+
+  - id: date-and-time
+    claim: "sec2gmt keeps the time of day too."
+    run: "snip data --csv sec2gmt at logins.csv"
+    expect:
+      exit: 0
+      stdout: |
+        user,at
+        ada,2026-01-01T00:00:00Z
+        bob,2026-03-03T01:06:40Z
+        cleo,never

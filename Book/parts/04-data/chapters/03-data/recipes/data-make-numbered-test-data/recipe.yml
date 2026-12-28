@@ -1,0 +1,66 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-make-numbered-test-data
+title: Making Numbered Test Data
+protocols: [data]
+tier: data
+snip-options: ["-n", "--start", "--stop", "--step", "-f", "--ocsv"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  seed.csv: |
+    name,copies
+    ada,2
+    bob,3
+  add.mlr: "$square = $i * $i\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Four records are made, numbered 1 to 4, each with its square."
+    run: "snip data -n --ocsv seqgen --stop 4 then put -f add.mlr"
+    expect:
+      exit: 0
+      stdout: |
+        i,square
+        1,1
+        2,4
+        3,9
+        4,16
+
+  - id: start-and-step
+    claim: "--start and --step set where counting begins and by how much."
+    run: "snip data -n --ocsv seqgen -f day --start 10 --stop 0 --step -5"
+    expect:
+      exit: 0
+      stdout: |
+        day
+        10
+        5
+        0
+
+  - id: copies-of-a-record
+    claim: "repeat copies each record as many times as -n says."
+    run: "snip data --csv repeat -n 2 then head -n 3 seed.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,copies
+        ada,2
+        ada,2
+        bob,3
+
+  - id: copies-from-a-field
+    claim: "-f takes the number of copies from a field of each record."
+    run: "snip data --csv repeat -f copies seed.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,copies
+        ada,2
+        ada,2
+        bob,3
+        bob,3
+        bob,3

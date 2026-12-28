@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-fix-latin-1-text
+title: Converting Text to and from the Latin-1 Encoding
+protocols: [data]
+tier: data
+snip-options: ["--csv"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  names.txt: |
+    name,city
+    José,Málaga
+
+cases:
+  - id: solution
+    role: solution
+    claim: "A copy is written in Latin-1 and read back into UTF-8, with the accents intact."
+    run: "snip data --csv utf8-to-latin1 then tee old.csv then nothing names.txt && snip data --csv latin1-to-utf8 old.csv"
+    expect:
+      exit: 0
+      stdout: |
+        name,city
+        José,Málaga
+
+  - id: converting-twice
+    claim: "latin1-to-utf8 on text that is already UTF-8 turns each accented letter into two wrong characters."
+    run: "snip data --csv latin1-to-utf8 names.txt"
+    expect:
+      exit: 0
+      stdout: |
+        name,city
+        JosÃ©,MÃ¡laga

@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-reverse-or-thin-out-records]]
+=== Reversing Records, or Keeping Every Nth
+
+==== Problem
+
+A log is written oldest first and you want it newest first, or it is too long and every tenth line would do.
+
+==== Solution
+
+`tac` turns the file upside down:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV); `--icsv` and `--ocsv` set the two sides one at a time. `-n` sets the size of a batch, and `-g` names a field whose groups are counted apart.
+
+`tac` is `cat` spelled backwards. It holds the whole file in memory, and the heading of a CSV file stays at the top.
+
+`decimate -n` keeps one record in every n, the last of each batch, or the first with `-b`. It is a thinning, not a random sample; for that see <<data-make-repeatable-random-picks>>.
+
+Records left over at the end, too few to make a batch, give nothing.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-make-repeatable-random-picks>>
+* <<data-take-the-first-records-of-each-group>>
+* <<miller>>, the utility whose options and results `snip data` follows.

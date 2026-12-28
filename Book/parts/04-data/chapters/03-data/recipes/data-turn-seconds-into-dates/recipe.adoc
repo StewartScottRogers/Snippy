@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-turn-seconds-into-dates]]
+=== Turning Seconds Since 1970 Into Dates
+
+==== Problem
+
+A log records when things happened as seconds since 1970, which no one can read.
+
+==== Solution
+
+Name the field to `sec2gmtdate`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV).
+
+The result is the date in Coordinated Universal Time (UTC), so an event late in the evening where you are can carry the next day's date.
+
+A value that is not a number passes through unchanged, so check for those. `sec2gmt` writes the time of day as well.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-convert-timestamps-to-dates>>
+* <<data-fill-in-empty-values>>
+* <<miller>>, the utility whose options and results `snip data` follows.

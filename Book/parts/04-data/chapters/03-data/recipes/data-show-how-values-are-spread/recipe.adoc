@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-show-how-values-are-spread]]
+=== Seeing How Values Are Spread
+
+==== Problem
+
+You have many measurements and want to see where they crowd, or whether they are rising.
+
+==== Solution
+
+Count them into bins with `histogram`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the column, and `-s` draws instead of counting.
+
+Each line is a bin: its lower and upper edge and the number of values in it. You choose the edges with `--lo`, `--hi` and `--nbins`, or let `--auto` take them from the data.
+
+A value outside the edges is left out without a word, so check that the counts add up to the number of records.
+
+Two verbs draw instead of counting. `histogram -s` draws the bins as one line of blocks, and `sparkline` draws the values themselves in file order, which shows a trend or a spike.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-draw-a-bar-chart-in-the-terminal>>
+* <<data-get-medians-and-percentiles>>
+* <<miller>>, the utility whose options and results `snip data` follows.

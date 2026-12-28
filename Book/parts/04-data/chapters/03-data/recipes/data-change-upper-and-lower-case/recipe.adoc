@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-change-upper-and-lower-case]]
+=== Changing Upper and Lower Case
+
+==== Problem
+
+Names arrive as people typed them, and you want one style.
+
+==== Solution
+
+Choose the style with `case`, and the fields with `-f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV). `-f` lists the fields to change.
+
+`-t` is title case, `-u` upper, `-l` lower and `-s` sentence case. `-v` keeps the change to the values and `-k` to the field names; without either, both change, and a heading you meant to keep is rewritten.
+
+Title case is a rule about spaces, not about names. `McCoy` comes out as `Mccoy`, so read the result before you send it anywhere.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-replace-text-in-fields>>
+* <<data-rename-and-reorder-fields>>
+* <<miller>>, the utility whose options and results `snip data` follows.

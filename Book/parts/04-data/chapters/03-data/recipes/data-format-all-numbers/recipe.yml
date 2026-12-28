@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-format-all-numbers
+title: Writing All Numbers the Same Way
+protocols: [data]
+tier: data
+snip-options: ["--csv", "-f", "-i", "-s", "-n"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  prices.csv: |
+    item,qty,price
+    lamp,2,24.5
+    desk,1,180.125
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Numbers with a decimal point get two decimals; whole numbers and words are left as they were."
+    run: "snip data --csv format-values -f %.2lf prices.csv"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty,price
+        lamp,2,24.50
+        desk,1,180.12
+
+  - id: whole-numbers-too
+    claim: "-n treats whole numbers as decimals."
+    run: "snip data --csv format-values -n -f %.2lf prices.csv"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty,price
+        lamp,2.00,24.50
+        desk,1.00,180.12
+
+  - id: a-format-for-each-kind
+    claim: "-i formats whole numbers and -s words."
+    run: "snip data --csv format-values -i %04d -s \"[%s]\" -f %.1lf prices.csv"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty,price
+        [lamp],0002,24.5
+        [desk],0001,180.1

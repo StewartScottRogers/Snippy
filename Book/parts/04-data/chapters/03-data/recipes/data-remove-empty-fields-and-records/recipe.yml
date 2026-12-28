@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-remove-empty-fields-and-records
+title: Removing Empty Columns and Blank Records
+protocols: [data]
+tier: data
+snip-options: ["--csv", "--ojson", "-s"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  export.csv: |
+    id,name,fax,note
+    1,ada,,
+    ,,,
+    2,bob,,late
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The column that is empty in every record is dropped, and so is the record with nothing in it."
+    run: "snip data --csv skip-trivial-records then remove-empty-columns export.csv"
+    expect:
+      exit: 0
+      stdout: |
+        id,name,note
+        1,ada,
+        2,bob,late
+
+  - id: columns-only
+    claim: "remove-empty-columns alone keeps the blank record."
+    run: "snip data --csv remove-empty-columns export.csv"
+    expect:
+      exit: 0
+      stdout: |
+        id,name,note
+        1,ada,
+        ,,
+        2,bob,late
+
+  - id: empty-values-in-each-record
+    claim: "sparsify removes the empty fields of each record separately, which suits JSON."
+    run: "snip data --icsv --ojson skip-trivial-records then sparsify export.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "name": "ada"
+        },
+        {
+          "id": 2,
+          "name": "bob",
+          "note": "late"
+        }
+        ]

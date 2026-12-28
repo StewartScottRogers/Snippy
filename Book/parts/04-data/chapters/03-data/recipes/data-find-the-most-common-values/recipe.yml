@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-find-the-most-common-values
+title: Finding the Most and Least Common Values
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--opprint", "-f", "-n", "-b"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  sales.csv: |
+    region,rep,units
+    north,ada,12
+    south,bob,7
+    north,cleo,3
+    north,dan,9
+    west,eve,7
+    south,fay,15
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The values of region are listed with their counts, the most frequent first."
+    run: "snip data --icsv --opprint most-frequent -f region sales.csv"
+    expect:
+      exit: 0
+      stdout: |
+        region count
+        north  3
+        south  2
+        west   1
+
+  - id: least-frequent
+    claim: "The verb least-frequent lists the rarest value first."
+    run: "snip data --icsv --opprint least-frequent -f region sales.csv"
+    expect:
+      exit: 0
+      stdout: |
+        region count
+        west   1
+        south  2
+        north  3
+
+  - id: only-the-first
+    claim: "-n 1 keeps only the first value."
+    run: "snip data --icsv --opprint most-frequent -f region -n 1 sales.csv"
+    expect:
+      exit: 0
+      stdout: |
+        region count
+        north  3
+
+  - id: values-without-counts
+    claim: "-b prints the values without their counts."
+    run: "snip data --icsv --opprint most-frequent -f region -b sales.csv"
+    expect:
+      exit: 0
+      stdout: |
+        region
+        north
+        south
+        west
+
+  - id: counted-on-each-record
+    claim: "The verb count-similar keeps every record and adds the number of records that share its region, with those of one region brought together."
+    run: "snip data --icsv --opprint count-similar -g region sales.csv"
+    expect:
+      exit: 0
+      stdout: |
+        region rep  units count
+        north  ada  12    3
+        north  cleo 3     3
+        north  dan  9     3
+        south  bob  7     2
+        south  fay  15    2
+        west   eve  7     1

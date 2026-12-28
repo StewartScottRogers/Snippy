@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-fix-latin-1-text]]
+=== Converting Text to and from the Latin-1 Encoding
+
+==== Problem
+
+A file from an older program shows the wrong characters where the accented letters should be.
+
+==== Solution
+
+Write for the old program with `utf8-to-latin1`, and read its files with `latin1-to-utf8`; the line below does one and then the other:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV). The book writes `--icsv` and `--ocsv` when only one side is CSV.
+
+Latin-1 is an old encoding with one byte for each letter, and UTF-8 (Unicode Transformation Format, 8-bit) is what most programs expect now. `latin1-to-utf8` converts values and names; `utf8-to-latin1` goes back, for a program that needs the old form.
+
+Convert a file once. Running `latin1-to-utf8` over text that is already UTF-8 turns each accented letter into two wrong characters.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-convert-between-formats>>
+* <<data-clean-up-text-in-a-field>>
+* <<miller>>, the utility whose options and results `snip data` follows.

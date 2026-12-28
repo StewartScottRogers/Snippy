@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-replace-text-in-fields]]
+=== Replacing Text in Some Fields
+
+==== Problem
+
+One column has the wrong separator or an old name in it, and a search and replace over the whole file would hit too much.
+
+==== Solution
+
+Name the column, the pattern and the replacement to `gsub`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV).
+
+The first word after the field names is a regular expression, and the second is what to put there. A dot means any character in a regular expression, so write `\.` for a real dot.
+
+Three verbs differ in two ways. `gsub` changes every match; `sub` only the first; `ssub` takes the text as it is written, with no pattern, and changes the first.
+
+`-f` takes a list of fields, and `-a` means all of them.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-clean-up-text-in-a-field>>
+* <<data-change-upper-and-lower-case>>
+* <<miller>>, the utility whose options and results `snip data` follows.

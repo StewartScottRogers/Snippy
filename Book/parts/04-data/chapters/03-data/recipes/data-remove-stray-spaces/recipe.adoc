@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-remove-stray-spaces]]
+=== Removing Stray Spaces
+
+==== Problem
+
+A file typed by hand has spaces before and after values, so two equal names do not match.
+
+==== Solution
+
+`clean-whitespace` trims every value and name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV); `--csv`, elsewhere in the book, reads and writes it.
+
+JSON output (`--ojson`) is used here so the spaces that remain can be seen between quotes. With CSV they are easy to miss.
+
+`-v` cleans only the values and `-k` only the names. `unspace` is the other tool: it replaces each space with `_`, or with the character you give `-f`, which makes field names that are easy to type in an expression.
+
+`then` runs one verb after the other in a single command.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-clean-up-text-in-a-field>>
+* <<data-change-upper-and-lower-case>>
+* <<miller>>, the utility whose options and results `snip data` follows.

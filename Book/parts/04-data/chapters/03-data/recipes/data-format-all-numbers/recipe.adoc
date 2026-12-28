@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-format-all-numbers]]
+=== Writing All Numbers the Same Way
+
+==== Problem
+
+A file mixes `24.5`, `180.125` and `2`, and you want the decimals lined up.
+
+==== Solution
+
+Give `format-values` a format for numbers with decimals:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV).
+
+The verb looks at each value and picks a format by its kind: whole number, decimal number or word. `-f` is the format for decimals, `-i` for whole numbers and `-s` for words, all in the style of the C function `printf`.
+
+`-n` sends whole numbers through the decimal format too. The command applies to every field, so an identifier made of digits is rewritten as well: cut the fields you want first if that matters.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-add-a-calculated-field>>
+* <<data-line-up-columns-to-read>>
+* <<miller>>, the utility whose options and results `snip data` follows.

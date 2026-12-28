@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-check-that-a-file-can-be-read
+title: Checking That a File Can Be Read
+protocols: [data]
+tier: data
+snip-options: ["--csv"]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  good.csv: |
+    a,b
+    1,2
+  bad.csv: |
+    a,b
+    1,2,3
+
+cases:
+  - id: solution
+    role: solution
+    claim: "A file that reads cleanly prints nothing and exits 0."
+    run: "snip data --csv check good.csv"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-broken-file
+    claim: "A record with more fields than the heading exits 1 and says which."
+    run: "snip data --csv check bad.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: "
+
+  - id: nothing-at-all
+    claim: "The verb nothing reads and drops every record, with the same failures."
+    run: "snip data --csv nothing good.csv"
+    expect:
+      exit: 0
+      stdout: ""

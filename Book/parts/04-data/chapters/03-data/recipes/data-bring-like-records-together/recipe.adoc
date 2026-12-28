@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-bring-like-records-together]]
+=== Bringing Like Records Together
+
+==== Problem
+
+You want all of one person's rows together, but the order within them, and of the people, left as it was.
+
+==== Solution
+
+Name the field to `group-by`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. For JavaScript Object Notation (JSON), `--ijson` reads it and `--ojson` writes it.
+
+`group-by` is not a sort: owners appear in the order the file first mentions them, and each owner's rows keep their order. To sort, see <<data-sort-by-several-fields>>.
+
+`group-like` groups by the set of field names, which tidies a file that holds two kinds of record.
+
+`regularize` leaves records where they are and puts the fields of each into the order of the first record seen with the same names.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-sort-by-several-fields>>
+* <<data-make-records-uniform>>
+* <<miller>>, the utility whose options and results `snip data` follows.

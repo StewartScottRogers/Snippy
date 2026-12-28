@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-estimate-how-sure-a-figure-is
+title: Estimating How Sure a Figure Is
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--opprint", "-f", "-a", "-n", "-c", "-d", "-s", "--seed"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  wait.csv: |
+    minutes
+    4
+    9
+    5
+    12
+    6
+    8
+    3
+    11
+  machines.csv: |
+    days,failed
+    5,1
+    8,0
+    12,1
+    12,1
+    20,0
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The mean is printed with the low and high ends of a 95 per cent interval."
+    run: "snip data --icsv --opprint --seed 1 bootstrap-ci -f minutes wait.csv"
+    expect:
+      exit: 0
+      stdout: |
+        minutes_mean minutes_mean_lo minutes_mean_hi
+        7.25         5.25            9.375
+
+  - id: another-level
+    claim: "-c sets the confidence level and -a the statistic."
+    run: "snip data --icsv --opprint --seed 1 bootstrap-ci -a median -c 0.8 -f minutes wait.csv"
+    expect:
+      exit: 0
+      stdout: |
+        minutes_median minutes_median_lo minutes_median_hi
+        8              5                 11
+
+  - id: survival-over-time
+    claim: "surv estimates the share still working after each time, counting those not yet failed."
+    run: "snip data --icsv --opprint surv -d days -s failed machines.csv"
+    expect:
+      exit: 0
+      stdout: |
+        time survival
+        5    0.8
+        12   0.2666666666666667
+        20   0.2666666666666667

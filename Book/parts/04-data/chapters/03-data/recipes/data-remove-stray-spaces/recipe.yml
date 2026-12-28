@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-remove-stray-spaces
+title: Removing Stray Spaces
+protocols: [data]
+tier: data
+snip-options: ["--csv", "-v", "-k", "-f"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  raw.csv: |
+    first name,town
+      ada  ,"new   york"
+    bob ,leeds
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Spaces at both ends go, and a run of spaces inside a value becomes one."
+    run: "snip data --icsv --ojson clean-whitespace raw.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "first name": "ada",
+          "town": "new york"
+        },
+        {
+          "first name": "bob",
+          "town": "leeds"
+        }
+        ]
+
+  - id: names-without-spaces
+    claim: "unspace -k replaces the spaces in field names with underscores."
+    run: "snip data --icsv --ojson unspace -k then clean-whitespace raw.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "first_name": "ada",
+          "town": "new york"
+        },
+        {
+          "first_name": "bob",
+          "town": "leeds"
+        }
+        ]
+
+  - id: another-filler
+    claim: "-f chooses the character that replaces a space."
+    run: "snip data --icsv --ojson clean-whitespace then unspace -f - raw.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "first-name": "ada",
+          "town": "new-york"
+        },
+        {
+          "first-name": "bob",
+          "town": "leeds"
+        }
+        ]

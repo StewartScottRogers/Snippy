@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-check-that-a-file-can-be-read]]
+=== Checking That a File Can Be Read
+
+==== Problem
+
+A script is about to load a file, and you would rather it stopped early.
+
+==== Solution
+
+`check` reads the file and says nothing when all is well:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` reads and writes comma-separated values (CSV).
+
+The answer is the exit code: 0 for a file that reads, 1 with a message for one that does not. In a script, write `snip data --csv check good.csv && ./load.sh`.
+
+`check` also warns of an empty field name. It tests the form, not the content: a price of `ask` passes. For rules about values, see <<data-filter-records-by-a-condition>>.
+
+`nothing` drops every record, and is useful after a verb that writes its own output.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-filter-records-by-a-condition>>
+* <<data-fill-in-empty-values>>
+* <<miller>>, the utility whose options and results `snip data` follows.

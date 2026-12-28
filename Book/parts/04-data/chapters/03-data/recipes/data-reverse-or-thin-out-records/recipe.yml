@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-reverse-or-thin-out-records
+title: Reversing Records, or Keeping Every Nth
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--ocsv", "-n", "-b", "-g"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  log.csv: |
+    time,level
+    09:00,info
+    09:01,info
+    09:02,warn
+    09:03,info
+    09:04,warn
+    09:05,info
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The records are printed from last to first, under the same heading."
+    run: "snip data --csv tac log.csv"
+    expect:
+      exit: 0
+      stdout: |
+        time,level
+        09:05,info
+        09:04,warn
+        09:03,info
+        09:02,warn
+        09:01,info
+        09:00,info
+
+  - id: every-third
+    claim: "decimate -n 3 keeps the last record of every three."
+    run: "snip data --csv decimate -n 3 log.csv"
+    expect:
+      exit: 0
+      stdout: |
+        time,level
+        09:02,warn
+        09:05,info
+
+  - id: first-of-each-three
+    claim: "-b keeps the first of every three instead."
+    run: "snip data --csv decimate -n 3 -b log.csv"
+    expect:
+      exit: 0
+      stdout: |
+        time,level
+        09:00,info
+        09:03,info
+
+  - id: for-each-group
+    claim: "-g counts each group on its own."
+    run: "snip data --csv decimate -n 2 -g level log.csv"
+    expect:
+      exit: 0
+      stdout: |
+        time,level
+        09:01,info
+        09:04,warn
+        09:05,info
+
+  - id: records-left-over
+    claim: "With four to a batch, the two records left over give nothing."
+    run: "snip data --csv decimate -n 4 log.csv"
+    expect:
+      exit: 0
+      stdout: |
+        time,level
+        09:03,info

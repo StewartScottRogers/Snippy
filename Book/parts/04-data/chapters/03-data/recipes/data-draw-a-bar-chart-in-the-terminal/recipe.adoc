@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-draw-a-bar-chart-in-the-terminal]]
+=== Drawing a Bar Chart in the Terminal
+
+==== Problem
+
+You have a column of numbers and want to see at a glance which are large.
+
+==== Solution
+
+Turn the column into bars with `bar`, giving the two ends of the scale:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the column to draw.
+
+`bar` replaces the number with a row of `*` on a background of `.`, so keep a copy of the field with another verb if you need the number too. `-w` is the width of the bar.
+
+The scale matters. Without `--lo` and `--hi` it runs from 0 to 100, and a value beyond it ends in `#`. `--auto` reads the whole file first and takes the limits from the data. The smallest and largest values then sit on the limits, and both are marked with `#`; the smallest has an otherwise empty bar.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-show-how-values-are-spread>>
+* <<data-summarise-every-field>>
+* <<miller>>, the utility whose options and results `snip data` follows.

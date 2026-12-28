@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-show-each-value-as-a-share-of-the-total
+title: Showing Each Value as a Share of the Total
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--opprint", "-f", "-p", "-c", "-g"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  spend.csv: |
+    team,item,cost
+    web,hosting,60
+    web,domains,20
+    ops,backup,120
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Every record gains its cost as a percentage of the whole."
+    run: "snip data --icsv --opprint fraction -f cost -p spend.csv"
+    expect:
+      exit: 0
+      stdout: |
+        team item    cost cost_percent
+        web  hosting 60   30
+        web  domains 20   10
+        ops  backup  120  60
+
+  - id: as-a-fraction
+    claim: "Without -p the share is a fraction of one."
+    run: "snip data --icsv --opprint fraction -f cost spend.csv"
+    expect:
+      exit: 0
+      stdout: |
+        team item    cost cost_fraction
+        web  hosting 60   0.3
+        web  domains 20   0.1
+        ops  backup  120  0.6
+
+  - id: within-each-group
+    claim: "-g takes each share within its own group."
+    run: "snip data --icsv --opprint fraction -f cost -p -g team spend.csv"
+    expect:
+      exit: 0
+      stdout: |
+        team item    cost cost_percent
+        web  hosting 60   75
+        web  domains 20   25
+        ops  backup  120  100
+
+  - id: running-total-of-shares
+    claim: "-c makes the figure build up from record to record."
+    run: "snip data --icsv --opprint fraction -f cost -p -c spend.csv"
+    expect:
+      exit: 0
+      stdout: |
+        team item    cost cost_cumulative_percent
+        web  hosting 60   30
+        web  domains 20   40
+        ops  backup  120  100

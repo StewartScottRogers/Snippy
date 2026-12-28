@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-keep-a-copy-in-the-middle-of-a-pipeline
+title: Keeping a Copy Partway Through
+protocols: [data]
+tier: data
+snip-options: ["--csv", "-a"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  orders.csv: |
+    order,total
+    1,40
+    2,250
+    3,90
+  big.mlr: "$total > 50\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The filtered records are written to big.csv and also passed on to the next step."
+    run: "snip data --csv filter -f big.mlr then tee big.csv then head -n 1 orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        order,total
+        2,250
+
+  - id: only-the-file
+    claim: "The file holds every record that reached tee, here both large orders."
+    run: "snip data --csv filter -f big.mlr then tee copy.csv then nothing orders.csv && snip data --csv cat copy.csv"
+    expect:
+      exit: 0
+      stdout: |
+        order,total
+        2,250
+        3,90

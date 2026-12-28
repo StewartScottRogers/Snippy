@@ -1,0 +1,104 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-read-json-inside-a-field
+title: Reading JSON Stored Inside a Field
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--ojson", "-f", "-k"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  events.csv: |
+    id,detail
+    1,"{""page"":""home"",""ms"":12}"
+    2,not json
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The text in detail becomes a real object, and text that is not JSON is kept."
+    run: "snip data --icsv --ojson json-parse -k -f detail events.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "detail": {
+            "page": "home",
+            "ms": 12
+          }
+        },
+        {
+          "id": 2,
+          "detail": "not json"
+        }
+        ]
+
+  - id: parts-as-columns
+    claim: "Writing CSV, each part of the object becomes a column named detail.page and detail.ms."
+    run: "snip data --icsv --ocsv json-parse -f detail then head -n 1 events.csv"
+    expect:
+      exit: 0
+      stdout: |
+        id,detail.page,detail.ms
+        1,home,12
+
+  - id: without-keeping
+    claim: "Without -k a value that cannot be read becomes (error)."
+    run: "snip data --icsv --ojson json-parse -f detail events.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "detail": {
+            "page": "home",
+            "ms": 12
+          }
+        },
+        {
+          "id": 2,
+          "detail": (error)
+        }
+        ]
+
+  - id: back-to-text
+    claim: "json-stringify writes the object as text again."
+    run: "snip data --icsv --ojson json-parse -k -f detail then json-stringify -f detail events.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "detail": "{\"page\": \"home\", \"ms\": 12}"
+        },
+        {
+          "id": 2,
+          "detail": "\"not json\""
+        }
+        ]
+
+  - id: names-with-dots
+    claim: "unflatten turns fields named with dots into one object."
+    fixtures:
+      flat.csv: |
+        id,detail.page,detail.ms
+        1,home,12
+    run: "snip data --icsv --ojson unflatten flat.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "detail": {
+            "page": "home",
+            "ms": 12
+          }
+        }
+        ]

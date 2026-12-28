@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-show-how-values-are-spread
+title: Seeing How Values Are Spread
+protocols: [data]
+tier: data
+snip-options: ["--icsv", "--opprint", "-f", "--lo", "--hi", "--nbins", "-s"]
+exit-codes: [0]
+references: [miller]
+
+fixtures:
+  times.csv: |
+    run,ms
+    1,12
+    2,14
+    3,13
+    4,31
+    5,16
+    6,12
+    7,48
+    8,15
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The range from 0 to 50 is cut into five bins and the values in each are counted."
+    run: "snip data --icsv --opprint histogram -f ms --lo 0 --hi 50 --nbins 5 times.csv"
+    expect:
+      exit: 0
+      stdout: |
+        bin_lo bin_hi ms_count
+        0      10     0
+        10     20     6
+        20     30     0
+        30     40     1
+        40     50     1
+
+  - id: outside-the-limits
+    claim: "A value outside the limits is not counted."
+    run: "snip data --icsv --opprint histogram -f ms --lo 10 --hi 20 --nbins 2 times.csv"
+    expect:
+      exit: 0
+      stdout: |
+        bin_lo bin_hi ms_count
+        10     15     4
+        15     20     2
+
+  - id: limits-from-the-data
+    claim: "--auto takes the limits from the data."
+    run: "snip data --icsv --opprint histogram -f ms --auto --nbins 3 times.csv"
+    expect:
+      exit: 0
+      stdout: |
+        bin_lo bin_hi ms_count
+        12     24     6
+        24     36     1
+        36     48     1
+
+  - id: counts-as-one-line
+    claim: "-s draws the counts of each field as one line of block characters."
+    run: "snip data --icsv --opprint histogram -f ms --lo 0 --hi 50 --nbins 5 -s times.csv"
+    expect:
+      exit: 0
+      stdout: |
+        field lo hi sparkline
+        ms    0  50 ▁█▁▂▂
+
+  - id: values-in-order
+    claim: "The verb sparkline draws one block for each record, in file order, to show a trend."
+    run: "snip data --icsv --opprint sparkline -f ms times.csv"
+    expect:
+      exit: 0
+      stdout: |
+        field n lo hi sparkline
+        ms    8 12 48 ▁▁▁▅▂▁█▂
