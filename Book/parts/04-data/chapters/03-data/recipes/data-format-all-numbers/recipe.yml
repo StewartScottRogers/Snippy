@@ -46,3 +46,29 @@ cases:
         item,qty,price
         [lamp],0002,24.5
         [desk],0001,180.1
+
+  - id: identifiers-are-rewritten
+    claim: "With -n, a whole number that is an identifier gains decimals too."
+    fixtures:
+      ids.csv: |
+        id,price
+        1024,5
+    run: "snip data --csv format-values -n -f %.2lf ids.csv"
+    expect:
+      exit: 0
+      stdout: |
+        id,price
+        1024.00,5.00
+
+  - id: one-column-only
+    claim: "put with fmtnum formats the price and leaves the other columns alone."
+    fixtures:
+      price.mlr: |
+        $price = fmtnum($price, "%.2f")
+    run: "snip data --csv put -f price.mlr prices.csv"
+    expect:
+      exit: 0
+      stdout: |
+        item,qty,price
+        lamp,2,24.50
+        desk,1,180.12

@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You want to know who is first, second and third, without losing the order of the file.
+You want to know who is first, second and third by some figure, with equal figures sharing a place.
 
 ==== Solution
 
@@ -19,9 +19,11 @@ include::.generated/solution.adoc[]
 
 `--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the field to rank, and `-g` a field whose groups are ranked separately.
 
-`rank` adds a field ending in `_rank`. The smallest value is 1, equal values share a rank, and the next rank is skipped: 1, 2, 3, 3 is written as competition ranking does it.
+`rank` adds a field ending in `_rank` and keeps the order of the file. The smallest value is 1. Equal values share a rank and the ranks after them are skipped, so two records in second place are followed by the fourth.
 
-For the usual league table, where the largest is first, sort with `sort -nr` and add `--sorted`, which ranks in one pass in the order it reads. Do not use `--sorted` on data that is not sorted: the ranks are then wrong, with no warning.
+For a league table, where the largest is first, sort with `sort -nr` and add `--sorted`, which ranks in the order it reads. On data that is not sorted, `--sorted` gives wrong ranks with no warning.
+
+To give the largest first place and keep the order of the file, rank the negative of the value and then `cut` it out.
 
 include::.generated/claims.adoc[]
 

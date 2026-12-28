@@ -5,7 +5,7 @@ key: data-reverse-or-thin-out-records
 title: Reversing Records, or Keeping Every Nth
 protocols: [data]
 tier: data
-snip-options: ["--icsv", "--ocsv", "-n", "-b", "-g"]
+snip-options: ["--csv", "-n", "-b", "-g"]
 exit-codes: [0]
 references: [miller]
 
@@ -74,3 +74,13 @@ cases:
       stdout: |
         time,level
         09:03,info
+
+  - id: first-of-an-unfinished-batch
+    claim: "With -b, an unfinished batch at the end still gives its first record."
+    run: "snip data --csv decimate -n 4 -b log.csv"
+    expect:
+      exit: 0
+      stdout: |
+        time,level
+        09:00,info
+        09:04,warn

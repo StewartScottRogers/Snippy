@@ -39,3 +39,16 @@ cases:
         ada,2026-01-01T00:00:00Z
         bob,2026-03-03T01:06:40Z
         cleo,never
+
+  - id: milliseconds-are-read-as-seconds
+    claim: "A time in milliseconds gives a year tens of thousands ahead, and exits 0."
+    fixtures:
+      millis.csv: |
+        at
+        1767225600000
+    run: "snip data --csv sec2gmtdate at millis.csv"
+    expect:
+      exit: 0
+      stdout: |
+        at
+        57971-02-25

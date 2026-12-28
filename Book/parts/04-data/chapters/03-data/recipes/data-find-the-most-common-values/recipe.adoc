@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You want to know which values turn up most often in a column.
+You want to know which values turn up most often in a column, and which least.
 
 ==== Solution
 

@@ -69,3 +69,26 @@ cases:
       stdout: |
         Name
         Ann Mccoy
+
+  - id: headings-change-too
+    claim: "Without -v or -k, the field names change as well as the values."
+    run: "snip data --csv case -u -f City people.csv"
+    expect:
+      exit: 0
+      stdout: |
+        Name,CITY
+        ada LOVELACE,LONDON
+        grace hopper,NEW YORK
+
+  - id: a-letter-after-a-digit
+    claim: "Title case capitalises a letter that follows a digit, and after a hyphen but not an apostrophe."
+    fixtures:
+      odd.csv: |
+        Name
+        3rd mary-jane o'neil
+    run: "snip data --csv case -v -t -f Name odd.csv"
+    expect:
+      exit: 0
+      stdout: |
+        Name
+        3Rd Mary-Jane O'neil

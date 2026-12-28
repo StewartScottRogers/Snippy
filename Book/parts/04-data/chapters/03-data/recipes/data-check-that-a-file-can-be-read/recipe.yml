@@ -40,3 +40,34 @@ cases:
     expect:
       exit: 0
       stdout: ""
+
+  - id: an-empty-field-name
+    claim: "An empty field name draws a warning and still exits 0."
+    fixtures:
+      unnamed.csv: |
+        a,
+        1,2
+    run: "snip data --csv check unnamed.csv"
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "warning"
+
+  - id: content-is-not-tested
+    claim: "A word where a number belongs passes."
+    fixtures:
+      ask.csv: |
+        price
+        ask
+    run: "snip data --csv check ask.csv"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: nothing-on-a-broken-file
+    claim: "nothing fails on a broken file as check does."
+    run: "snip data --csv nothing bad.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "mlr: "

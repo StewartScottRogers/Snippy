@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 The answer is the exit code: 0 for a file that reads, 1 with a message for one that does not. In a script, write `snip data --csv check good.csv && ./load.sh`.
 
-`check` also warns of an empty field name. It tests the form, not the content: a price of `ask` passes. For rules about values, see <<data-filter-records-by-a-condition>>.
+`check` also warns of an empty field name, but that is only a warning and the exit code stays 0. It tests the form, not the content: a price of `ask` passes. For rules about values, see <<data-filter-records-by-a-condition>>.
 
 `nothing` drops every record, and is useful after a verb that writes its own output.
 

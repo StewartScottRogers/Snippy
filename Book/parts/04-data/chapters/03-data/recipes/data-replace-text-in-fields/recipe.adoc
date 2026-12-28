@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 The first word after the field names is a regular expression, and the second is what to put there. A dot means any character in a regular expression, so write `\.` for a real dot.
 
-Three verbs differ in two ways. `gsub` changes every match; `sub` only the first; `ssub` takes the text as it is written, with no pattern, and changes the first.
+There are three verbs. `gsub` changes every match and `sub` only the first. `ssub` takes the text as it is written, with no pattern, and changes the first.
 
 `-f` takes a list of fields, and `-a` means all of them.
 

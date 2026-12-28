@@ -19,9 +19,11 @@ include::.generated/solution.adoc[]
 
 `--csv` reads and writes comma-separated values (CSV).
 
-The result is the date in Coordinated Universal Time (UTC), so an event late in the evening where you are can carry the next day's date.
+The result is the date in Coordinated Universal Time (UTC), which may not be the date where you are.
 
 A value that is not a number passes through unchanged, so check for those. `sec2gmt` writes the time of day as well.
+
+A time counted in milliseconds is read as seconds and gives a year far in the future, with no warning.
 
 include::.generated/claims.adoc[]
 

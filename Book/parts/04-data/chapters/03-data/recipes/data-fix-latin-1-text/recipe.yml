@@ -33,3 +33,29 @@ cases:
       stdout: |
         name,city
         JosÃ©,MÃ¡laga
+
+  - id: headings-are-not-converted
+    claim: "The field names are left as they were."
+    fixtures:
+      heading.txt: |
+        prénom
+        José
+    run: "snip data --csv latin1-to-utf8 heading.txt"
+    expect:
+      exit: 0
+      stdout: |
+        prénom
+        JosÃ©
+
+  - id: no-such-letter
+    claim: "A value with a character that Latin-1 lacks is replaced by (error)."
+    fixtures:
+      euro.txt: |
+        price
+        €5
+    run: "snip data --csv utf8-to-latin1 euro.txt"
+    expect:
+      exit: 0
+      stdout: |
+        price
+        (error)

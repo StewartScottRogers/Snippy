@@ -76,3 +76,35 @@ cases:
         south  bob  7     2
         south  fay  15    2
         west   eve  7     1
+
+  - id: ten-values-by-default
+    claim: "Only ten values are listed unless -n says otherwise."
+    fixtures:
+      many.csv: |
+        v
+        a
+        b
+        c
+        d
+        e
+        f
+        g
+        h
+        i
+        j
+        k
+    run: "snip data --csv most-frequent -f v -b many.csv"
+    expect:
+      exit: 0
+      stdout: |
+        v
+        a
+        b
+        c
+        d
+        e
+        f
+        g
+        h
+        i
+        j

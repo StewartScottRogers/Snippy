@@ -21,6 +21,8 @@ include::.generated/solution.adoc[]
 
 `-n` reads no file, since `seqgen` makes the records itself. The counter is `i`, or the name you give `-f`; it runs from `--start` to `--stop` inclusive, by `--step`.
 
+`put -f` reads an expression from a file, here one that squares `i`.
+
 `repeat` multiplies records you already have, a fixed number of times or by the number in a field.
 
 include::.generated/claims.adoc[]

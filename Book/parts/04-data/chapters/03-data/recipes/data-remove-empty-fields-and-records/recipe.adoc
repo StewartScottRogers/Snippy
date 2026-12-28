@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 A trivial record is one with no fields, or with every value empty. A column is removed only when it is empty in every record, so one late note keeps `note`.
 
-`sparsify` works on one record at a time and removes each empty field, so records end up with different fields. That is fine in JSON and not in CSV; `-s` removes another filler, such as a dash, instead.
+`sparsify` works on one record at a time and removes each empty field, so records end up with different fields. That is fine in JSON, so keep `sparsify` for JSON. CSV output can stop with a `schema change` error, or write a row with more values than the heading has names and still exit 0.
+
+With `-s`, `sparsify` removes fields holding another filler, such as a dash, in place of the empty ones.
 
 include::.generated/claims.adoc[]
 

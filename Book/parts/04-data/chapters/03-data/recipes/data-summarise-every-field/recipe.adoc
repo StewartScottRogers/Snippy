@@ -19,9 +19,9 @@ include::.generated/solution.adoc[]
 
 `--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns.
 
-`summary` reads the whole file and describes each field: the kind of value, how many there are, how many are empty (`null_count`), how many differ, and the smallest, mean and largest.
+`summary` reads the whole file and prints one line for each field: the kind of value, how many there are, how many are empty (`null_count`), how many differ, and the mean, smallest and largest.
 
-`-a` picks the figures. `median`, `p25`, `p75`, `sum`, `mode` and others can be asked for by name, and `--all` prints every one. `--transpose` turns the table the other way.
+`-a` picks the figures. `median`, `p25`, `p75`, `sum`, `mode` and others can be asked for by name, and `--all` prints every one. `--transpose` turns the table, so that each field is a column.
 
 An empty value is counted in `null_count` and left out of the mean, but it can take the place of the largest value: here the `max` of `quantity` is blank, shown as `-`. The mean of a field of words is blank too.
 

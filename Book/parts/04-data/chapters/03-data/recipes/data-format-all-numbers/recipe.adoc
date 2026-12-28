@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-A file mixes `24.5`, `180.125` and `2`, and you want the decimals lined up.
+A file writes one price as `24.5` and another as `180.125`, and you want the same number of decimals in both.
 
 ==== Solution
 
@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 The verb looks at each value and picks a format by its kind: whole number, decimal number or word. `-f` is the format for decimals, `-i` for whole numbers and `-s` for words, all in the style of the C function `printf`.
 
-`-n` sends whole numbers through the decimal format too. The command applies to every field, so an identifier made of digits is rewritten as well: cut the fields you want first if that matters.
+`-n` sends whole numbers through the decimal format too. The verb applies to every field, so with `-n` an identifier such as `1024` becomes `1024.00`.
+
+To format one column and leave the rest alone, use `put` with the `fmtnum` function instead.
 
 include::.generated/claims.adoc[]
 

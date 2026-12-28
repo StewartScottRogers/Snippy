@@ -19,9 +19,9 @@ include::.generated/solution.adoc[]
 
 `--csv` reads and writes comma-separated values (CSV). `-f` lists the fields to change.
 
-`-t` is title case, `-u` upper, `-l` lower and `-s` sentence case. `-v` keeps the change to the values and `-k` to the field names; without either, both change, and a heading you meant to keep is rewritten.
+`-t` is title case, `-u` upper, `-l` lower and `-s` sentence case, which also lowers the rest of the value. `-v` keeps the change to the values and `-k` to the field names. Without either, both change.
 
-Title case is a rule about spaces, not about names. `McCoy` comes out as `Mccoy`, so read the result before you send it anywhere.
+Title case is a mechanical rule, not knowledge of names. `McCoy` comes out as `Mccoy` and `3rd` as `3Rd`, so read the result before you send it anywhere.
 
 include::.generated/claims.adoc[]
 

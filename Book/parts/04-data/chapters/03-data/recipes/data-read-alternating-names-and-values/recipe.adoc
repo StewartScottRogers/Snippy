@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 `--inidx --ifs space` reads each word as a field numbered from 1. `altkv` then takes them two at a time, the first as the name and the second as the value.
 
-`grep` is a quick search over whole records, without naming a field: `-i` ignores case, `-v` inverts and `-a` looks at values only. For a test on one field, `filter` is more exact.
+Extra spaces would make empty words and shift the pairs; add `--repifs` to treat a run of spaces as one.
+
+`grep` searches whole records for a regular expression, without naming a field. `-i` ignores case, `-v` inverts and `-a` looks at values only. For a test on one field, `filter` is more exact.
 
 include::.generated/claims.adoc[]
 

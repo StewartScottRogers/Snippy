@@ -17,13 +17,13 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the column, and `-s` draws instead of counting.
+`--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the column.
 
 Each line is a bin: its lower and upper edge and the number of values in it. You choose the edges with `--lo`, `--hi` and `--nbins`, or let `--auto` take them from the data.
 
 A value outside the edges is left out without a word, so check that the counts add up to the number of records.
 
-Two verbs draw instead of counting. `histogram -s` draws the bins as one line of blocks, and `sparkline` draws the values themselves in file order, which shows a trend or a spike.
+For a picture in one line, `-s` makes `histogram` draw the counts of the bins as blocks. The verb `sparkline` draws the values themselves in file order, which shows a trend or a spike.
 
 include::.generated/claims.adoc[]
 

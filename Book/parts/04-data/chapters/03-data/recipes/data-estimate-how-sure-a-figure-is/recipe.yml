@@ -58,3 +58,12 @@ cases:
         5    0.8
         12   0.2666666666666667
         20   0.2666666666666667
+
+  - id: number-of-draws
+    claim: "-n sets the number of draws, which changes where the ends fall."
+    run: "snip data --icsv --opprint --seed 1 bootstrap-ci -n 50 -f minutes wait.csv"
+    expect:
+      exit: 0
+      stdout: |
+        minutes_mean minutes_mean_lo minutes_mean_hi
+        7.25         5.125           9.5

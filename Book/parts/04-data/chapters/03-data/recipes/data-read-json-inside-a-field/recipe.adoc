@@ -19,9 +19,13 @@ include::.generated/solution.adoc[]
 
 JSON is JavaScript Object Notation. `--icsv` reads comma-separated values (CSV), `--ojson` writes JSON, and `-f` names the fields to work on.
 
-`json-parse` reads the text of the named fields and puts the structure in their place. `-k` keeps a value that is not JSON; without it you get `(error)`, and the exit code is still 0.
+`json-parse` reads the text of the named fields and puts the structure in their place. `-k` keeps a value that is not JSON; without it you get a bare `(error)`, which is not valid JSON, and the exit code is still 0.
 
-A CSV output cannot hold an object, so it is flattened: each part becomes a column whose name joins the two with a dot. `unflatten` does the reverse, and `json-stringify` turns a structure back into one text. A value that was kept as plain text comes out of it with quotation marks of its own.
+A CSV output cannot hold an object, so it is flattened: each part becomes a column whose name joins the two with a dot.
+
+For CSV output, every record must then have the same columns, or the run stops with a `schema change` error; write JSON if they differ.
+
+`unflatten` does the reverse, and `json-stringify` turns a structure back into one text. A value that was kept as plain text comes out of it with quotation marks of its own.
 
 include::.generated/claims.adoc[]
 

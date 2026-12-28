@@ -5,7 +5,7 @@ key: data-read-alternating-names-and-values
 title: Reading Lines of Alternating Names and Values
 protocols: [data]
 tier: data
-snip-options: ["--inidx", "--ifs", "--ocsv", "--ojson", "-i", "-v", "-a"]
+snip-options: ["--inidx", "--ifs", "--ocsv", "--ojson", "--repifs", "-i", "-v", "-a"]
 exit-codes: [0]
 references: [miller]
 
@@ -27,7 +27,7 @@ cases:
         bob,41
 
   - id: search-the-records
-    claim: "grep keeps the records that hold the text in a name or a value."
+    claim: "grep keeps the records in which a name or a value matches."
     run: "snip data --inidx --ifs space --ocsv altkv then grep ada pairs.txt"
     expect:
       exit: 0
@@ -43,3 +43,35 @@ cases:
       stdout: |
         name,age
         bob,41
+
+  - id: runs-of-spaces
+    claim: "--repifs treats a run of spaces as one separator."
+    fixtures:
+      spread.txt: |
+        name ada   age 36
+    run: "snip data --inidx --ifs space --repifs --ocsv altkv spread.txt"
+    expect:
+      exit: 0
+      stdout: |
+        name,age
+        ada,36
+
+  - id: values-only
+    claim: "Without -a the word name matches every record through its field names; with -a it matches none."
+    run: "snip data --inidx --ifs space --ocsv altkv then grep -a name pairs.txt"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: json-output
+    claim: "--ojson writes the records as JSON."
+    run: "snip data --inidx --ifs space --ojson altkv then head -n 1 pairs.txt"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "name": "ada",
+          "age": 36
+        }
+        ]

@@ -54,3 +54,30 @@ cases:
         a     bob  77    1
         b     cleo 91    2
         b     dan  60    1
+
+  - id: largest-first-in-file-order
+    claim: "Ranking the negative of the score gives the largest first place in the order of the file."
+    fixtures:
+      negate.mlr: |
+        $from_top = -$score
+    run: "snip data --icsv --opprint put -f negate.mlr then rank -f from_top then cut -x -f from_top scores.csv"
+    expect:
+      exit: 0
+      stdout: |
+        class name score from_top_rank
+        a     ada  91    1
+        a     bob  77    3
+        b     cleo 91    1
+        b     dan  60    4
+
+  - id: sorted-promised-but-not-true
+    claim: "With --sorted on records that are not in order, the ranks are wrong and nothing warns."
+    run: "snip data --icsv --opprint rank -f score --sorted scores.csv"
+    expect:
+      exit: 0
+      stdout: |
+        class name score score_rank
+        a     ada  91    1
+        a     bob  77    2
+        b     cleo 91    3
+        b     dan  60    4

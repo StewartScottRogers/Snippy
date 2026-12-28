@@ -20,7 +20,7 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: "One line of figures is printed for each kind of summary, with a column for each field."
+    claim: "One line is printed for each field, with a column for each figure."
     run: "snip data --icsv --opprint summary orders.csv"
     expect:
       exit: 0
@@ -41,8 +41,8 @@ cases:
         price      4     0          3
         quantity   4     1          4
 
-  - id: fields-as-rows
-    claim: "--transpose changes which way the table runs."
+  - id: fields-as-columns
+    claim: "--transpose turns the table so that each field is a column."
     run: "snip data --icsv --opprint summary -a min,max --transpose orders.csv"
     expect:
       exit: 0
@@ -50,3 +50,14 @@ cases:
         field_name item price quantity
         min        desk 1.1   1
         max        pen  180   -
+
+  - id: more-figures
+    claim: "Figures that are not printed by default, such as median and sum, can be asked for by name."
+    run: "snip data --icsv --opprint summary -a median,sum orders.csv"
+    expect:
+      exit: 0
+      stdout: |
+        field_name sum   median
+        item       0     lamp
+        price      230.1 24.50
+        quantity   6     3

@@ -37,3 +37,27 @@ cases:
         order,total
         2,250
         3,90
+
+  - id: appending
+    claim: "With -a a second run adds to the file, heading and all."
+    run: "snip data --csv tee -a all.csv then nothing orders.csv && snip data --csv tee -a all.csv then nothing orders.csv && snip data --inidx --ifs , --onidx cat all.csv"
+    expect:
+      exit: 0
+      stdout: |
+        order total
+        1 40
+        2 250
+        3 90
+        order total
+        1 40
+        2 250
+        3 90
+
+  - id: another-format
+    claim: "An output flag after tee sets the format of the copy."
+    run: "snip data --csv tee --ojson copy.json then nothing orders.csv && snip data --ijson --ocsv head -n 1 copy.json"
+    expect:
+      exit: 0
+      stdout: |
+        order,total
+        1,40

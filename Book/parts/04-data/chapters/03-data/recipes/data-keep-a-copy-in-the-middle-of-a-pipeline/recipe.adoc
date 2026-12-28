@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `tee` writes every record that reaches it to the file and hands it on unchanged. Here the file holds both large orders while the screen shows the first.
 
-The file is replaced each time; `-a` appends to it instead. `tee` takes output flags of its own, so the copy can be in another format.
+The file is replaced each time; `-a` appends to it instead, and each CSV append writes the heading again. `tee` takes output flags of its own, so the copy can be in another format.
 
 include::.generated/claims.adoc[]
 

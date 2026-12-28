@@ -17,13 +17,13 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--csv` reads and writes comma-separated values (CSV); `--icsv` and `--ocsv` set the two sides one at a time. `-n` sets the size of a batch, and `-g` names a field whose groups are counted apart.
+`--csv` reads and writes comma-separated values (CSV). `-n` sets the size of a batch, and `-g` names a field whose groups are counted apart.
 
 `tac` is `cat` spelled backwards. It holds the whole file in memory, and the heading of a CSV file stays at the top.
 
 `decimate -n` keeps one record in every n, the last of each batch, or the first with `-b`. It is a thinning, not a random sample; for that see <<data-make-repeatable-random-picks>>.
 
-Records left over at the end, too few to make a batch, give nothing.
+Records left over at the end, too few to make a batch, give nothing. With `-b` they still give their first record, which was printed as soon as it was read.
 
 include::.generated/claims.adoc[]
 

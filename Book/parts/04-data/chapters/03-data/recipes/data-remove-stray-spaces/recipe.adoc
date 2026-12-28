@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 JSON output (`--ojson`) is used here so the spaces that remain can be seen between quotes. With CSV they are easy to miss.
 
-`-v` cleans only the values and `-k` only the names. `unspace` is the other tool: it replaces each space with `_`, or with the character you give `-f`, which makes field names that are easy to type in an expression.
+`-v` cleans only the values and `-k` only the names.
+
+`unspace` replaces each space with `_`, or with the character you give `-f`, in values and names alike. `unspace -k` changes only the names, which makes them easy to type in an expression.
 
 `then` runs one verb after the other in a single command.
 

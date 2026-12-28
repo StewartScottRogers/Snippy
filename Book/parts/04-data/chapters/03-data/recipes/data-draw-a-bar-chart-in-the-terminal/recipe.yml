@@ -58,3 +58,37 @@ cases:
         Wed [20]**..................[120]
         Thu [20]************........[120]
         Fri [20]*******************#[120]
+
+  - id: at-the-ends-of-the-scale
+    claim: "A value at or below the low limit is marked # at the start, and one at or above the high limit # at the end."
+    fixtures:
+      ends.csv: |
+        v
+        -5
+        0
+        50
+        100
+    run: "snip data --icsv --opprint bar -f v -w 10 ends.csv"
+    expect:
+      exit: 0
+      stdout: |
+        v
+        #.........
+        #.........
+        *****.....
+        *********#
+
+  - id: keeping-the-number
+    claim: "A field copied with put before bar keeps the number."
+    fixtures:
+      one.csv: |
+        v
+        50
+      copy.mlr: |
+        $drawn = $v
+    run: "snip data --icsv --opprint put -f copy.mlr then bar -f drawn -w 10 one.csv"
+    expect:
+      exit: 0
+      stdout: |
+        v  drawn
+        50 *****.....

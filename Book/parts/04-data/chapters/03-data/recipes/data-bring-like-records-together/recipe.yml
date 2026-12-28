@@ -73,3 +73,26 @@ cases:
           "name": "bob"
         }
         ]
+
+  - id: order-of-records-is-kept
+    claim: "regularize does not move records, even when one with other names lies between."
+    fixtures:
+      apart.json: |
+        [{"id":1,"name":"ada"},{"code":"x"},{"name":"bob","id":2}]
+    run: "snip data --ijson --ojson regularize apart.json"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "id": 1,
+          "name": "ada"
+        },
+        {
+          "code": "x"
+        },
+        {
+          "id": 2,
+          "name": "bob"
+        }
+        ]

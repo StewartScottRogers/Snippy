@@ -19,9 +19,13 @@ include::.generated/solution.adoc[]
 
 `--icsv` reads comma-separated values (CSV), and `--opprint` lines the answer up in columns. `-f` names the column to draw.
 
-`bar` replaces the number with a row of `*` on a background of `.`, so keep a copy of the field with another verb if you need the number too. `-w` is the width of the bar.
+`bar` replaces the number with a row of `*` on a background of `.`, so copy the field first, with `put`, if you need the number too. `-w` is the width of the bar.
 
-The scale matters. Without `--lo` and `--hi` it runs from 0 to 100, and a value beyond it ends in `#`. `--auto` reads the whole file first and takes the limits from the data. The smallest and largest values then sit on the limits, and both are marked with `#`; the smallest has an otherwise empty bar.
+The scale matters. Without `--lo` and `--hi` it runs from 0 to 100.
+
+A value at or above the top fills the bar and ends in `#`; one at or below the bottom is a lone `#`.
+
+`--auto` reads the whole file first and takes the limits from the data. The smallest and largest values then sit on the limits, and both are marked with `#`; the smallest has an otherwise empty bar.
 
 include::.generated/claims.adoc[]
 

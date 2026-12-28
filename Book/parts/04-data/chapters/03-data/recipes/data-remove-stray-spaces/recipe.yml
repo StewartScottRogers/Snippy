@@ -67,3 +67,35 @@ cases:
           "town": "leeds"
         }
         ]
+
+  - id: values-only
+    claim: "clean-whitespace -v cleans the values and leaves the names."
+    fixtures:
+      wide.csv: |
+        a  name 
+          x   y  
+    run: "snip data --icsv --ojson clean-whitespace -v wide.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "a  name ": "x y"
+        }
+        ]
+
+  - id: names-only
+    claim: "clean-whitespace -k cleans the names and leaves the values."
+    fixtures:
+      wide.csv: |
+        a  name 
+          x   y  
+    run: "snip data --icsv --ojson clean-whitespace -k wide.csv"
+    expect:
+      exit: 0
+      stdout: |
+        [
+        {
+          "a name": "  x   y  "
+        }
+        ]

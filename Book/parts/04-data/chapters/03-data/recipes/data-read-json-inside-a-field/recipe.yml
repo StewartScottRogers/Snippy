@@ -6,7 +6,7 @@ title: Reading JSON Stored Inside a Field
 protocols: [data]
 tier: data
 snip-options: ["--icsv", "--ojson", "-f", "-k"]
-exit-codes: [0]
+exit-codes: [0, 1]
 references: [miller]
 
 fixtures:
@@ -102,3 +102,13 @@ cases:
           }
         }
         ]
+
+  - id: mixed-records-to-csv
+    claim: "Written as CSV, a record that does not flatten to the same columns stops the run."
+    run: "snip data --icsv --ocsv json-parse -k -f detail events.csv"
+    expect:
+      exit: 1
+      stdout: |
+        id,detail.page,detail.ms
+        1,home,12
+      stderr-contains: "schema change"
