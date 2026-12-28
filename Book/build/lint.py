@@ -164,6 +164,8 @@ def main():
             findings.append(f"{rel}: Problem paragraph not found")
         disc = text[text.find("==== Discussion"):text.find("==== See Also")]
         for opt in spec.get("snip-options", []):
+            if not isinstance(opt, str):     # YAML reads -1 unquoted as a number, which stops site.py
+                findings.append(f"{rel}: snip-options holds the number {opt}; quote it")
             if f"`{opt}" not in disc:
                 findings.append(f"{rel}: option {opt} is used but never explained in the Discussion")
         for api_type in spec.get("api-types", []):

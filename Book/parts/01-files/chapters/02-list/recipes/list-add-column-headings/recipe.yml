@@ -5,7 +5,7 @@ key: list-add-column-headings
 title: Naming the Columns of a Long Listing
 protocols: [list]
 tier: files
-snip-options: [-l, -h, --header, -1, -T, -R, -U, -m, --no-permissions, --no-user]
+snip-options: [-l, -h, --header, '-1', -T, -R, -U, -m, --no-permissions, --no-user]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 

@@ -5,7 +5,7 @@ key: list-lay-names-out-in-a-grid
 title: Laying Names Out in Columns
 protocols: [list]
 tier: files
-snip-options: [-w, --width, -x, --across, -G, --grid, -1, -l]
+snip-options: [-w, --width, -x, --across, -G, --grid, '-1', -l]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 

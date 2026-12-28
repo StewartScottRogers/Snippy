@@ -5,7 +5,7 @@ key: list-choose-the-sort-order
 title: Choosing the Order of a Listing
 protocols: [list]
 tier: files
-snip-options: [-1, -s, --sort, -r, --reverse, -a]
+snip-options: ['-1', -s, --sort, -r, --reverse, -a]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
