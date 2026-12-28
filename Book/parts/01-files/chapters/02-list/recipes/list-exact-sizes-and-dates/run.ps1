@@ -5,6 +5,6 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/raw' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/prices.csv'), "pen,2.50`ncup,7.25`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/readme.md'), "read me`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/raw/prices.txt'), "pen 2.50`n")
-(Get-Item -Force -LiteralPath 'project/prices.csv').LastWriteTime = [datetime]'2026-02-05T19:07:00'
-(Get-Item -Force -LiteralPath 'project/readme.md').LastWriteTime = [datetime]'2025-03-05T09:07:00'
+$f = Get-Item -Force -LiteralPath 'project/prices.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-02-05T19:07:00'
+$f = Get-Item -Force -LiteralPath 'project/readme.md'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2025-03-05T09:07:00'
 snip list -l -f -B --time-style long-iso --no-permissions --no-user project

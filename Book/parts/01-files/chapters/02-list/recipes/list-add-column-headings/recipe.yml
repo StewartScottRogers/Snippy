@@ -1,0 +1,96 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-add-column-headings
+title: Naming the Columns of a Long Listing
+protocols: [list]
+tier: files
+snip-options: [-l, -h, --header, -1, -T, -R, -U, -m, --no-permissions, --no-user]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/readme.md: "read me\n"
+  project/src/main.c: "int main(void) { return 0; }\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -h, a row of titles names each column of the long listing.
+    run: snip list -l -h project
+    expect:
+      exit: 0
+      stdout-matches: '\A(Mode|Permissions) +Size +(User +)?Date Modified +Name\n[^\n]+ readme\.md\n[^\n]+ src\n\Z'
+
+  - id: without-h
+    claim: Without -h, the listing has the entries and no titles.
+    run: snip list -l --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "8 readme.md\n- src\n"
+
+  - id: on-windows
+    claim: On Windows the columns are Mode, Size, Date Modified and Name; in Mode, a folder begins with d.
+    platforms: [windows]
+    run: snip list -l -h project
+    expect:
+      exit: 0
+      stdout-matches: '\AMode +Size +Date Modified +Name\n-a[-a-z]{3} +8 [^\n]+ readme\.md\nd[-a-z]{4} +- [^\n]+ src\n\Z'
+
+  - id: on-linux-and-macos
+    claim: On Linux and macOS the columns are Permissions, Size, User, Date Modified and Name; the permissions of a folder begin with d and of a file with a dot.
+    platforms: [linux, macos]
+    run: snip list -l -h project
+    expect:
+      exit: 0
+      stdout-matches: '\APermissions +Size +User +Date Modified +Name\n\.[-rwx]{9}[@+]? +8 [^\n]+ readme\.md\nd[-rwx]{9}[@+]? +- [^\n]+ src\n\Z'
+
+  - id: the-long-name
+    claim: The long name of the option is --header.
+    run: snip list -l --header --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Name\n +8 +readme\.md\n +- +src\n\Z'
+
+  - id: h-is-not-help
+    claim: Help is asked for with --help; -h is listed there as --header.
+    run: snip list --help
+    expect:
+      exit: 0
+      stdout-matches: '-h, --header.*-\?, --help'
+
+  - id: a-date-is-named-for-what-it-is
+    claim: A date column is titled for the time it holds, so the created and modified times can be told apart.
+    run: snip list -l -h -m -U --no-permissions --no-user project/readme.md
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Modified +Date Created +Name\n'
+
+  - id: headings-need-l
+    claim: Without -l there are no columns, and -h adds nothing.
+    run: snip list -1 -h project
+    expect:
+      exit: 0
+      stdout: "readme.md\nsrc\n"
+
+  - id: in-a-tree
+    claim: In a tree, the titles are printed once, above the whole tree.
+    run: snip list -l -h -T --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Name\n +- +project\n +8 +├── readme\.md\n +- +└── src\n +29 +└── main\.c\n\Z'
+
+  - id: in-each-folder
+    claim: With -R, each folder's listing has titles of its own.
+    run: snip list -l -h -R --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Name\n +8 +readme\.md\n +- +src\n\nproject[\\/]src:\nSize +Name\n +29 +main\.c\n\Z'
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -l -h missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

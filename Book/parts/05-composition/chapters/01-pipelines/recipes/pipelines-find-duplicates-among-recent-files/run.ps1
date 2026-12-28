@@ -9,5 +9,5 @@ New-Item -ItemType Directory -Force -Path 'shared', 'shared/inbox', 'shared/2020
 [IO.File]::WriteAllText((Join-Path $PWD 'shared/inbox/empty-1.txt'), "")
 [IO.File]::WriteAllText((Join-Path $PWD 'shared/inbox/empty-2.txt'), "")
 [IO.File]::WriteAllText((Join-Path $PWD 'shared/2020/minutes.txt'), "agree the budget`n")
-(Get-Item -Force -LiteralPath 'shared/2020/minutes.txt').LastWriteTime = [datetime]'2020-06-15T12:00:00'
+$f = Get-Item -Force -LiteralPath 'shared/2020/minutes.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2020-06-15T12:00:00'
 snip find -t f --changed-within 1d . shared | snip duplicates -z

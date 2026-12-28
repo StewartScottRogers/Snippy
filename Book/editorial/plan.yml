@@ -2166,3 +2166,253 @@ recipes:
   task: You want random numbers or a random choice of records that comes out the same next time.
   batch: data-full
   status: accepted
+- key: list-add-column-headings
+  title: Naming the Columns of a Long Listing
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: A long listing shows columns and you do not know what each one is.
+  batch: list-full
+  status: accepted
+- key: list-show-when-files-were-created-or-opened
+  title: Showing a Different Time for Each File
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want the time a file was created or last opened, not the time it changed.
+  batch: list-full
+  status: accepted
+- key: list-choose-how-sizes-are-shown
+  title: Choosing How File Sizes Are Shown
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want sizes in bytes, in powers of 1000 or in powers of 1024.
+  batch: list-full
+  status: accepted
+- key: list-choose-the-sort-order
+  title: Choosing the Order of a Listing
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want the listing ordered by extension, by name with or without case, or the other way round.
+  batch: list-full
+  status: accepted
+- key: list-leave-out-what-git-ignores
+  title: Listing Without the Files Git Ignores
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: The listing is crowded with build results and downloads that Git ignores.
+  batch: list-full
+  status: accepted
+- key: list-choose-the-columns-of-the-long-view
+  title: Choosing the Columns of a Long Listing
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: A long listing shows more or less about each file than you want.
+  batch: list-full
+  status: accepted
+- key: list-lay-names-out-in-a-grid
+  title: Laying Names Out in Columns
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: You want to control how names fill the width of the screen.
+  batch: list-full
+  status: accepted
+- key: list-turn-colours-and-icons-on-or-off
+  title: Turning Colours and Icons On or Off
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: Colour codes or missing colours spoil the listing where you send it.
+  batch: list-full
+  status: accepted
+- key: view-print-a-file-without-decorations
+  title: Printing a File Exactly as It Is
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: You want the text of a file with no line numbers, borders or colours added.
+  batch: view-full
+  status: accepted
+- key: view-choose-which-decorations-to-show
+  title: Choosing What Is Drawn Around a File
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: You want line numbers or the file name, and nothing else around the text.
+  batch: view-full
+  status: accepted
+- key: view-set-the-tab-width
+  title: Setting How Wide a Tab Is
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: Tabs push the text of a file too far to the right.
+  batch: view-full
+  status: accepted
+- key: view-highlight-a-file-as-a-language
+  title: Telling snip Which Language a File Is In
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: A file has a name that does not say what language it holds.
+  batch: view-full
+  status: accepted
+- key: view-list-the-known-languages
+  title: Finding the Languages and Themes snip Knows
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: You want to know which names you can give for highlighting.
+  batch: view-full
+  status: accepted
+- key: view-a-file-that-is-not-text
+  title: Viewing a File That Is Not Text
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: A file holds bytes that are not text and you want to see what happens.
+  batch: view-full
+  status: accepted
+- key: fuzzy-show-only-some-fields
+  title: Matching and Showing Only Some Fields
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: Each line has several fields and only some should be shown or returned.
+  batch: fuzzy-full
+  status: accepted
+- key: fuzzy-choose-how-ties-are-ranked
+  title: Choosing Which of Two Equal Matches Comes First
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: Several lines match equally well and you want a particular one first.
+  batch: fuzzy-full
+  status: accepted
+- key: fuzzy-print-the-query-with-the-matches
+  title: Printing What Was Searched For With the Matches
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: A script needs the query as well as the lines it matched.
+  batch: fuzzy-full
+  status: accepted
+- key: fuzzy-match-coloured-input
+  title: Matching Text That Has Colour Codes
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: The lines you search were printed with colours and do not match as expected.
+  batch: fuzzy-full
+  status: accepted
+- key: fuzzy-set-up-shell-key-bindings
+  title: Adding the Finder to Your Shell
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: You want key presses in your shell to open the finder.
+  batch: fuzzy-full
+  status: accepted
+- key: disk-ignore-folders-listed-in-a-file
+  title: Leaving Out Folders Listed in a File
+  part: 03-storage
+  chapter: 02-disk
+  surface: console
+  protocols:
+  - disk
+  task: You leave out the same folders each time and want the list kept in a file.
+  batch: disk-full
+  status: accepted
+- key: disk-decide-about-links-and-other-disks
+  title: Deciding Whether to Count Links and Other Disks
+  part: 03-storage
+  chapter: 02-disk
+  surface: console
+  protocols:
+  - disk
+  task: A total is larger or smaller than you expect because of links or mounted disks.
+  batch: disk-full
+  status: accepted
+- key: disk-read-what-an-exported-scan-holds
+  title: Reading What a Saved Scan Holds
+  part: 03-storage
+  chapter: 02-disk
+  surface: console
+  protocols:
+  - disk
+  task: You saved a scan and want another program to use it.
+  batch: disk-full
+  status: accepted
+- key: duplicates-follow-symbolic-links
+  title: Deciding What Happens to Symbolic Links
+  part: 03-storage
+  chapter: 01-duplicates
+  surface: console
+  protocols:
+  - duplicates
+  task: A folder has symbolic links and you need to know whether they count as copies.
+  batch: duplicates-full
+  status: accepted
+- key: duplicates-speed-up-a-large-search
+  title: Searching a Large Folder for Copies Faster
+  part: 03-storage
+  chapter: 01-duplicates
+  surface: console
+  protocols:
+  - duplicates
+  task: Looking for copies takes long and you want it quicker and quieter.
+  batch: duplicates-full
+  status: accepted
+- key: find-files-by-owner
+  title: Finding the Files That Belong to a User
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: You want the files that one user or group owns.
+  batch: find-full
+  status: accepted

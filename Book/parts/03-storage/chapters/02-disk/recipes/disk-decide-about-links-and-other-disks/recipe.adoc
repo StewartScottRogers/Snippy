@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[disk-decide-about-links-and-other-disks]]
+=== Deciding Whether to Count Links and Other Disks
+
+==== Problem
+
+A total is larger or smaller than you expect, and you suspect links or mounted disks.
+
+==== Solution
+
+Say both things yourself: `-L` to count what a link to a file leads to, `-x` to stay on one file system:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A symbolic link holds the path of something else. By default it counts as next to nothing and is marked `@`. With `-L` a link to a file counts the size of the file (<<gdu>>). The total grows, though no more of the disk is used.
+
+A link that leads nowhere then gets a message on standard error. The scan goes on and exits 0.
+
+`-L` does not go into a link to a folder, so `assets` adds nothing. A link named as the folder to scan is followed with or without `-L`.
+
+A hard link is a second name for one file. On Linux and macOS the total counts it once, and each name is marked `H`. On Windows it is counted twice, which can make a total larger than what deleting would free.
+
+A mounted disk appears as a folder, and a scan goes into it. `-x` leaves it out. The Linux cases show it with `/dev`, which holds a file system of its own, `shm`. Without one below the folder, `-x` changes nothing.
+
+`-npa` prints and ends (`-n`), hides the progress display (`-p`) and counts file lengths (`-a`). `-s` gives the total alone, `-t 20` lists the largest files and `--no-prefix` gives plain bytes.
+
+Making the two links to files needs Developer Mode or an administrator on Windows. In PowerShell put `cmd /c` before `mklink`; on Linux and macOS a message says that `mklink` is missing, which does no harm.
+
+To see where links lead, use <<find-symbolic-links>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-symbolic-links>> for listing links and their targets.
+* <<duplicates-leave-out-hard-links>> for hard links among copies.
+* <<gdu>>, the utility whose options and results `snip disk` follows.

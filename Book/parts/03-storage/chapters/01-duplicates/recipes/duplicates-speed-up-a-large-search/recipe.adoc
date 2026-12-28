@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[duplicates-speed-up-a-large-search]]
+=== Searching a Large Folder for Copies Faster
+
+==== Problem
+
+Looking for copies takes long, and you want it quicker and quieter.
+
+==== Solution
+
+Hand `snip duplicates` fewer files: let `snip find` pick the large ones, and add `-q` to drop the warnings:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Every file not handed over is a file not opened. `--size +1k` keeps those of 1000 bytes or more, `--type f` keeps plain files (<<fd>>). Raise the size to what is worth your while to delete.
+
+`-0` on both sides separates names by a zero byte, the NUL character, so a name with a new line stays whole. The output is then separated the same way.
+
+`snip find` leaves hidden files out, so the copy in `.cache` is missed. Add `-H` to include it.
+
+`-q` silences the warnings about files that are skipped or cannot be read. Leave it off the first time, or you will not know what was missed.
+
+If you search with `-r` instead, hidden files are left out too, and `-a` includes them. `-z` drops the empty files, which all match each other and save you no space.
+
+`-l` sets the size from which `duff` samples a file before reading all of it (<<duff>>). The results are the same whatever you give it; a value that is not a number is warned about. `-f "%s"` shortens each heading to the size.
+
+The recipe was not timed. What it can promise is which files are read and reported.
+
+If you need every copy, however small, use <<duplicates-find-identical-files-under-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-check-files-from-a-list>> for other ways to choose the files.
+* <<duff>>, the utility whose options and results `snip duplicates` follows.
+* <<fd>>, the utility whose options and results `snip find` follows.

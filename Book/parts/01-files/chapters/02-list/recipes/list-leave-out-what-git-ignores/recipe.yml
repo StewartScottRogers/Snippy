@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-leave-out-what-git-ignores
+title: Listing Without the Files Git Ignores
+protocols: [list]
+tier: files
+snip-options: [-1, --git-ignore, -a, -T]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/.gitignore: "build/\n*.log\n"
+  project/build/app.dll: "binary\n"
+  project/readme.md: "read me\n"
+  project/server.log: "started\n"
+  project/src/main.c: "int main(void) { return 0; }\n"
+  project/src/trace.log: "step 1\n"
+
+# The folder is made a Git repository; --git-ignore does nothing outside one.
+setup:
+  - git init -q project
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --git-ignore, the folder build and the log file that .gitignore names are left out.
+    run: snip list -1 --git-ignore project
+    expect:
+      exit: 0
+      stdout: "readme.md\nsrc\n"
+
+  - id: without-the-option
+    claim: Without --git-ignore, ignored files are listed like any other.
+    run: snip list -1 project
+    expect:
+      exit: 0
+      stdout: "build\nreadme.md\nserver.log\nsrc\n"
+
+  - id: in-a-tree
+    claim: In a tree, what is ignored is left out at every level.
+    run: snip list -T --git-ignore project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject\n├── readme\.md\n└── src\n    └── main\.c\n\Z'
+
+  - id: a-folder-inside
+    claim: A folder inside the repository follows the .gitignore at its top.
+    run: snip list -1 --git-ignore project/src
+    expect:
+      exit: 0
+      stdout: "main.c\n"
+
+  - id: an-ignored-folder
+    claim: Listing an ignored folder itself gives an empty listing and exit 0.
+    run: snip list -1 --git-ignore project/build
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-named-file-stays
+    claim: An ignored file that is named on the command line is listed.
+    run: snip list -1 --git-ignore project/server.log
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]server\.log\n\Z'
+
+  - id: hidden-entries
+    claim: With -a, the file .gitignore is listed and the folder .git is left out.
+    run: snip list -1 -a --git-ignore project
+    expect:
+      exit: 0
+      stdout: ".gitignore\nreadme.md\nsrc\n"
+
+  - id: a-tracked-file-stays
+    claim: A file that Git tracks is listed even though a pattern matches it.
+    run: git -C project add -f server.log && snip list -1 --git-ignore project
+    expect:
+      exit: 0
+      stdout: "readme.md\nserver.log\nsrc\n"
+
+  - id: outside-a-repository
+    claim: In a folder that is in no Git repository, a .gitignore is not obeyed.
+    fixtures:
+      downloads/.gitignore: "*.log\n"
+      downloads/setup.log: "ok\n"
+      downloads/tool.zip: "zip\n"
+    run: snip list -1 --git-ignore downloads
+    expect:
+      exit: 0
+      stdout: "setup.log\ntool.zip\n"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 --git-ignore missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

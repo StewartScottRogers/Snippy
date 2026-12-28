@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-show-when-files-were-created-or-opened]]
+=== Showing a Different Time for Each File
+
+==== Problem
+
+You want the time a file was created or last opened, not the time it changed.
+
+==== Solution
+
+In the long listing, `-U` adds the time each file was created and `-u` the time it was last accessed; on Linux the created column holds only a dash:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` is the long listing. There, `-U`, or `--created`, shows when the file was made. `-u`, or `--accessed`, shows when it was last read. Either one replaces the usual modified date (<<eza>>).
+
+Add `-m` to have the modified date as well. Each date has its own column, and `-h` titles them.
+
+The example gives the files old times with `touch -t`, so that you can see them. That sets the modified and access times.
+
+The output shown is from Windows, where the created time stays apart from those two.
+
+On Linux `snip` shows no created time: the column has a dash. On macOS, giving a file an older modified time moves its created time back to match.
+
+Systems differ in how often they record a read, and some are set not to. Take the accessed column as a hint, not as proof that nobody opened a file.
+
+`-t` names one time: `modified`, `changed`, `accessed` or `created`. It cannot be combined with `-m` or `-u`, and there is no time called `opened`; both mistakes exit 2.
+
+`--changed` adds a column titled `Date Changed`. On Linux and macOS it moves when the contents or the facts about a file change. On Windows it showed the modified time.
+
+`-s accessed` sorts the oldest access first. Sorting does not choose the column: pair it with `-u`, or the dates you read are the modified ones.
+
+`--time-style long-iso` writes year, month, day, hour and minute. `--no-permissions` and `--no-user` drop columns this task does not need.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-the-newest-files-first>> for ordering by the modified time.
+* <<list-exact-sizes-and-dates>> for dates to the second.
+* <<list-add-column-headings>> for what each column is.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

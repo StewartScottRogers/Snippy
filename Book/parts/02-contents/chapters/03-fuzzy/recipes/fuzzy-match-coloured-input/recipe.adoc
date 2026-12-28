@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-match-coloured-input]]
+=== Matching Text That Has Colour Codes
+
+==== Problem
+
+The lines you search were printed in colour, and they do not match as you expect.
+
+==== Solution
+
+Add `--ansi`, which takes the colour codes out before matching; here `snip find` is made to colour its output:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Colour in a terminal is made of codes within the text, named after the American National Standards Institute (ANSI). You do not see them, but they are characters. `--color=always` makes `snip find` write them into a pipe (<<fd>>).
+
+With the default colours, these lines start and end with a code, not with the name. So `.md$` and `^site` match nothing without `--ansi`.
+
+The `LS_COLORS` environment variable changes the colours. Where it leaves a name plain, `.md$` can match without `--ansi`, so do not rely on either result.
+
+The codes can also match by mistake. No name here has a `[`, yet without `--ansi` that query matches every line.
+
+With `--ansi` the codes are stripped, and the lines `-f` prints are plain (<<fzf>>). `-f` itself filters without opening the finder.
+
+If you control the command that makes the list, `--color=never` is the plainer cure, and then `--ansi` is not needed. Use `--ansi` for text that is already coloured, such as a saved log.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-find-a-line-from-a-few-letters>> for the basics of the query.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.
+* <<fd>>, the utility whose options and results `snip find` follows.

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-choose-the-sort-order]]
+=== Choosing the Order of a Listing
+
+==== Problem
+
+You want the listing ordered by extension, by name with or without case, or the other way round.
+
+==== Solution
+
+Name a field with `-s`; `Name`, with a capital, puts capitals ahead of small letters:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-s`, or `--sort`, takes a field (<<eza>>). Without it the field is `name`, in which `Changes.md` and `app.py` are placed by their letters and their case does not matter.
+
+`Name` sorts every capital before every small letter. `-1` prints one name to a line.
+
+`ext` sorts by extension, then by name, and takes `TXT` and `txt` for the same. `Ext` does too; it differs in putting names with a capital first among those that share an extension.
+
+`-r`, or `--reverse`, turns round whichever order is in force.
+
+A name that begins with a dot is hidden until `-a` shows it, and then it comes first. The field `.name` passes over the dot and files it by its next letter.
+
+The fields themselves are case-sensitive, and one that is not in the list exits 2.
+
+Other fields order by size or by a time: see <<list-the-largest-files-first>> and <<list-the-newest-files-first>>. For `file2` before `file10`, see <<list-numbered-names-in-order>>.
+
+A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-files-by-type>> for more about the order by extension.
+* <<list-folders-before-files>> to keep folders together.
+* <<list-the-newest-files-first>> for ordering by time.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

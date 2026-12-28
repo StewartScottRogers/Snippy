@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-set-the-tab-width]]
+=== Setting How Wide a Tab Is
+
+==== Problem
+
+Tabs push the text of a file too far to the right.
+
+==== Solution
+
+Set the width of a tab with `--tabs`, and turn decorations on so that it takes effect:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A tab is one character. How far it moves the text is decided by whatever shows it, often eight columns. `--tabs 2` has `snip view` print spaces instead, with a tab stop every 2 columns.
+
+A tab goes to the next stop, not a fixed distance. Columns that tabs line up stay lined up, as long as the width is greater than every value before a tab.
+
+`--tabs` works when decorations are on, as they are at a terminal (<<bat>>). `--decorations always` turns them on elsewhere, and `--style plain` draws none. In a pipe without it, the tabs pass through and nothing says so.
+
+With `-n` for line numbers, the width is 4 unless you say otherwise. `--tabs 0` keeps the tabs.
+
+To set a width once, put it in the environment variable `BAT_TABS`, or see <<view-set-your-own-defaults>>. The table below has the form for two shells.
+
+The file is not changed. Do not save this output over a file where tabs matter, such as a makefile. To find out where the tabs are, use <<view-invisible-characters>>.
+
+A width that is not a number exits 2, and a missing file exits 1. The other commands are listed in <<snip-readme>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-invisible-characters>> for telling tabs from spaces.
+* <<view-wrap-long-lines>> when the lines are still too wide.
+* <<bat>>, the utility whose options and results `snip view` follows.

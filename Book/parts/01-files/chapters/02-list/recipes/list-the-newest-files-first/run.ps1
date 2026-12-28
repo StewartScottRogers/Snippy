@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/drafts' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/report.txt'), "report`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/todo.txt'), "todo`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/drafts/outline.txt'), "outline`n")
-(Get-Item -Force -LiteralPath 'project/report.txt').LastWriteTime = [datetime]'2026-03-10T09:30:00'
-(Get-Item -Force -LiteralPath 'project/notes.txt').LastWriteTime = [datetime]'2026-02-01T14:00:00'
-(Get-Item -Force -LiteralPath 'project/todo.txt').LastWriteTime = [datetime]'2025-11-20T16:45:00'
+$f = Get-Item -Force -LiteralPath 'project/report.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-03-10T09:30:00'
+$f = Get-Item -Force -LiteralPath 'project/notes.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-02-01T14:00:00'
+$f = Get-Item -Force -LiteralPath 'project/todo.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2025-11-20T16:45:00'
 snip list -l -f -s age project

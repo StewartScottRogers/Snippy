@@ -7,7 +7,7 @@ New-Item -ItemType Directory -Force -Path 'data/north', 'data/south', 'data' | O
 [IO.File]::WriteAllText((Join-Path $PWD 'data/costs.csv'), "item,cost`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'data/readme.txt'), "read me`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'names.txt'), "data/costs.csv`ndata/gone.csv`ndata/readme.txt`n")
-(Get-Item -Force -LiteralPath 'data/north/sales.csv').LastWriteTime = [datetime]'2026-03-14T09:30:00'
-(Get-Item -Force -LiteralPath 'data/south/sales-old.csv').LastWriteTime = [datetime]'2025-11-02T17:05:00'
-(Get-Item -Force -LiteralPath 'data/costs.csv').LastWriteTime = [datetime]'2026-01-20T08:00:00'
+$f = Get-Item -Force -LiteralPath 'data/north/sales.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-03-14T09:30:00'
+$f = Get-Item -Force -LiteralPath 'data/south/sales-old.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2025-11-02T17:05:00'
+$f = Get-Item -Force -LiteralPath 'data/costs.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-01-20T08:00:00'
 snip find --type f --extension csv . data | snip list -l --no-permissions --no-user --time-style long-iso

@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-print-the-query-with-the-matches]]
+=== Printing What Was Searched For With the Matches
+
+==== Problem
+
+Your script needs the query as well as the lines it matched.
+
+==== Solution
+
+Add `--print-query`, which puts the query on the first line:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--print-query` prints the query, then the matches, best first (<<fzf>>). A script reads line 1 as the query and the rest as results.
+
+The query is printed even when nothing matches, and the exit code is then 1. Test the exit code, not whether there is output.
+
+An empty query still takes a line, an empty one, and every line of the list follows it. A query of two terms stays on one line.
+
+`-f` filters and ends. `-q` is the starting query of the interactive finder; `-1` takes a single match and `-0` gives up when there is none, both without a screen, and both print the query too. Without them, or `-f`, a screen opens.
+
+If `-q` and `-f` are both given, `-f` wins. `> result.txt` keeps the query and the matches in one file.
+
+With `--print0` every item ends in a NUL character, a zero byte, for names that might hold a new line.
+
+A script that already holds the query in a variable does not need the option. It earns its place when the person types the query in the finder.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-test-for-a-match-in-a-script>> for acting on whether anything matched.
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

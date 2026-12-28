@@ -7,6 +7,6 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/drafts' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/budget.txt'), "the January budget`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/drafts/outline.txt'), "an old outline`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/.ignore'), "*.bak`n")
-(Get-Item -Force -LiteralPath 'project/budget.txt').LastWriteTime = [datetime]'2026-01-15T12:00:00'
-(Get-Item -Force -LiteralPath 'project/drafts/outline.txt').LastWriteTime = [datetime]'2026-01-15T12:00:00'
+$f = Get-Item -Force -LiteralPath 'project/budget.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-01-15T12:00:00'
+$f = Get-Item -Force -LiteralPath 'project/drafts/outline.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-01-15T12:00:00'
 snip find --changed-within 24h --type f . project

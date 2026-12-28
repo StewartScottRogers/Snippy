@@ -9,9 +9,9 @@ New-Item -ItemType Directory -Force -Path 'reports' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'reports/today.txt'), "today`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'reports/march.bak'), "a March backup`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'reports/.ignore'), "*.bak`n")
-(Get-Item -Force -LiteralPath 'reports/february.txt').LastWriteTime = [datetime]'2026-02-15T12:00:00'
-(Get-Item -Force -LiteralPath 'reports/march-start.txt').LastWriteTime = [datetime]'2026-03-05T12:00:00'
-(Get-Item -Force -LiteralPath 'reports/march-end.csv').LastWriteTime = [datetime]'2026-03-25T12:00:00'
-(Get-Item -Force -LiteralPath 'reports/april.txt').LastWriteTime = [datetime]'2026-04-15T12:00:00'
-(Get-Item -Force -LiteralPath 'reports/march.bak').LastWriteTime = [datetime]'2026-03-15T12:00:00'
+$f = Get-Item -Force -LiteralPath 'reports/february.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-02-15T12:00:00'
+$f = Get-Item -Force -LiteralPath 'reports/march-start.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-03-05T12:00:00'
+$f = Get-Item -Force -LiteralPath 'reports/march-end.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-03-25T12:00:00'
+$f = Get-Item -Force -LiteralPath 'reports/april.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-04-15T12:00:00'
+$f = Get-Item -Force -LiteralPath 'reports/march.bak'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-03-15T12:00:00'
 snip find --changed-within 2026-03-01 --changed-before 2026-04-01 --type f . reports

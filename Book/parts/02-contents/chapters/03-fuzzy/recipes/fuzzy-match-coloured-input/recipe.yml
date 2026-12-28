@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-match-coloured-input
+title: Matching Text That Has Colour Codes
+protocols: [fuzzy]
+tier: contents
+snip-options: [--color, --ansi, -f]
+exit-codes: [0, 1]
+references: [fzf, fd]
+
+fixtures:
+  site/notes.md: "notes\n"
+  site/docs/guide.md: "guide\n"
+  site/src/main.cs: "// main\n"
+
+# snip find prints \ or / according to the platform and shell.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The colour codes are taken out before matching, and the two names that end in .md are printed without them.
+    run: snip find --color=always . site | snip fuzzy --ansi -f ".md$"
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]notes\.md\nsite[\\/]docs[\\/]guide\.md\n\Z'
+
+  - id: the-end-is-a-code
+    claim: With the default colours and without --ansi, a line does not end in its name, so nothing matches and the exit code is 1.
+    run: snip find --color=always . site | snip fuzzy -f ".md$"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: the-start-is-a-code
+    claim: With the default colours and without --ansi, a line does not start with its name either.
+    run: snip find --color=always . site | snip fuzzy -f "^site"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: the-start-with-ansi
+    claim: With --ansi, every line starts with site.
+    run: snip find --color=always . site | snip fuzzy --ansi -f "^site"
+    expect:
+      exit: 0
+      stdout-matches: '\A(site[\\/][^\x1b\n]*\n){5}\Z'
+
+  - id: codes-match-by-mistake
+    claim: Without --ansi, the characters of the codes are searched too, so a bracket that no name has matches every line, and the codes are printed.
+    run: snip find --color=always . site | snip fuzzy -f "["
+    expect:
+      exit: 0
+      stdout-matches: '\A([^\n]*\x1b\[[^\n]*\n){5}\Z'
+
+  - id: no-bracket-with-ansi
+    claim: With --ansi, the same query matches nothing.
+    run: snip find --color=always . site | snip fuzzy --ansi -f "["
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: no-colour-no-problem
+    claim: With --color=never at the source, the names match without --ansi.
+    run: snip find --color=never . site | snip fuzzy -f ".md$"
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]notes\.md\nsite[\\/]docs[\\/]guide\.md\n\Z'

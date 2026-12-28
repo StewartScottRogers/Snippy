@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-choose-the-columns-of-the-long-view]]
+=== Choosing the Columns of a Long Listing
+
+==== Problem
+
+A long listing shows more or less about each file than you want.
+
+==== Solution
+
+Take columns away with the options that begin `--no-`; this keeps the size and the name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` is the long listing. Each of `--no-permissions`, `--no-filesize`, `--no-user` and `--no-time` removes one column, and all four leave the names (<<eza>>).
+
+Windows has no `User` column, so `--no-user` changes nothing there. Keep it in a command that must also run on Linux or macOS.
+
+Other options add columns. `--git` adds each file's state in its Git repository, in two characters: staged, then not staged. `-N` is a file that is new and not staged.
+
+On Windows, `-O` adds the flags of a file, such as `archive`, `readonly` or `hidden`. The options for inode, links, group and octal permissions add nothing there.
+
+On Linux and macOS, `-i` adds the inode, `-o` the permissions as an octal number, `-H` the number of hard links and `-g` the group.
+
+`-h` titles whatever columns you end up with. Without `-l` there are no columns, and these options change nothing. A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-add-column-headings>> for what each column is.
+* <<list-choose-how-sizes-are-shown>> for the size column.
+* <<list-show-when-files-were-created-or-opened>> for the date columns.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

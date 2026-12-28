@@ -1,0 +1,113 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-highlight-a-file-as-a-language
+title: Telling snip Which Language a File Is In
+protocols: [view]
+tier: contents
+snip-options: [--color, -l, --language, -m, --map-syntax, --file-name, --fallback-syntax, --ignored-suffix]
+exit-codes: [0, 1]
+references: [bat, snip-readme]
+
+fixtures:
+  build.job: "def build():\n    return 1\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The word def gets a colour of its own, as a keyword of Python.
+    run: snip view --color=always --language python build.job
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: without-it
+    claim: Without a language, the name build.job says nothing, and each line has one colour.
+    run: snip view --color=always build.job
+    expect:
+      exit: 0
+      stdout-matches: '\A\x1b\[[0-9;]+mdef build\(\):\x1b\[0m\n'
+
+  - id: short-names
+    claim: An extension serves as the name of a language, so -l py does the same.
+    run: snip view --color=always -l py build.job
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: map-a-pattern
+    claim: With --map-syntax, every name that matches the pattern is read as that language.
+    run: snip view --color=always --map-syntax "*.job:Python" build.job
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: the-short-form-of-map-syntax
+    claim: -m is the short form of --map-syntax.
+    run: snip view --color=always -m "*.job:Python" build.job
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: a-name-for-piped-input
+    claim: With --file-name, piped input is read as the language that the name says.
+    run: snip view build.job | snip view --color=always --file-name build.py
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: another-file-name
+    claim: With --file-name, the language comes from the name given.
+    run: snip view --color=always --file-name build.py build.job
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: a-fallback
+    claim: With --fallback-syntax, a file that says nothing is read as that language.
+    run: snip view --color=always --fallback-syntax python build.job
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: the-first-line
+    claim: A first line that names a program settles the language.
+    fixtures:
+      tool: "#!/usr/bin/env python3\ndef build():\n    return 1\n"
+    run: snip view --color=always tool
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: a-backup-suffix
+    claim: A .bak at the end of a name is ignored, so the extension before it counts.
+    fixtures:
+      build.py.bak: "def build():\n    return 1\n"
+    run: snip view --color=always build.py.bak
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: your-own-suffix
+    claim: With --ignored-suffix, a suffix of your own is ignored in the same way.
+    fixtures:
+      build.py.keep: "def build():\n    return 1\n"
+    run: snip view --color=always --ignored-suffix .keep build.py.keep
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+mdef\x1b\[0m'
+
+  - id: colour-must-be-asked-for
+    claim: In a pipe without --color=always, the language changes nothing.
+    run: snip view -l python build.job
+    expect:
+      exit: 0
+      stdout: "def build():\n    return 1\n"
+
+  - id: an-unknown-language-fails
+    claim: A language that snip view does not know exits 1.
+    run: snip view --color=always -l pyton build.job
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "unknown syntax: 'pyton'"

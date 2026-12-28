@@ -25,7 +25,7 @@
 
 ## In the works
 
-Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [214 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
+Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [239 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
 
 | Command | Recipes | Command | Recipes |
 |---|---|---|---|

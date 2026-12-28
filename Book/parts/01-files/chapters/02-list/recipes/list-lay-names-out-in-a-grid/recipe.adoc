@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-lay-names-out-in-a-grid]]
+=== Laying Names Out in Columns
+
+==== Problem
+
+You want to control how names fill the width of the screen.
+
+==== Solution
+
+Give the width in characters with `-w`; the names are set in as many columns as fit:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-w`, or `--width`, sets the width the grid must fit, whatever the width of your terminal (<<eza>>). The names run down each column and then on to the next.
+
+`-x`, or `--across`, runs them along each row instead.
+
+The grid is the usual view at a terminal (<<eza>>). In a file or a pipe you get one name to a line, which is what another program wants.
+
+`-G`, or `--grid`, asks for the grid there too. With no width to go by, it is 80 columns wide. `-w` alone also gives a grid.
+
+On Linux and macOS, `COLUMNS=40` before the command does the work of `-w 40`.
+
+A wider width makes more columns. A width too narrow for two gives one name to a line, and so does `-1`.
+
+With `-l -G`, the rows of the long listing are set side by side. A width that is not a number, and a folder that does not exist, both exit 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-files-one-per-line>> for one name to a line.
+* <<list-turn-colours-and-icons-on-or-off>> for colour in a pipe.
+* <<list-a-folder-as-a-tree>> for a tree in place of a grid.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.
