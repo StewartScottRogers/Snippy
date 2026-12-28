@@ -4,6 +4,9 @@
 all:
   --help: the program's own help text
   --version: prints the version
+duplicates:
+  -h: the program's own help text
+  -v: prints the version
 view:
   --acknowledgements: prints the list of credits
   --set-terminal-title: acts on a terminal window only

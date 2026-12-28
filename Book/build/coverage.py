@@ -20,6 +20,7 @@ CSV_TOOLS = ("csvclean csvcut csvformat csvgrep csvjoin csvjson csvlook csvpy cs
              "in2csv sql2csv").split()
 COMMANDS = ["find", "list", "search", "view", "fuzzy", "duplicates", "disk", "json", *CSV_TOOLS]
 # "-x, --long", "-d DELIMITER, --delimiter DELIMITER" or "--long" at the start of a help line.
+SHORT_LINE = re.compile(r"(?m)^  -([A-Za-z0-9])  ")
 OPTION_LINE = re.compile(r"(?m)^ {0,10}(?:[-+]([A-Za-z0-9.@])(?:[ =]?[A-Z_<\[][^\s,]*)?,\s+)?(--[A-Za-z][A-Za-z0-9-]*)")
 
 
@@ -73,6 +74,8 @@ def main():
         options = {}
         for short, long in OPTION_LINE.findall(text):
             options.setdefault(long, short)
+        if not options:     # duplicates has short options only, as duff
+            options = {f"-{o}": o for o in SHORT_LINE.findall(text)}
         measure(name, list(options), lambda o: used(o, options[o], run.get(name, "")))
     data = help_text(snip, "--ai-help", "data")
     verbs = data and re.search(r"Verbs ported: (.*?)\.\n", data, re.S)
