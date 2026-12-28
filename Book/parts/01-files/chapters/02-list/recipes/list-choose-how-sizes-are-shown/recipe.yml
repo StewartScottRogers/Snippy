@@ -21,7 +21,7 @@ cases:
     run: snip list -l -f --no-permissions --no-user --no-time project && snip list -l -f -b --no-permissions --no-user --no-time project && snip list -l -f -B --no-permissions --no-user --no-time project
     expect:
       exit: 0
-      stdout: "2.0k large.log\n1.0k small.log\n2.0Ki large.log\n1,000 small.log\n2,000 large.log\n1,000 small.log\n"
+      stdout-matches: '\A2\.0k large\.log\n1\.0k small\.log\n2\.0Ki large\.log\n *1,?000 small\.log\n2,?000 large\.log\n1,?000 small\.log\n\Z'
 
   - id: decimal-by-default
     claim: Without an option, 2,000 bytes is 2.0k and 1,000 bytes is 1.0k.
@@ -35,28 +35,37 @@ cases:
     run: snip list -l -f --binary --no-permissions --no-user --no-time project
     expect:
       exit: 0
-      stdout: "2.0Ki large.log\n1,000 small.log\n"
+      stdout-matches: '\A2\.0Ki large\.log\n *1,?000 small\.log\n\Z'
 
   - id: bytes
-    claim: With -B, every size is a whole number of bytes, with a comma at the thousands.
+    platforms: [windows]
+    claim: On Windows, with -B, every size is a whole number of bytes, with a comma at the thousands.
     run: snip list -l -f --bytes --no-permissions --no-user --no-time project
     expect:
       exit: 0
       stdout: "2,000 large.log\n1,000 small.log\n"
+
+  - id: bytes-elsewhere
+    platforms: [linux, macos]
+    claim: On Linux and macOS, with -B in the C locale, the digits are not grouped.
+    run: LC_ALL=C snip list -l -f --bytes --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "2000 large.log\n1000 small.log\n"
 
   - id: b-wins
     claim: Given both -b and -B, the sizes are in powers of 1024, whichever comes last.
     run: snip list -l -f -b -B --no-permissions --no-user --no-time project && snip list -l -f -B -b --no-permissions --no-user --no-time project
     expect:
       exit: 0
-      stdout: "2.0Ki large.log\n1,000 small.log\n2.0Ki large.log\n1,000 small.log\n"
+      stdout-matches: '\A2\.0Ki large\.log\n *1,?000 small\.log\n2\.0Ki large\.log\n *1,?000 small\.log\n\Z'
 
   - id: a-folder-has-a-dash
     claim: A folder has a dash for its size.
     run: snip list -l -B --no-permissions --no-user --no-time project
     expect:
       exit: 0
-      stdout: "2,000 large.log\n    - old\n1,000 small.log\n"
+      stdout-matches: '\A2,?000 large\.log\n +- old\n1,?000 small\.log\n\Z'
 
   - id: no-sizes
     claim: With --no-filesize, there is no size column.

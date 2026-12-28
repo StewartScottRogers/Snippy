@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against the 14 items of REVIEW.md, on 2
 ## Findings
 
 None.
+
+2026-12-28, preview.5: digits are no longer grouped off Windows, as in eza; the claims allow both and the two systems have their own case.

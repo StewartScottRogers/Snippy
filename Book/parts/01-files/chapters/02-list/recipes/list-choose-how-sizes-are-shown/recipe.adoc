@@ -19,9 +19,9 @@ include::.generated/solution.adoc[]
 
 `-l` is the long listing. Its usual sizes count in thousands: `k` is 1,000 bytes (<<eza>>).
 
-`-b`, or `--binary`, counts in powers of 1024: `Ki` is 1,024 bytes. A file under 1,024 bytes is still shown in bytes, as `1,000`.
+`-b`, or `--binary`, counts in powers of 1024: `Ki` is 1,024 bytes. A file under 1,024 bytes is still shown in bytes.
 
-`-B`, or `--bytes`, prints every byte, with commas at the thousands. A script must remove the commas before it does arithmetic.
+`-B`, or `--bytes`, prints every byte. On Windows there are commas at the thousands, as in `2,000`, and a script must remove them before it does arithmetic. On Linux and macOS the separator follows your locale, and the C locale has none.
 
 The two letters differ only in their case. Give both and `-b` wins, in either order.
 
