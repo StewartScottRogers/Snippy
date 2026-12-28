@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0.
+# Runs the run.sh and run.ps1 a reader copies (ADR-0008), each in an empty folder, against the pinned Snip
+# from nuget.org. Kept apart from "Verify recipes", whose runs the website takes its results from.
+name: Reader scripts
+on:
+  workflow_dispatch:
+  push:
+    branches: ["scripts-run/**"]
+permissions:
+  contents: read
+jobs:
+  scripts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26-intel, windows-latest]   # Intel: GitHub gave macos-latest (Apple silicon) no runner on 2026-12-28
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml
+      - name: Install the pinned Snip from nuget.org
+        run: python Book/build/fetch_pins.py --out programs/pins --github-env
+      - name: Run every reader script
+        shell: bash
+        run: python Book/build/run_scripts.py -j 4 | tee scripts.log; exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scripts-${{ matrix.os }}
+          path: scripts.log

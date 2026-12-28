@@ -7,4 +7,4 @@ New-Item -ItemType Directory -Force -Path 'notes' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'glob.conf'), "--glob`n!b.txt`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'notes/a.txt'), "TODO water plants`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'notes/b.txt'), "shopping`ntodo: pay rent`n")
-export RIPGREP_CONFIG_PATH=rg.conf && snip search todo notes
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'set "RIPGREP_CONFIG_PATH=rg.conf"&& snip search todo notes' } else { sh -c 'export RIPGREP_CONFIG_PATH=rg.conf && snip search todo notes' }

@@ -8,5 +8,5 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/build', 'project/s
 [IO.File]::WriteAllText((Join-Path $PWD 'project/server.log'), "started`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/src/main.c'), "int main(void) { return 0; }`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/src/trace.log'), "step 1`n")
-cmd /c 'git init -q project'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'git init -q project' | Out-Null } else { sh -c 'git init -q project' | Out-Null }
 snip list -1 --git-ignore project

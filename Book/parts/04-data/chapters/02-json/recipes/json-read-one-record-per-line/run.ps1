@@ -6,4 +6,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'cut.jsonl'), "{`"id`": 1, `"status`": 200}`nStarting up`n`n{`"id`": 2, `"status`": 500}`n{`"id`": 3, `"sta`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'none.jsonl'), "")
 [IO.File]::WriteAllText((Join-Path $PWD 'text.jsonl'), "{`"id`": 6, `"status`": `"200`"}`n{`"id`": 7, `"status`": 404}`n")
-snip json -s "map(select(.status >= 500)) | length" events.jsonl
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -s "map(select(.status >= 500)) | length" events.jsonl' } else { sh -c 'snip json -s "map(select(.status >= 500)) | length" events.jsonl' }

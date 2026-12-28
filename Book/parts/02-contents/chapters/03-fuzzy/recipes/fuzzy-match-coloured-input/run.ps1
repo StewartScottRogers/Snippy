@@ -5,4 +5,4 @@ New-Item -ItemType Directory -Force -Path 'site', 'site/docs', 'site/src' | Out-
 [IO.File]::WriteAllText((Join-Path $PWD 'site/notes.md'), "notes`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'site/docs/guide.md'), "guide`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'site/src/main.cs'), "// main`n")
-snip find --color=always . site | snip fuzzy --ansi -f ".md$"
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip find --color=always . site | snip fuzzy --ansi -f ".md$"' } else { sh -c 'snip find --color=always . site | snip fuzzy --ansi -f ".md$"' }

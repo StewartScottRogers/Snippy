@@ -6,4 +6,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'replace.jq'), "walk(if type == `"string`" then gsub(`$from; `$to) else . end)`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'replace-first.jq'), "walk(if type == `"string`" then sub(`$from; `$to) else . end)`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'replace-plain.jq'), "walk(if type == `"string`" then split(`$from) | join(`$to) else . end)`n")
-snip json -c "(.. | .price? | numbers) |= . * 2" shop.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -c "(.. | .price? | numbers) |= . * 2" shop.json' } else { sh -c 'snip json -c "(.. | .price? | numbers) |= . * 2" shop.json' }

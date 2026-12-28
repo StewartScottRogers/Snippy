@@ -5,4 +5,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'notes.json'), "[{`"id`": 1, `"note`": `"call back\nafter noon`"}]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'with-heading.jq'), "[`"customer`", `"amount`"], (.[] | [.customer, .amount]) | @csv`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'tags.jq'), ".[] | [.id, (.tags | join(`" `"))] | @csv`n")
-snip json -r ".[] | [.customer, .amount] | @csv" orders.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -r ".[] | [.customer, .amount] | @csv" orders.json' } else { sh -c 'snip json -r ".[] | [.customer, .amount] | @csv" orders.json' }

@@ -8,4 +8,4 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/billing/invoices',
 [IO.File]::WriteAllText((Join-Path $PWD 'project/app/inventory/table.cs'), "// table`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/app/menu.cs'), "// menu`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/.drafts/invoice-total.cs'), "// draft`n")
-snip find -t f . project | snip fuzzy --scheme path -f "inv tot"
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip find -t f . project | snip fuzzy --scheme path -f "inv tot"' } else { sh -c 'snip find -t f . project | snip fuzzy --scheme path -f "inv tot"' }

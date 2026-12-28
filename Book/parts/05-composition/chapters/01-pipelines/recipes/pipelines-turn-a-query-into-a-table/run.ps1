@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'orders.json'), "{`"orders`": [`n  {`"id`": 17, `"customer`": {`"name`": `"Ada`"}, `"total`": 10.50, `"status`": `"open`"},`n  {`"id`": 18, `"customer`": {`"name`": `"Cleo`"}, `"total`": 7, `"status`": `"paid`"},`n  {`"id`": 19, `"customer`": {`"name`": `"Bob, Jr.`"}, `"total`": 120, `"status`": `"open`"}`n]}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'none.json'), "{`"orders`": []}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'open-orders.jq'), "[`"order`", `"customer`", `"total`"],`n(.orders[] | select(.status == `"open`") | [.id, .customer.name, .total])`n| @csv`n")
-snip json -r -f open-orders.jq orders.json | snip csv csvlook -I
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -r -f open-orders.jq orders.json | snip csv csvlook -I' } else { sh -c 'snip json -r -f open-orders.jq orders.json | snip csv csvlook -I' }

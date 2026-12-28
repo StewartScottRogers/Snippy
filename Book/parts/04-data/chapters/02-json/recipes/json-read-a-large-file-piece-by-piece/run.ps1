@@ -9,4 +9,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'wrapped.jq'), "fromstream(2 | truncate_stream(inputs))`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'ids.jq'), "inputs | select(length == 2 and .[0][1] == `"id`") | .[1]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'count.jq'), "reduce (inputs | select(length == 2 and .[0][1] == `"id`")) as `$pair (0; . + 1)`n")
-cat events.json | snip json -c -n --stream -f errors.jq
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'cat events.json | snip json -c -n --stream -f errors.jq' } else { sh -c 'cat events.json | snip json -c -n --stream -f errors.jq' }

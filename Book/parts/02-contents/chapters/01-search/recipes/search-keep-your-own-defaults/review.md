@@ -12,3 +12,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 3. Truth, fixed: the `two-lines` cases passed with or without the glob, as `TODO` matched only `a.txt`. The pattern is now `water|rent`, which matches both files.
 4. Voice, fixed: a sentence listing where the commands are described was removed.
 5. For the author: the book shows the Solution as verified on Windows, where its own case is skipped. `find-files-by-owner` has the same shape.
+
+2026-12-28: run.ps1 now runs on Windows too (ADR-0008, phase 1), so the sentence saying it does not was replaced.

@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/kept' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/kept/.placeholder'), "")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/spare.bak'), "")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/.ignore'), "*.bak`n")
-cmd /c 'mkdir "project/incoming" || cd .'
-cmd /c 'mkdir "project/old" || cd .'
-cmd /c 'mkdir "project/old/2024" || cd .'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mkdir "project/incoming" || cd .' | Out-Null } else { sh -c 'mkdir "project/incoming" || cd .' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mkdir "project/old" || cd .' | Out-Null } else { sh -c 'mkdir "project/old" || cd .' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mkdir "project/old/2024" || cd .' | Out-Null } else { sh -c 'mkdir "project/old/2024" || cd .' | Out-Null }
 snip find --type empty . project

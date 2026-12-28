@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'app.log'), "start`nERROR disk full`nstop`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'failed.txt'), "errors found`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'clean.txt'), "no errors`n")
-snip search -q ERROR app.log && snip view failed.txt || snip view clean.txt
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip search -q ERROR app.log && snip view failed.txt || snip view clean.txt' } else { sh -c 'snip search -q ERROR app.log && snip view failed.txt || snip view clean.txt' }

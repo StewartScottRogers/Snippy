@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Force -Path 'project' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'edited.txt'), "Bread`n500 g flour`n350 g water`n10 g salt`n5 g yeast`n`nMix the flour and the water.`nAdd the salt and the yeast.`nKnead for 10 minutes.`nBake at 450 degrees.`nLet it cool.`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/new.txt'), "not added yet`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'loose.txt'), "outside the repository`n")
-cmd /c 'git init -q project'
-cmd /c 'git -C project add recipe.txt'
-cmd /c 'snip view edited.txt > project/recipe.txt'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'git init -q project' | Out-Null } else { sh -c 'git init -q project' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'git -C project add recipe.txt' | Out-Null } else { sh -c 'git -C project add recipe.txt' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip view edited.txt > project/recipe.txt' | Out-Null } else { sh -c 'snip view edited.txt > project/recipe.txt' | Out-Null }
 snip view -n -d --diff-context 0 project/recipe.txt

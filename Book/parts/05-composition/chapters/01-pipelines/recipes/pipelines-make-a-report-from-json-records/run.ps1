@@ -8,4 +8,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'round.mlr'), "`$amount_sum = fmtnum(`$amount_sum, `"%.2f`")`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'commas.jq'), ".orders | map(.amount |= (gsub(`",`"; `"`") | tonumber))`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'comma.json'), "{`n  `"orders`": [`n    { `"region`": `"north`", `"amount`": `"1,200.50`" }`n  ]`n}`n")
-snip json ".orders | map(select(.paid))" orders.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region then sort -f region
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json ".orders | map(select(.paid))" orders.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region then sort -f region' } else { sh -c 'snip json ".orders | map(select(.paid))" orders.json | snip data --ijson --omd stats1 -a count,sum -f amount -g region then sort -f region' }

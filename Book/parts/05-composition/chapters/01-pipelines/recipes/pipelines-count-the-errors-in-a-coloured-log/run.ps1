@@ -3,4 +3,4 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'saved.txt'), "09:00 $([char]27)[32mINFO$([char]27)[0m started`n09:01 $([char]27)[31mERROR$([char]27)[0m disk full`n09:02 $([char]27)[33mWARN$([char]27)[0m slow answer`n09:03 $([char]27)[1;31mERROR$([char]27)[0m no route`n09:04 $([char]27)[32mINFO$([char]27)[0m stopped after ERROR`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'trace.txt'), "09:01 $([char]27)[31mERROR$([char]27)[0m disk full`nTraceback:`n  at save in disk.c`n`n09:02 $([char]27)[32mINFO$([char]27)[0m stopped`n")
-snip view --decorations always --style plain --strip-ansi always saved.txt | snip data --inidx --opprint count-distinct -f 2 then label level
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip view --decorations always --style plain --strip-ansi always saved.txt | snip data --inidx --opprint count-distinct -f 2 then label level' } else { sh -c 'snip view --decorations always --style plain --strip-ansi always saved.txt | snip data --inidx --opprint count-distinct -f 2 then label level' }

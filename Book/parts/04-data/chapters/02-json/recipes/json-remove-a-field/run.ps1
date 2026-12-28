@@ -3,4 +3,4 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'users.json'), "[`n  {`"name`": `"Ada`", `"password`": `"pw-1`", `"login`": {`"password`": `"pw-2`", `"host`": `"a.example.com`"}},`n  {`"name`": `"Bob`", `"token`": `"t-3`"}`n]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'odd.json'), "[{`"password`": null}, {`"password`": false}]`n")
-snip json -c "del(.. | .password?)" users.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -c "del(.. | .password?)" users.json' } else { sh -c 'snip json -c "del(.. | .password?)" users.json' }

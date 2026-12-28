@@ -10,4 +10,4 @@ New-Item -ItemType Directory -Force -Path 'photos', 'photos/phone', 'photos/old'
 [IO.File]::WriteAllText((Join-Path $PWD 'wanted.txt'), "photos/beach.jpg`nphotos/lake.jpg`nphotos/phone/img-0042.jpg`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'stale.txt'), "photos/beach.jpg`nphotos/gone.jpg`nphotos/phone/img-0042.jpg`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'folder.txt'), "photos`n")
-snip find -e jpg . photos | snip duplicates
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip find -e jpg . photos | snip duplicates' } else { sh -c 'snip find -e jpg . photos | snip duplicates' }
