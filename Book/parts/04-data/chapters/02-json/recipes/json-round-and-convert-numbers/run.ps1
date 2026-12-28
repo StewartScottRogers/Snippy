@@ -12,4 +12,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'root.jq'), "[16, 2, -1] | map(sqrt)`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'present.jq'), "map((.temp | numbers) |= round)`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'cents.jq'), "[1.005, 2.675] | map((. * 100 | round) / 100)`n")
-snip json -c "map(.temp |= round)" readings.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -c "map(.temp |= round)" readings.json' } else { sh -c 'snip json -c "map(.temp |= round)" readings.json' }

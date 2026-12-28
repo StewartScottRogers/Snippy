@@ -14,5 +14,5 @@ New-Item -ItemType Directory -Force -Path 'shop/target', 'shop/vendor', 'shop/sr
 [IO.File]::WriteAllText((Join-Path $PWD 'two-names.txt'), "src/target`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'with-exception.txt'), "target/`n!target/`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'shop/.gitignore'), "target/`nvendor/`n*.dat`n")
-cmd /c 'git init -q shop'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'git init -q shop' | Out-Null } else { sh -c 'git init -q shop' | Out-Null }
 snip disk -npas --min-size 1 -G shop/.gitignore -E dat -i shop/.git shop

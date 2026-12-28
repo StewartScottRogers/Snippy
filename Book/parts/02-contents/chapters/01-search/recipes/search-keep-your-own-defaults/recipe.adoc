@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-The Solution{apos}s last line runs only in `sh`. PowerShell and `cmd.exe` have no `export`, so `run.ps1`, which carries the same line, does not work.
+The Solution{apos}s last line runs only in `sh`. PowerShell and `cmd.exe` have no `export`, so do not paste that line there. `run.ps1` sets the variable in the system{apos}s own shell and works as it is.
 
 In PowerShell, write `$env:RIPGREP_CONFIG_PATH = "rg.conf"` and then run the search. In `cmd.exe`, write `set RIPGREP_CONFIG_PATH=rg.conf` on a line of its own. The claims below check both.
 

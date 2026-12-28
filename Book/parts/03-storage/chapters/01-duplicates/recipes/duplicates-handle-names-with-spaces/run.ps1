@@ -5,4 +5,4 @@ New-Item -ItemType Directory -Force -Path 'my photos', 'my photos/phone' | Out-N
 [IO.File]::WriteAllText((Join-Path $PWD 'my photos/beach 1.jpg'), "sand and sea`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'my photos/phone/it''s  sunny.jpg'), "sand and sea`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'my photos/lake.jpg'), "still water`n")
-snip duplicates -r -0 "my photos" | snip view -A
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip duplicates -r -0 "my photos" | snip view -A' } else { sh -c 'snip duplicates -r -0 "my photos" | snip view -A' }

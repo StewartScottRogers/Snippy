@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'hosts.txt'), "web-01`nweb-012`nweb-102`ndb-01`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'known.txt'), "on the list`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'unknown.txt'), "not on the list`n")
-snip view hosts.txt | snip fuzzy -e -f "'web-01'" > found.txt && snip view known.txt || snip view unknown.txt
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip view hosts.txt | snip fuzzy -e -f "''web-01''" > found.txt && snip view known.txt || snip view unknown.txt' } else { sh -c 'snip view hosts.txt | snip fuzzy -e -f "''web-01''" > found.txt && snip view known.txt || snip view unknown.txt' }

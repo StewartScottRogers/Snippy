@@ -9,4 +9,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'offset.json'), "[{`"id`": 1, `"time`": `"2026-01-01T02:00:00+02:00`"}]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'early.json'), "[{`"id`": 1, `"time`": -86400}]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'format.jq'), "map(.time |= strftime(`"%d.%m.%Y %H:%M`"))`n")
-snip json -c "map(.time |= todate)" events.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -c "map(.time |= todate)" events.json' } else { sh -c 'snip json -c "map(.time |= todate)" events.json' }

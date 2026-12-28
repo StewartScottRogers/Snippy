@@ -10,4 +10,4 @@ New-Item -ItemType Directory -Force -Path 'data/north', 'data/south', 'data' | O
 $f = Get-Item -Force -LiteralPath 'data/north/sales.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-03-14T09:30:00'
 $f = Get-Item -Force -LiteralPath 'data/south/sales-old.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2025-11-02T17:05:00'
 $f = Get-Item -Force -LiteralPath 'data/costs.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-01-20T08:00:00'
-snip find --type f --extension csv . data | snip list -l --no-permissions --no-user --time-style long-iso
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip find --type f --extension csv . data | snip list -l --no-permissions --no-user --time-style long-iso' } else { sh -c 'snip find --type f --extension csv . data | snip list -l --no-permissions --no-user --time-style long-iso' }

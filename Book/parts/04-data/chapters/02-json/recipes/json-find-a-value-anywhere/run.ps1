@@ -7,4 +7,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'orders.json'), "{`"order`": {`"id`": 10000000000000000002}}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'part-of-name.jq'), "paths | select(.[-1] | strings | contains(`$name))`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'where-is-value.jq'), "paths(. == `$value)`n")
-snip json ".. | .port? | values" config.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json ".. | .port? | values" config.json' } else { sh -c 'snip json ".. | .port? | values" config.json' }

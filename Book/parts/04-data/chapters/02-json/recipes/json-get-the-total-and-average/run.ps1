@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'orders.json'), "[`n  {`"id`": 1, `"city`": `"Rome`", `"amount`": 20},`n  {`"id`": 2, `"city`": `"Oslo`", `"amount`": 5},`n  {`"id`": 3, `"city`": `"Rome`"},`n  {`"id`": 4, `"city`": `"Rome`", `"amount`": 35}`n]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'text.json'), "[{`"amount`": `"10`"}, {`"amount`": `"9`"}]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'cents.json'), "[{`"amount`": 0.1}, {`"amount`": 0.2}]`n")
-snip json -c "map(.amount | values) | {sum: add, average: (add / length), smallest: min, largest: max}" orders.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -c "map(.amount | values) | {sum: add, average: (add / length), smallest: min, largest: max}" orders.json' } else { sh -c 'snip json -c "map(.amount | values) | {sum: add, average: (add / length), smallest: min, largest: max}" orders.json' }

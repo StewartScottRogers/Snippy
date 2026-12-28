@@ -4,7 +4,7 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 New-Item -ItemType Directory -Force -Path 'site', 'site/v2' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'site/readme.txt'), "read me`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'site/v2/page.txt'), "page two`n")
-cmd /c 'mklink /J "site/current" "site/v2" || ln -sn v2 site/current || cd .'
-cmd /c 'mklink "site/latest.txt" "readme.txt" || ln -s readme.txt site/latest.txt || cd .'
-cmd /c 'mklink "site/lost.txt" "nothing.txt" || ln -s nothing.txt site/lost.txt || cd .'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink /J "site/current" "site/v2" || ln -sn v2 site/current || cd .' | Out-Null } else { sh -c 'mklink /J "site/current" "site/v2" || ln -sn v2 site/current || cd .' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink "site/latest.txt" "readme.txt" || ln -s readme.txt site/latest.txt || cd .' | Out-Null } else { sh -c 'mklink "site/latest.txt" "readme.txt" || ln -s readme.txt site/latest.txt || cd .' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink "site/lost.txt" "nothing.txt" || ln -s nothing.txt site/lost.txt || cd .' | Out-Null } else { sh -c 'mklink "site/lost.txt" "nothing.txt" || ln -s nothing.txt site/lost.txt || cd .' | Out-Null }
 snip find --type l . site

@@ -7,5 +7,5 @@ New-Item -ItemType Directory -Force -Path 'project' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/debug.log'), "api_key rejected`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/cache.bin'), "api_key`0`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/.gitignore'), "*.log`n")
-cmd /c 'git init -q project'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'git init -q project' | Out-Null } else { sh -c 'git init -q project' | Out-Null }
 snip search --sort path --hidden --no-ignore "api_key" project

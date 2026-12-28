@@ -7,5 +7,5 @@ New-Item -ItemType Directory -Force -Path 'project/docs', 'project', 'project/v1
 [IO.File]::WriteAllText((Join-Path $PWD 'project/readme.md'), "read me`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/v1.0/notes.txt'), "first`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/v2.0/notes.txt'), "second`n")
-cmd /c 'mklink /J "project/current" "project/v2.0" || ln -sn v2.0 project/current || cd .'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink /J "project/current" "project/v2.0" || ln -sn v2.0 project/current || cd .' | Out-Null } else { sh -c 'mklink /J "project/current" "project/v2.0" || ln -sn v2.0 project/current || cd .' | Out-Null }
 snip list -1 -F always project

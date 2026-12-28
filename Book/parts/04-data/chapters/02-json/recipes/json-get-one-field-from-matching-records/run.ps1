@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'users.json'), "{`n  `"users`": [`n    {`"name`": `"Ada`", `"city`": `"Paris`", `"active`": true},`n    {`"name`": `"Bob`", `"city`": `"Rome`", `"active`": false},`n    {`"name`": `"Cleo`", `"city`": `"Oslo`", `"active`": true},`n    {`"name`": `"Dee`", `"city`": `"Rome`"}`n  ]`n}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'in-city.jq'), ".users[] | select(.city == `$city) | .name`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'broken.json'), "{`"users`": [`n")
-snip json -r ".users[] | select(.active) | .name" users.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -r ".users[] | select(.active) | .name" users.json' } else { sh -c 'snip json -r ".users[] | select(.active) | .name" users.json' }

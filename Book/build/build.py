@@ -201,6 +201,26 @@ def fixture_lines_ps(files):
     return lines
 
 
+def ps_quoted(text):
+    return "'" + text.replace("'", "''") + "'"
+
+
+def by_shell(windows, elsewhere, after=""):
+    """A run.ps1 line that hands a command line to the system's own shell, as verify runs it: cmd on
+    Windows, sh elsewhere. PowerShell's own pipes recode bytes, and 5.1 has no && or ||."""
+    return (f"if ($env:OS -eq 'Windows_NT') {{ cmd /d /c {ps_quoted(windows)}{after} }} "
+            f"else {{ sh -c {ps_quoted(elsewhere)}{after} }}")
+
+
+def cmd_line(command):
+    """A Solution written for sh as cmd takes it: only export differs in what the book uses."""
+    return re.sub(r"\bexport (\w+)=(\S+) &&", r'set "\1=\2"&&', command)
+
+
+def needs_shell(command):
+    return bool(re.search(r"\||&&|^export ", command))
+
+
 def write_recipe_files(recipe, spec):
     gen = recipe / ".generated"
     gen.mkdir(exist_ok=True)
@@ -316,11 +336,13 @@ def write_recipe_files(recipe, spec):
     uses_dir = "{{dir}}" in (recipe / "recipe.yml").read_text(encoding="utf-8")
     ps_dir = ["$surlyDir = '/' + ((Get-Location).Path.Replace([char]92, [char]47).Replace(' ', '%20'))"] if uses_dir else []
     ps = [head.rstrip(), "if ($PSScriptRoot) { Set-Location $PSScriptRoot }"] + ps_dir + fixture_lines_ps(files) + time_lines_ps(times) + [
-        "cmd /c '" + c.replace("'", "''") + "'" for c in setup_commands(spec, ps_values)]
+        by_shell(w, e, " | Out-Null") for w, e in zip(setup_commands(spec, ps_values), setup)]
     for i, s in enumerate(servers):
         exe, *args = s.replace("{{null}}", "NUL").split()
         ps.append(f"$server{i} = Start-Process {exe} -ArgumentList {', '.join(repr(a) for a in args)} -PassThru -NoNewWindow")
     ps_cmd = case_command(sol, ps_values)
+    if "run" in sol and not servers and needs_shell(ps_cmd):
+        ps_cmd = by_shell(cmd_line(ps_cmd), sol_cmd)
     ps += seed_commands(spec, ps_values) if not servers else []
     if servers:
         ps.append("Start-Sleep 1")
@@ -329,7 +351,9 @@ def write_recipe_files(recipe, spec):
                   + "; ".join(f"Stop-Process $server{i}" for i in range(len(servers))) + " }")
     else:
         ps.append(ps_cmd)
-    (recipe / "run.ps1").write_text("\n".join(ps) + "\n", encoding="utf-8", newline="\n")
+    text = "\n".join(ps) + "\n"
+    # Windows PowerShell 5.1 reads a script without a byte-order mark in the old Windows code page.
+    (recipe / "run.ps1").write_text(text, encoding="utf-8" if text.isascii() else "utf-8-sig", newline="\n")
     if spec["surface"] == "mcp":
         # mcp.json: the host, for a reader's own MCP client; run.sh runs the C# agent.
         (recipe / "mcp.json").write_text(mcp_config(spec), encoding="utf-8", newline="\n")

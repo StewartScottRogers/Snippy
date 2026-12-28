@@ -5,4 +5,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'gaps.json'), "[`n  {`"item`": `"pen`", `"price`": `"10`"},`n  {`"item`": `"hat`", `"price`": null},`n  {`"item`": `"map`"}`n]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'odd.json'), "[`n  {`"item`": `"pen`", `"price`": `"10`"},`n  {`"item`": `"bag`", `"price`": `"1,200`"},`n  {`"item`": `"pin`", `"price`": `"`"},`n  {`"item`": `"map`"}`n]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'codes.json'), "[{`"code`": `"007`"}, {`"code`": `"nan`"}]`n")
-snip json -c "map(.price |= tonumber)" items.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -c "map(.price |= tonumber)" items.json' } else { sh -c 'snip json -c "map(.price |= tonumber)" items.json' }

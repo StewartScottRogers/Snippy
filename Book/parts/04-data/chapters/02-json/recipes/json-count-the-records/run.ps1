@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'orders.json'), "{`n  `"next`": null,`n  `"orders`": [`n    {`"id`": 1, `"customer`": `"Ada`", `"paid`": true},`n    {`"id`": 2, `"customer`": `"Bob`", `"paid`": false},`n    {`"id`": 3, `"customer`": `"Ada`", `"paid`": true}`n  ]`n}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'list.json'), "[{`"id`": 1}, {`"id`": 2}]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'lines.json'), "{`"id`": 1}`n{`"id`": 2}`n{`"id`": 3}`n{`"id`": 4}`n")
-snip json ".orders | length" orders.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json ".orders | length" orders.json' } else { sh -c 'snip json ".orders | length" orders.json' }

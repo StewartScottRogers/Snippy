@@ -11,5 +11,5 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/downloads', 'share
 [IO.File]::WriteAllText((Join-Path $PWD 'loose/rates.csv'), "rate`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/.gitignore'), "*.local.json`ndownloads/`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'loose/.gitignore'), "*.csv`n")
-cmd /c 'git init -q project'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'git init -q project' | Out-Null } else { sh -c 'git init -q project' | Out-Null }
 snip find --no-ignore settings project

@@ -3,4 +3,4 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'app.conf'), "# server`nport=80`n`n  # where to listen`nhost=example.org`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'old.conf'), "host=example.net`n")
-snip search -n -v "^\s*(#|$)" app.conf
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip search -n -v "^\s*(#|$)" app.conf' } else { sh -c 'snip search -n -v "^\s*(#|$)" app.conf' }

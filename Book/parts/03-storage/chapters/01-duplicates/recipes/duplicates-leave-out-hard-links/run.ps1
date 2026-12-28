@@ -5,6 +5,6 @@ New-Item -ItemType Directory -Force -Path 'reports', 'copies' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'reports/march.txt'), "sales in March`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'copies/april.txt'), "sales in April`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'copies/april-copy.txt'), "sales in April`n")
-cmd /c 'mklink /H "reports/latest.txt" "reports/march.txt" || ln reports/march.txt reports/latest.txt || cd .'
-cmd /c 'mklink /H "copies/latest.txt" "copies/april.txt" || ln copies/april.txt copies/latest.txt || cd .'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink /H "reports/latest.txt" "reports/march.txt" || ln reports/march.txt reports/latest.txt || cd .' | Out-Null } else { sh -c 'mklink /H "reports/latest.txt" "reports/march.txt" || ln reports/march.txt reports/latest.txt || cd .' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink /H "copies/latest.txt" "copies/april.txt" || ln copies/april.txt copies/latest.txt || cd .' | Out-Null } else { sh -c 'mklink /H "copies/latest.txt" "copies/april.txt" || ln copies/april.txt copies/latest.txt || cd .' | Out-Null }
 snip duplicates -r -p reports copies

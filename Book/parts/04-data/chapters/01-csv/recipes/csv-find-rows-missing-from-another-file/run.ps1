@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'customers.csv'), "id,name,since`n020,Ada,1/2/2026`n007,`"Bob, Jr.`",2/3/2026`n031,Cleo,N/A`n,Dan,3/4/2026`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'orders.csv'), "order,customer,item`n1001,020,pen`n1002,020,ink`n1003,7,cup`n1004,,hat`n1005,031,pen`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'calls.csv'), "call,name`n1,Ada`n2,`"Bob, Jr.`"`n")
-snip csv csvcut -c customer orders.csv | snip csv csvgrep -c id -i -f - customers.csv
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip csv csvcut -c customer orders.csv | snip csv csvgrep -c id -i -f - customers.csv' } else { sh -c 'snip csv csvcut -c customer orders.csv | snip csv csvgrep -c id -i -f - customers.csv' }

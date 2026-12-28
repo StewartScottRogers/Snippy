@@ -6,5 +6,5 @@ New-Item -ItemType Directory -Force -Path 'shop/src', 'shop' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'shop/readme.txt'), "read me`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'shop/empty.log'), "")
 [IO.File]::WriteAllText((Join-Path $PWD 'files.jq'), "def files(path):`n  if type == `"array`"`n  then .[0].name as `$folder | .[1:][] | files(path + `$folder + `"/`")`n  else {path: (path + .name), bytes: (.asize // 0)}`n  end;`n.[3][1:][] | files(`"`") | `"\(.bytes) \(.path)`"`n")
-cmd /c 'snip disk -np -o scan.json shop'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip disk -np -o scan.json shop' | Out-Null } else { sh -c 'snip disk -np -o scan.json shop' | Out-Null }
 snip json -r -f files.jq scan.json

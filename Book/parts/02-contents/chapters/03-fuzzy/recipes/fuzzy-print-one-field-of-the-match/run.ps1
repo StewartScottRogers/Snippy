@@ -3,4 +3,4 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'staff.txt'), "17,Ann Lee,Leeds`n23,Bo Mandel,Oslo`n31,Annika Berg,Bergen`n44,Leeda Ross,Paris`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'table.txt'), "17   Ann      Leeds`n23   Bo       Oslo`n")
-snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f mandel
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f mandel' } else { sh -c 'snip view staff.txt | snip fuzzy -d "," -n 2 --accept-nth 1 -f mandel' }

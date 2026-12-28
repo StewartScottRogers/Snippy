@@ -4,7 +4,7 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 New-Item -ItemType Directory -Force -Path 'data', 'site' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'data/film.bin'), "one film`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'site/copy.bin'), "one film`n")
-cmd /c 'mklink "site\film.bin" "..\data\film.bin" || ln -s ../data/film.bin site/film.bin || cd .'
-cmd /c 'mklink /J "site\assets" "data" || ln -sn ../data site/assets || cd .'
-cmd /c 'mklink "site\lost" "nothing" || ln -s nothing site/lost || cd .'
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink "site\film.bin" "..\data\film.bin" || ln -s ../data/film.bin site/film.bin || cd .' | Out-Null } else { sh -c 'mklink "site\film.bin" "..\data\film.bin" || ln -s ../data/film.bin site/film.bin || cd .' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink /J "site\assets" "data" || ln -sn ../data site/assets || cd .' | Out-Null } else { sh -c 'mklink /J "site\assets" "data" || ln -sn ../data site/assets || cd .' | Out-Null }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'mklink "site\lost" "nothing" || ln -s nothing site/lost || cd .' | Out-Null } else { sh -c 'mklink "site\lost" "nothing" || ln -s nothing site/lost || cd .' | Out-Null }
 snip duplicates -r site data

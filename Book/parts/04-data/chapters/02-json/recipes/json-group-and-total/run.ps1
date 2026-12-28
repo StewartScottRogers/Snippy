@@ -6,4 +6,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'prices.json'), "[0.1, 0.2]`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'page.json'), "{`"page`": 1, `"orders`": [{`"customer`": `"Ada`", `"amount`": 3}, {`"customer`": `"Ada`", `"amount`": 4}]}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'lines.json'), "{`"customer`": `"Ada`", `"amount`": 3}`n{`"customer`": `"Ada`", `"amount`": 4}`n")
-snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" orders.json
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" orders.json' } else { sh -c 'snip json -c "group_by(.customer)[] | {customer: .[0].customer, total: (map(.amount) | add)}" orders.json' }

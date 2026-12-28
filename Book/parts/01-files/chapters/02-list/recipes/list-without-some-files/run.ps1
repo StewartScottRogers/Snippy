@@ -9,4 +9,4 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/cache' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/server.log'), "started`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/session.tmp'), "half done`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/cache/page.tmp'), "half done`n")
-snip list -1 -I "*.log|*.tmp" project
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip list -1 -I "*.log|*.tmp" project' } else { sh -c 'snip list -1 -I "*.log|*.tmp" project' }

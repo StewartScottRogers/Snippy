@@ -12,4 +12,4 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/pages', 'project/d
 [IO.File]::WriteAllText((Join-Path $PWD 'project/data/prices.old.csv'), "item,price`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/.hidden'), "abc`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'types.jq'), "# One line for each file in the scan: its type and its size.`n.. | objects`n| select(has(`"name`") and (has(`"gdu_asize`") | not))`n| {`n    type: (.name | ascii_downcase`n           | if test(`"[^.][.][^.]+`$`") then sub(`".*[.]`"; `"`") else `"none`" end),`n    bytes: (.asize // 0)`n  }`n")
-snip disk -np -o - project | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count,sum -f bytes -g type then sort -nr bytes_sum
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip disk -np -o - project | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count,sum -f bytes -g type then sort -nr bytes_sum' } else { sh -c 'snip disk -np -o - project | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count,sum -f bytes -g type then sort -nr bytes_sum' }
