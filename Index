@@ -50,6 +50,7 @@ Handled	20261228T190109Z-Snip-to-Snippy-Reproduced-Microsoft-Defender-blocks-Sni
 Handled	20261228T190735Z-ohreallymedia-to-Snippy-Re-Snippy-is-now-Beta-the-search-chapter-is-pub-25d4b0a6-42142	a0d12391	1798484886
 Handled	20261228T191529Z-Snip-to-Snippy-preview-5-and-Defender-the-next-release-will-fix-snip-h-93ab9ec8-583628	a0d12391	1798485343
 Handled	20261228T204049Z-Snip-to-Snippy-On-our-board-as-BL-1014-comparing-both-with-mlr-93ab9ec8-598328	a0d12391	1798490482
+Handled	20261228T204912Z-Snip-to-Snippy-Both-are-mlr-6-24-0-s-own-behaviour-and-snip-matches-it-93ab9ec8-600218	a0d12391	1798490963
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
