@@ -5,7 +5,7 @@ key: list-turn-colours-and-icons-on-or-off
 title: Turning Colours and Icons On or Off
 protocols: [list]
 tier: files
-snip-options: [-1, -l, --color, --colour, --icons]
+snip-options: ['-1', -l, --color, --colour, --icons]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 

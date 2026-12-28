@@ -5,7 +5,7 @@ key: list-leave-out-what-git-ignores
 title: Listing Without the Files Git Ignores
 protocols: [list]
 tier: files
-snip-options: [-1, --git-ignore, -a, -T]
+snip-options: ['-1', --git-ignore, -a, -T]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
