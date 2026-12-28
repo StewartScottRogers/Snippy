@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`snip data` follows Miller (<<miller>>). `--icsv --ocsv` reads and writes CSV (comma-separated values). An agent that knows Miller may reach for `--nr-progress-mod`, which reports progress through a long file. `snip` knows the option, does not have it yet, and says so: `snip data: --nr-progress-mod is not yet ported from Miller.`
+`snip data` follows Miller (<<miller>>). `--icsv --ocsv` reads and writes CSV (comma-separated values). An agent that knows Miller may reach for `--zstdin`, which reads input compressed with Zstandard. `snip` knows the option, does not have it yet, and says so: `snip data: --zstdin is not yet ported from Miller.`
 
 After those words, no other spelling will help. Leave the option out and run the command again. `snip json` answers in the same way, for `--run-tests` of jq.
 

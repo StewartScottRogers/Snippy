@@ -5,7 +5,7 @@ key: agents-recognise-a-part-not-yet-ported
 title: Recognising a Part Not Yet Ported
 protocols: [data, find]
 tier: composition
-snip-options: [--nr-progress-mod, --help]
+snip-options: [--zstdin, --help]
 exit-codes: [0, 1, 2]
 references: [miller, fd, snip-readme]
 
@@ -17,11 +17,11 @@ cases:
   - id: solution
     role: solution
     claim: An option of Miller that snip does not have exits 2, and the message has the words not yet ported.
-    run: snip data --icsv --ocsv --nr-progress-mod 1000 cat orders.csv
+    run: snip data --icsv --ocsv --zstdin cat orders.csv
     expect:
       exit: 2
       stdout: ""
-      stderr-contains: "snip data: --nr-progress-mod is not yet ported from Miller."
+      stderr-contains: "snip data: --zstdin is not yet ported from Miller."
 
   - id: another-command
     claim: Another command says the same, here snip json for an option of jq.
@@ -56,11 +56,11 @@ cases:
 
   - id: a-misspelt-option-of-data
     claim: For snip data, a misspelt option exits 1, without those words.
-    run: snip data --icsv --ocsv --nr-progres-mod 1000 cat orders.csv
+    run: snip data --icsv --ocsv --zstdn cat orders.csv
     expect:
       exit: 1
       stdout: ""
-      stderr-matches: '\A(?!.*not yet ported).*"--nr-progres-mod" not recognized'
+      stderr-matches: '\A(?!.*not yet ported).*"--zstdn" not recognized'
 
   - id: a-message-without-the-option
     claim: For snip disk, the message does not name the option, and reads as if the whole command were missing.
@@ -79,7 +79,7 @@ cases:
 
   - id: a-pipe-hides-the-code
     claim: Before a pipe, the exit code 2 is lost, and here the pipeline exits 0.
-    run: snip data --nr-progress-mod 1000 -n cat | snip view
+    run: snip data --zstdin -n cat | snip view
     expect:
       exit: 0
       stdout: ""
@@ -90,7 +90,7 @@ cases:
     run: snip --ai-help data
     expect:
       exit: 0
-      stdout-matches: 'Not yet ported \(exit 2, "not yet ported from Miller"\): [^.]*`--nr-progress-mod <n>`'
+      stdout-matches: 'Not yet ported \(exit 2, "not yet ported from Miller"\): `--zstdin`'
 
   - id: the-help-of-the-original-does-not-say
     claim: The --help of a command is the original's text, here without the words not yet ported.

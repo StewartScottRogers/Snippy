@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `-B` prints every byte. Mind the capital: `-b` is a different option, which rounds in units of 1,024.
 
-Sizes of a thousand bytes or more have commas, as in `1,234`. A script must remove them before it treats the size as a number.
+On Windows, sizes of a thousand bytes or more have commas, as in `1,234`, and a script must remove them before it treats the size as a number. On Linux and macOS the separator follows your locale, and the C locale has none.
 
 `--time-style long-iso` writes the date as year, month, day, hour and minute. Dates in that form sort correctly as text. `-s date` has `snip` sort the lines by date for you.
 

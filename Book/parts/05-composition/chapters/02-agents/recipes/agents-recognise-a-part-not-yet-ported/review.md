@@ -23,3 +23,5 @@ Reviewed by an AI that did not write the rewrite, against all 14 items of REVIEW
 3. Reader, fixed: `--icsv --ocsv` and `-np` were not explained, and CSV (comma-separated values) was not spelled out.
 4. Fitness, fixed: "`snip disk` itself works" now says `snip disk -np`. `snip disk --interactive` alone opens a screen that waits for keys, which would hang an agent.
 5. The plan row listed `search`, which the recipe no longer uses; it now lists `data` and `find`.
+
+2026-12-28, preview.5: `--nr-progress-mod` is ported now, so the example of a missing option is `--zstdin`.
