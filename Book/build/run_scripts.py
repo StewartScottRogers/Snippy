@@ -5,7 +5,8 @@ folder that holds only the script and the files the recipe shows in full, and co
 and how it exits with the Solution case. verify.py runs the cases; this runs what the book prints.
 
 Usage:  python3 build/run_scripts.py [-j N] [--shell sh|pwsh|powershell] [key ...]
-        (without --shell: sh and pwsh, and Windows PowerShell too on Windows)
+        (without --shell, each system's readers: sh on Linux and macOS, with pwsh as well; on Windows
+        pwsh and Windows PowerShell)
 Exit:   0 when every script did what its Solution says; 1 otherwise, each failure printed.
 """
 import os, re, shutil, subprocess, sys, tempfile
@@ -56,6 +57,7 @@ def run(recipe, spec, shell):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")     # what snip prints, whatever the code page
     args, jobs, shells = sys.argv[1:], 4, []
     while args and args[0].startswith("-"):
         flag, value = args.pop(0), args.pop(0)
@@ -66,7 +68,7 @@ def main():
         else:
             sys.exit(__doc__)
     if not shells:
-        shells = ["sh", "pwsh"] + (["powershell"] if verify.WINDOWS else [])
+        shells = ["pwsh", "powershell"] if verify.WINDOWS else ["sh", "pwsh"]
     shells = [s for s in shells if s == "sh" or shutil.which(s)]
     verify.put_pinned_first({"snip": verify.binary("snip")})
     todo = [(recipe, spec, shell) for _, _, recipe, spec in recipes()
