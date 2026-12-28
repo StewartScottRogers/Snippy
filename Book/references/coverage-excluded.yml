@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# Options the coverage report (build/coverage.py, ADR-0008) does not ask a recipe for, each with the reason.
+# A key is a command (a csv tool by its own name); "all" applies to every command.
+all:
+  --help: the program's own help text
+  --version: prints the version
+view:
+  --acknowledgements: prints the list of credits
+  --set-terminal-title: acts on a terminal window only
+  --unbuffered: accepted for cat compatibility and changes nothing
+list:
+  --hyperlink: acts on a terminal only
+disk:
+  --self-update: would replace the installed program
+  --enable-profiling: a developer's tool, not a reader's task
+  --ctrl-c-quits: acts in the interactive screen only
+  --no-confirm-quit: acts in the interactive screen only
+  --no-delete: acts in the interactive screen only
+  --no-spawn-shell: acts in the interactive screen only
+  --no-view-file: acts in the interactive screen only
+  --shell: acts in the interactive screen only
+fuzzy:
+  # The interactive screen cannot be run by a test; these act in it only.
+  --border: interactive screen only
+  --border-label: interactive screen only
+  --border-label-pos: interactive screen only
+  --footer: interactive screen only
+  --footer-border: interactive screen only
+  --footer-label: interactive screen only
+  --footer-label-pos: interactive screen only
+  --ghost: interactive screen only
+  --gutter: interactive screen only
+  --gutter-raw: interactive screen only
+  --gap: interactive screen only
+  --gap-line: interactive screen only
+  --ellipsis: interactive screen only
+  --cycle: interactive screen only
+  --header: interactive screen only
+json:
+  --build-configuration: describes how jq was built
