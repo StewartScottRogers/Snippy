@@ -26,7 +26,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `csvstat` | 18 | 45 | 2 |
 | `in2csv` | 6 | 32 | 2 |
 | `sql2csv` | 0 | 8 | 2 |
-| `data (verbs)` | 32 | 74 | 0 |
+| `data (verbs)` | 73 | 74 | 0 |
 
 # Not covered yet
 
@@ -116,4 +116,4 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 ## `data (verbs)`
 
-`altkv`, `bar`, `bootstrap-ci`, `case`, `check`, `clean-whitespace`, `count-similar`, `decimate`, `describe`, `format-values`, `fraction`, `grep`, `group-by`, `group-like`, `gsub`, `histogram`, `json-parse`, `json-stringify`, `latin1-to-utf8`, `least-frequent`, `most-frequent`, `nothing`, `rank`, `regularize`, `remove-empty-columns`, `repeat`, `sec2gmtdate`, `seqgen`, `skip-trivial-records`, `sort-within-records`, `sparkline`, `sparsify`, `ssub`, `sub`, `summary`, `surv`, `tac`, `tee`, `template`, `unflatten`, `unspace`, `utf8-to-latin1`
+`describe`
