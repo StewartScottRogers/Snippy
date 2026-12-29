@@ -25,5 +25,5 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<list-take-names-from-another-command-or-skip-dot-entries>>
+* <<list-hidden-files-too>> for names that begin with a dot.
 * <<eza>>, the utility whose options and results `snip list` follows.
