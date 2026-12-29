@@ -19,13 +19,13 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-The second argument of `RunAsync` is the text the command reads, here one choice to a line. `-f` gives the letters and prints every choice that holds them in order, best first (<<fzf>>). Nothing opens on screen.
+The second argument of `RunAsync` is the text the command reads, here one choice to a line, so a choice must hold no line break. `-f` gives the letters and prints every choice that holds them in order, best first (<<fzf>>). Nothing opens on screen.
 
-The letters need not be next to each other: `aple` finds `apple`.
+The letters need not be next to each other: `aple` finds `apple`. A capital letter matches only a capital, while a small letter matches both (<<fzf>>).
 
-Exit code 1 means that no choice matched, which is an answer and not a fault.
+Without `--no-extended`, marks such as `!`, `^` and a space are search operators (<<fzf>>), and a user who types `!apple` gets everything but apples.
 
-With no choices at all, pass a line end rather than an empty string. Snip 0.1.0-preview.6 takes an empty string to mean that there is no input, and looks at files instead.
+Exit code 1 means that no choice matched, which is an answer and not a fault. An empty list of choices gives the same.
 
 include::.generated/claims.adoc[]
 

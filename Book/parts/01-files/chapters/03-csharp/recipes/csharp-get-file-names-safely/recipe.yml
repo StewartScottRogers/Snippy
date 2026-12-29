@@ -7,8 +7,8 @@ protocols: [find]
 tier: files
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-0", "-e"]
-exit-codes: [0]
+snip-options: ["-0", "-t", "-e"]
+exit-codes: [0, 1]
 references: [fd]
 
 fixtures:
@@ -16,13 +16,14 @@ fixtures:
   docs/my notes.txt: "b\n"
   docs/old/plan (1).txt: "c\n"
   docs/readme.md: "d\n"
+  docs/drafts.txt/keep.md: "e\n"
 
 cases:
   - id: solution
     role: solution
     claim: "Each name arrives whole, whatever spaces or brackets it has."
     program: names.cs
-    args: ["txt"]
+    args: ["txt", "docs"]
     timeout: 180
     expect:
       exit: 0
@@ -31,8 +32,31 @@ cases:
   - id: none-found
     claim: "When nothing matches, the array is empty and the exit code is 0."
     program: names.cs
-    args: ["csv"]
+    args: ["csv", "docs"]
     timeout: 180
     expect:
       exit: 0
       stdout: "0 files\n"
+
+  - id: capitals-and-hidden
+    claim: "The extension matches in either case, and a hidden file is left out."
+    program: names.cs
+    args: ["log", "logs"]
+    fixtures:
+      logs/OLD.LOG: "a\n"
+      logs/new.log: "b\n"
+      logs/.secret.log: "c\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "2 files\n[logs/OLD.LOG]\n[logs/new.log]\n"
+
+  - id: a-missing-folder
+    claim: "A folder that is not there gives exit code 1 and a message, not an empty list."
+    program: names.cs
+    args: ["txt", "nowhere"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "nowhere"

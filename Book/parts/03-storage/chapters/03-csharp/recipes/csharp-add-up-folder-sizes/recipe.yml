@@ -7,8 +7,8 @@ protocols: [disk]
 tier: storage
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-n", "-p", "-o"]
-exit-codes: [0]
+snip-options: ["-o"]
+exit-codes: [0, 1]
 references: [gdu]
 
 fixtures:
@@ -36,3 +36,37 @@ cases:
     expect:
       exit: 0
       stdout: ""
+
+  - id: equal-sizes-and-an-empty-file
+    claim: "Folders of one size are listed by name, and an empty file adds nothing."
+    program: sizes.cs
+    args: ["even"]
+    fixtures:
+      even/b/one.txt: "1234\n"
+      even/a/one.txt: "1234\n"
+      even/a/none.txt: ""
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "a 5\nb 5\n"
+
+  - id: a-very-deep-tree
+    claim: "A tree seventy folders deep is added up like any other."
+    program: sizes.cs
+    args: ["deep"]
+    fixtures:
+      deep/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/f.txt: "abc\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "d 4\n"
+
+  - id: a-missing-folder
+    claim: "A folder that is not there gives exit code 1 and a message."
+    program: sizes.cs
+    args: ["nowhere"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "nowhere"

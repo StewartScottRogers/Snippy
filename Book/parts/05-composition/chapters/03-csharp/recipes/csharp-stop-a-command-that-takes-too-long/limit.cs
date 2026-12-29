@@ -4,16 +4,18 @@
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+using CancellationTokenSource timeLimit = new(TimeSpan.FromSeconds(5));
 
 try
 {
-    SnipResult result = await snip.RunAsync(["json", "-n", args[0]], cancellationToken: timeout.Token);
+    SnipResult result = await snip.RunAsync(["json", "-n", "--", args[0]], cancellationToken: timeLimit.Token);
     Console.Write(result.StandardOutput.ReplaceLineEndings("\n"));
+    Console.Error.Write(result.StandardError);
     return result.ExitCode;
 }
 catch (OperationCanceledException)
 {
     Console.WriteLine("stopped: took too long");
-    return 3;
+    // The code the timeout command uses; json has its own meanings for the small numbers.
+    return 124;
 }

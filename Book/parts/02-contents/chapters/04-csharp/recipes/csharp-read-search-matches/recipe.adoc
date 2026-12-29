@@ -19,11 +19,13 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`--json` writes a message to a line: one when a file begins, one for each match, one when the file ends and a summary (<<ripgrep>>). Keep those whose `type` is `match`.
+`--json` writes one message to a line: among them one when a file with a match begins, one for each matching line, one when the file ends and a summary (<<ripgrep>>). Keep those whose `type` is `match`.
 
 The path, line number and text are separate values, so colons in the text do no harm. `--sort path` keeps the files in order.
 
-A path or line that is not valid UTF-8 arrives under `bytes`, encoded as base64, in place of `text`. Handle that if your files may hold it.
+A path or line that is not valid UTF-8 arrives under `bytes`, encoded as base64, in place of `text` (<<ripgrep>>). `TextOf` reads either, and shows a mark where a byte has no character.
+
+Exit code 1 means no match. A pattern with a mistake gives 2, with the reason in `StandardError`.
 
 include::.generated/claims.adoc[]
 

@@ -5,27 +5,40 @@ using System.Text.Json;
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-SnipResult result = await snip.RunAsync(["disk", "-n", "-p", "-o", "-", args[0]]);
+SnipResult result = await snip.RunAsync(["disk", "-o", "-", "--", args[0]]);
 if (result.ExitCode != 0)
 {
     Console.Error.Write(result.StandardError);
     return result.ExitCode;
 }
 
-// The export is [format, version, info, root]; a folder is an array whose first item describes it.
-using JsonDocument export = JsonDocument.Parse(result.StandardOutput);
-var folders = export.RootElement[3].EnumerateArray().Skip(1)
-    .Where(item => item.ValueKind == JsonValueKind.Array)
-    .Select(folder => (Name: folder[0].GetProperty("name").GetString()!, Bytes: TotalBytes(folder)));
+// Each folder level is one level of JSON, and the reader stops at 64 unless told otherwise.
+JsonDocumentOptions deepTrees = new() { MaxDepth = 1_000 };
+using JsonDocument export = JsonDocument.Parse(result.StandardOutput, deepTrees);
 
-foreach (var (name, bytes) in folders.OrderByDescending(folder => folder.Bytes))
+// The export is [format, version, info, root]; a folder is an array whose first item describes it.
+JsonElement namedFolder = export.RootElement[3];
+var folders = namedFolder.EnumerateArray()
+    .Skip(1)
+    .Where(IsFolder)
+    .Select(folder => (Name: folder[0].GetProperty("name").GetString()!, Bytes: TotalBytes(folder)))
+    .OrderByDescending(folder => folder.Bytes)
+    .ThenBy(folder => folder.Name, StringComparer.Ordinal);
+
+foreach ((string name, long bytes) in folders)
 {
     Console.WriteLine($"{name} {bytes}");
 }
 
 return 0;
 
-// A file has a length in "asize"; a folder is the sum of what is in it.
-static long TotalBytes(JsonElement item) => item.ValueKind == JsonValueKind.Array
+static bool IsFolder(JsonElement item) => item.ValueKind == JsonValueKind.Array;
+
+// A folder holds the sum of what is in it.
+static long TotalBytes(JsonElement item) => IsFolder(item)
     ? item.EnumerateArray().Skip(1).Sum(TotalBytes)
-    : item.TryGetProperty("asize", out JsonElement size) ? size.GetInt64() : 0;
+    : FileBytes(item);
+
+// An empty file has no "asize".
+static long FileBytes(JsonElement file) =>
+    file.TryGetProperty("asize", out JsonElement size) ? size.GetInt64() : 0;

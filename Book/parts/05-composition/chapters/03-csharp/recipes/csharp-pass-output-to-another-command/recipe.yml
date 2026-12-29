@@ -7,7 +7,7 @@ protocols: [find, fuzzy]
 tier: composition
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-e", "-f"]
+snip-options: ["-e", "--no-extended", "-f"]
 exit-codes: [0, 1]
 references: [fd, fzf]
 
@@ -15,23 +15,47 @@ fixtures:
   docs/invoice-march.txt: "a\n"
   docs/notes.txt: "b\n"
   docs/old/invoice-jan.txt: "c\n"
+  docs/invoice-scan.png: "d\n"
 
 cases:
   - id: solution
     role: solution
-    claim: "The names that find returns are ranked by fuzzy without touching a pipe or a shell."
+    claim: "Only the text files that find returns are ranked by fuzzy, without a pipe or a shell."
     program: chain.cs
-    args: ["invoice"]
+    args: ["invoice", "docs"]
     timeout: 180
     expect:
       exit: 0
-      stdout-matches: "\\Adocs/(old/)?invoice-(march|jan)\\.txt\\ndocs/(old/)?invoice-(march|jan)\\.txt\\n\\Z"
+      stdout: "docs/invoice-march.txt\ndocs/old/invoice-jan.txt\n"
 
   - id: nothing-matches
     claim: "When the second command finds nothing, its exit code 1 is what the program returns."
     program: chain.cs
-    args: ["zzz"]
+    args: ["zzz", "docs"]
     timeout: 180
     expect:
       exit: 1
       stdout: ""
+
+  - id: nothing-found
+    claim: "When the first command finds no file, the second offers none in its place."
+    program: chain.cs
+    args: ["invoice", "scans"]
+    fixtures:
+      scans/invoice.png: "a\n"
+      invoice.txt: "b\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: first-command-fails
+    claim: "When the first command fails, its exit code 1 and message are passed on."
+    program: chain.cs
+    args: ["invoice", "nowhere"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "nowhere"
+

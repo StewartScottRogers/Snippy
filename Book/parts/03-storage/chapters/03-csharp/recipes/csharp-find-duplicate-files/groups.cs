@@ -5,16 +5,23 @@ using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
 // -f "%n" makes each group's heading the number of files in it; -0 ends every item with NUL.
-SnipResult result = await snip.RunAsync(["duplicates", "-r", "-0", "-f", "%n", args[0]]);
+SnipResult result = await snip.RunAsync(["duplicates", "-r", "-0", "-f", "%n", "--", args[0]]);
+// A folder that cannot be read is reported here, and the exit code may still be 0.
+Console.Error.Write(result.StandardError);
 
 string[] items = result.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries);
-var groups = new List<string>();
-for (int next = 0; next < items.Length;)
+List<string> groups = [];
+int next = 0;
+while (next < items.Length)
 {
-    int count = int.Parse(items[next++]);
-    IEnumerable<string> files = items.Skip(next).Take(count).Select(file => file.Replace('\\', '/'));
-    groups.Add(string.Join(", ", files.Order(StringComparer.Ordinal)));
-    next += count;
+    int fileCount = int.Parse(items[next]);
+    IEnumerable<string> files = items
+        .Skip(next + 1)
+        .Take(fileCount)
+        .Order(StringComparer.Ordinal);
+
+    groups.Add(string.Join(", ", files));
+    next += 1 + fileCount;
 }
 
 foreach (string group in groups.Order(StringComparer.Ordinal))

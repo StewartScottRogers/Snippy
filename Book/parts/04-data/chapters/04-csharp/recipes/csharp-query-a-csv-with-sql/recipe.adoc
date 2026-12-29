@@ -23,7 +23,9 @@ include::.generated/solution.adoc[]
 
 Text you already hold can go in as standard input, and the table is then called `stdin`.
 
-A column of numbers is read as floating point, so a sum prints as `150.0`. `cast` in the query keeps it whole.
+A column of numbers is summed as floating point, so whole numbers total `230.0`. `cast` to integer prints `230`, but it drops any fraction, so leave it out for money.
+
+A file with a header and no rows makes no table, and the query fails with `no such table`. Expect that from an export that may be empty.
 
 Keep the query fixed. Do not paste a user{apos}s text into it: Structured Query Language (SQL) has no `--arg` here, and the text could change the query.
 

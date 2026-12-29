@@ -42,3 +42,35 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing.csv"
+
+  - id: without-cast
+    claim: "Without cast, the sum of a column of whole numbers is written with a decimal point."
+    program: plain.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "total\n230.0\n"
+
+  - id: cast-drops-a-fraction
+    claim: "cast to integer drops the fraction of a total."
+    program: query.cs
+    args: ["parts/sales.csv"]
+    fixtures:
+      parts/sales.csv: "region,total\nNorth,1.5\nNorth,1.25\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "region,total\nNorth,2\n"
+
+  - id: a-header-and-no-rows
+    claim: "A file with a header and no rows gives exit code 1 and no table to query."
+    program: query.cs
+    args: ["bare/sales.csv"]
+    fixtures:
+      bare/sales.csv: "region,total\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "no such table"
+

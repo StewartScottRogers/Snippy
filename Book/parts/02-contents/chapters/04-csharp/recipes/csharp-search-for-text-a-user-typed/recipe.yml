@@ -8,7 +8,7 @@ tier: contents
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
 snip-options: ["-F", "--"]
-exit-codes: [0, 2]
+exit-codes: [0, 1, 2]
 references: [ripgrep]
 
 fixtures:
@@ -52,3 +52,44 @@ cases:
     expect:
       exit: 0
       stdout-matches: "plain line"
+
+  - id: shell-marks
+    claim: "Quotation marks and semicolons are searched for like any character."
+    program: safe.cs
+    args: ["say \"a; b\""]
+    fixtures:
+      notes.txt: "call f(x\n-v turns it off\nplain line\nsay \"a; b\"\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "say \"a; b\"\n"
+
+  - id: not-there
+    claim: "Text that is not there gives exit code 1 and no output."
+    program: safe.cs
+    args: ["absent"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: empty-text
+    claim: "Empty text matches every line."
+    program: safe.cs
+    args: [""]
+    fixtures:
+      notes.txt: "one\ntwo\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "one\ntwo\n"
+
+  - id: a-line-break
+    claim: "Text that holds a line break is refused with exit code 2."
+    program: safe.cs
+    args: ["one\ntwo"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not allowed"

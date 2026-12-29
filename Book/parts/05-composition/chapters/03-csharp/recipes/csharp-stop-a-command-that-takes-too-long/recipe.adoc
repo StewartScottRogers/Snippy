@@ -19,11 +19,13 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-A `CancellationTokenSource` made with a time span cancels its token when the time is up. `RunAsync` then throws `OperationCanceledException`, so this is one failure you catch rather than read from `ExitCode`.
+A `CancellationTokenSource` made with a time span cancels its token when the time is up. `RunAsync` then throws `OperationCanceledException`, so catch it: there is no `ExitCode` to read, and the output is lost.
+
+Not every command looks at the token. `data`, `disk`, `find`, `fuzzy`, `json`, `search` and `view` do. `csv`, `duplicates` and `list` run to their end.
 
 `-n` runs the filter with no input (<<jq>>). Here the filter is the thing that may not end.
 
-The exit code 3 and the message are this program{apos}s own choice. Set the limit well above what an honest command needs, since a slow computer must not fail a good one.
+The message and exit code 124 are this program{apos}s own choice. Set the limit well above what an honest command needs, since a slow computer must not fail a good one.
 
 include::.generated/claims.adoc[]
 

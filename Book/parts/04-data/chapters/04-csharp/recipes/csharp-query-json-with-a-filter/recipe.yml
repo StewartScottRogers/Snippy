@@ -7,7 +7,7 @@ protocols: [json]
 tier: data
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-r", "--arg"]
+snip-options: ["--arg"]
 exit-codes: [0, 3]
 references: [jq]
 

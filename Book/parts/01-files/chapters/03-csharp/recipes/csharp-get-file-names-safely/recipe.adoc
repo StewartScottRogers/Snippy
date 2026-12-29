@@ -19,11 +19,13 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`-0` ends each name with a NUL character in place of a line end (<<fd>>). A file name may hold a space, and on Linux even a line break, but never a NUL, so the split is always right.
+`-0` ends each name with a NUL character in place of a line end (<<fd>>). A file name may hold a space, and on Linux and macOS even a line break, but never a NUL, so the split is always right.
 
-`-e` picks files by their extension. The names come in no promised order, so the program sorts them.
+`-e` picks names by their extension, in capitals or not. `-t f` keeps files only; without it a folder named `drafts.txt` would be listed too.
 
-The separator in a path depends on the system, so the program turns backslashes into slashes before printing. Keep the names as they came if you will open the files.
+Hidden files are left out, as are those that ignore files name. Add `-H` for the first and `-I` for the second (<<fd>>).
+
+The names come in no promised order, so the program sorts them. Check the exit code first: a folder that is not there gives 1, not an empty list.
 
 include::.generated/claims.adoc[]
 

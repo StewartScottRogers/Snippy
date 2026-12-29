@@ -7,4 +7,5 @@ mkdir -p docs docs/old
 printf '%s\n' 'a' > docs/invoice-march.txt
 printf '%s\n' 'b' > docs/notes.txt
 printf '%s\n' 'c' > docs/old/invoice-jan.txt
-dotnet run chain.cs -- invoice
+printf '%s\n' 'd' > docs/invoice-scan.png
+dotnet run chain.cs -- invoice docs

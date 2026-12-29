@@ -4,8 +4,7 @@
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-// A newline on its own stands for "no choices": preview.6 reads "" as no input at all.
-SnipResult result = await snip.RunAsync(["fuzzy", "-f", "a"], "\n");
+SnipResult result = await snip.RunAsync(["fuzzy", "--no-extended", "-f", "a"], standardInput: "");
 
 Console.Write(result.StandardOutput);
 return result.ExitCode;

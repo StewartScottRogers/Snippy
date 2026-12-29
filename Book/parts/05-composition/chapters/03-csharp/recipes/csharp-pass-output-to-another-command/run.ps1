@@ -5,4 +5,5 @@ New-Item -ItemType Directory -Force -Path 'docs', 'docs/old' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/invoice-march.txt'), "a`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/notes.txt'), "b`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/old/invoice-jan.txt'), "c`n")
-dotnet run chain.cs -- invoice
+[IO.File]::WriteAllText((Join-Path $PWD 'docs/invoice-scan.png'), "d`n")
+dotnet run chain.cs -- invoice docs

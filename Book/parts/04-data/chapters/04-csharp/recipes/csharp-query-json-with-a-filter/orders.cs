@@ -6,7 +6,8 @@ using Snip.Api;
 SnipClient snip = SnipClients.CreateDefault();
 const string Filter = ".[] | select(.who == $who) | .total";
 
-SnipResult result = await snip.RunAsync(["json", "-r", "--arg", "who", args[0], Filter, "orders.json"]);
+SnipResult result = await snip.RunAsync(["json", "--arg", "who", args[0], Filter, "orders.json"]);
 
 Console.Write(result.StandardOutput.ReplaceLineEndings("\n"));
+Console.Error.Write(result.StandardError);
 return result.ExitCode;

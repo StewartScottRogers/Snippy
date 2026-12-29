@@ -7,7 +7,7 @@ protocols: [fuzzy]
 tier: contents
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-f"]
+snip-options: ["--no-extended", "-f"]
 exit-codes: [0, 1]
 references: [fzf]
 
@@ -33,9 +33,29 @@ cases:
       exit: 1
       stdout: ""
 
+  - id: a-mark-is-only-a-letter
+    claim: "An exclamation mark is looked for like any letter, and does not turn the search round."
+    program: rank.cs
+    args: ["!apple"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-capital
+    claim: "A capital letter typed matches only a capital."
+    program: rank.cs
+    args: ["Apple"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
   - id: no-choices
-    claim: "An empty list of choices also gives exit code 1."
+    claim: "An empty list of choices gives exit code 1, and no file is offered in its place."
     program: empty.cs
+    fixtures:
+      a.txt: "a\n"
     timeout: 180
     expect:
       exit: 1

@@ -25,7 +25,9 @@ No shell reads the arguments, so quotation marks and semicolons are harmless. Tw
 
 A word that starts with a hyphen is read as an option. `--` ends the options, and everything after it is a pattern or a path.
 
-Use both whenever the text comes from outside your program. The same `--` works before a file name a user gave you.
+Use both whenever the text comes from outside your program. Exit code 1 then means the text is not there.
+
+Look at the text before you search. Empty text matches every line, and text with a line break is refused with exit code 2.
 
 include::.generated/claims.adoc[]
 

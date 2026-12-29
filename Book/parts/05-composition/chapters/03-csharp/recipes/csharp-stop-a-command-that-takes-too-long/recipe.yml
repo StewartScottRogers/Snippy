@@ -8,7 +8,7 @@ tier: composition
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
 snip-options: ["-n"]
-exit-codes: [0, 3]
+exit-codes: [0, 124]
 references: [jq]
 
 fixtures:
@@ -21,7 +21,7 @@ cases:
     args: ["def forever: forever; forever"]
     timeout: 180
     expect:
-      exit: 3
+      exit: 124
       stdout: "stopped: took too long\n"
 
   - id: finished-in-time
@@ -32,3 +32,12 @@ cases:
     expect:
       exit: 0
       stdout: "42\n"
+
+  - id: not-every-command
+    claim: "csv does not look at the token, and runs though it is already cancelled."
+    program: ignored.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "item\nink\n"
+

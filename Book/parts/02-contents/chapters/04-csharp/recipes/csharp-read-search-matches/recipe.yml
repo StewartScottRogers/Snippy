@@ -8,7 +8,7 @@ tier: contents
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
 snip-options: ["--json", "--sort"]
-exit-codes: [0, 1]
+exit-codes: [0, 1, 2]
 references: [ripgrep]
 
 fixtures:
@@ -27,10 +27,20 @@ cases:
       stdout: "src/a.cs, line 2: // TODO: name it\nsrc/b.cs, line 1: // TODO: test: twice\n"
 
   - id: no-match
-    claim: "With no match there are only summary messages, nothing is printed and the exit code is 1."
+    claim: "With no match nothing is printed and the exit code is 1."
     program: matches.cs
     args: ["zzz"]
     timeout: 180
     expect:
       exit: 1
       stdout: ""
+
+  - id: a-bad-pattern
+    claim: "A pattern with a mistake gives exit code 2 and a message."
+    program: matches.cs
+    args: ["("]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unclosed group"
