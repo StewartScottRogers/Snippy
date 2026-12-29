@@ -3066,3 +3066,63 @@ recipes:
   task: "A file quotes or escapes its values differently, and the columns come out wrong."
   batch: csv-sql
   status: accepted
+- key: agents-get-results-as-json
+  title: Getting Results as JSON
+  part: 05-composition
+  chapter: 02-agents
+  surface: console
+  protocols:
+  - search
+  - csv
+  - data
+  - json
+  - disk
+  - list
+  task: "A program or an agent has to read what a command found."
+  batch: agents-pipelines
+  status: drafted
+- key: agents-keep-output-small
+  title: Keeping Output Small Enough to Read
+  part: 05-composition
+  chapter: 02-agents
+  surface: console
+  protocols:
+  - search
+  - find
+  - view
+  task: "A command may print far more than you, or a model, can use."
+  batch: agents-pipelines
+  status: drafted
+- key: pipelines-search-recently-changed-files
+  title: Searching Only Recently Changed Files
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - find
+  - search
+  task: "You want to search just the files changed lately."
+  batch: agents-pipelines
+  status: drafted
+- key: pipelines-list-details-of-files-that-contain-text
+  title: Seeing Size and Date of Files That Contain Some Text
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - search
+  - list
+  task: "You know what the files say, and want to know how big or old they are."
+  batch: agents-pipelines
+  status: drafted
+- key: pipelines-narrow-search-results
+  title: Narrowing Search Results by a Few Letters
+  part: 05-composition
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - search
+  - fuzzy
+  task: "A search returns too many lines and you remember a word or two of the one you want."
+  batch: agents-pipelines
+  status: drafted

@@ -50,6 +50,14 @@ protocols:
     standard: after jq (jqlang/jq); library Snippy.Jq
     summary: Queries and transforms JSON with a jq-style expression language, a staged subset at first.
     cites: [jq]
+    start-here:
+      Pretty-print a file: [json-pretty-print-a-file]
+      Get one value out: [json-get-a-nested-value]
+      Pick records: [json-get-one-field-from-matching-records]
+      Change a value: [json-change-a-value]
+      Group and total: [json-group-and-total]
+      Make a table: [json-write-a-table-from-records]
+      Check a file: [json-check-that-a-file-is-valid]
   - name: data (record transformations)
     schemes: [data]
     standard: after Miller (johnkerl/miller); library Snippy.Miller

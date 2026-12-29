@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[agents-get-results-as-json]]
+=== Getting Results as JSON
+
+==== Problem
+
+You are writing a program, or are one, and text laid out for people is awkward to take apart.
+
+==== Solution
+
+Ask the command for JavaScript Object Notation (JSON). For a search:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip` has no one switch for this: each command keeps the options of the utility it follows. With `--json`, `search` writes one message to a line, of which those with the type `match` hold the results.
+
+For a comma-separated values (CSV) file, `csvjson` with `--stream` writes a row to a line, and `csvstat` with `--json` the statistics. csvjson writes `2` as `2.0`; `data` keeps it as `2`, with `--icsv` to read CSV and `--ojsonl` to write an object to a line. `-c` makes `json` compact what you already have, and `-o` with a hyphen makes `disk` write a scan to standard output.
+
+`list` and `view` write text only. `--ai-help` with the word `output` gives this list to an agent that has nothing else to go on (<<snip-readme>>).
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-write-results-for-a-program>>
+* <<agents-read-the-help-for-one-command>>
+* <<snip-readme>>

@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: agents-keep-output-small
+title: Keeping Output Small Enough to Read
+protocols: [search, find, view]
+tier: composition
+snip-options: ["-c", "--max-count", "--max-columns", "--max-columns-preview", "-l", "--max-results", "-r"]
+exit-codes: [0]
+references: [ripgrep, fd, bat]
+
+fixtures:
+  src/pay.py: "alpha\n# TODO: fix the invoice total\nbeta\n# TODO: rename\n"
+  src/ship.py: "# TODO: ship labels\n"
+  src/ok.py: "nothing here\n"
+  bundle.js: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx TODO yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each file with a match is printed once, with the number of its matching lines."
+    run: "snip search -c --sort path TODO src"
+    expect:
+      exit: 0
+      stdout: "src\\pay.py:2\nsrc\\ship.py:1\n"
+
+  - id: names-only
+    claim: "-l prints just the names of the files."
+    run: "snip search -l --sort path TODO src"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]pay\\.py\\nsrc[\\\\/]ship\\.py\\n\\Z"
+
+  - id: one-match-a-file
+    claim: "--max-count stops after that many matching lines in each file."
+    run: "snip search --max-count 1 --sort path TODO src"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]pay\\.py:# TODO: fix the invoice total\\nsrc[\\\\/]ship\\.py:# TODO: ship labels\\n\\Z"
+
+  - id: a-very-long-line
+    claim: "--max-columns leaves out a line longer than the limit."
+    run: "snip search --max-columns 40 TODO bundle.js"
+    expect:
+      exit: 0
+      stdout: "[Omitted long matching line]\n"
+
+  - id: its-beginning
+    claim: "--max-columns-preview shows the start of such a line."
+    run: "snip search --max-columns 40 --max-columns-preview TODO bundle.js"
+    expect:
+      exit: 0
+      stdout: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx [... omitted end of long line]\n"
+
+  - id: a-few-names
+    claim: "--max-results stops find after that many names."
+    run: "snip find -e py --max-results 1 . src"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]\\w+\\.py\\n\\Z"
+
+  - id: a-few-lines
+    claim: "view -r prints only the lines you ask for."
+    run: "snip view -r 2:3 -p src/pay.py"
+    expect:
+      exit: 0
+      stdout: "# TODO: fix the invoice total\nbeta\n"

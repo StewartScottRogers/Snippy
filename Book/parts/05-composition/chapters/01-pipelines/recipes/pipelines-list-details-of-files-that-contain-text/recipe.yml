@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-list-details-of-files-that-contain-text
+title: Seeing Size and Date of Files That Contain Some Text
+protocols: [search, list]
+tier: composition
+snip-options: ["-l", "-s", "-r", "--no-permissions", "--no-user", "--time-style"]
+exit-codes: [0]
+references: [ripgrep, eza]
+
+fixtures:
+  src/pay.py: "alpha\n# TODO: fix the invoice total\nbeta\n# TODO: rename\n"
+  src/ship.py: "# TODO: ship labels\n"
+  src/ok.py: "nothing here\n"
+
+fixture-times:
+  src/pay.py: "2026-03-14 09:30"
+  src/ship.py: "2025-11-02 17:05"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each file that contains the text is listed with its size and the date it was changed."
+    run: "snip search -l TODO src | snip list -l --no-permissions --no-user --time-style long-iso"
+    expect:
+      exit: 0
+      stdout-matches: "\\A56 2026-03-14 09:30 src[\\\\/]pay\\.py\\n20 2025-11-02 17:05 src[\\\\/]ship\\.py\\n\\Z"
+
+  - id: largest-first
+    claim: "-s size with -r puts the largest first."
+    run: "snip search -l TODO src | snip list -1 -s size -r"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]pay\\.py\\nsrc[\\\\/]ship\\.py\\n\\Z"
+
+  - id: smallest-first
+    claim: "-s size alone puts the smallest first."
+    run: "snip search -l TODO src | snip list -1 -s size"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]ship\\.py\\nsrc[\\\\/]pay\\.py\\n\\Z"
+
+  - id: no-match
+    claim: "When nothing contains the text, nothing is listed."
+    run: "snip search -l zzz src | snip list -1"
+    expect:
+      exit: 0
+      stdout: ""

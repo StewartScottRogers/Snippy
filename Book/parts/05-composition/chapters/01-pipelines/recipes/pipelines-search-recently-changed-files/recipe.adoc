@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-search-recently-changed-files]]
+=== Searching Only Recently Changed Files
+
+==== Problem
+
+You want to know what is in the work of the last day, not in every file of the project.
+
+==== Solution
+
+Let `find` pick the files and have it start `search` on them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--changed-within 1d` keeps files modified in the last day, and `-X` runs one command with all of them as its arguments (<<fd>>). `-e py` keeps Python files. `--changed-before` asks for the opposite, the files left alone.
+
+Give `-H` and `-n` to `search`, for the file name and the line number (<<ripgrep>>). Without `-H` the name is missing whenever only one file qualified, which is easy to overlook until it happens.
+
+Use `-X`, not a pipe. A search that reads a pipe searches the text coming through it, which here is the list of names.
+
+If nothing qualifies, `search` does not run, and the exit code is 0 rather than the 1 that a search with no match gives.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-changed-in-the-last-24-hours>>
+* <<pipelines-list-details-of-files-that-contain-text>>
+* <<fd>>
+* <<ripgrep>>

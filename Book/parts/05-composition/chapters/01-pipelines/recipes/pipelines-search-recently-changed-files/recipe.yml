@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-search-recently-changed-files
+title: Searching Only Recently Changed Files
+protocols: [find, search]
+tier: composition
+snip-options: ["-e", "--changed-within", "--changed-before", "-X", "-H", "-n"]
+exit-codes: [0, 1]
+references: [fd, ripgrep]
+
+fixtures:
+  src/pay.py: "alpha\n# TODO: fix the invoice total\nbeta\n# TODO: rename\n"
+  src/ship.py: "# TODO: ship labels\n"
+  src/ok.py: "nothing here\n"
+
+fixture-times:
+  src/ship.py: "2020-06-15 12:00"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Only the files changed in the last day are searched."
+    run: "snip find -e py --changed-within 1d . src -X snip search -H -n TODO"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]pay\\.py:2:# TODO: fix the invoice total\\nsrc[\\\\/]pay\\.py:4:# TODO: rename\\n\\Z"
+
+  - id: older-files
+    claim: "--changed-before picks the older ones instead."
+    run: "snip find -e py --changed-before 1d . src -X snip search -H -n TODO"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]ship\\.py:1:# TODO: ship labels\\n\\Z"
+
+  - id: one-file-has-no-name
+    claim: "Without -H, a search that is given one file leaves its name out."
+    run: "snip find -e py --changed-before 1d . src -X snip search -n TODO"
+    expect:
+      exit: 0
+      stdout: "1:# TODO: ship labels\n"
+
+  - id: a-pipe-searches-the-names
+    claim: "Through a pipe, search reads the names as text and never opens the files."
+    run: "snip find -e py . src | snip search TODO"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: nothing-recent
+    claim: "When no file qualifies, the search is not started and the exit code is 0."
+    run: "snip find -e md --changed-within 1d . src -X snip search TODO"
+    expect:
+      exit: 0
+      stdout: ""

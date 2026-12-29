@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-list-details-of-files-that-contain-text]]
+=== Seeing Size and Date of Files That Contain Some Text
+
+==== Problem
+
+A search tells you which files mention something, but not which of them is large or recent.
+
+==== Solution
+
+Pass the names that `search -l` prints to `list`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` makes `search` print the name of each file that matches, and nothing else (<<ripgrep>>). With no folder on its command line, `list` takes its names from the pipe (<<eza>>).
+
+`-l` to `list` is the long listing; `--no-permissions` and `--no-user` drop two columns, and `--time-style long-iso` writes the date in full. `-s size` sorts by size, smallest first, and `-r` turns that round.
+
+In Windows PowerShell 5.1 the pipe adds a character to each name and the files are not found; PowerShell 7.4 and cmd.exe do not.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-names-from-another-command>>
+* <<pipelines-search-recently-changed-files>>
+* <<ripgrep>>
+* <<eza>>

@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-narrow-search-results]]
+=== Narrowing Search Results by a Few Letters
+
+==== Problem
+
+Forty lines say `TODO`, and you want the one about invoices.
+
+==== Solution
+
+Search for what you are sure of, then let `fuzzy` pick from the results:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With `-n` and `--no-heading`, `search` writes each result on one line, as file, line number and text (<<ripgrep>>). `-f` gives `fuzzy` the letters, and it prints the lines that match them, best first (<<fzf>>).
+
+To hand the place to an editor or a script, split at the colon with `-d :` and print the first two parts with `--accept-nth 1,2`.
+
+The file name takes part in the match. `-n 3..` limits it to the text, from the third part on. No line matching gives exit 1.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-search-one-column>>
+* <<pipelines-find-lines-that-contain-a-word>>
+* <<ripgrep>>
+* <<fzf>>
