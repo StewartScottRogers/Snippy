@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 1. Truth, fixed: the highlight was called darker, which depends on the theme and the terminal. It is a background of its own.
 2. Fitness, fixed: `--color always` is there so that the codes show. The text says that a terminal does not need it; this follows <<bat>> and has no case, since a case has no terminal.
 3. When not to use, fixed: points to view-the-lines-around-a-line.
+
+2026-12-29, later: three cases expected the 24-bit colour codes that `snip view` writes only when `COLORTERM` says the terminal takes them. With it unset they failed, and the first review missed this. They now match either kind of code. 5 of 5 cases pass on Windows with `COLORTERM` set and unset.

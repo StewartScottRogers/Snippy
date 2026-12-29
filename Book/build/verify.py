@@ -527,6 +527,8 @@ def main():
                              "write a task on the Curl or Surl board (paths to those repositories) and record it "
                              "in Factory/Program-Tasks.yml (ADR-0011, ADR-0012)")
     opts = parser.parse_args()
+    # snip picks 24-bit colour when this is set. CI does not set it, so a local run must not either.
+    os.environ.pop("COLORTERM", None)
     if opts.program_tasks:
         from program_tasks import board_script, file_tasks
         selected = [(recipe, spec) for _, _, recipe, spec in recipes(set(opts.keys) or None)]

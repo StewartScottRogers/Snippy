@@ -10,7 +10,6 @@ exit-codes: [0, 1, 2]
 references: [gdu, snip-readme]
 
 fixtures:
-  pack/d/inside.txt: "abcdefgh\n"
   home/videos/trip.mov: |
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
     0123456789012345678901234567890123456789012345678901234567890123456789012345678
@@ -104,6 +103,8 @@ cases:
 
   - id: inside-an-archive
     claim: "--archive-browsing counts the files packed in an archive, so that -t can list them."
+    fixtures:
+      pack/d/inside.txt: "abcdefgh\n"
     run: "cd pack && tar -cf old.tar d && snip disk -np -t 5 --archive-browsing ."
     expect:
       exit: 0
@@ -111,7 +112,7 @@ cases:
 
   - id: no-web-page
     claim: "--web is refused: snip does not serve a page."
-    run: "snip disk --web pack"
+    run: "snip disk --web home"
     expect:
       exit: 2
       stdout: ""
@@ -119,7 +120,7 @@ cases:
 
   - id: a-log-of-the-scan
     claim: "-l writes a log of the run to a file."
-    run: "snip disk -np -l run.log pack && snip search -c msg=analyzing run.log"
+    run: "snip disk -np -l run.log home && snip search -c msg=analyzing run.log"
     expect:
       exit: 0
       stdout-matches: "\\n1\\n\\Z"

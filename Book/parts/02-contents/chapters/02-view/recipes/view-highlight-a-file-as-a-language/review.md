@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against all 14 items of REVIEW.md, on 2
 ## Findings
 
 1. Truth, fixed: -m and the piped-input use of --file-name had no cases; added.
+
+2026-12-29, themes and italics added, reviewed by an AI that did not write them. Fixed, Machine: the three cases expected 24-bit colour codes, which `snip view` writes only when `COLORTERM` asks for them, so they failed without it. They match either kind now. Fixed, Fitness: `notes.md` was made at the head of the Solution, which does not use it; each case makes its own. The theme paragraph moved above the closing one. Run on Windows only, with `COLORTERM` set and unset. Accept, pending the author.
