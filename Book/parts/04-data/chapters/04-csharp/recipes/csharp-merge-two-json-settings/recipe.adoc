@@ -23,7 +23,9 @@ include::.generated/solution.adoc[]
 
 Where both have a value, the second wins. A list is one value: the user's list replaces the default list, it is not added to it, so `tags` holds one item here.
 
-Check the exit code before parsing.
+`-S` sorts the keys and `-c` writes the result on one line (<<jq>>). Leave out `-c` for a file people will read.
+
+An empty changes file is an error, not an empty set of changes. A user with no changes needs `{}` in it, or your program can skip the merge.
 
 include::.generated/claims.adoc[]
 

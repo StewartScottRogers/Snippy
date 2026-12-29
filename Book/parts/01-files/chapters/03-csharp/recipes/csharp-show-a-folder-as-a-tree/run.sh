@@ -6,4 +6,5 @@ case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 mkdir -p docs docs/sub
 printf '%s\n' '1' > docs/a.txt
 printf '%s\n' '2' > docs/sub/b.txt
-dotnet run tree.cs -- 3
+printf '%s\n' '3' > docs/.env
+dotnet run tree.cs -- docs 3

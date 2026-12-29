@@ -7,25 +7,36 @@ protocols: [search]
 tier: contents
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-c", "--null"]
-exit-codes: [0, 1]
+snip-options: ["-c", "--null", "--path-separator"]
+exit-codes: [0, 1, 2]
 references: [ripgrep]
 
 fixtures:
-  src/x y.txt: "TODO a\nTODO b\nTODO c\n"
+  src/x y.txt: "TODO a TODO\nTODO b\nTODO c\n"
   src/z.txt: "TODO d\n"
+  src/a.txt: "TODO e\n-v\n"
+  src/.hidden.txt: "TODO f\n"
   src/none.txt: "done\n"
 
 cases:
   - id: solution
     role: solution
-    claim: "Each file with a match is read with its number of matching lines, most first."
+    claim: "Matching lines are counted for each file, not matches; most come first, equal counts by name, and hidden files are left out."
     program: count.cs
     args: ["TODO"]
     timeout: 180
     expect:
       exit: 0
-      stdout: "3 src/x y.txt\n1 src/z.txt\n"
+      stdout: "3 src/x y.txt\n1 src/a.txt\n1 src/z.txt\n"
+
+  - id: a-pattern-like-an-option
+    claim: "After --, a pattern that begins with a hyphen is still a pattern."
+    program: count.cs
+    args: ["-v"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "1 src/a.txt\n"
 
   - id: no-match
     claim: "With no match anywhere, nothing is printed and the exit code is 1."
@@ -35,3 +46,13 @@ cases:
     expect:
       exit: 1
       stdout: ""
+
+  - id: a-bad-pattern
+    claim: "A pattern that cannot be read gives exit code 2 and a message."
+    program: count.cs
+    args: ["("]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "regex parse error"

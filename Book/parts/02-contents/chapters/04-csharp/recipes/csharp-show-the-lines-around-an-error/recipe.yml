@@ -8,16 +8,16 @@ tier: contents
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
 snip-options: ["-n", "-m", "-r"]
-exit-codes: [0, 1]
+exit-codes: [0, 1, 2]
 references: [ripgrep, bat]
 
 fixtures:
-  app.log: "start\nload config\nERROR no key\nretry\nstop\nbye\n"
+  app.log: "start\nload config\nERROR no key\nretry\nERROR gave up\nbye\n"
 
 cases:
   - id: solution
     role: solution
-    claim: "The first matching line is found, and it is printed with a line before and after."
+    claim: "The first of two matching lines is found, and it is printed with a line before and after."
     program: context.cs
     args: ["ERROR"]
     timeout: 180
@@ -42,3 +42,22 @@ cases:
     expect:
       exit: 1
       stdout: ""
+
+  - id: a-match-on-the-last-line
+    claim: "A range that runs past the end of the file stops at the end."
+    program: context.cs
+    args: ["bye"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   5 ERROR gave up\n   6 bye\n"
+
+  - id: a-bad-pattern
+    claim: "A pattern that cannot be read gives exit code 2 and a message."
+    program: context.cs
+    args: ["("]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "regex parse error"

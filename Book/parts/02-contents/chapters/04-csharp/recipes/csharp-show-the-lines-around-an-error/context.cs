@@ -5,7 +5,7 @@ using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
 // -m 1 stops at the first match; -n puts its line number first.
-SnipResult found = await snip.RunAsync(["search", "-n", "-m", "1", args[0], "app.log"]);
+SnipResult found = await snip.RunAsync(["search", "-n", "-m", "1", "--", args[0], "app.log"]);
 if (found.ExitCode != 0)
 {
     Console.Error.Write(found.StandardError);

@@ -23,7 +23,9 @@ include::.generated/solution.adoc[]
 
 Set the console to UTF-8 before printing it, or Windows may show the branches as question marks.
 
-Always name the folder. Snip 0.1.0-preview.6 prints nothing for a `list` with no path.
+Hidden files, those whose names begin with a dot among them, are left out. Add `-a` to draw them (<<eza>>).
+
+Always name the folder. Snip 0.1.0-preview.6 prints nothing for a `list` with no path, and reports success.
 
 The tree is for reading. To work with the names in code, use `find` instead.
 

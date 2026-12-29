@@ -19,7 +19,7 @@ catch (InvalidOperationException failure)
 // search returns 0 for a match, 1 for none and 2 when something went wrong.
 static async Task<string> SearchAsync(SnipClient snip, string pattern, string path)
 {
-    SnipResult result = await snip.RunAsync(["search", "--sort", "path", "--", pattern, path]);
+    SnipResult result = await snip.RunAsync(["search", "--", pattern, path]);
     return result.ExitCode is 0 or 1
         ? result.StandardOutput
         : throw new InvalidOperationException($"search failed ({result.ExitCode}): {result.StandardError}");

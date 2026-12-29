@@ -23,9 +23,11 @@ include::.generated/solution.adoc[]
 
 `--icsv` reads CSV and `--ojson` writes JSON. Groups come in the order they first appear in the file.
 
-A name made of digits arrives as a JSON number, so the program takes it with `ToString` rather than `GetString`.
+A name made of digits can arrive as a JSON number, so the program takes it with `ToString` rather than `GetString`.
 
-Test the exit code, and that there is output, before parsing.
+In preview.6 a value that is not a number is counted and adds nothing to the total, with no warning. Check the file first if that matters.
+
+A successful run can still write nothing, or groups with no totals. Test for both before using the answer.
 
 include::.generated/claims.adoc[]
 

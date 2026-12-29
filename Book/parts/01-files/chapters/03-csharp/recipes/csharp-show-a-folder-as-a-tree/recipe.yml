@@ -14,13 +14,14 @@ references: [eza]
 fixtures:
   docs/a.txt: "1\n"
   docs/sub/b.txt: "2\n"
+  docs/.env: "3\n"
 
 cases:
   - id: solution
     role: solution
-    claim: "The folder comes back drawn as a tree."
+    claim: "The folder comes back drawn as a tree, without its hidden file."
     program: tree.cs
-    args: ["3"]
+    args: ["docs", "3"]
     timeout: 180
     expect:
       exit: 0
@@ -29,7 +30,7 @@ cases:
   - id: fewer-levels
     claim: "-L limits how many levels are drawn."
     program: tree.cs
-    args: ["1"]
+    args: ["docs", "1"]
     timeout: 180
     expect:
       exit: 0
@@ -37,9 +38,18 @@ cases:
 
   - id: a-missing-folder
     claim: "A folder that is not there gives exit code 2 and a message."
-    program: missing.cs
+    program: tree.cs
+    args: ["missing", "3"]
     timeout: 180
     expect:
       exit: 2
       stdout: ""
       stderr-contains: "\"missing\""
+
+  - id: no-path
+    claim: "In this preview, list with no path succeeds and prints nothing."
+    program: nopath.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, 0 characters\n"

@@ -7,7 +7,7 @@ SnipClient snip = SnipClients.CreateDefault();
 // The tree's lines are drawn with characters outside ASCII.
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-SnipResult result = await snip.RunAsync(["list", "-T", "-L", args[0], "docs"]);
+SnipResult result = await snip.RunAsync(["list", "-T", "-L", args[1], args[0]]);
 
 Console.Write(result.StandardOutput.ReplaceLineEndings("\n"));
 Console.Error.Write(result.StandardError);

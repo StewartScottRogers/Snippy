@@ -13,4 +13,11 @@ id,name
 2
 3,pen,extra
 EOF
+cat > quoted.csv <<'EOF'
+id,name
+1,"two
+lines"
+2
+EOF
+printf '%s\n' 'id,name' > header.csv
 dotnet run check.cs -- bad.csv || true

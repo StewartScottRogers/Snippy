@@ -9,7 +9,7 @@ surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
 snip-options: ["-c"]
 exit-codes: [0, 2]
-references: [ripgrep]
+references: [ripgrep, dotnet-api]
 
 fixtures:
   log.txt: "error a\nwarn b\nerror c\ninfo d\n"
@@ -17,7 +17,7 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: "The searches run together, and each answer belongs to its own search."
+    claim: "Each search, started with Task.Run, hands back its own answer, in the order of the words."
     program: together.cs
     args: [log.txt]
     timeout: 180
@@ -25,11 +25,21 @@ cases:
       exit: 0
       stdout: "error: 2\nwarn: 1\ninfo: 1\nfatal: 0\n"
 
+  - id: run-without-task-run
+    claim: "A call to RunAsync has finished its work by the time it returns."
+    program: inline.cs
+    args: [log.txt]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "True\n"
+
   - id: a-missing-file
-    claim: "When the searches fail, each says so, and the program returns 2."
+    claim: "When the searches fail, each says so with its message, and the program returns 2."
     program: together.cs
     args: [missing.log]
     timeout: 180
     expect:
       exit: 2
       stdout: "error: failed\nwarn: failed\ninfo: failed\nfatal: failed\n"
+      stderr-contains: "missing.log"

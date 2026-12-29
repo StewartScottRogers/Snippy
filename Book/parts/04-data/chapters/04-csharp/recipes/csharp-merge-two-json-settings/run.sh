@@ -5,4 +5,6 @@ set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 printf '%s\n' '{"name":"app","log":{"level":"info","file":"a.log"},"tags":["a"]}' > defaults.json
 printf '%s\n' '{"log":{"level":"debug"},"tags":["b"]}' > local.json
+printf '%s\n' '{"log":' > broken.json
+: > empty.json
 dotnet run merge.cs -- local.json

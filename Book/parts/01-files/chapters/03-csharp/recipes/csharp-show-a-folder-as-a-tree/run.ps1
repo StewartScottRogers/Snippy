@@ -4,4 +4,5 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 New-Item -ItemType Directory -Force -Path 'docs', 'docs/sub' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/a.txt'), "1`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/sub/b.txt'), "2`n")
-dotnet run tree.cs -- 3
+[IO.File]::WriteAllText((Join-Path $PWD 'docs/.env'), "3`n")
+dotnet run tree.cs -- docs 3

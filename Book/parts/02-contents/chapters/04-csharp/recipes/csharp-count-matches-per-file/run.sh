@@ -5,10 +5,15 @@ set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 mkdir -p src
 cat > 'src/x y.txt' <<'EOF'
-TODO a
+TODO a TODO
 TODO b
 TODO c
 EOF
 printf '%s\n' 'TODO d' > src/z.txt
+cat > src/a.txt <<'EOF'
+TODO e
+-v
+EOF
+printf '%s\n' 'TODO f' > src/.hidden.txt
 printf '%s\n' 'done' > src/none.txt
 dotnet run count.cs -- TODO

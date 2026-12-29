@@ -8,7 +8,7 @@ start
 load config
 ERROR no key
 retry
-stop
+ERROR gave up
 bye
 EOF
 dotnet run context.cs -- ERROR

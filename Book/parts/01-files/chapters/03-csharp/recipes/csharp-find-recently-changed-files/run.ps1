@@ -5,5 +5,6 @@ New-Item -ItemType Directory -Force -Path 'docs', 'docs/sub' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/new.txt'), "a`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/sub/also new.txt'), "b`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'docs/old.txt'), "c`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'docs/.hidden.txt'), "d`n")
 $f = Get-Item -Force -LiteralPath 'docs/old.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-01-15T12:00:00'
 dotnet run recent.cs -- 1d

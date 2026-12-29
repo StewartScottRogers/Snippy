@@ -7,24 +7,35 @@ protocols: [csv]
 tier: data
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-a"]
+snip-options: ["--length-mismatch"]
 exit-codes: [0, 1]
 references: [csvkit]
 
 fixtures:
   good.csv: "id,name\n1,ink\n"
   bad.csv: "id,name\n1,ink\n2\n3,pen,extra\n"
+  quoted.csv: "id,name\n1,\"two\nlines\"\n2\n"
+  header.csv: "id,name\n"
 
 cases:
   - id: solution
     role: solution
-    claim: "Each row with the wrong number of fields is reported with its line."
+    claim: "Each row with the wrong number of fields is reported with its line in the file."
     program: check.cs
     args: ["bad.csv"]
     timeout: 180
     expect:
       exit: 1
-      stdout: "line 2: Expected 2 columns, found 1 columns\nline 3: Expected 2 columns, found 3 columns\n"
+      stdout: "line 3: Expected 2 columns, found 1 columns\nline 4: Expected 2 columns, found 3 columns\n"
+
+  - id: a-value-over-two-lines
+    claim: "The line reported counts the lines of the file, not the rows of data."
+    program: check.cs
+    args: ["quoted.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "line 4: Expected 2 columns, found 1 columns\n"
 
   - id: a-sound-file
     claim: "A file with no faults gives exit code 0."
@@ -34,3 +45,22 @@ cases:
     expect:
       exit: 0
       stdout: "ok\n"
+
+  - id: no-rows
+    claim: "A file with a heading and no rows passes this check."
+    program: check.cs
+    args: ["header.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "ok\n"
+
+  - id: a-missing-file
+    claim: "A file that cannot be read gives exit code 1 and a message, not a list of faults."
+    program: check.cs
+    args: ["missing.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing.csv"

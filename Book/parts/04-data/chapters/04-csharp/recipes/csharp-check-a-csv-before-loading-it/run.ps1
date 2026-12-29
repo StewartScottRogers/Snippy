@@ -3,4 +3,6 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'good.csv'), "id,name`n1,ink`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'bad.csv'), "id,name`n1,ink`n2`n3,pen,extra`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'quoted.csv'), "id,name`n1,`"two`nlines`"`n2`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'header.csv'), "id,name`n")
 dotnet run check.cs -- bad.csv

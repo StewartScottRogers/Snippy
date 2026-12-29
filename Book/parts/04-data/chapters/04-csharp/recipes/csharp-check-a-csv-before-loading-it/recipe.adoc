@@ -11,7 +11,7 @@ A user uploads a comma-separated values (CSV) file, and you want to reject a bro
 
 ==== Solution
 
-Run `csvclean` with its checks on and read what it reports:
+Run `csvclean` with its length check and read what it reports:
 
 include::.generated/solution.adoc[]
 
@@ -19,13 +19,15 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`-a` turns on every check, among them rows with too few or too many fields (<<csvkit>>). The exit code is 1 when there are faults.
+`--length-mismatch` reports rows with too few or too many fields (<<csvkit>>). The exit code is 1 when there are faults, and also when the file cannot be read.
 
 The faults are written to `StandardError` as CSV, with the line number and the message first and the row after. The program passes that text back through `data` to read it, so a comma inside a value does not split it.
 
-`line_number` counts rows of data, so the first row under the heading is 1.
+`line_number` is the line of the file where the faulty row ends, less one for the heading. The program adds the one back.
 
-The cleaned rows are in `StandardOutput`. Do not load them without telling the user what was wrong.
+A file with no rows has no faults. If an upload must hold data, test for that separately.
+
+`-a` turns on every check `csvclean` has, such as columns with nothing in them (<<csvkit>>). A fault of a whole column has no line of its own, so read those messages differently.
 
 include::.generated/claims.adoc[]
 

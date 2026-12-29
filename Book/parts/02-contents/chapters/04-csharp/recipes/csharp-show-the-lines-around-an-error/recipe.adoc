@@ -21,9 +21,11 @@ include::.generated/solution.adoc[]
 
 `-n` puts the line number before each match, and `-m 1` stops at the first one (<<ripgrep>>). With one file named, no file name is written, so the number is the first thing on the line.
 
-`-r` takes a range of lines, and `-n` to `view` numbers them (<<bat>>). A range that runs past the end of the file simply stops there.
+`-r` takes a range of lines, and `-n` to `view` numbers them (<<bat>>). A range that runs past the end of the file stops there.
 
-Check the first result before using it. With no match there is no number to read.
+The pattern is a regular expression, and `--` keeps one that begins with a hyphen from being read as an option (<<ripgrep>>).
+
+Check the first result before using it. With no match, or a pattern that cannot be read, there is no number.
 
 include::.generated/claims.adoc[]
 

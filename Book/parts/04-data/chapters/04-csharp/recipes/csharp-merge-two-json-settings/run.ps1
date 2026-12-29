@@ -3,4 +3,6 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'defaults.json'), "{`"name`":`"app`",`"log`":{`"level`":`"info`",`"file`":`"a.log`"},`"tags`":[`"a`"]}`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'local.json'), "{`"log`":{`"level`":`"debug`"},`"tags`":[`"b`"]}`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'broken.json'), "{`"log`":`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'empty.json'), "")
 dotnet run merge.cs -- local.json

@@ -15,6 +15,7 @@ fixtures:
   docs/new.txt: "a\n"
   docs/sub/also new.txt: "b\n"
   docs/old.txt: "c\n"
+  docs/.hidden.txt: "d\n"
 
 fixture-times:             # every other file is as new as the run
   docs/old.txt: "2026-01-15 12:00"
@@ -22,7 +23,7 @@ fixture-times:             # every other file is as new as the run
 cases:
   - id: solution
     role: solution
-    claim: "Only the files changed in the given time are returned."
+    claim: "Files changed in the given time are returned; older files, folders and hidden files are not."
     program: recent.cs
     args: ["1d"]
     timeout: 180
@@ -38,6 +39,15 @@ cases:
     expect:
       exit: 0
       stdout: "docs/new.txt\ndocs/old.txt\ndocs/sub/also new.txt\n"
+
+  - id: since-a-date
+    claim: "A date takes in the files changed since it."
+    program: recent.cs
+    args: ["2026-06-01"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/new.txt\ndocs/sub/also new.txt\n"
 
   - id: a-bad-duration
     claim: "A time that cannot be read gives a failing exit code and a message."

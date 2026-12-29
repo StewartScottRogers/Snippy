@@ -7,7 +7,7 @@ protocols: [search]
 tier: composition
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["--sort"]
+snip-options: []
 exit-codes: [0, 70]
 references: [ripgrep]
 
@@ -29,6 +29,15 @@ cases:
     claim: "No match returns an empty result, not an exception."
     program: strict.cs
     args: ["zzz", "notes.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "found 0\n"
+
+  - id: a-pattern-like-an-option
+    claim: "After --, a pattern that looks like an option is searched for."
+    program: strict.cs
+    args: ["--version", "notes.txt"]
     timeout: 180
     expect:
       exit: 0

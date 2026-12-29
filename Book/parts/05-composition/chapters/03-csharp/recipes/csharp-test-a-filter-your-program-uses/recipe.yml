@@ -11,8 +11,6 @@ snip-options: []
 exit-codes: [0, 2]
 references: [jq, dotnet-file-apps]
 
-fixtures:
-
 cases:
   - id: solution
     role: solution
@@ -30,3 +28,11 @@ cases:
     expect:
       exit: 2
       stdout-matches: "(?s)total: 2.*failed: 1"
+
+  - id: a-filter-that-does-not-compile
+    claim: "A filter that cannot be read fails the run, and the report carries the command's message."
+    program: broken.cs
+    timeout: 180
+    expect:
+      exit: 2
+      stdout-matches: "(?s)jq: error"

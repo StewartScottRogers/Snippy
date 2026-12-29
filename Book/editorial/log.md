@@ -40,3 +40,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-29 | At the next Snip preview, revisit csharp-run-a-snip-command: from it, `""` as standard input is empty input and null no longer throws (Snip BL-1017) | To do | preview.6 still needs the `-` path |
 | 2026-12-29 | The 3 C# and MCP pilot recipes; their pattern is the one for the rest of phase 3 | Accepted | Accepted by the author |
 | 2026-12-29 | 10 C# recipes (ADR-0008, phase 3, first C# batch) | Proposed | Every verdict accept after review fixes; awaiting the author |
+| 2026-12-29 | 10 more C# recipes (ADR-0008, phase 3, second C# batch) | Proposed | Every verdict accept after review fixes; awaiting the author |

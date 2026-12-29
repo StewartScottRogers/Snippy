@@ -5,8 +5,18 @@ set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 cat > sales.csv <<'EOF'
 name,qty
-ink,5
 pen,2
-ink,1
+ink,5
+pen,1
+EOF
+cat > codes.csv <<'EOF'
+name,qty
+7,5
+7,n/a
+EOF
+printf '%s\n' 'name,qty' > header.csv
+cat > other.csv <<'EOF'
+name,price
+ink,5
 EOF
 dotnet run totals.cs -- sales.csv

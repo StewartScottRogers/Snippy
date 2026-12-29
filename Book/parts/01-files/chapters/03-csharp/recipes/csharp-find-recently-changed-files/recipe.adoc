@@ -19,9 +19,11 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`--changed-within` takes a duration such as `2h`, `1d` or `3weeks`, and keeps what was modified in that time (<<fd>>). It also takes a date, if you remember when your program last ran.
+`--changed-within` takes a duration such as `2h`, `1d` or `3weeks`, and keeps what was modified in that time (<<fd>>). It also takes a date, such as the day your program last ran.
 
 `-t f` keeps files only, and `-0` ends each name with a NUL character, so a name with a space stays whole.
+
+Hidden files are left out, as are files named in ignore files (<<fd>>). Add `-H` for the first and `-I` for the second.
 
 The times are those the file system holds. A copied or unpacked file may keep the date it had before.
 

@@ -12,21 +12,53 @@ exit-codes: [0, 1]
 references: [miller]
 
 fixtures:
-  sales.csv: "name,qty\nink,5\npen,2\nink,1\n"
+  sales.csv: "name,qty\npen,2\nink,5\npen,1\n"
+  codes.csv: "name,qty\n7,5\n7,n/a\n"
+  header.csv: "name,qty\n"
+  other.csv: "name,price\nink,5\n"
 
 cases:
   - id: solution
     role: solution
-    claim: "Each group comes back once, with its count and total."
+    claim: "Each group comes back once, in the order first seen, with its count and total."
     program: totals.cs
     args: ["sales.csv"]
     timeout: 180
     expect:
       exit: 0
-      stdout: "ink: 2 rows, 6\npen: 1 rows, 2\n"
+      stdout: "pen: count 2, total 3\nink: count 1, total 5\n"
+
+  - id: digits-and-text
+    claim: "A name of digits is read, and a value that is not a number is counted but adds nothing."
+    program: totals.cs
+    args: ["codes.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "7: count 2, total 5\n"
+
+  - id: no-rows
+    claim: "A file with no rows gives a message and a failing exit code."
+    program: totals.cs
+    args: ["header.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "no rows"
+
+  - id: no-qty-column
+    claim: "A file with no qty column gives a message and a failing exit code."
+    program: totals.cs
+    args: ["other.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "no qty column"
 
   - id: a-missing-file
-    claim: "A file that is not there gives exit code 1 and a message, and there is no JSON to read."
+    claim: "A file that is not there gives exit code 1 and a message."
     program: totals.cs
     args: ["missing.csv"]
     timeout: 180

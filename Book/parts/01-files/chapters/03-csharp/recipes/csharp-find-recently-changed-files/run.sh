@@ -7,5 +7,6 @@ mkdir -p docs docs/sub
 printf '%s\n' 'a' > docs/new.txt
 printf '%s\n' 'b' > 'docs/sub/also new.txt'
 printf '%s\n' 'c' > docs/old.txt
+printf '%s\n' 'd' > docs/.hidden.txt
 touch -t 202601151200 docs/old.txt
 dotnet run recent.cs -- 1d

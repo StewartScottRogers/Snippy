@@ -19,11 +19,11 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`RunAsync` does not throw when a command fails. A method of your own can, and then every caller is covered.
+`RunAsync` does not throw when a command fails. A method of your own can, and then every caller of it is covered.
 
 Which codes mean failure depends on the command. For `search`, 0 is a match, 1 is no match and 2 is an error (<<ripgrep>>). Throwing on anything but 0 would treat an empty answer as a fault.
 
-Put `StandardError` in the message, since it says what went wrong. `--sort path` keeps the output in order, and `--` keeps a pattern from being read as an option.
+Put `StandardError` in the message, since it says what went wrong. `--` keeps a pattern from being read as an option.
 
 The 70 is this program{apos}s own choice of exit code.
 
