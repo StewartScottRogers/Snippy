@@ -8,9 +8,6 @@ duplicates:
   -h: the program's own help text
   -v: prints the version
 view:
-  --italic-text: depends on the terminal that shows the output
-  --theme-dark: depends on the terminal that shows the output
-  --theme-light: depends on the terminal that shows the output
   --completion: for shell setup and bug reports, not a reader's task
   --diagnostic: for shell setup and bug reports, not a reader's task
   --acknowledgements: prints the list of credits
@@ -19,11 +16,9 @@ view:
 list:
   --hyperlink: acts on a terminal only
 disk:
-  --log-file: changes nothing a reader sees in the listing
   --max-cores: changes nothing a reader sees in the listing
   --sequential: changes nothing a reader sees in the listing
   --show-annexed-size: changes nothing a reader sees in the listing
-  --archive-browsing: changes the interactive screen only; the printed listing is the same
   --collapse-path: changes the interactive screen only; the printed listing is the same
   --mouse: changes the interactive screen only; the printed listing is the same
   --interactive: changes the interactive screen only; the printed listing is the same
@@ -31,9 +26,8 @@ disk:
   --show-mtime: changes the interactive screen only; the printed listing is the same
   --show-relative-size: changes the interactive screen only; the printed listing is the same
   --trash-command: changes the interactive screen only; the printed listing is the same
-  --web: changes the interactive screen only; the printed listing is the same
-  --web-listen: changes the interactive screen only; the printed listing is the same
-  --web-open: changes the interactive screen only; the printed listing is the same
+  --web-listen: belongs to --web, which snip refuses
+  --web-open: belongs to --web, which snip refuses
   --self-update: would replace the installed program
   --enable-profiling: a developer's tool, not a reader's task
   --ctrl-c-quits: acts in the interactive screen only
@@ -43,7 +37,6 @@ disk:
   --no-view-file: acts in the interactive screen only
   --shell: acts in the interactive screen only
 fuzzy:
-  --smart-case: the default, so no case could show what it changes
   --walker: lists files only when input is a terminal, which a test has none of
   --walker-root: lists files only when input is a terminal, which a test has none of
   --walker-skip: lists files only when input is a terminal, which a test has none of
@@ -76,7 +69,6 @@ fuzzy:
   --list-label: acts on the interactive screen, which a test cannot drive
   --list-label-pos: acts on the interactive screen, which a test cannot drive
   --listen: acts on the interactive screen, which a test cannot drive
-  --man: acts on the interactive screen, which a test cannot drive
   --margin: acts on the interactive screen, which a test cannot drive
   --marker: acts on the interactive screen, which a test cannot drive
   --marker-multi-line: acts on the interactive screen, which a test cannot drive

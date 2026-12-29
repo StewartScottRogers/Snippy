@@ -17,16 +17,20 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--seq` reads JavaScript Object Notation (JSON) text sequences, in which a record separator character (byte 30) starts each record (<<jq>>). A damaged record is dropped with a warning, and reading goes on. `-c` prints each result on one line. The output carries the same separators.
+`--seq` reads JavaScript Object Notation (JSON) text sequences, in which a record separator character (byte 30) starts each record (<<jq>>). A damaged record is dropped, and reading goes on. Do not count on a warning: a missing colon brings one, and the record cut short here does not. `-c` prints each result on one line. The output carries the same separators.
 
-Most logs have no such separators, and `--seq` will not help them.
+A log without the separators gets nothing from `--seq`: no record is printed, and the exit code is still 0. If it has one record on each line, use `fromjson?` instead: see <<json-read-one-record-per-line>>.
 
-For a file cut off partway, `--stream` reports values as it reads them, each with its path, before it meets the fault. `--stream-errors` reports the fault itself as a value, with its message and place.
+For a file cut off partway, `--stream` prints values as it reads them, each with its path, until it meets the fault. The last value before the break can be lost: here the `2` is.
+
+`--stream-errors` reports the fault itself as a value, with its message and place. The exit code is then 0, so a script must look for that value.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<json-read-one-record-per-line>>
+* <<json-read-a-large-file-piece-by-piece>>
 * <<json-skip-records-that-fail>>
 * <<json-check-that-a-file-is-valid>>
 * <<jq>>, the utility whose options and results `snip json` follows.

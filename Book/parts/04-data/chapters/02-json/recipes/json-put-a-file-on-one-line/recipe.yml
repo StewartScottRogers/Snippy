@@ -141,8 +141,8 @@ cases:
       stdout: "\u001b[0;39m1\u001b[0m\n\u001b[0;90mnull\u001b[0m\n"
 
   - id: colour-off
-    claim: "-M writes no colour codes."
-    run: "snip json -M -c . two.json"
+    claim: "-M writes no colour codes, even when -C asks for them."
+    run: "snip json -C -M -c . two.json"
     expect:
       exit: 0
       stdout: "{\"a\":1}\n{\"b\":2}\n"

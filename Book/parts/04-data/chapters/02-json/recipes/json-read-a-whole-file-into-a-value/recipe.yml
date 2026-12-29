@@ -5,7 +5,7 @@ key: json-read-a-whole-file-into-a-value
 title: Putting a Whole Text File Into a JSON Value
 protocols: [json]
 tier: data
-snip-options: ["-n", "-c", "--rawfile"]
+snip-options: ["-n", "-c", "--rawfile", "-f", "-R", "-s"]
 exit-codes: [0, 2]
 references: [jq]
 
@@ -48,3 +48,21 @@ cases:
     expect:
       exit: 2
       stdout: ""
+      stderr-contains: "Could not open missing.txt"
+
+  - id: windows-line-end
+    claim: "Removing a line feed and then a carriage return takes off a Windows line end too."
+    fixtures:
+      windows.txt: "abc123\r\n"
+      both-ends.jq: "{key: ($key | rtrimstr(\"\\n\") | rtrimstr(\"\\r\"))}\n"
+    run: "snip json -n -c --rawfile key windows.txt -f both-ends.jq"
+    expect:
+      exit: 0
+      stdout: "{\"key\":\"abc123\"}\n"
+
+  - id: as-the-input
+    claim: "With -R and -s the file is the input, as one string."
+    run: "snip json -c -R -s . note.txt"
+    expect:
+      exit: 0
+      stdout: "\"Line one\\nHe said \\\"go\\\"\\n\"\n"

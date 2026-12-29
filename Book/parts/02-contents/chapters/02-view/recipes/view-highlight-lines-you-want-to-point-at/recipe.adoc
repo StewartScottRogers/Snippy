@@ -17,11 +17,13 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`-H`, or `--highlight-line`, gives the named line a darker background. It takes one line, or a range such as `1:2`.
+`-H`, or `--highlight-line`, gives the named line a background of its own. It takes one line, or a range such as `1:2`.
 
-A highlight is colour, and `snip view` drops colour when its output goes to a pipe or a file (<<bat>>). `--color always` keeps it. `--style plain` leaves out the line numbers and the frame.
+A highlight is colour, and `snip view` drops colour when its output goes to a pipe or a file (<<bat>>). `--color always` keeps it, so that the codes show above. At a terminal you do not need it. `--style plain` leaves out the line numbers and the frame.
 
 `-f` is the short way to force both colour and decorations, for a program that displays terminal codes. To a reader of plain text those codes are clutter.
+
+To print only the lines around one, with nothing marked, see <<view-the-lines-around-a-line>>.
 
 include::.generated/claims.adoc[]
 
@@ -29,4 +31,5 @@ include::.generated/claims.adoc[]
 
 * <<view-remove-colour-codes-from-a-log>>
 * <<view-some-lines-of-a-file>>
+* <<view-the-lines-around-a-line>>
 * <<bat>>, the utility whose options and results `snip view` follows.

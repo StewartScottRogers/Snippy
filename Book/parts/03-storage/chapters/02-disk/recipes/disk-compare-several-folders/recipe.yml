@@ -109,15 +109,15 @@ cases:
       stderr-contains: "missing: "
 
   - id: mounted-disks
-    claim: "On Linux, -d lists the mounted disks with their sizes."
-    platforms: [linux]
+    claim: "On Linux and macOS, -d lists the mounted disks with their size, used and free space."
+    platforms: [linux, macos]
     run: "snip disk -d -n"
     expect:
       exit: 0
-      stdout-matches: "Device"
+      stdout-matches: "Device +Size +Used +Free +Used% +Mount point"
   - id: mounted-disks-elsewhere
-    claim: On Windows and macOS, -d is refused.
-    platforms: [windows, macos]
+    claim: On Windows, -d is refused.
+    platforms: [windows]
     run: snip disk -d -n
     expect:
       exit: 1

@@ -11,7 +11,7 @@ You search for text that begins with `!` or `^` and get the wrong lines.
 
 ==== Solution
 
-Turn off the search syntax with `--no-extended`:
+Turn off the search syntax with `--no-extended`. At a bash or zsh prompt, use single quotes around the text in place of the double ones:
 
 include::.generated/solution.adoc[]
 
@@ -21,7 +21,9 @@ include::.generated/solution.adoc[]
 
 `--no-extended`, or `+x`, takes the whole text as it is written. Matching is still fuzzy, so the letters may have others between them; add `--exact` if they must be next to each other.
 
-With the syntax off, a space is also an ordinary character, and you cannot combine terms.
+With the syntax off, a space is also an ordinary character, and you cannot combine terms. When you need to leave lines out, keep the syntax and see <<fuzzy-combine-and-exclude-terms>>.
+
+At their prompt, bash and zsh take an exclamation mark between double quotes for a command from your history. Single quotes stop that.
 
 include::.generated/claims.adoc[]
 

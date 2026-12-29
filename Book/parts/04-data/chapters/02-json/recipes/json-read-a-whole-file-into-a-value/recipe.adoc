@@ -19,9 +19,13 @@ include::.generated/solution.adoc[]
 
 `--rawfile body note.txt` sets `$body` to the whole text of the file as one string (<<jq>>). `snip json` does the escaping, so quotation marks and line ends cannot break the JSON.
 
-`-n` reads no input, since the document is built from nothing, and `-c` writes it on one line. The filter is in a file because shells treat `$body` as a variable of their own.
+`-n` reads no input, since the document is built from nothing, and `-c` writes it on one line. The filter is in a file, named with `-f`, because shells treat `$body` as a variable of their own.
 
-The line end at the end of the file is part of the text. Remove it with `rtrimstr` when it matters, as for a key or a password.
+Give `--rawfile` once for each file. A file that cannot be opened exits 2.
+
+The line end at the end of the file is part of the text. Remove it with `rtrimstr("\n")` when it matters, as for a key or a password. A file written on Windows may need `rtrimstr("\r")` after that.
+
+When the string is all you want, `-R` with `-s` and the filter `.` gives one file as the input, with no name to choose. To work on its lines, see <<json-read-plain-text-lines>>.
 
 include::.generated/claims.adoc[]
 

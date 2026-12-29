@@ -6,7 +6,7 @@ title: Matching Symbols as Plain Text
 protocols: [fuzzy]
 tier: contents
 snip-options: ["-f", "--no-extended", "+x", "--exact"]
-exit-codes: [0]
+exit-codes: [0, 1]
 references: [fzf]
 
 fixtures:
@@ -41,3 +41,52 @@ cases:
     expect:
       exit: 0
       stdout: "caret\n"
+
+  - id: a-dollar
+    claim: "A dollar sign at the end means ends with, and with +x it is searched for."
+    fixtures:
+      ends.txt: "cost$\ncost\n"
+    run: "snip view ends.txt | snip fuzzy -f \"cost$\" && snip view ends.txt | snip fuzzy +x -f \"cost$\""
+    expect:
+      exit: 0
+      stdout: "cost\ncost$\n"
+
+  - id: a-single-quote
+    claim: "A single quote at the start means exactly, and with +x it is searched for."
+    fixtures:
+      quote.txt: "'tis\ntis\n"
+    run: "snip view quote.txt | snip fuzzy -f \"'tis\" && snip view quote.txt | snip fuzzy +x -f \"'tis\""
+    expect:
+      exit: 0
+      stdout: "tis\n'tis\n'tis\n"
+
+  - id: still-fuzzy
+    claim: "With the syntax off, the letters may still have others between them."
+    run: "snip view lines.txt | snip fuzzy +x -f \"!imt\""
+    expect:
+      exit: 0
+      stdout: "!important\n"
+
+  - id: letters-together
+    claim: "--exact asks for the letters next to each other, so !imt matches nothing."
+    run: "snip view lines.txt | snip fuzzy +x --exact -f \"!imt\""
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-space
+    claim: "With +x a space is an ordinary character, not a join between two terms."
+    fixtures:
+      words.txt: "a b\nab\n"
+    run: "snip view words.txt | snip fuzzy +x -f \"a b\""
+    expect:
+      exit: 0
+      stdout: "a b\n"
+
+  - id: single-quotes-in-sh
+    claim: "In a Unix shell, single quotes around the text give the same result."
+    platforms: [linux, macos]
+    run: "snip view lines.txt | snip fuzzy --no-extended -f '!important'"
+    expect:
+      exit: 0
+      stdout: "!important\n"

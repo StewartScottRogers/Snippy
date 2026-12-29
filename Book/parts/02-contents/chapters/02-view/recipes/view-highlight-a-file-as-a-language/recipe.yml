@@ -5,11 +5,12 @@ key: view-highlight-a-file-as-a-language
 title: Telling snip Which Language a File Is In
 protocols: [view]
 tier: contents
-snip-options: [--color, -l, --language, -m, --map-syntax, --file-name, --fallback-syntax, --ignored-suffix]
+snip-options: [--color, -l, --language, -m, --map-syntax, --file-name, --fallback-syntax, --ignored-suffix, "--theme", "--theme-dark", "--theme-light", "--italic-text"]
 exit-codes: [0, 1]
 references: [bat, snip-readme]
 
 fixtures:
+  notes.md: "# Title\n\nsome *slanted* words\n"
   build.job: "def build():\n    return 1\n"
 
 cases:
@@ -111,3 +112,24 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "unknown syntax: 'pyton'"
+
+  - id: theme-for-a-dark-screen
+    claim: "--theme-dark names the colours used when the background is dark."
+    run: "snip view --color=always --style=plain --theme dark --theme-dark Dracula notes.md"
+    expect:
+      exit: 0
+      stdout: "\u001b[38;2;139;233;253m#\u001b[0m\u001b[38;2;139;233;253m \u001b[0m\u001b[38;2;139;233;253mTitle\u001b[0m\n\n\u001b[38;2;248;248;242msome \u001b[0m\u001b[38;2;255;184;108m*\u001b[0m\u001b[38;2;255;184;108mslanted\u001b[0m\u001b[38;2;255;184;108m*\u001b[0m\u001b[38;2;248;248;242m words\u001b[0m\n"
+
+  - id: theme-for-a-light-screen
+    claim: "--theme-light names the colours used when the background is light."
+    run: "snip view --color=always --style=plain --theme light --theme-light GitHub notes.md"
+    expect:
+      exit: 0
+      stdout: "\u001b[38;2;51;51;51m#\u001b[0m\u001b[38;2;51;51;51m \u001b[0m\u001b[38;2;51;51;51mTitle\u001b[0m\n\n\u001b[38;2;51;51;51msome \u001b[0m\u001b[38;2;51;51;51m*\u001b[0m\u001b[38;2;51;51;51mslanted\u001b[0m\u001b[38;2;51;51;51m*\u001b[0m\u001b[38;2;51;51;51m words\u001b[0m\n"
+
+  - id: italics
+    claim: "--italic-text always adds the codes for italic where the theme asks for it."
+    run: "snip view --color=always --style=plain --theme Dracula --italic-text always notes.md"
+    expect:
+      exit: 0
+      stdout: "\u001b[38;2;139;233;253m#\u001b[0m\u001b[38;2;139;233;253m \u001b[0m\u001b[38;2;139;233;253mTitle\u001b[0m\n\n\u001b[38;2;248;248;242msome \u001b[0m\u001b[3;38;2;255;184;108m*\u001b[0m\u001b[3;38;2;255;184;108mslanted\u001b[0m\u001b[3;38;2;255;184;108m*\u001b[0m\u001b[38;2;248;248;242m words\u001b[0m\n"

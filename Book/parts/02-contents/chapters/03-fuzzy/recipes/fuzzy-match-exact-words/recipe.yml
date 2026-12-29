@@ -5,7 +5,7 @@ key: fuzzy-match-exact-words
 title: Matching Exact Words
 protocols: [fuzzy]
 tier: contents
-snip-options: [-e, -i, +x]
+snip-options: [-e, -i, +x, "--smart-case"]
 exit-codes: [0, 1]
 references: [fzf, snip-readme]
 
@@ -82,3 +82,10 @@ cases:
     expect:
       exit: 1
       stdout: ""
+
+  - id: smart-case-again
+    claim: "--smart-case undoes an earlier -i, so a capital counts again."
+    run: "snip view tasks.txt | snip fuzzy -e -i --smart-case -f Invoice"
+    expect:
+      exit: 0
+      stdout: "Invoice archive\n"

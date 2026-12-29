@@ -31,6 +31,8 @@ The best match still comes first. To keep the order of the list, see <<fuzzy-kee
 
 The exit code is 1 when no line matches. With `-f`, `snip fuzzy` prints its matches and ends; without it, the interactive finder opens, so a script needs `-f`. The other commands are listed in <<snip-readme>>.
 
+That rule about capitals is called smart case. `--smart-case` asks for it again after an `-i`, for instance one set in your defaults.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

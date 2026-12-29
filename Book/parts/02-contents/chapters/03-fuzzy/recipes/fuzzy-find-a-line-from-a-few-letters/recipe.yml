@@ -5,7 +5,7 @@ key: fuzzy-find-a-line-from-a-few-letters
 title: Finding a Line from a Few Letters
 protocols: [fuzzy]
 tier: contents
-snip-options: [-f, -i, -q, "-1", "-0"]
+snip-options: [-f, -i, -q, "-1", "-0", "--man"]
 exit-codes: [0, 1, 2]
 references: [fzf, snip-readme]
 
@@ -97,3 +97,10 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "unknown option: names.txt"
+
+  - id: the-manual
+    claim: "--man writes the full manual page."
+    run: "snip fuzzy --man"
+    expect:
+      exit: 0
+      stdout-matches: "\\.TH fzf"
