@@ -27,6 +27,7 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<search-count-matches>>
 * <<search-cope-with-very-long-lines>>
 * <<view-some-lines-of-a-file>>
 * <<ripgrep>>

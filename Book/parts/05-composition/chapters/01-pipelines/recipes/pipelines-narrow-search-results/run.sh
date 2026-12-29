@@ -12,4 +12,4 @@ beta
 EOF
 printf '%s\n' '# TODO: ship labels' > src/ship.py
 printf '%s\n' 'nothing here' > src/ok.py
-snip search -n --no-heading TODO src | snip fuzzy -f invoice
+snip search -n TODO src | snip fuzzy -f invoice

@@ -5,6 +5,8 @@ New-Item -ItemType Directory -Force -Path 'src' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'src/pay.py'), "alpha`n# TODO: fix the invoice total`nbeta`n# TODO: rename`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'src/ship.py'), "# TODO: ship labels`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'src/ok.py'), "nothing here`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'src/tax.py'), "# TODO: add tax to the order total`n")
 $f = Get-Item -Force -LiteralPath 'src/pay.py'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-03-14T09:30:00'
 $f = Get-Item -Force -LiteralPath 'src/ship.py'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2025-11-02T17:05:00'
+$f = Get-Item -Force -LiteralPath 'src/tax.py'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2026-01-20T08:00:00'
 if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip search -l TODO src | snip list -l --no-permissions --no-user --time-style long-iso' } else { sh -c 'snip search -l TODO src | snip list -l --no-permissions --no-user --time-style long-iso' }

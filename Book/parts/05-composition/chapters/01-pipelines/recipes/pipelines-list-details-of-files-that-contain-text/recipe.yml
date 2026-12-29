@@ -13,10 +13,12 @@ fixtures:
   src/pay.py: "alpha\n# TODO: fix the invoice total\nbeta\n# TODO: rename\n"
   src/ship.py: "# TODO: ship labels\n"
   src/ok.py: "nothing here\n"
+  src/tax.py: "# TODO: add tax to the order total\n"
 
 fixture-times:
   src/pay.py: "2026-03-14 09:30"
   src/ship.py: "2025-11-02 17:05"
+  src/tax.py: "2026-01-20 08:00"
 
 cases:
   - id: solution
@@ -25,21 +27,21 @@ cases:
     run: "snip search -l TODO src | snip list -l --no-permissions --no-user --time-style long-iso"
     expect:
       exit: 0
-      stdout-matches: "\\A56 2026-03-14 09:30 src[\\\\/]pay\\.py\\n20 2025-11-02 17:05 src[\\\\/]ship\\.py\\n\\Z"
+      stdout-matches: "\\A56 2026-03-14 09:30 src[\\\\/]pay\\.py\\n20 2025-11-02 17:05 src[\\\\/]ship\\.py\\n35 2026-01-20 08:00 src[\\\\/]tax\\.py\\n\\Z"
 
   - id: largest-first
     claim: "-s size with -r puts the largest first."
     run: "snip search -l TODO src | snip list -1 -s size -r"
     expect:
       exit: 0
-      stdout-matches: "\\Asrc[\\\\/]pay\\.py\\nsrc[\\\\/]ship\\.py\\n\\Z"
+      stdout-matches: "\\Asrc[\\\\/]pay\\.py\\nsrc[\\\\/]tax\\.py\\nsrc[\\\\/]ship\\.py\\n\\Z"
 
   - id: smallest-first
     claim: "-s size alone puts the smallest first."
     run: "snip search -l TODO src | snip list -1 -s size"
     expect:
       exit: 0
-      stdout-matches: "\\Asrc[\\\\/]ship\\.py\\nsrc[\\\\/]pay\\.py\\n\\Z"
+      stdout-matches: "\\Asrc[\\\\/]ship\\.py\\nsrc[\\\\/]tax\\.py\\nsrc[\\\\/]pay\\.py\\n\\Z"
 
   - id: no-match
     claim: "When nothing contains the text, nothing is listed."

@@ -47,6 +47,13 @@ cases:
       exit: 1
       stdout: ""
 
+  - id: the-names-are-the-text
+    claim: "Through a pipe, a pattern that is in a file name is found in the list of names."
+    run: "snip find -e py . src | snip search ship"
+    expect:
+      exit: 0
+      stdout-matches: "\\Asrc[\\\\/]ship\\.py\\n\\Z"
+
   - id: nothing-recent
     claim: "When no file qualifies, the search is not started and the exit code is 0."
     run: "snip find -e md --changed-within 1d . src -X snip search TODO"

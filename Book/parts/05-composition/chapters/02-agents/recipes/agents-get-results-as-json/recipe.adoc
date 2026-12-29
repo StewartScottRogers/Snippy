@@ -19,7 +19,11 @@ include::.generated/solution.adoc[]
 
 `snip` has no one switch for this: each command keeps the options of the utility it follows. With `--json`, `search` writes one message to a line, of which those with the type `match` hold the results.
 
-For a comma-separated values (CSV) file, `csvjson` with `--stream` writes a row to a line, and `csvstat` with `--json` the statistics. csvjson writes `2` as `2.0`; `data` keeps it as `2`, with `--icsv` to read CSV and `--ojsonl` to write an object to a line. `-c` makes `json` compact what you already have, and `-o` with a hyphen makes `disk` write a scan to standard output.
+For a comma-separated values (CSV) file, `csvjson` with `--stream` writes a row to a line, and `csvstat` with `--json` the statistics.
+
+`csvjson` writes `2` as `2.0`. `data` keeps it as `2`, with `--icsv` to read CSV and `--ojsonl` to write an object to a line.
+
+`-c` makes `json` put a JSON value on one line, and `-o` with a hyphen makes `disk` write a scan to standard output.
 
 `list` and `view` write text only. `--ai-help` with the word `output` gives this list to an agent that has nothing else to go on (<<snip-readme>>).
 
@@ -27,6 +31,7 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<search-write-results-for-a-program>>
+* <<search-read-results-as-json>>, for what is in each message of a search.
+* <<search-write-results-for-a-program>>, when lines of text will do.
 * <<agents-read-the-help-for-one-command>>
 * <<snip-readme>>

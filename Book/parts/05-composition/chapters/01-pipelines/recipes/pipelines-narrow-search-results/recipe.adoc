@@ -17,11 +17,11 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-With `-n` and `--no-heading`, `search` writes each result on one line, as file, line number and text (<<ripgrep>>). `-f` gives `fuzzy` the letters, and it prints the lines that match them, best first (<<fzf>>).
+Into a pipe, `search` writes each result on one line, and `-n` makes that line file, line number and text (<<ripgrep>>). `-f` gives `fuzzy` the letters, and it prints the lines that match them, best first (<<fzf>>).
 
 To hand the place to an editor or a script, split at the colon with `-d :` and print the first two parts with `--accept-nth 1,2`.
 
-The file name takes part in the match. `-n 3..` limits it to the text, from the third part on. No line matching gives exit 1.
+The file name takes part in the match: `src` matches all three lines here. With `-d :`, `-n 3..` limits the match to the text, from the third part on. No line matching gives exit 1.
 
 include::.generated/claims.adoc[]
 

@@ -5,7 +5,7 @@ key: agents-keep-output-small
 title: Keeping Output Small Enough to Read
 protocols: [search, find, view]
 tier: composition
-snip-options: ["-c", "--max-count", "--max-columns", "--max-columns-preview", "-l", "--max-results", "-r"]
+snip-options: ["-c", "--max-count", "--max-columns", "--max-columns-preview", "-l", "--max-results", "-r", "-p", "--sort"]
 exit-codes: [0]
 references: [ripgrep, fd, bat]
 
@@ -22,7 +22,7 @@ cases:
     run: "snip search -c --sort path TODO src"
     expect:
       exit: 0
-      stdout: "src\\pay.py:2\nsrc\\ship.py:1\n"
+      stdout-matches: "\\Asrc[\\\\/]pay\\.py:2\\nsrc[\\\\/]ship\\.py:1\\n\\Z"
 
   - id: names-only
     claim: "-l prints just the names of the files."
@@ -60,8 +60,8 @@ cases:
       stdout-matches: "\\Asrc[\\\\/]\\w+\\.py\\n\\Z"
 
   - id: a-few-lines
-    claim: "view -r prints only the lines you ask for."
-    run: "snip view -r 2:3 -p src/pay.py"
+    claim: "view -r prints only the lines you ask for, and -p leaves off the decorations even when they are asked for."
+    run: "snip view -r 2:3 --decorations always -p src/pay.py"
     expect:
       exit: 0
       stdout: "# TODO: fix the invoice total\nbeta\n"

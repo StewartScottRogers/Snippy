@@ -12,6 +12,8 @@ beta
 EOF
 printf '%s\n' '# TODO: ship labels' > src/ship.py
 printf '%s\n' 'nothing here' > src/ok.py
+printf '%s\n' '# TODO: add tax to the order total' > src/tax.py
 touch -t 202603140930 src/pay.py
 touch -t 202511021705 src/ship.py
+touch -t 202601200800 src/tax.py
 snip search -l TODO src | snip list -l --no-permissions --no-user --time-style long-iso

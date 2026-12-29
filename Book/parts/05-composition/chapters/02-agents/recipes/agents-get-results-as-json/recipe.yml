@@ -25,6 +25,13 @@ cases:
       exit: 0
       stdout-matches: "\"type\":\"match\",\"data\":\\{\"path\":\\{\"text\":\"src/ship\\.py\"\\},\"lines\":\\{\"text\":\"# TODO: ship labels\\\\n\"\\},\"line_number\":1,"
 
+  - id: one-message-a-line
+    claim: "Each message is on a line of its own, and its type says whether it is a match."
+    run: "snip search --json TODO src/ship.py"
+    expect:
+      exit: 0
+      stdout-matches: "\\A\\{\"type\":\"begin\"[^\\n]*\\n\\{\"type\":\"match\"[^\\n]*\\n\\{\"type\":\"end\"[^\\n]*\\n\\{[^\\n]*\"type\":\"summary\"\\}\\n\\Z"
+
   - id: csv-rows
     claim: "csvjson --stream writes each row of a CSV file as an object on its own line."
     run: "snip csv csvjson --stream stock.csv"
@@ -40,11 +47,11 @@ cases:
       stdout: "{\"name\": \"pen\", \"qty\": 2}\n{\"name\": \"ink\", \"qty\": 5}\n"
 
   - id: column-statistics
-    claim: "csvstat --json reports the figures for a column."
+    claim: "csvstat --json reports the figures for a column, and -c picks the column."
     run: "snip csv csvstat --json -c qty stock.csv"
     expect:
       exit: 0
-      stdout-matches: "\"column_name\": \"qty\".*\"sum\": 7\\.0"
+      stdout-matches: "\\A\\[\\{\"column_id\": 2, \"column_name\": \"qty\".*\"sum\": 7\\.0"
 
   - id: json-on-one-line
     claim: "json -c puts a JSON value on one line."
@@ -55,10 +62,10 @@ cases:
 
   - id: a-disk-scan
     claim: "disk -o- writes the whole scan of a folder as JSON."
-    run: "snip disk -np -o- src"
+    run: "snip disk -o- src"
     expect:
       exit: 0
-      stdout-matches: "\"progname\":\"gdu\".*\"name\":\"pay\\.py\"(?s:.*)"
+      stdout-matches: "\\A(?=.*\"progname\":\"gdu\")(?=.*\"name\":\"ok\\.py\")(?=.*\"name\":\"pay\\.py\")(?=.*\"name\":\"ship\\.py\")"
 
   - id: no-json-from-list
     claim: "list has no JSON output and refuses the option with exit 2."
@@ -69,8 +76,8 @@ cases:
       stderr-contains: "unexpected argument '--json'"
 
   - id: the-list-of-formats
-    claim: "--ai-help output names the ways each command can be read by a program."
+    claim: "--ai-help output says that snip has no option of its own for this, names the options of the commands, and says that list and view write text only."
     run: "snip --ai-help output"
     expect:
       exit: 0
-      stdout-matches: "`snip list` and `snip view` write text only"
+      stdout-matches: "Snip has no option of its own.*`snip list` and `snip view` write text only"

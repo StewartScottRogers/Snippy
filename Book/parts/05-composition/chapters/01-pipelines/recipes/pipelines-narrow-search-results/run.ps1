@@ -5,4 +5,4 @@ New-Item -ItemType Directory -Force -Path 'src' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'src/pay.py'), "alpha`n# TODO: fix the invoice total`nbeta`n# TODO: rename`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'src/ship.py'), "# TODO: ship labels`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'src/ok.py'), "nothing here`n")
-if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip search -n --no-heading TODO src | snip fuzzy -f invoice' } else { sh -c 'snip search -n --no-heading TODO src | snip fuzzy -f invoice' }
+if ($env:OS -eq 'Windows_NT') { cmd /d /c 'snip search -n TODO src | snip fuzzy -f invoice' } else { sh -c 'snip search -n TODO src | snip fuzzy -f invoice' }

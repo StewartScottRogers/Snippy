@@ -34,3 +34,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-29 | The 17 recipes of the second and third batches (find, search, list; disk, fuzzy, view, json) and the added cases in accepted recipes | Accepted | Accepted by the author |
 | 2026-12-29 | 5 recipes for `csvsql`, `sql2csv` and unusual quoting (ADR-0008, phase 2, fourth batch); csvpy recorded as refused | Proposed | Every verdict accept after review fixes; awaiting the author |
 | 2026-12-29 | The 5 recipes of the CSV and SQL batch | Accepted | Accepted by the author |
+| 2026-12-29 | 5 recipes for agents and pipelines (ADR-0008, phase 2, last batch) and a start-here list for `json` | Proposed | Every verdict accept after review fixes; awaiting the author |
