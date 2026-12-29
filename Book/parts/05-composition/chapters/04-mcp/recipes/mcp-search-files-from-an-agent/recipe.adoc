@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-search-files-from-an-agent]]
+=== Letting an Agent Search Your Files
+
+==== Problem
+
+You want an AI agent to search your files without giving it a shell that could also change them.
+
+==== Solution
+
+Give the agent the `snip-mcp` server. This program does what the agent does: it starts the server and calls the search tool.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip-mcp` is a Model Context Protocol (MCP) server with a tool for each command (<<snip-readme>>). `snip_search` and `snip_find` are two of them. Each takes `arguments`, one string per word, and optionally `standardInput`.
+
+`-n` and `--sort path` mean what they mean on the console: line numbers, and files in order.
+
+The answer holds `exitCode`, `standardOutput` and `standardError`. Read `exitCode`: a search with no match gives 1, and neither that nor a refusal sets `isError`.
+
+The tools only read. `snip_find` with `-x`, which would start a program for each file, is refused with exit 2. Here `-e txt` picks text files.
+
+Relative paths are looked for from the folder the server was started in. Start it in the folder you mean the agent to work in; this is a starting point, not a fence around the files it can name.
+
+To use the server from an agent application instead of your own program, put the `mcp.json` that comes with this recipe into its settings.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<agents-keep-output-small>>
+* <<snip-readme>>

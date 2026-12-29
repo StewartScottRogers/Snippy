@@ -27,7 +27,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pyyaml
       - name: Install the pinned Snip from nuget.org
-        run: python Book/build/fetch_pins.py --out programs/pins --github-env
+        run: python Book/build/fetch_pins.py --mcp --out programs/pins --github-env
       - name: Verify every recipe
         id: verify
         shell: bash

@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-run-a-snip-command]]
+=== Running a Snip Command From C#
+
+==== Problem
+
+You want your own .NET program to do what a `snip` command does, without starting a shell and reading its output.
+
+==== Solution
+
+Add the `Snippy.Snip.Api` package and pass the command line to `RunAsync`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient` that knows every command. Its `RunAsync` takes the words you would type after `snip`, one string each, so nothing needs quoting and no shell reads them.
+
+The answer is a `SnipResult` with three parts: `ExitCode`, `StandardOutput` and `StandardError`. Nothing is written to your console unless you write it.
+
+Check `ExitCode`. A failed command does not throw: a search with no match gives 1, and a real error gives 2 with a message in `StandardError`.
+
+The second argument of `RunAsync` is the text the command reads as standard input. Use it for data you already hold, so that you need no temporary file.
+
+`-n` asks the search for line numbers and `--sort path` keeps the files in order. A relative path is looked for from your program{apos}s working folder.
+
+`ReplaceLineEndings` turns the line ends of the platform into one kind, which matters when you compare or split the text.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-write-results-for-a-program>>
+* <<snip-readme>>

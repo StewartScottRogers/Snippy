@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-run-a-snip-command
+title: Running a Snip Command From C#
+protocols: [search]
+tier: composition
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-n", "--sort"]
+exit-codes: [0, 1, 2]
+references: [snip-readme]
+
+fixtures:
+  notes/monday.txt: "call Ada\nTODO send the invoice\n"
+  notes/tuesday.txt: "TODO book the room\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The program runs a search and gets its output back as a string."
+    program: search.cs
+    args: ["TODO", "notes"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Anotes[\\\\/]monday\\.txt:2:TODO send the invoice\\nnotes[\\\\/]tuesday\\.txt:1:TODO book the room\\n\\Z"
+
+  - id: no-match
+    claim: "A search that finds nothing returns exit code 1, not an exception."
+    program: search.cs
+    args: ["zzz", "notes"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: an-error
+    claim: "A folder that is not there returns exit code 2 and a message in StandardError."
+    program: search.cs
+    args: ["TODO", "missing"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "missing"
+
+  - id: text-from-memory
+    claim: "The second argument of RunAsync is what the command reads as standard input."
+    program: input.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "2:TODO from memory\n"
+
+  - id: unknown-command
+    claim: "A command that does not exist returns exit code 2."
+    program: unknown.cs
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unknown command"

@@ -3126,3 +3126,34 @@ recipes:
   task: "A search returns too many lines and you remember a word or two of the one you want."
   batch: agents-pipelines
   status: accepted
+- key: csharp-run-a-snip-command
+  title: Running a Snip Command From C#
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want to call a Snip command from .NET code."
+  batch: csharp-mcp-pilots
+  status: drafted
+- key: csharp-read-records-as-objects
+  title: Reading CSV Records Into C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - data
+  task: "You want the rows of a data file as values in a .NET program."
+  batch: csharp-mcp-pilots
+  status: drafted
+- key: mcp-search-files-from-an-agent
+  title: Letting an Agent Search Your Files
+  part: 05-composition
+  chapter: 04-mcp
+  surface: mcp
+  protocols:
+  - search
+  - find
+  task: "You want an agent to search files through MCP."
+  batch: csharp-mcp-pilots
+  status: drafted

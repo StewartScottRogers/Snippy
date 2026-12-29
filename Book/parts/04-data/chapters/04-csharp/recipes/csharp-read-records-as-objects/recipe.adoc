@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-read-records-as-objects]]
+=== Reading CSV Records Into C#
+
+==== Problem
+
+You have a comma-separated values (CSV) file and want its rows as values in C#, without writing a CSV parser.
+
+==== Solution
+
+Have `data` turn the file into JavaScript Object Notation (JSON), and read that with `System.Text.Json`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives the client, and `RunAsync` runs one command. Its `SnipResult` holds the exit code and the two outputs.
+
+`--icsv` says the input is CSV and `--ojson` asks for JSON out. `sort` with `-nr` orders the records by a number, largest first (<<miller>>), so the program does not have to.
+
+`data` writes a whole number as a JSON number, so `GetInt32` reads it. A name with a comma in it arrives in one piece.
+
+Test `ExitCode` before you parse. When the command fails there is no JSON, only a message.
+
+Test for an empty answer too. A file with a heading and no rows makes `data` write nothing, not an empty list, and `JsonDocument` throws on that.
+
+`JsonDocument` reads the text without a class of your own, and works in a file-based app, where serializing to your own types needs more setting up.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csharp-run-a-snip-command>>
+* <<miller>>

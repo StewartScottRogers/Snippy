@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Running Snip From C#
+
+Calling Snip commands from your own .NET code with `Snippy.Snip.Api`.

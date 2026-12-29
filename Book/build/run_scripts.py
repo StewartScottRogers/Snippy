@@ -29,17 +29,21 @@ def run(recipe, spec, shell):
     sol = solution_case(spec)
     if sol.get("platforms") and verify.PLATFORM not in sol["platforms"]:
         return None
-    if "run" not in sol:
+    if "run" not in sol and "program" not in sol:
         return None
     exp = sol["expect"]
     with tempfile.TemporaryDirectory(prefix="snippy-script-", ignore_cleanup_errors=True) as folder:
         root = Path(folder).resolve()
         script = "run.sh" if shell == "sh" else "run.ps1"
         shown = re.findall(r"(?m)^include::([^.\[][^\[]*)\[", (recipe / "recipe.adoc").read_text(encoding="utf-8"))
-        for name in [script, *shown]:
+        for name in [script, *shown, *([sol["program"]] if "program" in sol else [])]:
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(recipe / name, root / name)
-        r = verify.run_bounded(command(shell), False, root, max(sol.get("timeout", 30), 60), None)
+        # A C# program is built by its first run, and an mcp one starts snip-mcp by name.
+        env = None
+        if verify.mcp_hosts(spec):
+            env = dict(os.environ, PATH=str(verify.hosts_on_path(verify.BINS)) + os.pathsep + os.environ.get("PATH", ""))
+        r = verify.run_bounded(command(shell), False, root, max(sol.get("timeout", 30), 60 if "run" in sol else 300), env)
         if isinstance(r, verify.StillRunning):
             return f"timed out{r}"
         problems = []
@@ -56,6 +60,10 @@ def run(recipe, spec, shell):
         return "; ".join(problems) or None
 
 
+def todo_recipes(keys):
+    return [(recipe, spec, None) for _, _, recipe, spec in recipes() if not keys or spec["key"] in keys]
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")     # what snip prints, whatever the code page
     args, jobs, shells = sys.argv[1:], 4, []
@@ -70,7 +78,10 @@ def main():
     if not shells:
         shells = ["pwsh", "powershell"] if verify.WINDOWS else ["sh", "pwsh"]
     shells = [s for s in shells if s == "sh" or shutil.which(s)]
-    verify.put_pinned_first({"snip": verify.binary("snip")})
+    verify.BINS["snip"] = verify.binary("snip")
+    if any(verify.mcp_hosts(spec) for _, spec, _ in todo_recipes(args)):
+        verify.BINS["snip-mcp"] = verify.binary("snip-mcp")
+    verify.put_pinned_first(verify.BINS)
     todo = [(recipe, spec, shell) for _, _, recipe, spec in recipes()
             if not args or spec["key"] in args for shell in shells]
     with ThreadPoolExecutor(jobs) as pool:

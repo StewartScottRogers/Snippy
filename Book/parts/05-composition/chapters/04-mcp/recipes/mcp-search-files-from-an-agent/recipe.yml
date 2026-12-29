@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: mcp-search-files-from-an-agent
+title: Letting an Agent Search Your Files
+protocols: [search, find]
+tier: composition
+surface: mcp
+mcp-tools: [snip_search, snip_find]
+snip-options: ["-n", "--sort", "-e", "-x"]
+exit-codes: [0, 1]
+references: [snip-readme]
+
+fixtures:
+  notes/monday.txt: "call Ada\nTODO send the invoice\n"
+  notes/tuesday.txt: "TODO book the room\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The agent calls snip_search and reads the exit code and the output from the answer."
+    program: agent.cs
+    args: ["TODO"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0\\nnotes[\\\\/]monday\\.txt:2:TODO send the invoice\\nnotes[\\\\/]tuesday\\.txt:1:TODO book the room\\n\\Z"
+
+  - id: no-match
+    claim: "When nothing matches, the answer carries exit code 1 and is not marked as an error."
+    program: agent.cs
+    args: ["zzz"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "exit 1\n"
+
+  - id: running-a-program-is-refused
+    claim: "snip_find refuses -x, which would start a program; isError stays false and the exit code is 2."
+    program: refused.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\AisError False\\nexit 2\\nsnip find: running 'rm' is not allowed here.*\\n\\Z"
+
+  - id: the-files-are-still-there
+    claim: "Nothing was run: the files the refused call named are still found."
+    program: after.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0\\n(notes[\\\\/]\\w+\\.txt\\n){2}\\Z"

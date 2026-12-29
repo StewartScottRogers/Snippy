@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-read-records-as-objects
+title: Reading CSV Records Into C#
+protocols: [data]
+tier: data
+surface: csharp
+api-types: [SnipClients, SnipResult]
+snip-options: ["--icsv", "--ojson", "-nr"]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  stock.csv: "name,qty\nink,5\n\"pen, blue\",12\npaper,7\n"
+  empty.csv: "name,qty\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The records come back sorted, and each field is read by its name."
+    program: stock.cs
+    args: ["stock.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "pen, blue: 12\npaper: 7\nink: 5\n"
+
+  - id: no-records
+    claim: "A file with a heading and no rows gives no output at all, which the program checks for."
+    program: stock.cs
+    args: ["empty.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file
+    claim: "A file that is not there returns exit code 1, which the program checks before reading any JSON."
+    program: stock.cs
+    args: ["missing.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing.csv"
