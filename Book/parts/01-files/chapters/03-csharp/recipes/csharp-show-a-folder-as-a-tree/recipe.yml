@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-show-a-folder-as-a-tree
+title: Getting a Folder Tree as Text in C#
+protocols: [list]
+tier: files
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-T", "-L"]
+exit-codes: [0, 2]
+references: [eza]
+
+fixtures:
+  docs/a.txt: "1\n"
+  docs/sub/b.txt: "2\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The folder comes back drawn as a tree."
+    program: tree.cs
+    args: ["3"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs\n├── a.txt\n└── sub\n    └── b.txt\n"
+
+  - id: fewer-levels
+    claim: "-L limits how many levels are drawn."
+    program: tree.cs
+    args: ["1"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs\n├── a.txt\n└── sub\n"
+
+  - id: a-missing-folder
+    claim: "A folder that is not there gives exit code 2 and a message."
+    program: missing.cs
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\""

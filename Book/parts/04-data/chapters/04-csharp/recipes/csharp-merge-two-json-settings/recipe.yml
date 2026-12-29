@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-merge-two-json-settings
+title: Merging Two JSON Settings Files in C#
+protocols: [json]
+tier: data
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-s"]
+exit-codes: [0, 2]
+references: [jq]
+
+fixtures:
+  defaults.json: "{\"name\":\"app\",\"log\":{\"level\":\"info\",\"file\":\"a.log\"},\"tags\":[\"a\"]}\n"
+  local.json: "{\"log\":{\"level\":\"debug\"},\"tags\":[\"b\"]}\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The second file's values win, and the settings it does not mention are kept."
+    program: merge.cs
+    args: ["local.json"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "debug\na.log\napp\n1\n"
+
+  - id: a-missing-file
+    claim: "A file that is not there gives a failing exit code and a message."
+    program: merge.cs
+    args: ["nothing.json"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "nothing.json"

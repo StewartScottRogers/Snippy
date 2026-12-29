@@ -1,0 +1,50 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-find-recently-changed-files
+title: Finding Recently Changed Files From C#
+protocols: [find]
+tier: files
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--changed-within", "-t", "-0"]
+exit-codes: [0, 1]
+references: [fd]
+
+fixtures:
+  docs/new.txt: "a\n"
+  docs/sub/also new.txt: "b\n"
+  docs/old.txt: "c\n"
+
+fixture-times:             # every other file is as new as the run
+  docs/old.txt: "2026-01-15 12:00"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Only the files changed in the given time are returned."
+    program: recent.cs
+    args: ["1d"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/new.txt\ndocs/sub/also new.txt\n"
+
+  - id: a-longer-time
+    claim: "A longer time takes in older files too."
+    program: recent.cs
+    args: ["5000weeks"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/new.txt\ndocs/old.txt\ndocs/sub/also new.txt\n"
+
+  - id: a-bad-duration
+    claim: "A time that cannot be read gives a failing exit code and a message."
+    program: recent.cs
+    args: ["yesterday-ish"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "yesterday-ish"

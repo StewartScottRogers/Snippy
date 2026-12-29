@@ -1,0 +1,4 @@
+error a
+warn b
+error c
+info d

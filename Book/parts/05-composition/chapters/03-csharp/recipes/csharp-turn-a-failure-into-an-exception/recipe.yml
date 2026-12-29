@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-turn-a-failure-into-an-exception
+title: Turning a Failed Command Into an Exception
+protocols: [search]
+tier: composition
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--sort"]
+exit-codes: [0, 70]
+references: [ripgrep]
+
+fixtures:
+  notes.txt: "TODO one\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "A match, no match and a real failure are told apart."
+    program: strict.cs
+    args: ["TODO", "notes.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "found 1\n"
+
+  - id: no-match-is-not-a-failure
+    claim: "No match returns an empty result, not an exception."
+    program: strict.cs
+    args: ["zzz", "notes.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "found 0\n"
+
+  - id: a-real-failure
+    claim: "A missing file throws, and the message carries what the command said."
+    program: strict.cs
+    args: ["TODO", "missing.txt"]
+    timeout: 180
+    expect:
+      exit: 70
+      stdout: ""
+      stderr-contains: "missing.txt"

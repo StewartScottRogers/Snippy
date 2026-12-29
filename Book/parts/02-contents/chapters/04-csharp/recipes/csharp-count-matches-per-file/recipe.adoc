@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-count-matches-per-file]]
+=== Counting Matches Per File in C#
+
+==== Problem
+
+You want to know which files mention something most, as numbers your program can sort and add.
+
+==== Solution
+
+Ask `search` for counts, with a NUL character after each name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`-c` writes each matching file with the number of its matching lines, not of the matches: a line with the word twice counts once (<<ripgrep>>). Files with none are left out.
+
+`--null` puts a NUL character after the name in place of the colon. A name can hold a colon, so this is the safe place to split.
+
+The files are searched in no promised order. The program sorts by the count, then by name.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-count-matches>>
+* <<csharp-read-search-matches>>
+* <<ripgrep>>

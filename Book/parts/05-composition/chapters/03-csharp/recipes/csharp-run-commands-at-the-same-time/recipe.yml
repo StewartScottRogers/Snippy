@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-run-commands-at-the-same-time
+title: Running Several Commands at the Same Time
+protocols: [search]
+tier: composition
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-c"]
+exit-codes: [0, 2]
+references: [ripgrep]
+
+fixtures:
+  log.txt: "error a\nwarn b\nerror c\ninfo d\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The searches run together, and each answer belongs to its own search."
+    program: together.cs
+    args: [log.txt]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "error: 2\nwarn: 1\ninfo: 1\nfatal: 0\n"
+
+  - id: a-missing-file
+    claim: "When the searches fail, each says so, and the program returns 2."
+    program: together.cs
+    args: [missing.log]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: "error: failed\nwarn: failed\ninfo: failed\nfatal: failed\n"

@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-run-commands-at-the-same-time]]
+=== Running Several Commands at the Same Time
+
+==== Problem
+
+You have several independent questions for your files and do not want to wait for them one after another.
+
+==== Solution
+
+Start the calls and await them all:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+One `SnipClient` can run many commands at once. `Task.WhenAll` waits for all of them and hands back the results in the order you started them.
+
+`-c` counts matching lines (<<ripgrep>>). A word that is not there gives exit code 1 and no output, which the program turns into 0.
+
+Each result has its own exit code and outputs, so one failure does not mix with another{apos}s answer.
+
+Commands that only read, as these do, are safe to run together. Think before running together two that write the same file.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csharp-run-a-snip-command>>
+* <<ripgrep>>

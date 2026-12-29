@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-test-a-filter-your-program-uses]]
+=== Testing a Filter Your Program Uses
+
+==== Problem
+
+Your program relies on a `json` filter, and you want to know at once if a change to it breaks the answer.
+
+==== Solution
+
+Write a test that runs the filter on text you control:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+A test needs no files: the second argument of `RunAsync` is the input, so each case is a string beside the answer it should give. Pass `StandardError` as the assertion{apos}s message and a broken filter explains itself.
+
+The `#:sdk` line makes the file a test program that `dotnet run` runs (<<dotnet-file-apps>>). `DataRow` runs the method once for each row of data.
+
+The exit code of the run is not 0 when a test fails, which is what a build server looks at.
+
+Include the empty case. A filter that is right for one order can still be wrong for none (<<jq>>).
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csharp-query-json-with-a-filter>>
+* <<jq>>
+* <<dotnet-file-apps>>

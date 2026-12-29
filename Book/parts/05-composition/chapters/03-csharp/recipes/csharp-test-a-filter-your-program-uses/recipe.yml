@@ -1,0 +1,32 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-test-a-filter-your-program-uses
+title: Testing a Filter Your Program Uses
+protocols: [json]
+tier: composition
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: []
+exit-codes: [0, 2]
+references: [jq, dotnet-file-apps]
+
+fixtures:
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Both rows of data run as tests, and both pass."
+    program: tests.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "(?s)total: 2.*succeeded: 2"
+
+  - id: a-failing-test
+    claim: "A filter that is wrong makes the run fail."
+    program: wrong.cs
+    timeout: 180
+    expect:
+      exit: 2
+      stdout-matches: "(?s)total: 2.*failed: 1"

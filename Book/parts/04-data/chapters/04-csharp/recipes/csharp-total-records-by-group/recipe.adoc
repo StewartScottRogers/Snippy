@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-total-records-by-group]]
+=== Totalling Records by Group in C#
+
+==== Problem
+
+You want totals for each group in a comma-separated values (CSV) file, without loading the rows yourself.
+
+==== Solution
+
+Have `data` do the grouping and read the answer as JavaScript Object Notation (JSON):
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`stats1` summarises a field. `-a` names what to work out, `-f` the field and `-g` what to group by (<<miller>>). Each answer field is named for both, such as `qty_sum`.
+
+`--icsv` reads CSV and `--ojson` writes JSON. Groups come in the order they first appear in the file.
+
+A name made of digits arrives as a JSON number, so the program takes it with `ToString` rather than `GetString`.
+
+Test the exit code, and that there is output, before parsing.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-total-a-field-for-each-group>>
+* <<csharp-read-records-as-objects>>
+* <<miller>>

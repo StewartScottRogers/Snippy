@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-turn-a-failure-into-an-exception]]
+=== Turning a Failed Command Into an Exception
+
+==== Problem
+
+Code that forgets to check an exit code carries on with an empty string, and you want failures to stop it instead.
+
+==== Solution
+
+Wrap the call in a method that throws for the codes that mean failure:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`RunAsync` does not throw when a command fails. A method of your own can, and then every caller is covered.
+
+Which codes mean failure depends on the command. For `search`, 0 is a match, 1 is no match and 2 is an error (<<ripgrep>>). Throwing on anything but 0 would treat an empty answer as a fault.
+
+Put `StandardError` in the message, since it says what went wrong. `--sort path` keeps the output in order, and `--` keeps a pattern from being read as an option.
+
+The 70 is this program{apos}s own choice of exit code.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<agents-tell-nothing-found-from-a-failure>>
+* <<csharp-search-for-text-a-user-typed>>
+* <<ripgrep>>

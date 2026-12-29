@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-count-matches-per-file
+title: Counting Matches Per File in C#
+protocols: [search]
+tier: contents
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-c", "--null"]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  src/x y.txt: "TODO a\nTODO b\nTODO c\n"
+  src/z.txt: "TODO d\n"
+  src/none.txt: "done\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each file with a match is read with its number of matching lines, most first."
+    program: count.cs
+    args: ["TODO"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "3 src/x y.txt\n1 src/z.txt\n"
+
+  - id: no-match
+    claim: "With no match anywhere, nothing is printed and the exit code is 1."
+    program: count.cs
+    args: ["zzz"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""

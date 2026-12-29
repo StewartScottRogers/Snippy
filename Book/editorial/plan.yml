@@ -3258,3 +3258,104 @@ recipes:
   task: "You want a time limit on a Snip command in .NET."
   batch: csharp-1
   status: drafted
+- key: csharp-find-recently-changed-files
+  title: Finding Recently Changed Files From C#
+  part: 01-files
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - find
+  task: "You want recently changed files in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-show-a-folder-as-a-tree
+  title: Getting a Folder Tree as Text in C#
+  part: 01-files
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - list
+  task: "You want a folder tree as a string in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-count-matches-per-file
+  title: Counting Matches Per File in C#
+  part: 02-contents
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want match counts in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-show-the-lines-around-an-error
+  title: Showing the Lines Around an Error From C#
+  part: 02-contents
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - search
+  - view
+  task: "You want context around a match in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-total-records-by-group
+  title: Totalling Records by Group in C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - data
+  task: "You want grouped totals in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-check-a-csv-before-loading-it
+  title: Checking a CSV File Before Loading It in C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - csv
+  task: "You want to validate a CSV file in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-merge-two-json-settings
+  title: Merging Two JSON Settings Files in C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - json
+  task: "You want to merge JSON files in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-run-commands-at-the-same-time
+  title: Running Several Commands at the Same Time
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want to run Snip commands concurrently in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-turn-a-failure-into-an-exception
+  title: Turning a Failed Command Into an Exception
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want exceptions from failed Snip commands."
+  batch: csharp-2
+  status: drafted
+- key: csharp-test-a-filter-your-program-uses
+  title: Testing a Filter Your Program Uses
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - json
+  task: "You want to unit test a Snip filter in .NET."
+  batch: csharp-2
+  status: drafted

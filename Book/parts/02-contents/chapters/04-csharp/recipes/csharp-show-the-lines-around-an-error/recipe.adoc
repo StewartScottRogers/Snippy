@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-show-the-lines-around-an-error]]
+=== Showing the Lines Around an Error From C#
+
+==== Problem
+
+You want to report an error from a log with the lines around it, so the reader sees what led to it.
+
+==== Solution
+
+Find the line number with `search`, then ask `view` for that range:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`-n` puts the line number before each match, and `-m 1` stops at the first one (<<ripgrep>>). With one file named, no file name is written, so the number is the first thing on the line.
+
+`-r` takes a range of lines, and `-n` to `view` numbers them (<<bat>>). A range that runs past the end of the file simply stops there.
+
+Check the first result before using it. With no match there is no number to read.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-the-lines-around-a-line>>
+* <<csharp-read-search-matches>>
+* <<ripgrep>>
+* <<bat>>

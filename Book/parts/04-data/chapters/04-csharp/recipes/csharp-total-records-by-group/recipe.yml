@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-total-records-by-group
+title: Totalling Records by Group in C#
+protocols: [data]
+tier: data
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--icsv", "--ojson", "stats1", "-a", "-f", "-g"]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  sales.csv: "name,qty\nink,5\npen,2\nink,1\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each group comes back once, with its count and total."
+    program: totals.cs
+    args: ["sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "ink: 2 rows, 6\npen: 1 rows, 2\n"
+
+  - id: a-missing-file
+    claim: "A file that is not there gives exit code 1 and a message, and there is no JSON to read."
+    program: totals.cs
+    args: ["missing.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing.csv"
