@@ -48,10 +48,20 @@ cases:
   - id: text-from-memory
     claim: "The second argument of RunAsync is what the command reads as standard input."
     program: input.cs
+    args: ["TODO from memory"]
     timeout: 180
     expect:
       exit: 0
-      stdout: "2:TODO from memory\n"
+      stdout: "1:TODO from memory\n"
+
+  - id: empty-text-from-memory
+    claim: "With - as the path, empty text is searched and finds nothing, although the files here hold the word."
+    program: input.cs
+    args: [""]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
 
   - id: unknown-command
     claim: "A command that does not exist returns exit code 2."

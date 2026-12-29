@@ -4,4 +4,5 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 New-Item -ItemType Directory -Force -Path 'notes' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'notes/monday.txt'), "call Ada`nTODO send the invoice`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'notes/tuesday.txt'), "TODO book the room`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'private.txt'), "kept outside notes`n")
 dotnet run agent.cs -- TODO

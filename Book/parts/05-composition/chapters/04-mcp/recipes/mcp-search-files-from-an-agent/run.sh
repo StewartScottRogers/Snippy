@@ -9,4 +9,5 @@ call Ada
 TODO send the invoice
 EOF
 printf '%s\n' 'TODO book the room' > notes/tuesday.txt
+printf '%s\n' 'kept outside notes' > private.txt
 dotnet run agent.cs -- TODO

@@ -60,10 +60,6 @@ def run(recipe, spec, shell):
         return "; ".join(problems) or None
 
 
-def todo_recipes(keys):
-    return [(recipe, spec, None) for _, _, recipe, spec in recipes() if not keys or spec["key"] in keys]
-
-
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")     # what snip prints, whatever the code page
     args, jobs, shells = sys.argv[1:], 4, []
@@ -79,11 +75,11 @@ def main():
         shells = ["pwsh", "powershell"] if verify.WINDOWS else ["sh", "pwsh"]
     shells = [s for s in shells if s == "sh" or shutil.which(s)]
     verify.BINS["snip"] = verify.binary("snip")
-    if any(verify.mcp_hosts(spec) for _, spec, _ in todo_recipes(args)):
+    chosen = [(recipe, spec) for _, _, recipe, spec in recipes() if not args or spec["key"] in args]
+    if any(verify.mcp_hosts(spec) for _, spec in chosen):
         verify.BINS["snip-mcp"] = verify.binary("snip-mcp")
     verify.put_pinned_first(verify.BINS)
-    todo = [(recipe, spec, shell) for _, _, recipe, spec in recipes()
-            if not args or spec["key"] in args for shell in shells]
+    todo = [(recipe, spec, shell) for recipe, spec in chosen for shell in shells]
     with ThreadPoolExecutor(jobs) as pool:
         found = list(pool.map(lambda t: run(*t), todo))
     for shell in shells:

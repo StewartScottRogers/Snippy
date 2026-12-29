@@ -4,7 +4,9 @@
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-SnipResult result = await snip.RunAsync(["search", "-n", "TODO"], "first line\nTODO from memory\n");
 
-Console.Write(result.StandardOutput.ReplaceLineEndings("\n"));
+// "-" says to search the text passed in, even when that text is empty.
+SnipResult result = await snip.RunAsync(["search", "-n", "TODO", "-"], args[0]);
+
+Console.Write(result.StandardOutput);
 return result.ExitCode;

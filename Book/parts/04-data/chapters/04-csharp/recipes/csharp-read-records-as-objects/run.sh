@@ -8,6 +8,7 @@ name,qty
 ink,5
 "pen, blue",12
 paper,7
+1984,3
 EOF
 printf '%s\n' 'name,qty' > empty.csv
 dotnet run stock.cs -- stock.csv

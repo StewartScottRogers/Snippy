@@ -19,19 +19,24 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives the client, and `RunAsync` runs one command. Its `SnipResult` holds the exit code and the two outputs.
 
-`--icsv` says the input is CSV and `--ojson` asks for JSON out. `sort` with `-nr` orders the records by a number, largest first (<<miller>>), so the program does not have to.
+`--icsv` says the input is CSV and `--ojson` asks for JSON out. `cat` passes every record through unchanged (<<miller>>).
 
-`data` writes a whole number as a JSON number, so `GetInt32` reads it. A name with a comma in it arrives in one piece.
+`--infer-none` hands over every value as a JSON string. Without it `data` guesses at types, and a name such as `1984` becomes a number, which `GetString` refuses.
 
-Test `ExitCode` before you parse. When the command fails there is no JSON, only a message.
+The program builds its own `StockItem` records, `int.Parse` makes the quantity a number, and `OrderByDescending` puts the largest first. A name with a comma in it arrives in one piece.
 
-Test for an empty answer too. A file with a heading and no rows makes `data` write nothing, not an empty list, and `JsonDocument` throws on that.
+Test `ExitCode` before you parse. A command that fails puts its message in `StandardError`, and there is nothing to parse.
 
-`JsonDocument` reads the text without a class of your own, and works in a file-based app, where serializing to your own types needs more setting up.
+Test for an empty answer too. A file with a heading and no rows makes `data` write nothing, not an empty list, and `JsonDocument` cannot parse nothing.
+
+`JsonDocument` needs no setting up. A file-based app is built for native ahead-of-time (AOT) compilation (<<dotnet-file-apps>>), where `JsonSerializer` needs more: source generation for your types.
+
+If all you want is the rows sorted, run `snip` itself: see <<csv-sort-by-a-column>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
 * <<csharp-run-a-snip-command>>
+* <<data-sort-by-several-fields>>
 * <<miller>>

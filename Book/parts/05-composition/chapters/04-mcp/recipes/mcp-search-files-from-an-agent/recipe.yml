@@ -6,14 +6,15 @@ title: Letting an Agent Search Your Files
 protocols: [search, find]
 tier: composition
 surface: mcp
-mcp-tools: [snip_search, snip_find]
-snip-options: ["-n", "--sort", "-e", "-x"]
-exit-codes: [0, 1]
-references: [snip-readme]
+mcp-tools: [snip_search, snip_find, snip_view, snip_json, snip_data]
+snip-options: ["-n", "--sort", "-x", "-I", "--icsv", "--ojson"]
+exit-codes: [0, 1, 2]
+references: [snip-mcp-readme]
 
 fixtures:
   notes/monday.txt: "call Ada\nTODO send the invoice\n"
   notes/tuesday.txt: "TODO book the room\n"
+  private.txt: "kept outside notes\n"
 
 cases:
   - id: solution
@@ -24,7 +25,7 @@ cases:
     timeout: 180
     expect:
       exit: 0
-      stdout-matches: "\\Aexit 0\\nnotes[\\\\/]monday\\.txt:2:TODO send the invoice\\nnotes[\\\\/]tuesday\\.txt:1:TODO book the room\\n\\Z"
+      stdout-matches: "\\Aexit 0, isError False\\nnotes[\\\\/]monday\\.txt:2:TODO send the invoice\\nnotes[\\\\/]tuesday\\.txt:1:TODO book the room\\n\\Z"
 
   - id: no-match
     claim: "When nothing matches, the answer carries exit code 1 and is not marked as an error."
@@ -33,7 +34,7 @@ cases:
     timeout: 180
     expect:
       exit: 1
-      stdout: "exit 1\n"
+      stdout: "exit 1, isError False\n"
 
   - id: running-a-program-is-refused
     claim: "snip_find refuses -x, which would start a program; isError stays false and the exit code is 2."
@@ -42,11 +43,32 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\AisError False\\nexit 2\\nsnip find: running 'rm' is not allowed here.*\\n\\Z"
+      files: {notes/monday.txt: "call Ada\nTODO send the invoice\n", notes/tuesday.txt: "TODO book the room\n"}
 
-  - id: the-files-are-still-there
-    claim: "Nothing was run: the files the refused call named are still found."
-    program: after.cs
+  - id: writing-a-file-is-refused
+    claim: "snip_data refuses -I, which would rewrite a file, and the file is left as it was."
+    program: call.cs
+    args: ["snip_data", "-I", "--icsv", "--ojson", "cat", "monday.txt"]
     timeout: 180
     expect:
       exit: 0
-      stdout-matches: "\\Aexit 0\\n(notes[\\\\/]\\w+\\.txt\\n){2}\\Z"
+      stdout-matches: "\\Aexit 2\\n.*writing the file.*not allowed here"
+      files: {notes/monday.txt: "call Ada\nTODO send the invoice\n"}
+
+  - id: a-file-outside-the-folder-is-read
+    claim: "A path that starts with .. reads a file outside the folder the server was started in."
+    program: call.cs
+    args: ["snip_view", "../private.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0\nkept outside notes\n"
+
+  - id: the-environment-is-readable
+    claim: "snip_json reads the environment variables the server was started with."
+    program: call.cs
+    args: ["snip_json", "-n", "env.DEMO_SECRET"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0\n\"not-for-agents\"\n"

@@ -5,11 +5,7 @@ To add a recipe: copy `recipe-template/` to `parts/<part>/chapters/<chapter>/rec
 | Template | For a recipe whose subject is | Cases |
 | --- | --- | --- |
 | `recipe-template/` | `snip` on the console | `run:`, a shell line |
-| `recipe-template-csharp/` | `Surl.Api`, `Curl.Api` or `Libcurl` from .NET code (ADR-0008) | `program:`, a C# file-based app beside `recipe.yml`, run with `dotnet run` |
-| `recipe-template-mcp/` | `surl-mcp` and `curl-mcp`, driven by an AI agent (ADR-0008) | `program:`, a C# file-based app on the official MCP SDK that starts both hosts from PATH and calls their tools |
+| `recipe-template-csharp/` | `Snippy.Snip.Api` from .NET code | `program:`, a C# file-based app beside `recipe.yml`, run with `dotnet run` |
+| `recipe-template-mcp/` | `snip-mcp`, driven by an AI agent | `program:`, a C# file-based app on the official MCP SDK that starts the server from PATH and calls its tools |
 
-The C# and MCP templates are still Surly's (ADR-0005): adapt each with its first recipe.
-
-For a C# recipe, also: rename `program.cs` to what it does (`fetch.cs`), list every public type it uses in `api-types` and explain each in the Discussion, put it in a chapter of its own inside its tier (a `Libcurl` recipe only in `advanced`), and run `python3 build/pin.py <package> <version>` rather than typing a version: the `VERSION` placeholders become the book's pins.
-
-For an MCP recipe: start from `program.cs`, which starts both hosts by name over stdio with `StdioClientTransport` and confines them with `SURL_MCP_ROOT` and `CURL_MCP_ROOT` (an environment variable, never a path argument: the SDK runs a host through `cmd.exe` on Windows, which breaks on a path with a space). Take each tool's argument names from its input schema (`ListToolsAsync`), list every tool the programs call in `mcp-tools` and explain each in the Discussion, pin `ModelContextProtocol.Core` with `build/pin.py` like any package, and put it in a chapter of MCP recipes inside its tier. The build writes `mcp.json`, a client configuration for the two hosts, beside `run.sh` and `run.ps1`.
+For a C# or MCP recipe: rename `program.cs` to what it does, put the recipe in a chapter of C# or MCP recipes inside its part, and run `python3 build/pin.py <package> <version>` rather than typing a version: the `VERSION` placeholders become the book's pins. An MCP program names each tool literally in `CallToolAsync("...")`, which is how lint finds it. The build writes `mcp.json`, a client configuration, beside `run.sh` and `run.ps1`.

@@ -7,33 +7,33 @@ protocols: [data]
 tier: data
 surface: csharp
 api-types: [SnipClients, SnipResult]
-snip-options: ["--icsv", "--ojson", "-nr"]
+snip-options: ["--icsv", "--ojson", "--infer-none"]
 exit-codes: [0, 1]
-references: [miller]
+references: [miller, dotnet-file-apps]
 
 fixtures:
-  stock.csv: "name,qty\nink,5\n\"pen, blue\",12\npaper,7\n"
+  stock.csv: "name,qty\nink,5\n\"pen, blue\",12\npaper,7\n1984,3\n"
   empty.csv: "name,qty\n"
 
 cases:
   - id: solution
     role: solution
-    claim: "The records come back sorted, and each field is read by its name."
+    claim: "Each field is read by its name, a name that is a number stays text, and the records are sorted by quantity as a number."
     program: stock.cs
     args: ["stock.csv"]
     timeout: 180
     expect:
       exit: 0
-      stdout: "pen, blue: 12\npaper: 7\nink: 5\n"
+      stdout: "pen, blue: 12\npaper: 7\nink: 5\n1984: 3\n"
 
   - id: no-records
-    claim: "A file with a heading and no rows gives no output at all, which the program checks for."
+    claim: "A file with a heading and no rows makes data write nothing, not an empty list, which the program checks for."
     program: stock.cs
     args: ["empty.csv"]
     timeout: 180
     expect:
       exit: 0
-      stdout: ""
+      stdout: "no records\n"
 
   - id: a-missing-file
     claim: "A file that is not there returns exit code 1, which the program checks before reading any JSON."

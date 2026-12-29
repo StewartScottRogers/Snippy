@@ -21,21 +21,20 @@ SNIP, MCP = ("Snippy.Snip", "snip", "SNIPPY_SNIP"), ("Snippy.Snip.Mcp", "snip-mc
 
 def install(package, command, version, folder):
     """Install one .NET tool at exactly this version, unless the folder already holds it."""
-    program = folder / (command + EXE)
     # On Windows some packages (Snippy.Snip.Mcp) install a .cmd instead of an .exe.
-    script = folder / (command + ".cmd")
-    if EXE and script.exists() and not program.exists():
-        program = script
-    if program.exists() and (folder / ".store" / package.lower() / version).is_dir():
-        return program
+    names = [command + EXE] + ([command + ".cmd"] if EXE else [])
+
+    def installed():
+        return next((folder / name for name in names if (folder / name).exists()), None)
+
+    if installed() and (folder / ".store" / package.lower() / version).is_dir():
+        return installed()
     shutil.rmtree(folder, ignore_errors=True)      # made by an earlier run of this script, for another pin
     r = subprocess.run(["dotnet", "tool", "install", package, "--version", version, "--tool-path", str(folder)],
                        capture_output=True, text=True)
-    if EXE and not program.exists() and script.exists():
-        program = script
-    if r.returncode or not program.exists():
+    if r.returncode or not installed():
         sys.exit(f"{package} {version} did not install: {(r.stderr or r.stdout).strip()}")
-    return program
+    return installed()
 
 
 def main():

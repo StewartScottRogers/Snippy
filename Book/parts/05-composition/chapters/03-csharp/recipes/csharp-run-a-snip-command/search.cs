@@ -8,6 +8,6 @@ SnipClient snip = SnipClients.CreateDefault();
 // The arguments you would type after "snip", one string each.
 SnipResult result = await snip.RunAsync(["search", "-n", "--sort", "path", args[0], args[1]]);
 
-Console.Write(result.StandardOutput.ReplaceLineEndings("\n"));
+Console.Write(result.StandardOutput);
 Console.Error.Write(result.StandardError);
 return result.ExitCode;

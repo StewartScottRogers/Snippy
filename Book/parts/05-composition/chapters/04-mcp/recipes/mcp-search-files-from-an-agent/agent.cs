@@ -18,6 +18,6 @@ CallToolResult answer = await snip.CallToolAsync("snip_search", new Dictionary<s
 
 JsonElement result = answer.StructuredContent!.Value;
 int exitCode = result.GetProperty("exitCode").GetInt32();
-Console.WriteLine($"exit {exitCode}");
-Console.Write(result.GetProperty("standardOutput").GetString()!.ReplaceLineEndings("\n"));
+Console.WriteLine($"exit {exitCode}, isError {answer.IsError == true}");
+Console.Write(result.GetProperty("standardOutput").GetString());
 return exitCode;

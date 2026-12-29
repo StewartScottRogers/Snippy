@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You want an AI agent to search your files without giving it a shell that could also change them.
+You want an artificial intelligence (AI) agent to search your files without giving it a shell that could also change them.
 
 ==== Solution
 
@@ -17,21 +17,35 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`snip-mcp` is a Model Context Protocol (MCP) server with a tool for each command (<<snip-readme>>). `snip_search` and `snip_find` are two of them. Each takes `arguments`, one string per word, and optionally `standardInput`.
+`snip-mcp` is a Model Context Protocol (MCP) server with a tool for each command (<<snip-mcp-readme>>). The program finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
 
-`-n` and `--sort path` mean what they mean on the console: line numbers, and files in order.
+Each tool takes `arguments`, one string per word, as you would type them after the command. The answer holds `exitCode`, `standardOutput` and `standardError`.
 
-The answer holds `exitCode`, `standardOutput` and `standardError`. Read `exitCode`: a search with no match gives 1, and neither that nor a refusal sets `isError`.
+`snip_search` with `-n` and `--sort path` gives line numbers and keeps the files in order. Its paths use `\\` on Windows and `/` elsewhere.
 
-The tools only read. `snip_find` with `-x`, which would start a program for each file, is refused with exit 2. Here `-e txt` picks text files.
+Read `exitCode`. A search with no match gives 1 and a refusal by `snip_find` gives 2, and neither sets `isError`, which is for a call that did not run to its end (<<snip-mcp-readme>>).
 
-Relative paths are looked for from the folder the server was started in. Start it in the folder you mean the agent to work in; this is a starting point, not a fence around the files it can name.
+No tool creates, changes or deletes a file, or starts a program (<<snip-mcp-readme>>). So `snip_find` refuses `-x`, and `snip_data` refuses `-I`, which with `--icsv` and `--ojson` would rewrite a comma-separated values (CSV) file as JavaScript Object Notation (JSON).
 
-To use the server from an agent application instead of your own program, put the `mcp.json` that comes with this recipe into its settings.
+Reading is not confined. A relative path starts from the server{apos}s folder, but `..` or a full path reaches any file your account can read. Here `snip_view` reads one outside `notes`.
+
+The agent can read the server{apos}s environment variables too, here with `snip_json`. Start the server without keys or passwords among them.
+
+To keep files from the agent, run the server as a user who cannot read them. Choosing the starting folder does not do it.
+
+For an agent application, use this `mcp.json`, which starts the server with `dnx`. The application chooses the starting folder, so check which that is.
+
+[source,json]
+----
+include::mcp.json[]
+----
+
+When you are the one searching, run `snip search` itself: see <<search-find-text-in-a-folder>>. For an agent that already runs shell commands, see <<agents-keep-output-small>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
 * <<agents-keep-output-small>>
-* <<snip-readme>>
+* <<csharp-run-a-snip-command>>
+* <<snip-mcp-readme>>

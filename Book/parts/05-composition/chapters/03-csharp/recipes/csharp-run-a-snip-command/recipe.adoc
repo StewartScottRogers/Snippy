@@ -17,21 +17,26 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`SnipClients.CreateDefault()` gives a `SnipClient` that knows every command. Its `RunAsync` takes the words you would type after `snip`, one string each, so nothing needs quoting and no shell reads them.
+`SnipClients.CreateDefault()` gives a `SnipClient` that runs Snip's commands. Its `RunAsync` takes the words you would type after `snip`, one string each, so nothing needs quoting and no shell reads them.
 
 The answer is a `SnipResult` with three parts: `ExitCode`, `StandardOutput` and `StandardError`. Nothing is written to your console unless you write it.
 
-Check `ExitCode`. A failed command does not throw: a search with no match gives 1, and a real error gives 2 with a message in `StandardError`.
+Check `ExitCode`, because a failed command does not throw. A `search` with no match gives 1. One given a folder that is not there gives 2, with a message in `StandardError`, as does a command that does not exist.
 
 The second argument of `RunAsync` is the text the command reads as standard input. Use it for data you already hold, so that you need no temporary file.
 
+Give `search` the path `-` with that text. Without it, an empty string counts as no input, and `search` reads the files in your working folder instead.
+
 `-n` asks the search for line numbers and `--sort path` keeps the files in order. A relative path is looked for from your program{apos}s working folder.
 
-`ReplaceLineEndings` turns the line ends of the platform into one kind, which matters when you compare or split the text.
+The paths `search` prints use `\` on Windows and `/` elsewhere. Allow for both when you compare them.
+
+At a keyboard or in a shell script, run `snip search` itself: see <<search-find-text-in-a-folder>>. To let an agent run it, see <<mcp-search-files-from-an-agent>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
 * <<search-write-results-for-a-program>>
+* <<csharp-read-records-as-objects>>
 * <<snip-readme>>

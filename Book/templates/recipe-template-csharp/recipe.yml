@@ -1,27 +1,25 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-# Executable specification for a recipe whose subject is a .NET library (ADR-0008).
-# key MUST equal the folder name and never changes once published.
-schema: 2
+# Executable specification for a csharp recipe. key MUST equal the folder name and never changes once published.
+schema: 3
 key: KEY
 title: TITLE AS A VERB PHRASE
-protocols: [PROTOCOL]
-tier: foundations          # foundations | working-servers | secure-servers | advanced (Libcurl only here) | new-protocols
+protocols: [COMMAND]       # the snip commands the recipe is about, e.g. [search]
+tier: composition          # files | contents | storage | data | composition; the part's name
 surface: csharp
-api-types: []              # every public type the programs use, e.g. [SurlServer, SurlServerOptions, CurlClient, CurlRequest]
+api-types: [SnipClients, SnipClient, SnipResult]   # each explained in the Discussion
+snip-options: []           # every option the programs pass to a command; each explained in the Discussion
 exit-codes: [0]
-references: []
+references: [snip-readme]
 
 fixtures: {}               # path: content, written before anything runs
 
-# servers: is optional. Leave it out when the program hosts its server through Surl.Api;
-# add it, as in the console template, when the program is a client of a surl process.
-
-cases:                     # one per claim the book makes; exactly one has role: solution
+cases:                     # one per claim the Discussion makes, and each fails if the claim is false
   - id: solution
     role: solution
     claim: What this proves, in one sentence.
-    program: program.cs    # a C# file-based app in this folder, run as: dotnet run program.cs -- ARGS
-    args: []               # placeholders work here, e.g. ["http://127.0.0.1:{{port}}/hello.txt"]
+    program: program.cs    # rename it for what it does; run as: dotnet run program.cs -- ARGS
+    args: ["TODO", "notes"]
+    timeout: 180           # the first run builds the program
     expect:
       exit: 0
-      stdout: "hello from surl\n"     # exact; or stdout-matches: REGEX; stderr-contains: TEXT; files: {path: content}
+      stdout-matches: "REGEX"   # or stdout: exact text; stderr-contains: TEXT. Paths differ: use [\\\\/]

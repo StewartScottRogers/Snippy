@@ -12,7 +12,7 @@ await using McpClient snip = await McpClient.CreateAsync(new StdioClientTranspor
 
 CallToolResult answer = await snip.CallToolAsync("snip_find", new Dictionary<string, object?>
 {
-    ["arguments"] = new[] { "-e", "txt", ".", "notes", "-x", "rm" },
+    ["arguments"] = new[] { ".", "notes", "-x", "rm" },
 });
 
 JsonElement result = answer.StructuredContent!.Value;
