@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 ## Findings
 
 None.
+
+Accepted by the author on 2026-12-28.

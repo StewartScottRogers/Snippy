@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Truth (5): an empty field name is only a warning, with exit 0, which the "answer is the exit code" paragraph hid. Fixed, with case `an-empty-field-name`.
 2. Truth (4): added `content-is-not-tested` and `nothing-on-a-broken-file`.
+
+Accepted by the author on 2026-12-28.

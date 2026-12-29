@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Fitness (3) and Truth (5): the CSV case used `head -n 1` without saying why. With both records, CSV output stops with a `schema change` error. Added the warning and case `mixed-records-to-csv`.
 2. Reader: without `-k`, the bare `(error)` makes the output invalid JSON. Now said.
+
+Accepted by the author on 2026-12-28.

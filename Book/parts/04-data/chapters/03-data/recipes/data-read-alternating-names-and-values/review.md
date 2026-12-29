@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 1. Truth (5): each run of extra spaces makes an empty word and shifts the pairs. Added `--repifs` and case `runs-of-spaces`.
 2. Truth (5): `grep` matches a regular expression, not plain text. Fixed, including the case claim.
 3. Truth (4): added `values-only` for `-a` and `json-output` for `--ojson`.
+
+Accepted by the author on 2026-12-28.

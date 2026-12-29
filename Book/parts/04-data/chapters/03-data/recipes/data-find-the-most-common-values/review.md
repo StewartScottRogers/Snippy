@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Fitness (1): the title and the index task ask for the least common values too; the Problem named only the most. Fixed.
 2. Truth (4): "Both stop after ten values" had no case. Added `ten-values-by-default` (it runs `most-frequent`; `least-frequent` was run by hand with the same limit).
+
+Accepted by the author on 2026-12-28.

@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Truth (4): `-v` and `-k` of `clean-whitespace` had no case. Added `values-only` and `names-only`.
 2. Truth (5): `unspace` was said to make names easy to type, without saying that by default it changes values too. Fixed: `unspace -k` for names only.
+
+Accepted by the author on 2026-12-28.

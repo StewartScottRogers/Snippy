@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Truth (4): `-s` had no case. Added `another-filler`.
 2. Truth (5): "not in CSV" did not say what happens. It can stop with a `schema change` error (case `sparsify-to-csv`), or write a row wider than the heading and exit 0 (case `a-row-wider-than-the-heading`). The second looks like a fault in the program; the author may want it filed.
+
+Accepted by the author on 2026-12-28.

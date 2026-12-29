@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Truth (5): `#` marks a value at or past either end, not only one beyond the top: `-5` and `0` print a lone `#`, and `100` ends in `#`. Fixed, with case `at-the-ends-of-the-scale`.
 2. Truth (4): keeping the number with another verb had no case. The sentence now names `put`; added `keeping-the-number`.
+
+Accepted by the author on 2026-12-28.

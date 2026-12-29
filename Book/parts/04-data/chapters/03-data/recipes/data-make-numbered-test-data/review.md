@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 ## Findings
 
 1. Truth (6): `put -f` was not explained. Added.
+
+Accepted by the author on 2026-12-28.

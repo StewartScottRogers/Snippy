@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 ## Findings
 
 1. Truth (4): that `regularize` leaves records where they are had no case. Added `order-of-records-is-kept`.
+
+Accepted by the author on 2026-12-28.

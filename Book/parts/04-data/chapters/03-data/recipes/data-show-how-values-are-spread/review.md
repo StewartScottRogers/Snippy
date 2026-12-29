@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 ## Findings
 
 1. Truth (5): the Discussion said two verbs draw instead of counting. One is an option of `histogram`, and it still counts. Reworded.
+
+Accepted by the author on 2026-12-28.

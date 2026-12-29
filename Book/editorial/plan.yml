@@ -2635,7 +2635,7 @@ recipes:
   - data
   task: "You want to know which values turn up most often in a column, and which least."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-summarise-every-field
   title: Summarising Every Field at Once
   part: 04-data
@@ -2645,7 +2645,7 @@ recipes:
   - data
   task: "You have a file you have not seen before and want its shape at a glance."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-draw-a-bar-chart-in-the-terminal
   title: Drawing a Bar Chart in the Terminal
   part: 04-data
@@ -2655,7 +2655,7 @@ recipes:
   - data
   task: "You want to compare numbers by eye without leaving the terminal."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-show-how-values-are-spread
   title: Seeing How Values Are Spread
   part: 04-data
@@ -2665,7 +2665,7 @@ recipes:
   - data
   task: "You want to see how a column of numbers is distributed, or how it changes over time."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-show-each-value-as-a-share-of-the-total
   title: Showing Each Value as a Share of the Total
   part: 04-data
@@ -2675,7 +2675,7 @@ recipes:
   - data
   task: "You want each row as a percentage of the column's total."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-rank-records-by-a-value
   title: Ranking Records by a Value
   part: 04-data
@@ -2685,7 +2685,7 @@ recipes:
   - data
   task: "You want to number records by how they compare, with ties sharing a place."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-reverse-or-thin-out-records
   title: Reversing Records, or Keeping Every Nth
   part: 04-data
@@ -2695,7 +2695,7 @@ recipes:
   - data
   task: "You want the newest records first, or only a sample of a long file."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-bring-like-records-together
   title: Bringing Like Records Together
   part: 04-data
@@ -2705,7 +2705,7 @@ recipes:
   - data
   task: "You want records with the same value next to each other, without sorting them."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-replace-text-in-fields
   title: Replacing Text in Some Fields
   part: 04-data
@@ -2715,7 +2715,7 @@ recipes:
   - data
   task: "You want to change a piece of text in one column and leave the others alone."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-change-upper-and-lower-case
   title: Changing Upper and Lower Case
   part: 04-data
@@ -2725,7 +2725,7 @@ recipes:
   - data
   task: "You want names or codes written in one case."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-remove-stray-spaces
   title: Removing Stray Spaces
   part: 04-data
@@ -2735,7 +2735,7 @@ recipes:
   - data
   task: "You want to trim spaces around values, or take spaces out of field names."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-format-all-numbers
   title: Writing All Numbers the Same Way
   part: 04-data
@@ -2745,7 +2745,7 @@ recipes:
   - data
   task: "You want every number in a file written with the same number of decimals."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-turn-seconds-into-dates
   title: Turning Seconds Since 1970 Into Dates
   part: 04-data
@@ -2755,7 +2755,7 @@ recipes:
   - data
   task: "You have timestamps as seconds and want the day."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-remove-empty-fields-and-records
   title: Removing Empty Columns and Blank Records
   part: 04-data
@@ -2765,7 +2765,7 @@ recipes:
   - data
   task: "You want to drop columns that are empty everywhere and rows that hold nothing."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-fix-latin-1-text
   title: Converting Text to and from the Latin-1 Encoding
   part: 04-data
@@ -2775,7 +2775,7 @@ recipes:
   - data
   task: "You have an old file whose accented letters come out broken."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-read-json-inside-a-field
   title: Reading JSON Stored Inside a Field
   part: 04-data
@@ -2785,7 +2785,7 @@ recipes:
   - data
   task: "A column holds JSON text and you want its parts as fields."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-make-numbered-test-data
   title: Making Numbered Test Data
   part: 04-data
@@ -2795,7 +2795,7 @@ recipes:
   - data
   task: "You need rows to test with and have no file."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-check-that-a-file-can-be-read
   title: Checking That a File Can Be Read
   part: 04-data
@@ -2805,7 +2805,7 @@ recipes:
   - data
   task: "You want to know a file is well formed before something else uses it."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-give-records-a-fixed-set-of-fields
   title: Giving Records a Fixed Set of Fields
   part: 04-data
@@ -2815,7 +2815,7 @@ recipes:
   - data
   task: "You want the same columns in the same order, whatever each record has."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-read-alternating-names-and-values
   title: Reading Lines of Alternating Names and Values
   part: 04-data
@@ -2825,7 +2825,7 @@ recipes:
   - data
   task: "You have lines where a name and its value alternate, or you want to search records as text."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-keep-a-copy-in-the-middle-of-a-pipeline
   title: Keeping a Copy Partway Through
   part: 04-data
@@ -2835,7 +2835,7 @@ recipes:
   - data
   task: "You want to save the records as they are between two steps."
   batch: data-verbs
-  status: drafted
+  status: accepted
 - key: data-estimate-how-sure-a-figure-is
   title: Estimating How Sure a Figure Is
   part: 04-data
@@ -2845,4 +2845,4 @@ recipes:
   - data
   task: "You want a range around a mean, or the share still surviving over time."
   batch: data-verbs
-  status: drafted
+  status: accepted

@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Truth (5): "late in the evening... the next day's date" holds only west of UTC. Reworded.
 2. Reader (13): milliseconds, a common form of timestamp, give a date in the year 57971 with exit 0. Added the warning and case `milliseconds-are-read-as-seconds`.
+
+Accepted by the author on 2026-12-28.

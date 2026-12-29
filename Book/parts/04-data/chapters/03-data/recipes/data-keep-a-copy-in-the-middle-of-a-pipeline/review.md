@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 
 1. Truth (4): `-a` and the output flags had no case. Added `appending` and `another-format`.
 2. Reader: appending CSV writes the heading again. Now said.
+
+Accepted by the author on 2026-12-28.

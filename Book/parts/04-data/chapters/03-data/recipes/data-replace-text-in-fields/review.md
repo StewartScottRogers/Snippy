@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 ## Findings
 
 1. Reader (10): "Three verbs differ in two ways" was unclear. Reworded.
+
+Accepted by the author on 2026-12-28.

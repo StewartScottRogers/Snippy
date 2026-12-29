@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 1. Truth (5): "Title case is a rule about spaces" is false: a letter after a hyphen or a digit is capitalised too (`Mary-Jane`, `3Rd`). Fixed, with case `a-letter-after-a-digit`.
 2. Truth (4): that both names and values change without `-v` or `-k` had no case. Added `headings-change-too`.
 3. Truth (6): `-s` also lowers the rest of the value; now said.
+
+Accepted by the author on 2026-12-28.

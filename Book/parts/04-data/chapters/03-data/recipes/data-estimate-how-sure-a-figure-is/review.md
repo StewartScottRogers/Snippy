@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-28. Verif
 ## Findings
 
 1. Truth (4): `-n` had no case. Added `number-of-draws`. That the ends move without `--seed` was seen by hand (5.25 and 5.125) and cannot be a case.
+
+Accepted by the author on 2026-12-28.
