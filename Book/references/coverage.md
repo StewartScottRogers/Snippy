@@ -23,7 +23,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `csvsort` | 10 | 27 | 2 |
 | `csvsql` | 38 | 38 | 6 |
 | `csvstack` | 5 | 18 | 2 |
-| `csvstat` | 18 | 45 | 2 |
+| `csvstat` | 19 | 45 | 2 |
 | `in2csv` | 6 | 32 | 2 |
 | `sql2csv` | 8 | 8 | 2 |
 | `data (verbs)` | 73 | 74 | 0 |
@@ -84,7 +84,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 ## `csvstat`
 
-`--add-bom`, `--date-format`, `--datetime-format`, `--delimiter`, `--encoding`, `--escapechar`, `--indent`, `--json`, `--linenumbers`, `--max-precision`, `--maxfieldsize`, `--median`, `--names`, `--no-doublequote`, `--no-header-row`, `--no-leading-zeroes`, `--non-nulls`, `--null-value`, `--nulls`, `--quotechar`, `--quoting`, `--skip-lines`, `--skipinitialspace`, `--snifflimit`, `--tabs`, `--verbose`, `--zero`
+`--add-bom`, `--date-format`, `--datetime-format`, `--delimiter`, `--encoding`, `--escapechar`, `--indent`, `--linenumbers`, `--max-precision`, `--maxfieldsize`, `--median`, `--names`, `--no-doublequote`, `--no-header-row`, `--no-leading-zeroes`, `--non-nulls`, `--null-value`, `--nulls`, `--quotechar`, `--quoting`, `--skip-lines`, `--skipinitialspace`, `--snifflimit`, `--tabs`, `--verbose`, `--zero`
 
 ## `in2csv`
 
