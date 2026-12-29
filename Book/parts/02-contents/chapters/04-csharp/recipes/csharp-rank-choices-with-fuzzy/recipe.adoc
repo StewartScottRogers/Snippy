@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-The second argument of `RunAsync` is the text the command reads, here one choice to a line, so a choice must hold no line break. `-f` gives the letters and prints every choice that holds them in order, best first (<<fzf>>). Nothing opens on screen.
+The second argument of `RunAsync` is the text the command reads, here one choice to a line, so a choice must hold no line break. `-f` gives the letters and prints every choice that holds them in order, best first (<<fzf>>).
 
 The letters need not be next to each other: `aple` finds `apple`. A capital letter matches only a capital, while a small letter matches both (<<fzf>>).
 

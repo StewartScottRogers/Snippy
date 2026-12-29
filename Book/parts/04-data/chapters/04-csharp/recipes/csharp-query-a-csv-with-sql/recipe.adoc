@@ -19,15 +19,15 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`--query` loads the file into a temporary SQLite database, runs the query and writes the result as CSV (<<csvkit>>). The table is named after the file.
+`--query` runs the query over the file as a table, in the dialect of SQLite, and writes the result as CSV (<<csvkit>>). The table is named after the file.
 
 Text you already hold can go in as standard input, and the table is then called `stdin`.
 
 A column of numbers is summed as floating point, so whole numbers total `230.0`. `cast` to integer prints `230`, but it drops any fraction, so leave it out for money.
 
-A file with a header and no rows makes no table, and the query fails with `no such table`. Expect that from an export that may be empty.
+As in csvkit, a file with a header and no rows makes no table, and the query fails with `no such table` (<<csvkit>>). Expect that from an export that may be empty.
 
-Keep the query fixed. Do not paste a user{apos}s text into it: Structured Query Language (SQL) has no `--arg` here, and the text could change the query.
+Keep the query fixed. It is one string of Structured Query Language (SQL), so a user{apos}s text pasted into it can change what it does.
 
 include::.generated/claims.adoc[]
 

@@ -33,11 +33,21 @@ cases:
       exit: 0
       stdout: "42\n"
 
-  - id: not-every-command
-    claim: "csv does not look at the token, and runs though it is already cancelled."
-    program: ignored.cs
+  - id: output-is-lost
+    claim: "What a stopped command had worked out is not handed back."
+    program: limit.cs
+    args: ["1, (def forever: forever; forever)"]
+    timeout: 180
+    expect:
+      exit: 124
+      stdout: "stopped: took too long\n"
+
+  - id: which-commands-look
+    claim: "Given a token already cancelled, data, disk, find, fuzzy, json, view and search of files throw, while csv, duplicates, list and search of its input run anyway."
+    program: which.cs
+    fixtures:
+      "stock/a.csv": "item,price\nink,3\n"
     timeout: 180
     expect:
       exit: 0
-      stdout: "item\nink\n"
-
+      stdout: "csv: ran, exit 0\ndata: stopped\ndisk: stopped\nduplicates: ran, exit 0\nfind: stopped\nfuzzy: stopped\njson: stopped\nlist: ran, exit 0\nsearch, files: stopped\nsearch, input: ran, exit 0\nview: stopped\n"

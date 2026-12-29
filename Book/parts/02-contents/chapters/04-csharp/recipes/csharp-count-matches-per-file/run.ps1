@@ -7,4 +7,4 @@ New-Item -ItemType Directory -Force -Path 'src' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'src/a.txt'), "TODO e`n-v`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'src/.hidden.txt'), "TODO f`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'src/none.txt'), "done`n")
-dotnet run count.cs -- TODO
+dotnet run count.cs -- TODO src

@@ -23,11 +23,11 @@ There is no pipe to set up. `find` returns its names as one string, and that str
 
 `-e` picks the text files (<<fd>>). `-f` gives the letters to rank by, and `--no-extended` takes each of them as a letter, not a search operator (<<fzf>>).
 
-A shell pipe by default reports only the last command. Here you see each exit code, so check the first before you go on.
+Each command hands back its own exit code, so check the first before you go on.
 
 When `find` returns nothing, `fuzzy` is given an empty list and exits with 1.
 
-Names go one to a line, so a name that holds a line break would be read as two.
+`-0` makes `find` end each name with a NUL character, and `--read0` and `--print0` make `fuzzy` read and write the same way (<<fd>>, <<fzf>>). A name stays whole whatever it holds.
 
 The whole output of one command is held in memory before the next starts. For very large output, a pipe between two processes is the better tool.
 

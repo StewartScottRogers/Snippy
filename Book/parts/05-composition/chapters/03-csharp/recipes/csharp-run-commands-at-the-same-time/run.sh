@@ -6,7 +6,7 @@ case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 cat > log.txt <<'EOF'
 error a
 warn b
-error c
+error c, another error
 info d
 EOF
 dotnet run together.cs -- log.txt

@@ -4,4 +4,4 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 New-Item -ItemType Directory -Force -Path 'src' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'src/a.cs'), "int x;`n// TODO: name it`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'src/b.cs'), "// TODO: test: twice`n")
-dotnet run matches.cs -- TODO
+dotnet run matches.cs -- TODO src

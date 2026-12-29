@@ -53,3 +53,30 @@ cases:
     expect:
       exit: 0
       stdout: "exit 0, 0 characters\n"
+
+  - id: hidden-too
+    claim: "-a draws the hidden files as well."
+    program: all.cs
+    args: ["docs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs\n\u251c\u2500\u2500 .env\n\u251c\u2500\u2500 a.txt\n\u2514\u2500\u2500 sub\n    \u2514\u2500\u2500 b.txt\n"
+
+  - id: without-the-characters
+    claim: "An encoding that lacks the branch characters turns them into question marks."
+    program: latin.cs
+    args: ["docs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs\n??? a.txt\n??? sub\n    ??? b.txt\n"
+
+  - id: names-from-input
+    claim: "With no path, list takes the names to show from its standard input."
+    program: input.cs
+    args: ["docs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs\n\u251c\u2500\u2500 a.txt\n\u2514\u2500\u2500 sub\n    \u2514\u2500\u2500 b.txt\n"

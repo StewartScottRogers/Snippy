@@ -6,7 +6,7 @@ using System.Text.Json;
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-SnipResult result = await snip.RunAsync(["search", "--json", "--sort", "path", "--", args[0], "src"]);
+SnipResult result = await snip.RunAsync(["search", "--json", "--sort", "path", "--", args[0], args[1]]);
 Console.Error.Write(result.StandardError);
 
 // One JSON message to a line; only those of type "match" are results.

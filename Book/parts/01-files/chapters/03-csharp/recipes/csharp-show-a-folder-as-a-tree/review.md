@@ -6,6 +6,11 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 2. Hidden files are left out; added, with a fixture. `-a` is cited, not tested (item 13).
 3. `tree.cs` now takes the folder as an argument, so the missing-folder case runs the program the reader sees; `missing.cs` is gone.
 
-The advice about UTF-8 on the Windows console has no case.
+Second pass (2026-12-29), every sentence checked against a case or a citation:
 
-Run on Windows only (verify, and the PowerShell script); Linux and macOS not run.
+- The UTF-8 advice has a case: an encoding without the branch characters prints question marks. The Windows-only wording is cut.
+- `-a` now has a case.
+- `list` with no path reads names from standard input when that is not a terminal. The text says so, with a case, in place of the preview.6 sentence.
+- The hidden-files sentence now speaks only of names beginning with a dot.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

@@ -93,3 +93,14 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "not allowed"
+
+  - id: a-dot-and-a-star
+    claim: "A dot and a star stand for themselves."
+    program: safe.cs
+    args: [".*"]
+    fixtures:
+      "notes.txt": "abc\nfind .* here\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "find .* here\n"

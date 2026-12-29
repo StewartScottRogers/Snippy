@@ -60,3 +60,74 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "nowhere"
+
+  - id: a-folder-named-like-a-file
+    claim: "Without -t f, a folder named like a text file is listed too."
+    program: extra.cs
+    args: ["", "docs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "[docs/drafts.txt/]\n[docs/my notes.txt]\n[docs/old/plan (1).txt]\n[docs/plan.txt]\n"
+
+  - id: hidden-and-ignored
+    claim: "Hidden files and files that an ignore file names are left out."
+    program: names.cs
+    args: ["txt", "hide"]
+    fixtures:
+      "hide/shown.txt": "a\n"
+      "hide/.hidden.txt": "b\n"
+      "hide/.ignore": "skipped.txt\n"
+      "hide/skipped.txt": "c\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "1 files\n[hide/shown.txt]\n"
+
+  - id: hidden-too
+    claim: "-H takes in hidden files."
+    program: extra.cs
+    args: ["-H", "hide"]
+    fixtures:
+      "hide/shown.txt": "a\n"
+      "hide/.hidden.txt": "b\n"
+      "hide/.ignore": "skipped.txt\n"
+      "hide/skipped.txt": "c\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "[hide/.hidden.txt]\n[hide/shown.txt]\n"
+
+  - id: ignored-too
+    claim: "-I takes in the files that ignore files name."
+    program: extra.cs
+    args: ["-I", "hide"]
+    fixtures:
+      "hide/shown.txt": "a\n"
+      "hide/.hidden.txt": "b\n"
+      "hide/.ignore": "skipped.txt\n"
+      "hide/skipped.txt": "c\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "[hide/shown.txt]\n[hide/skipped.txt]\n"
+
+  - id: no-nul-in-a-name
+    claim: "No file can be made with a NUL character in its name."
+    program: nulbyte.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "refused\n"
+
+  - id: a-line-break
+    claim: "A name that holds a line break arrives whole."
+    platforms: [linux, macos]
+    program: names.cs
+    args: ["txt", "broken"]
+    fixtures:
+      "broken/two\nlines.txt": "a\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "1 files\n[broken/two\nlines.txt]\n"

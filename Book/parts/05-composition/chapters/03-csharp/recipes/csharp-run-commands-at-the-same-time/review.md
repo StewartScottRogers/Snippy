@@ -7,4 +7,11 @@ Verdict: accept with minor findings, fixed by the reviewer. The draft was wrong 
 3. No case can show that the searches overlap without timing them; the claim no longer says it, and no speed is promised.
 4. Sharing one `SnipClient` was probed: 8,000 mixed commands, 32 at a time, on Windows, gave the same answers as one at a time. Not a case.
 
-Run on Windows only (verify, and the PowerShell script); Linux and macOS not run.
+Second pass (2026-12-29), every sentence checked against a case or a citation:
+
+- Sharing one `SnipClient` now has a case: two hundred searches at once (item 4 above, closed). It can show a fault, not prove there is none.
+- One failure among good answers has a case.
+- "On the calling thread" cannot be observed from outside; the text now says the work is done before the call returns.
+- A line with the word twice shows that lines are counted.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

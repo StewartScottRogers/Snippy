@@ -21,11 +21,11 @@ include::.generated/solution.adoc[]
 
 `-c` writes each matching file with the number of its matching lines, not of the matches: a line with the word twice counts once (<<ripgrep>>). Files with none are left out, and so are hidden files.
 
-`--null` puts a NUL character after the name in place of the colon. A name can hold a colon, so this is the safe place to split.
+`--null` puts a NUL character after the name in place of the colon. On Linux and macOS a name can hold a colon, so this is the safe place to split.
 
 `--path-separator /` writes the same names on Windows as elsewhere, and `--` keeps the pattern from being read as an option (<<ripgrep>>).
 
-The files are searched in no promised order. The program sorts by the count, then by name.
+The program sorts by the count, then by name, so that the order does not depend on the search.
 
 include::.generated/claims.adoc[]
 

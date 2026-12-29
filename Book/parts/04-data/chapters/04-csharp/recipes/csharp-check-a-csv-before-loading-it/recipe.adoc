@@ -27,7 +27,7 @@ The faults are written to `StandardError` as CSV, with the line number and the m
 
 A file with no rows has no faults. If an upload must hold data, test for that separately.
 
-`-a` turns on every check `csvclean` has, such as columns with nothing in them (<<csvkit>>). A fault of a whole column has no line of its own, so read those messages differently.
+`-a` turns on every check `csvclean` has, such as one for columns with nothing in them (<<csvkit>>). That fault is listed against line 1 and not against a row, so read it differently.
 
 include::.generated/claims.adoc[]
 

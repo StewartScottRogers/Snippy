@@ -25,7 +25,7 @@ include::.generated/solution.adoc[]
 
 A name made of digits can arrive as a JSON number, so the program takes it with `ToString` rather than `GetString`.
 
-In preview.6 a value that is not a number is counted and adds nothing to the total, with no warning. Check the file first if that matters.
+As in Miller, a value that is not a number is counted and adds nothing to the total, with no warning (<<miller>>). Check the file first if that matters.
 
 A successful run can still write nothing, or groups with no totals. Test for both before using the answer.
 

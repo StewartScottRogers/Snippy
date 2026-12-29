@@ -9,6 +9,15 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29). Read th
 5. The reader was not told how to get `snip-mcp`, and `mcp.json` was named but not shown. Both are in the Discussion (item 8).
 6. "AI" is spelled out; added when to use something else (items 9, 13).
 
-Not held by a case: that no tool at all writes or starts a program (cited). The "Verified against" line gives `snip-mcp 0.1.0`, the version the server reports, not the package's preview. Run on Windows only.
+Not held by a case: that no tool at all writes or starts a program (cited). The "Verified against" line gives `snip-mcp 0.1.0`, the version the server reports, not the package's preview.
 
 Accepted by the author on 2026-12-29.
+
+Second pass (2026-12-29), every sentence checked against a case or a citation:
+
+- Published. Real fault fixed: the page showed the Windows path separator as two backslashes.
+- Published. The sentence on running as another user now cites the server's README.
+- Cases added: the separator on each system; a full path; `-I` rewriting a file where it is allowed; `mcp.json` starting the server (this one needs nuget.org).
+- Still cited, not cased: that no tool at all writes or starts a program.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

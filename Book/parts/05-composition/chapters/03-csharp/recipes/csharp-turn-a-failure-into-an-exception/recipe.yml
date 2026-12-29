@@ -52,3 +52,12 @@ cases:
       exit: 70
       stdout: ""
       stderr-contains: "missing.txt"
+
+  - id: each-command-its-own-codes
+    claim: "A folder that is not there gives 2 from search and 1 from find."
+    program: codes.cs
+    args: ["nowhere"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "search 2, find 1\n"

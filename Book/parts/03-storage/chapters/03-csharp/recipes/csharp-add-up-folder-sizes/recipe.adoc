@@ -19,13 +19,13 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`-o -` writes the whole scan to standard output in gdu{apos}s export form, with no screen or progress display (<<gdu>>).
+`-o -` writes the whole scan to standard output in gdu{apos}s export form (<<gdu>>).
 
 The fourth item of the export is the folder you named. A folder is an array: its first item holds its name, and the rest are its files and folders.
 
-`asize` is the length of a file in bytes, and an empty file has none. Adding lengths gives the same figure on every system, which space on disk does not.
+`asize` is the length of a file in bytes, and an empty file has none. The program adds these lengths, not the space the files take on disk.
 
-Each folder level is one level of JSON. The .NET reader stops at 64 levels unless `MaxDepth` says otherwise, so the program raises it.
+Each folder level is one level of JSON. The .NET reader stops at 64 levels unless `MaxDepth` says otherwise (<<dotnet-api>>), so the program raises it.
 
 The export lists every file, so for a very large tree it is a large text to hold in memory. To read sizes by eye, run `snip disk` itself.
 

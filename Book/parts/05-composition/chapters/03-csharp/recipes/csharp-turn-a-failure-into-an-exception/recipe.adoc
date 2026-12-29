@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `RunAsync` does not throw when a command fails. A method of your own can, and then every caller of it is covered.
 
-Which codes mean failure depends on the command. For `search`, 0 is a match, 1 is no match and 2 is an error (<<ripgrep>>). Throwing on anything but 0 would treat an empty answer as a fault.
+Which codes mean failure depends on the command: a folder that is not there gives 2 from `search` and 1 from `find`. For `search`, 0 is a match, 1 is no match and 2 is an error (<<ripgrep>>). Throwing on anything but 0 would treat an empty answer as a fault.
 
 Put `StandardError` in the message, since it says what went wrong. `--` keeps a pattern from being read as an option.
 

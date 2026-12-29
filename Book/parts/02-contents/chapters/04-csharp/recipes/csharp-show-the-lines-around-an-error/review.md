@@ -6,4 +6,9 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 2. "A range past the end stops there" had no case, and `-m 1` was untested with one match. Added both (item 4).
 3. Added the case of a pattern that cannot be read.
 
-Run on Windows only (verify, and the PowerShell script); Linux and macOS not run.
+Second pass (2026-12-29), every sentence checked against a case or a citation:
+
+- `--` before a hyphen pattern now has its own case (item 1 above, closed).
+- That the pattern is a regular expression has a case.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

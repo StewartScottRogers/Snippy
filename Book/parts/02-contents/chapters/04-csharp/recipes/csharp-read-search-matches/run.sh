@@ -9,4 +9,4 @@ int x;
 // TODO: name it
 EOF
 printf '%s\n' '// TODO: test: twice' > src/b.cs
-dotnet run matches.cs -- TODO
+dotnet run matches.cs -- TODO src

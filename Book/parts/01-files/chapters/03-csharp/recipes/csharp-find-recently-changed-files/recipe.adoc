@@ -23,9 +23,9 @@ include::.generated/solution.adoc[]
 
 `-t f` keeps files only, and `-0` ends each name with a NUL character, so a name with a space stays whole.
 
-Hidden files are left out, as are files named in ignore files (<<fd>>). Add `-H` for the first and `-I` for the second.
+Files whose names begin with a dot are hidden and left out, as are files named in ignore files such as `.ignore` (<<fd>>). Add `-H` for the first and `-I` for the second.
 
-The times are those the file system holds. A copied or unpacked file may keep the date it had before.
+The times are those the file system holds. A copy made with `File.Copy` keeps the old file's time, so it is not counted as changed.
 
 include::.generated/claims.adoc[]
 

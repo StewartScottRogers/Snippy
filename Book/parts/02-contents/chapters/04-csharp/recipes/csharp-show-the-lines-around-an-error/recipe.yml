@@ -61,3 +61,23 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "regex parse error"
+
+  - id: a-regular-expression
+    claim: "The pattern is a regular expression."
+    program: context.cs
+    args: ["ERR.. gave"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   4 retry\n   5 ERROR gave up\n   6 bye\n"
+
+  - id: a-pattern-like-an-option
+    claim: "After --, a pattern that begins with a hyphen is searched for."
+    program: context.cs
+    args: ["-v"]
+    fixtures:
+      "app.log": "start\nrun -v\nbye\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   1 start\n   2 run -v\n   3 bye\n"

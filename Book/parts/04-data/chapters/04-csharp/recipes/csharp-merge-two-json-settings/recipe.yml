@@ -57,3 +57,23 @@ cases:
       exit: 5
       stdout: ""
       stderr-contains: "cannot be multiplied"
+
+  - id: no-changes
+    claim: "A changes file holding {} leaves the defaults as they are."
+    program: merge.cs
+    args: ["none.json"]
+    fixtures:
+      "none.json": "{}\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "{\"log\":{\"file\":\"a.log\",\"level\":\"info\"},\"name\":\"app\",\"tags\":[\"a\"]}\n"
+
+  - id: without-c
+    claim: "Without -c the result is written over several indented lines."
+    program: pretty.cs
+    args: ["local.json"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "{\n  \"log\": {\n    \"file\": \"a.log\",\n    \"level\": \"debug\"\n  },\n  \"name\": \"app\",\n  \"tags\": [\n    \"b\"\n  ]\n}\n"

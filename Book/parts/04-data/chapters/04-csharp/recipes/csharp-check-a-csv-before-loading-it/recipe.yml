@@ -64,3 +64,45 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing.csv"
+
+  - id: the-list-itself
+    claim: "The faults are CSV on standard error: the line number and the message first, then the row."
+    program: raw.cs
+    args: ["--length-mismatch", "bad.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "line_number,msg,id,name\n2,\"Expected 2 columns, found 1 columns\",2\n3,\"Expected 2 columns, found 3 columns\",3,pen,extra\n"
+
+  - id: a-faulty-row-over-two-lines
+    claim: "A faulty row that runs over two lines is reported at the line where it ends."
+    program: check.cs
+    args: ["long.csv"]
+    fixtures:
+      "long.csv": "id,name\n\"two\nlines\"\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "line 3: Expected 2 columns, found 1 columns\n"
+
+  - id: an-empty-file
+    claim: "A file with nothing in it passes this check."
+    program: check.cs
+    args: ["nothing.csv"]
+    fixtures:
+      "nothing.csv": ""
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "ok\n"
+
+  - id: every-check
+    claim: "With -a, an empty column is listed against line 1."
+    program: raw.cs
+    args: ["-a", "hollow.csv"]
+    fixtures:
+      "hollow.csv": "id,name,note\n1,ink,\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout-matches: "\\Aline_number,msg,id,name,note\\n1,Empty columns named 'note'!"

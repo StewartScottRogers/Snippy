@@ -6,6 +6,9 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 2. The reason for the empty case was not supported by the citation. Now names `add`, which gives `null` for `[]` (probed).
 3. Said that the test holds its own copy of the filter.
 
-The expected output (`total:`, `succeeded:`) is the test platform's English; a machine set to another language may fail the cases.
+Second pass (2026-12-29), every sentence checked against a case or a citation:
 
-Run on Windows only (verify, and the PowerShell script); Linux and macOS not run.
+- The language dependence is closed: the cases use `--minimum-expected-tests`, exit codes and the test's name. Verified with the .NET command line set to German, Japanese and French.
+- `add` giving `null` for an empty list has a case.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

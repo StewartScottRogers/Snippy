@@ -27,7 +27,7 @@ Empty files are all alike and come back as a group; `-z` leaves them out. Hidden
 
 A folder that is not there still gives exit code 0, so read `StandardError` as well.
 
-The order of groups and of names is not promised, so the program sorts both. It only reports: nothing is deleted.
+The program sorts the names and the groups, so that the order does not depend on the search. It only reports: nothing is deleted.
 
 include::.generated/claims.adoc[]
 

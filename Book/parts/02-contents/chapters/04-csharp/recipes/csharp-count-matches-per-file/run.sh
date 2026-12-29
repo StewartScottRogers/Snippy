@@ -16,4 +16,4 @@ TODO e
 EOF
 printf '%s\n' 'TODO f' > src/.hidden.txt
 printf '%s\n' 'done' > src/none.txt
-dotnet run count.cs -- TODO
+dotnet run count.cs -- TODO src

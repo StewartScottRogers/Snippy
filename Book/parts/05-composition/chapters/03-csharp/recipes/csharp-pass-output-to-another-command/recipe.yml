@@ -7,7 +7,7 @@ protocols: [find, fuzzy]
 tier: composition
 surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
-snip-options: ["-e", "--no-extended", "-f"]
+snip-options: ["-0", "-e", "--read0", "--print0", "--no-extended", "-f"]
 exit-codes: [0, 1]
 references: [fd, fzf]
 
@@ -59,3 +59,23 @@ cases:
       stdout: ""
       stderr-contains: "nowhere"
 
+  - id: a-mark-is-only-a-letter
+    claim: "An exclamation mark is looked for like any letter, and does not turn the search round."
+    program: chain.cs
+    args: ["!invoice", "docs"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-line-break
+    claim: "A name that holds a line break is ranked and returned as one name."
+    platforms: [linux, macos]
+    program: chain.cs
+    args: ["invoicemay", "broken"]
+    fixtures:
+      "broken/invoice\nmay.txt": "a\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "broken/invoice\nmay.txt\n"

@@ -4,9 +4,10 @@
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-CancellationToken alreadyCancelled = new(canceled: true);
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-SnipResult result = await snip.RunAsync(["csv", "csvcut", "-c", "item"], "item,price\nink,3\n", alreadyCancelled);
+// No path: the folder's name goes in as standard input.
+SnipResult result = await snip.RunAsync(["list", "-T"], args[0] + "\n");
 
 Console.Write(result.StandardOutput.ReplaceLineEndings("\n"));
 return result.ExitCode;

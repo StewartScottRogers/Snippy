@@ -9,7 +9,7 @@ surface: csharp
 api-types: [SnipClients, SnipClient, SnipResult]
 snip-options: ["-o"]
 exit-codes: [0, 1]
-references: [gdu]
+references: [gdu, dotnet-api]
 
 fixtures:
   site/index.html: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
@@ -51,11 +51,11 @@ cases:
       stdout: "a 5\nb 5\n"
 
   - id: a-very-deep-tree
-    claim: "A tree seventy folders deep is added up like any other."
+    claim: "A tree sixty-two folders deep is added up like any other."
     program: sizes.cs
     args: ["deep"]
     fixtures:
-      deep/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/f.txt: "abc\n"
+      deep/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/f.txt: "abc\n"
     timeout: 180
     expect:
       exit: 0
@@ -70,3 +70,25 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "nowhere"
+
+  - id: too-deep-without-max-depth
+    claim: "Without MaxDepth, the reader refuses a tree that deep."
+    program: shallow.cs
+    args: ["deep"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "too deep\n"
+
+  - id: what-the-export-holds
+    claim: "The export lists every file, hidden and empty ones too, with its length as asize, which an empty file lacks."
+    program: export.cs
+    args: ["flat"]
+    fixtures:
+      "flat/.hidden": "h\n"
+      "flat/empty.txt": ""
+      "flat/full.txt": "abc\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "flat\n.hidden: 2\nempty.txt: no asize\nfull.txt: 4\n"

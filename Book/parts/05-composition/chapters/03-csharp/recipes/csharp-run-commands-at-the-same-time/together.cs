@@ -4,9 +4,10 @@
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-string[] words = ["error", "warn", "info", "fatal"];
+// Words after the file name are searched for in place of these.
+string[] words = args.Length > 1 ? args[1..] : ["error", "warn", "info", "fatal"];
 
-// RunAsync does its work on the calling thread, so Task.Run gives each search a thread of the pool.
+// RunAsync has done its work when it returns, so Task.Run gives each search a thread of the pool.
 SnipResult[] results = await Task.WhenAll(
     words.Select(word => Task.Run(() => snip.RunAsync(["search", "-c", word, args[0]]))));
 

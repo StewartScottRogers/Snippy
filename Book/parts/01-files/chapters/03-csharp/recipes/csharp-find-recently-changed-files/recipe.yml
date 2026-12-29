@@ -58,3 +58,62 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "yesterday-ish"
+
+  - id: hours
+    claim: "A duration can be given in hours."
+    program: recent.cs
+    args: ["2h"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/new.txt\ndocs/sub/also new.txt\n"
+
+  - id: weeks
+    claim: "A duration can be given in weeks."
+    program: recent.cs
+    args: ["3weeks"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/new.txt\ndocs/sub/also new.txt\n"
+
+  - id: hidden-too
+    claim: "-H takes in hidden files."
+    program: extra.cs
+    args: ["-H"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/.hidden.txt\ndocs/new.txt\ndocs/sub/also new.txt\n"
+
+  - id: a-copy-keeps-its-time
+    claim: "A copy made with File.Copy keeps the old file's time, so it is not counted as changed."
+    program: copied.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: ignored
+    claim: "A file named in an ignore file is left out."
+    program: recent.cs
+    args: ["1d"]
+    fixtures:
+      "docs/.ignore": "skipped.txt\n"
+      "docs/skipped.txt": "e\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/new.txt\ndocs/sub/also new.txt\n"
+
+  - id: ignored-too
+    claim: "-I takes in the files that ignore files name."
+    program: extra.cs
+    args: ["-I"]
+    fixtures:
+      "docs/.ignore": "skipped.txt\n"
+      "docs/skipped.txt": "e\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/new.txt\ndocs/skipped.txt\ndocs/sub/also new.txt\n"

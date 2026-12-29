@@ -60,3 +60,66 @@ cases:
     expect:
       exit: 1
       stdout: ""
+
+  - id: letters-in-order
+    claim: "The letters must come in the order typed."
+    program: rank.cs
+    args: ["elp"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-small-letter
+    claim: "A small letter matches a capital too."
+    program: rank.cs
+    args: ["gf"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "Grapefruit\n"
+
+  - id: a-capital-among-small
+    claim: "A capital letter leaves out the choices that have only the small one."
+    program: rank.cs
+    args: ["Gr"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "Grapefruit\n"
+
+  - id: not-operator
+    claim: "Without --no-extended, !apple gives every choice that does not hold apple."
+    program: operators.cs
+    args: ["!apple"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "banana\ngrape\nGrapefruit\n"
+
+  - id: start-operator
+    claim: "Without --no-extended, ^ asks for the start of a choice."
+    program: operators.cs
+    args: ["^a"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "apple\n"
+
+  - id: space-operator
+    claim: "Without --no-extended, a space joins two searches in either order."
+    program: operators.cs
+    args: ["na ba"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "banana\n"
+
+  - id: a-line-break-splits
+    claim: "A choice that holds a line break is read as two."
+    program: lines.cs
+    args: ["red"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "red\n"

@@ -1,4 +1,4 @@
 error a
 warn b
-error c
+error c, another error
 info d

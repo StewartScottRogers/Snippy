@@ -31,6 +31,7 @@ cases:
     expect:
       exit: 0
       stdout: "docs/a.txt, docs/sub/b.txt\ndocs/d.txt, docs/e.txt, docs/f.txt\n"
+      files: {docs/a.txt: "same\n", docs/sub/b.txt: "same\n", docs/d.txt: "one of three\n", docs/e.txt: "one of three\n", docs/f.txt: "one of three\n"}
 
   - id: no-duplicates
     claim: "When no two files are alike, nothing is printed and the exit code is 0."
@@ -64,3 +65,31 @@ cases:
       exit: 0
       stdout: ""
       stderr-contains: "nowhere"
+
+  - id: without-empty-files
+    claim: "-z leaves out the empty files."
+    program: options.cs
+    args: ["-z", "extra"]
+    fixtures:
+      "extra/e1.txt": ""
+      "extra/e2.txt": ""
+      "extra/.copy.txt": "twin\n"
+      "extra/twin.txt": "twin\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "\n"
+
+  - id: with-hidden-files
+    claim: "-a looks at hidden files too."
+    program: options.cs
+    args: ["-a", "extra"]
+    fixtures:
+      "extra/e1.txt": ""
+      "extra/e2.txt": ""
+      "extra/.copy.txt": "twin\n"
+      "extra/twin.txt": "twin\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "2 2 extra/.copy.txt extra/e1.txt extra/e2.txt extra/twin.txt\n"

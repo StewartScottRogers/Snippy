@@ -16,18 +16,19 @@ cases:
     role: solution
     claim: "Both rows of data run as tests, and both pass."
     program: tests.cs
+    args: ["--minimum-expected-tests", "2"]
     timeout: 180
     expect:
       exit: 0
-      stdout-matches: "(?s)total: 2.*succeeded: 2"
 
   - id: a-failing-test
     claim: "A filter that is wrong makes the run fail."
     program: wrong.cs
+    args: ["--minimum-expected-tests", "2"]
     timeout: 180
     expect:
       exit: 2
-      stdout-matches: "(?s)total: 2.*failed: 1"
+      stdout-matches: "CountsOrdersOverTen"
 
   - id: a-filter-that-does-not-compile
     claim: "A filter that cannot be read fails the run, and the report carries the command's message."
@@ -36,3 +37,11 @@ cases:
     expect:
       exit: 2
       stdout-matches: "(?s)jq: error"
+
+  - id: add-of-nothing
+    claim: "add gives null for an empty list, not 0."
+    program: empty.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "null\n"

@@ -66,3 +66,12 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing.csv"
+
+  - id: no-warning
+    claim: "Nothing is written to warn of a value that is not a number."
+    program: quiet.cs
+    args: ["codes.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, 0 characters of warnings\n"

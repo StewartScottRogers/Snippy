@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 Each tool takes `arguments`, one string per word, as you would type them after the command. The answer holds `exitCode`, `standardOutput` and `standardError`.
 
-`snip_search` with `-n` and `--sort path` gives line numbers and keeps the files in order. Its paths use `\\` on Windows and `/` elsewhere.
+`snip_search` with `-n` and `--sort path` gives line numbers and keeps the files in order. Its paths use `\` on Windows and `/` elsewhere.
 
 Read `exitCode`. A search with no match gives 1 and a refusal by `snip_find` gives 2, and neither sets `isError`, which is for a call that did not run to its end (<<snip-mcp-readme>>).
 
@@ -31,7 +31,7 @@ Reading is not confined. A relative path starts from the server{apos}s folder, b
 
 The agent can read the server{apos}s environment variables too, here with `snip_json`. Start the server without keys or passwords among them.
 
-To keep files from the agent, run the server as a user who cannot read them. Choosing the starting folder does not do it.
+To keep files from the agent, run the server as a user who cannot read them, since it reads with that user{apos}s rights (<<snip-mcp-readme>>). Choosing the starting folder does not do it.
 
 For an agent application, use this `mcp.json`, which starts the server with `dnx`. The application chooses the starting folder, so check which that is.
 

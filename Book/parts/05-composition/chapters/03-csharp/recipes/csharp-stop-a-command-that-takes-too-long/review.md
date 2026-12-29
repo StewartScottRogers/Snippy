@@ -7,4 +7,10 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 3. The limit was 2 seconds; now 5, so a slow computer does not fail an honest filter. A failed filter's message is written, and `--` comes before it.
 4. Probed that a cancelled `json` stops using the processor; it does not run on behind the caller.
 
-Run on Windows only (verify, and the PowerShell script); Linux and macOS not run.
+Second pass (2026-12-29), every sentence checked against a case or a citation:
+
+- Every command was tried with a cancelled token, and `which.cs` holds the result (it replaces `ignored.cs`). `search` of standard input runs anyway, which the first pass missed.
+- The text now says what that probe does and does not show. A limit expiring mid-run is cased for `json` only.
+- That a stopped command's output is lost has a case.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

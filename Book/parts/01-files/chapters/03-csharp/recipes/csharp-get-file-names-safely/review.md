@@ -8,4 +8,10 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 4. A line break in a name is possible on macOS as on Linux; the sentence now says so.
 5. Added that hidden and ignored files are left out, and that the extension matches in either case, with a case (item 13). `-I` for ignored files is cited, not tested.
 
-Run on Windows only (verify, and the PowerShell script); Linux and macOS not run.
+Second pass (2026-12-29), every sentence checked against a case or a citation:
+
+- A folder named like a file without `-t f`, `-H`, `-I`, hidden and ignored files, and NUL in a name now have cases (item 5 above, closed).
+- A name with a line break has a case on Linux and macOS; Windows cannot hold such a name.
+- "No promised order" is replaced by what the program does.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

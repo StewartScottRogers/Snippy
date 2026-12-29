@@ -12,7 +12,7 @@ exit-codes: [0, 2]
 references: [ripgrep, dotnet-api]
 
 fixtures:
-  log.txt: "error a\nwarn b\nerror c\ninfo d\n"
+  log.txt: "error a\nwarn b\nerror c, another error\ninfo d\n"
 
 cases:
   - id: solution
@@ -43,3 +43,22 @@ cases:
       exit: 2
       stdout: "error: failed\nwarn: failed\ninfo: failed\nfatal: failed\n"
       stderr-contains: "missing.log"
+
+  - id: one-failure-among-answers
+    claim: "One search that fails leaves the answers of the others as they are."
+    program: together.cs
+    args: ["log.txt", "error", "(", "warn"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: "error: 2\n(: failed\nwarn: 1\n"
+      stderr-contains: "unclosed group"
+
+  - id: one-client-for-all
+    claim: "Two hundred searches run at once on one client give the answers they give one at a time."
+    program: shared.cs
+    args: ["log.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "200 of 200 as one at a time\n"

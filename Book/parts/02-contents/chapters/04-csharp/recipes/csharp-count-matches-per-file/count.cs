@@ -7,7 +7,7 @@ using Snip.Api;
 SnipClient snip = SnipClients.CreateDefault();
 // --null puts a NUL character between a file's name and its count. "--" ends the options.
 SnipResult result = await snip.RunAsync(
-    ["search", "-c", "--null", "--path-separator", "/", "--", args[0], "src"]);
+    ["search", "-c", "--null", "--path-separator", "/", "--", args[0], args[1]]);
 
 // A record is a name, a NUL, digits and a line end. A name may itself hold a colon or a line end.
 var counts = Regex.Matches(result.StandardOutput, @"([^\0]+)\0(\d+)\r?\n")

@@ -74,3 +74,11 @@ cases:
       stdout: ""
       stderr-contains: "no such table"
 
+  - id: pasted-text-changes-the-query
+    claim: "Text pasted into the query can change what it does: this one returns every row."
+    program: pasted.cs
+    args: ["x' or '1'='1"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "region,total\nNorth,120.0\nSouth,80.0\nNorth,30.0\n"

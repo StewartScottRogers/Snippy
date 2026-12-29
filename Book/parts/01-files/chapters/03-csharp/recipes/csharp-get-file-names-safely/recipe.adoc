@@ -23,9 +23,9 @@ include::.generated/solution.adoc[]
 
 `-e` picks names by their extension, in capitals or not. `-t f` keeps files only; without it a folder named `drafts.txt` would be listed too.
 
-Hidden files are left out, as are those that ignore files name. Add `-H` for the first and `-I` for the second (<<fd>>).
+Files whose names begin with a dot are hidden and left out, as are those that ignore files name. Add `-H` for the first and `-I` for the second (<<fd>>).
 
-The names come in no promised order, so the program sorts them. Check the exit code first: a folder that is not there gives 1, not an empty list.
+The program sorts the names, so that their order does not depend on the search. Check the exit code first: a folder that is not there gives 1, not an empty list.
 
 include::.generated/claims.adoc[]
 

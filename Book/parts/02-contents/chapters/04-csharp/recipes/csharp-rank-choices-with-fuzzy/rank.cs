@@ -4,11 +4,12 @@
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-string[] choices = ["pineapple", "banana", "apple", "grape"];
+string[] choices = ["pineapple", "banana", "apple", "grape", "Grapefruit"];
 string oneChoicePerLine = string.Join('\n', choices) + "\n";
 
 // --no-extended: every character typed is a letter to find, never a search operator.
 SnipResult result = await snip.RunAsync(["fuzzy", "--no-extended", "-f", args[0]], oneChoicePerLine);
 
 Console.Write(result.StandardOutput.ReplaceLineEndings("\n"));
+Console.Error.Write(result.StandardError);
 return result.ExitCode;
