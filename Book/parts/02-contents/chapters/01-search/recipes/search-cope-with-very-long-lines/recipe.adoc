@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-cope-with-very-long-lines]]
+=== Coping With Very Long Lines
+
+==== Problem
+
+One match in a generated file prints thousands of characters.
+
+==== Solution
+
+Set a width with `--max-columns`, and ask to see the start of long lines:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A line longer than `--max-columns` is not printed. `--max-columns-preview` prints its start and says how much was left.
+
+`--trim` removes indentation, which helps when the match is deep inside nested code. `--sort path` keeps the files in order.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-see-which-files-would-be-searched>>
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

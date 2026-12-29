@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-search-from-another-folder]]
+=== Searching From Another Folder
+
+==== Problem
+
+A script needs paths relative to a project folder, without changing into it.
+
+==== Solution
+
+Point `--base-directory` at the folder:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With `--base-directory`, `snip find` behaves as if it had been started there, so the paths begin below it.
+
+`--search-path` is another way to write the folders to search. It helps when you have no pattern, since a lone argument would be taken as one.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-part-of-the-name>>
+* <<fd>>, the utility whose options and results `snip find` follows.

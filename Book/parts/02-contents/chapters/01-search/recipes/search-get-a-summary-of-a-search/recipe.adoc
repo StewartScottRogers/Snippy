@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-get-a-summary-of-a-search]]
+=== Getting a Summary of a Search
+
+==== Problem
+
+A search of a large tree gives pages of lines, and you want the shape of it first.
+
+==== Solution
+
+Show one match for each file under its name:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--sort path` keeps the files in order. `--max-count 1` stops reading a file after its first matching line, and `--heading` writes the file name once, above the matches. `-n` numbers the lines.
+
+`--stats` ends with totals: matches, matching lines, files with matches and files searched, and the time taken.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-write-results-for-a-program>>
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

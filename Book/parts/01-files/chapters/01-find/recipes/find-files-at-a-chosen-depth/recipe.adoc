@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-at-a-chosen-depth]]
+=== Finding Files at a Chosen Depth
+
+==== Problem
+
+You know the files you want sit under a subfolder, not at the top.
+
+==== Solution
+
+Set the shallowest level with `--min-depth`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--min-depth` sets the shallowest level. Depth counts from the folder you name: a file directly in it is at depth 1.
+
+`--max-depth` sets the deepest level, and the two together give a band. `--exact-depth` is the same number for both.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-leave-out-folders-you-do-not-want>>
+* <<fd>>, the utility whose options and results `snip find` follows.

@@ -5,7 +5,7 @@ key: find-files-that-git-ignores
 title: Finding Files That Git Ignores
 protocols: [find]
 tier: files
-snip-options: [--no-ignore, -I, --hidden]
+snip-options: [--no-ignore, -I, --hidden, --no-ignore-vcs, --no-require-git, --ignore-file, --no-ignore-parent]
 exit-codes: [0, 1]
 references: [fd, snip-readme]
 
@@ -113,3 +113,51 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Aproject[\\/]\.git[\\/]\nproject[\\/]\.git[\\/]HEAD\nproject[\\/]\.gitignore\n\Z'
+
+  - id: only-gitignore-off
+    claim: With --no-ignore-vcs, what .gitignore excludes is listed again.
+    run: snip find --no-ignore-vcs settings project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]settings\.json\nproject[\\/]settings\.local\.json\n\Z'
+
+  - id: dot-ignore-stays
+    claim: --no-ignore-vcs leaves the rules of .ignore in force.
+    run: snip find --no-ignore-vcs notes shared
+    expect:
+      exit: 0
+      stdout-matches: '\Ashared[\\/]notes\.txt\n\Z'
+
+  - id: gitignore-without-a-repository
+    claim: With --no-require-git, .gitignore takes effect outside a repository too.
+    run: snip find --no-require-git rates loose
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: your-own-rules
+    claim: With --ignore-file, the rules in a file of your own are followed as well.
+    fixtures:
+      my-rules.txt: "notes.txt\n"
+    run: snip find --ignore-file my-rules.txt notes shared
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: rules-from-above
+    claim: A rule of a folder above applies to a search that starts inside it.
+    fixtures:
+      project/downloads/old.local.json: "{}\n"
+    run: snip find old project/downloads
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: not-the-rules-from-above
+    claim: With --no-ignore-parent, the rules of the folders above are not read.
+    fixtures:
+      project/downloads/old.local.json: "{}\n"
+    run: snip find --no-ignore-parent old project/downloads
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]downloads[\\/]old\.local\.json\n\Z'

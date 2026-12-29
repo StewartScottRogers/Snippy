@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-write-results-for-a-program
+title: Writing Results for Another Program
+protocols: [search]
+tier: contents
+snip-options: ["--vimgrep", "--field-match-separator", "--byte-offset", "--null", "--no-line-number", "--sort"]
+exit-codes: [0]
+references: [ripgrep]
+
+fixtures:
+  project/a.txt: |
+    alpha TODO one
+    beta
+    TODO two
+  project/sub/b.txt: |
+    gamma
+        TODO three
+  project/big.txt: "TODO xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each match is one line of file, line number, column and text."
+    run: "snip search --vimgrep --sort path TODO project/a.txt project/sub"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt:1:7:alpha TODO one\\nproject[\\\\/]a\\.txt:3:1:TODO two\\nproject[\\\\/]sub[\\\\/]b\\.txt:2:5:    TODO three\\n\\Z"
+
+  - id: another-separator
+    claim: "--field-match-separator replaces the colon."
+    run: "snip search --field-match-separator \" | \" -H -n one project/a.txt"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt \\| 1 \\| alpha TODO one\\n\\Z"
+
+  - id: position-in-bytes
+    claim: "--byte-offset adds how many bytes into the file each line starts."
+    run: "snip search --byte-offset -n TODO project/a.txt"
+    expect:
+      exit: 0
+      stdout: |
+        1:0:alpha TODO one
+        3:20:TODO two
+
+  - id: names-ended-by-a-zero-byte
+    claim: "--null puts a zero byte after each file name."
+    run: "snip search -l --null TODO project/a.txt"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt\\x00\\Z"
+
+  - id: without-line-numbers
+    claim: "--no-line-number leaves the numbers out."
+    run: "snip search --no-line-number TODO project/a.txt"
+    expect:
+      exit: 0
+      stdout: |
+        alpha TODO one
+        TODO two

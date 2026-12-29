@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-stop-early-or-answer-yes-or-no]]
+=== Stopping Early, or Answering Yes or No
+
+==== Problem
+
+A script only asks whether there is at least one such file.
+
+==== Solution
+
+`--quiet` prints nothing and answers with the exit code:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With `--quiet`, exit 0 means something matched and exit 1 means nothing did, so `snip find --quiet todo project && ...` runs the rest only when there is work.
+
+`--max-results` stops after that many matches, which saves time in a large tree. Which match comes first is not promised.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-part-of-the-name>>
+* <<fd>>, the utility whose options and results `snip find` follows.

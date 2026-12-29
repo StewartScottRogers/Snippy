@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-print-each-result-your-way]]
+=== Printing Each Result Your Way
+
+==== Problem
+
+You want a list of lines built from the file names, such as a rename plan.
+
+==== Solution
+
+Give `--format` a template; the braces are filled in for each file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`{}` is the path, `{/}` the name, `{//}` the folder, `{.}` the path without its extension and `{/.}` the name without it.
+
+`--format` only prints. To run a command on each file, see <<find-and-run-a-command-on-each-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-a-command-on-each-file>>
+* <<fd>>, the utility whose options and results `snip find` follows.

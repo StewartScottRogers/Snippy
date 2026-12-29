@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-see-the-state-of-many-repositories]]
+=== Seeing the State of Many Repositories
+
+==== Problem
+
+A folder of projects, and you cannot remember which you left unfinished.
+
+==== Solution
+
+Add `--git-repos` to a long listing:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With `-l`, the long listing, in the column before each folder that is a repository, `+` means it has changes and `|` that it is clean, followed by the branch.
+
+Checking state reads every repository. `--git-repos-no-status` shows only the branch and is quicker. `--no-git` overrides both, for an alias that turns them on.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-take-names-from-another-command-or-skip-dot-entries>>
+* <<eza>>, the utility whose options and results `snip list` follows.

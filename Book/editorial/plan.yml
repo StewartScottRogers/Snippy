@@ -2846,3 +2846,143 @@ recipes:
   task: "You want a range around a mean, or the share still surviving over time."
   batch: data-verbs
   status: accepted
+- key: find-match-a-name-exactly-or-by-several-patterns
+  title: Matching a Name Exactly, or by Several Patterns
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: "You want names that hold two words, or one exact name, or a dot that means a dot."
+  batch: find-search-list
+  status: drafted
+- key: find-leave-out-folders-you-do-not-want
+  title: Leaving Out Folders You Do Not Want
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: "You want to search a project without its vendored or generated folders."
+  batch: find-search-list
+  status: drafted
+- key: find-files-at-a-chosen-depth
+  title: Finding Files at a Chosen Depth
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: "You want only what lies a set number of folders down."
+  batch: find-search-list
+  status: drafted
+- key: find-print-each-result-your-way
+  title: Printing Each Result Your Way
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: "You want each path wrapped in your own text."
+  batch: find-search-list
+  status: drafted
+- key: find-search-from-another-folder
+  title: Searching From Another Folder
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: "You want results written relative to a folder other than the one you are in."
+  batch: find-search-list
+  status: drafted
+- key: find-stop-early-or-answer-yes-or-no
+  title: Stopping Early, or Answering Yes or No
+  part: 01-files
+  chapter: 01-find
+  surface: console
+  protocols:
+  - find
+  task: "A script needs to know whether any such file exists, or wants only the first few."
+  batch: find-search-list
+  status: drafted
+- key: search-see-which-files-would-be-searched
+  title: Seeing Which Files a Search Would Read
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: "A search finds nothing and you want to know which files it looked at."
+  batch: find-search-list
+  status: drafted
+- key: search-cope-with-very-long-lines
+  title: Coping With Very Long Lines
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: "A match in a minified file floods the screen."
+  batch: find-search-list
+  status: drafted
+- key: search-write-results-for-a-program
+  title: Writing Results for Another Program
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: "Another program will read the matches, and needs a shape it can split."
+  batch: find-search-list
+  status: drafted
+- key: search-get-a-summary-of-a-search
+  title: Getting a Summary of a Search
+  part: 02-contents
+  chapter: 01-search
+  surface: console
+  protocols:
+  - search
+  task: "You want to know how much matched, or only the first match of each file."
+  batch: find-search-list
+  status: drafted
+- key: list-take-names-from-another-command-or-skip-dot-entries
+  title: Listing Hidden Files, or Names Read From a Pipe
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: "You want hidden files without the . and .. entries, or facts for names another command prints."
+  batch: find-search-list
+  status: drafted
+- key: list-count-lines-of-code
+  title: Counting Lines of Code in a Listing
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: "You want to know what languages a folder holds and how much of each."
+  batch: find-search-list
+  status: drafted
+- key: list-see-the-state-of-many-repositories
+  title: Seeing the State of Many Repositories
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: "You keep several git projects in one folder and want to know which have changes."
+  batch: find-search-list
+  status: drafted
+- key: list-add-up-the-size-of-folders
+  title: Adding Up the Size of Folders
+  part: 01-files
+  chapter: 02-list
+  surface: console
+  protocols:
+  - list
+  task: "You want a folder's size to mean everything in it."
+  batch: find-search-list
+  status: drafted

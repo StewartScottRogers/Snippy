@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-see-which-files-would-be-searched]]
+=== Seeing Which Files a Search Would Read
+
+==== Problem
+
+You expected a match and got none, and want to check that the file was read at all.
+
+==== Solution
+
+`--files` lists what would be searched:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+With `--files`, no pattern is needed. The list follows the same ignore rules, hidden files and filters as a search would, so a missing file here explains a missing match.
+
+`--sort path` keeps the list in order. `--max-depth` and `--max-filesize` narrow it, and they narrow a search in the same way.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-keep-your-own-defaults>>
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-add-up-the-size-of-folders
+title: Adding Up the Size of Folders
+protocols: [list]
+tier: files
+snip-options: ["--total-size", "--blocksize", "-l", "-B"]
+exit-codes: [0]
+references: [eza]
+
+fixtures:
+  project/data/a.bin: "0123456789\n"
+  project/data/b.bin: "0123456789\n"
+  project/readme.txt: "hi\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The folder's size is the total of what it holds."
+    platforms: [linux, macos]
+    run: "snip list -l -B --total-size --no-permissions --no-user --no-time project"
+    expect:
+      exit: 0
+      stdout: |
+        22 data
+        3 readme.txt
+
+  - id: without-it
+    claim: "Without it a folder shows no size of its own."
+    run: "snip list -l -B --no-permissions --no-user --no-time project"
+    expect:
+      exit: 0
+      stdout: |
+        - data
+        3 readme.txt
+
+  - id: not-on-windows
+    claim: "On Windows --total-size does not add the folder up."
+    platforms: [windows]
+    run: "snip list -l -B --total-size --no-permissions --no-user --no-time project"
+    expect:
+      exit: 0
+      stdout: |
+        - data
+        3 readme.txt

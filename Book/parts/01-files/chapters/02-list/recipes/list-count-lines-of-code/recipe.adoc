@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-count-lines-of-code]]
+=== Counting Lines of Code in a Listing
+
+==== Problem
+
+You want a quick measure of a project.
+
+==== Solution
+
+Ask `list` for `--code`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--code` replaces the listing with a table by language: lines of code and their share. Comment lines are not counted as code. `--code=lines` or `--code=percent` shows one of the two.
+
+`--loc` keeps the listing and adds the columns to each file, with `-l`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-take-names-from-another-command-or-skip-dot-entries>>
+* <<eza>>, the utility whose options and results `snip list` follows.

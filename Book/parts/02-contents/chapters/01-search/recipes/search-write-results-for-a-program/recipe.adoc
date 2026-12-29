@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-write-results-for-a-program]]
+=== Writing Results for Another Program
+
+==== Problem
+
+An editor or a script wants file, line and column in a fixed layout.
+
+==== Solution
+
+`--vimgrep` writes one line for each match:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--vimgrep` also turns on line numbers, and `--sort path` keeps the files in order; `--no-line-number` would drop the numbers again. The layout is file, line, column and the whole line, separated by colons, which editors read as a list of places.
+
+A colon can occur in a file name or in text, so choose another separator with `--field-match-separator`, or use `--null` after names. `--byte-offset` gives positions for a program that seeks in the file. `-H` and `-n` ask for the file name and line number.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-see-which-files-would-be-searched>>
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

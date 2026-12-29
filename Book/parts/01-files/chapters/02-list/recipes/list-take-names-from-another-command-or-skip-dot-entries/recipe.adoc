@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-take-names-from-another-command-or-skip-dot-entries]]
+=== Listing Hidden Files, or Names Read From a Pipe
+
+==== Problem
+
+A listing leaves out the files whose names begin with a dot.
+
+==== Solution
+
+Add `--almost-all`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--almost-all`, or `-A`, shows names that begin with a dot. `-1` puts one name on each line.
+
+`--stdin` takes the names from standard input when no file is given, so one command can choose and `snip list` can describe; add `-l` for the long listing.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-part-of-the-name>>
+* <<eza>>, the utility whose options and results `snip list` follows.

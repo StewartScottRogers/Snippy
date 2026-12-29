@@ -1,0 +1,29 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-add-up-the-size-of-folders]]
+=== Adding Up the Size of Folders
+
+==== Problem
+
+A long listing shows a dash for every folder.
+
+==== Solution
+
+`--total-size` counts what is inside each folder:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` is the long listing. `--total-size` walks each folder and shows the sum in the size column; `-B` prints it in bytes. It is not available on Windows, where `snip disk` does the job.
+
+A second option, `--blocksize`, adds the space each entry takes on the disk, which can differ from its size.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-take-names-from-another-command-or-skip-dot-entries>>
+* <<eza>>, the utility whose options and results `snip list` follows.

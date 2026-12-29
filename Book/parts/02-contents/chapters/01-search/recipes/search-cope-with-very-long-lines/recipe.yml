@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-cope-with-very-long-lines
+title: Coping With Very Long Lines
+protocols: [search]
+tier: contents
+snip-options: ["--max-columns", "--max-columns-preview", "--trim", "--sort"]
+exit-codes: [0]
+references: [ripgrep]
+
+fixtures:
+  project/a.txt: |
+    alpha TODO one
+    beta
+    TODO two
+  project/sub/b.txt: |
+    gamma
+        TODO three
+  project/big.txt: "TODO xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "A long matching line is cut to 40 characters and marked."
+    run: "snip search --max-columns 40 --max-columns-preview --sort path TODO project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt:alpha TODO one\\nproject[\\\\/]a\\.txt:TODO two\\nproject[\\\\/]big\\.txt:TODO xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx \\[\\.\\.\\. omitted end of long line\\]\\nproject[\\\\/]sub[\\\\/]b\\.txt:    TODO three\\n\\Z"
+
+  - id: left-out
+    claim: "Without the preview a long line is replaced by a note."
+    run: "snip search --max-columns 40 --sort path TODO project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt:alpha TODO one\\nproject[\\\\/]a\\.txt:TODO two\\nproject[\\\\/]big\\.txt:\\[Omitted long matching line\\]\\nproject[\\\\/]sub[\\\\/]b\\.txt:    TODO three\\n\\Z"
+
+  - id: leading-spaces
+    claim: "--trim removes the spaces at the start of each line."
+    run: "snip search --trim three project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]sub[\\\\/]b\\.txt:TODO three\\n\\Z"

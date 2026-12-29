@@ -1,0 +1,31 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-match-a-name-exactly-or-by-several-patterns]]
+=== Matching a Name Exactly, or by Several Patterns
+
+==== Problem
+
+A plain search for a name returns too much.
+
+==== Solution
+
+Give a first pattern, and add others with `--and`; a name must match them all:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The pattern of `snip find` is a regular expression that may match anywhere in a name. `--and` adds another that must match too.
+
+Letter case follows the pattern: all small letters match either case, and a capital asks for that case. `--case-sensitive` and `--ignore-case` settle it yourself.
+
+A dot in a regular expression is any character. `--fixed-strings` takes the pattern as plain text, and `--exact` asks for it to be the whole name.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-part-of-the-name>>
+* <<fd>>, the utility whose options and results `snip find` follows.

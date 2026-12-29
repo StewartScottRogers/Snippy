@@ -1,0 +1,31 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-leave-out-folders-you-do-not-want]]
+=== Leaving Out Folders You Do Not Want
+
+==== Problem
+
+Matches from folders you did not write bury the ones you did.
+
+==== Solution
+
+Name what to leave out with `--exclude`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--exclude` takes a glob, the `*` and `?` kind of pattern, and applies to files and folders alike.
+
+`--ignore-contain` leaves out any folder that holds a file of the given name, which suits caches that mark themselves.
+
+`--prune` is different: a folder that matches your pattern is listed, and nothing below it is.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-part-of-the-name>>
+* <<fd>>, the utility whose options and results `snip find` follows.

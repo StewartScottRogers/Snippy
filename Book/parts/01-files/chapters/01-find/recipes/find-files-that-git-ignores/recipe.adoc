@@ -29,6 +29,8 @@ A `.gitignore` counts only in a Git repository, so in `loose` it has no effect. 
 
 Names that start with a dot are left out for a different reason, and `--no-ignore` does not bring them back. On Linux and macOS, a pattern that can match only such names exits 1 and suggests the option. Add `--hidden` for them, as in <<find-hidden-files>>. In a repository that also opens the `.git` folder, so expect more results.
 
+Four narrower options change one rule at a time. `--no-ignore-vcs` sets aside `.gitignore` and leaves `.ignore` in force. `--no-require-git` does the opposite of the repository rule, and follows `.gitignore` anywhere. `--ignore-file` adds the rules in a file of your own. `--no-ignore-parent` skips the rules of the folders above the one you search.
+
 include::.generated/claims.adoc[]
 
 ==== See Also
