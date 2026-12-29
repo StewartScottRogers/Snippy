@@ -11,3 +11,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 2. Machine, fixed: the `csvstat` case passed without `-c`, and the `disk` case asked for one file of the three. Both are anchored now.
 3. Simplest, fixed: dropped `-np` from `disk -o-`, which the Discussion did not explain and the result does not need.
 4. Reader, fixed: split a long paragraph, and pointed See Also at `search-read-results-as-json`.
+
+Accepted by the author on 2026-12-29.

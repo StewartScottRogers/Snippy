@@ -3080,7 +3080,7 @@ recipes:
   - list
   task: "A program or an agent has to read what a command found."
   batch: agents-pipelines
-  status: drafted
+  status: accepted
 - key: agents-keep-output-small
   title: Keeping Output Small Enough to Read
   part: 05-composition
@@ -3092,7 +3092,7 @@ recipes:
   - view
   task: "A command may print far more than you, or a model, can use."
   batch: agents-pipelines
-  status: drafted
+  status: accepted
 - key: pipelines-search-recently-changed-files
   title: Searching Only Recently Changed Files
   part: 05-composition
@@ -3103,7 +3103,7 @@ recipes:
   - search
   task: "You want to search just the files changed lately."
   batch: agents-pipelines
-  status: drafted
+  status: accepted
 - key: pipelines-list-details-of-files-that-contain-text
   title: Seeing Size and Date of Files That Contain Some Text
   part: 05-composition
@@ -3114,7 +3114,7 @@ recipes:
   - list
   task: "You know what the files say, and want to know how big or old they are."
   batch: agents-pipelines
-  status: drafted
+  status: accepted
 - key: pipelines-narrow-search-results
   title: Narrowing Search Results by a Few Letters
   part: 05-composition
@@ -3125,4 +3125,4 @@ recipes:
   - fuzzy
   task: "A search returns too many lines and you remember a word or two of the one you want."
   batch: agents-pipelines
-  status: drafted
+  status: accepted

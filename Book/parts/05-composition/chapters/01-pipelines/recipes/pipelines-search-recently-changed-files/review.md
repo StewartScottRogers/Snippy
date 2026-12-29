@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 ## Findings
 
 1. Truth, fixed: the pipe case showed only that nothing was found. A second case shows that a pattern in a file name is found, so the list of names is what is searched.
+
+Accepted by the author on 2026-12-29.

@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 1. Machine, fixed: the solution expected backslashes in paths and would have failed on Linux and macOS.
 2. Truth, fixed: the `view` case passed without `-p`; it now asks for decorations and shows that `-p` removes them.
 3. When not, fixed: added `search-count-matches` to See Also. The recipe overlaps it and `search-cope-with-very-long-lines` option by option, but answers a different question; left as its own recipe.
+
+Accepted by the author on 2026-12-29.
