@@ -1,0 +1,12 @@
+// Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+#:package Snippy.Snip.Api@0.1.0-preview.6
+
+using Snip.Api;
+
+SnipClient snip = SnipClients.CreateDefault();
+
+// No "-" for a path.
+SnipResult result = await snip.RunAsync(["search", "TODO"], args[0]);
+
+Console.Write(result.StandardOutput);
+return result.ExitCode;

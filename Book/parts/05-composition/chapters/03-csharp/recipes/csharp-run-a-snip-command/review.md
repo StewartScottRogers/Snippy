@@ -7,6 +7,10 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 3. "A real error gives 2" is not true of every command (`data` and `find` give 1). The paragraph now speaks of `search` (item 5).
 4. Added that printed paths differ by platform, and when not to use the recipe (item 13).
 
-Run on Windows only.
-
 Accepted by the author on 2026-12-29.
+
+Second pass (2026-12-29), every sentence checked against a case or a citation:
+
+- Published. Cases added, prose unchanged: nothing printed unasked; one string is one argument; empty text without `-`; the path separator on each system.
+
+Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.

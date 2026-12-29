@@ -71,3 +71,49 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "unknown command"
+
+  - id: nothing-printed-unasked
+    claim: "A command writes nothing to the console by itself."
+    program: silent.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: one-argument-with-spaces
+    claim: "One string is one argument, whatever spaces and shell marks it holds."
+    program: input.cs
+    args: ["TODO; $HOME \"quoted\""]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "1:TODO; $HOME \"quoted\"\n"
+
+  - id: empty-text-without-a-hyphen
+    claim: "Without the path -, empty text counts as none and the files of the working folder are searched."
+    program: bare.cs
+    args: [""]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "TODO send the invoice"
+
+  - id: separators-on-windows
+    claim: "On Windows the paths printed use a backslash."
+    platforms: [windows]
+    program: search.cs
+    args: ["TODO", "notes"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "notes\\monday.txt:2:TODO send the invoice\nnotes\\tuesday.txt:1:TODO book the room\n"
+
+  - id: separators-elsewhere
+    claim: "On Linux and macOS the paths printed use a slash."
+    platforms: [linux, macos]
+    program: search.cs
+    args: ["TODO", "notes"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "notes/monday.txt:2:TODO send the invoice\nnotes/tuesday.txt:1:TODO book the room\n"

@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-run-commands-at-the-same-time
+title: Running Several Commands at the Same Time
+protocols: [search]
+tier: composition
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-c"]
+exit-codes: [0, 2]
+references: [ripgrep, dotnet-api]
+
+fixtures:
+  log.txt: "error a\nwarn b\nerror c, another error\ninfo d\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each search, started with Task.Run, hands back its own answer, in the order of the words."
+    program: together.cs
+    args: [log.txt]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "error: 2\nwarn: 1\ninfo: 1\nfatal: 0\n"
+
+  - id: run-without-task-run
+    claim: "A call to RunAsync has finished its work by the time it returns."
+    program: inline.cs
+    args: [log.txt]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "True\n"
+
+  - id: a-missing-file
+    claim: "When the searches fail, each says so with its message, and the program returns 2."
+    program: together.cs
+    args: [missing.log]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: "error: failed\nwarn: failed\ninfo: failed\nfatal: failed\n"
+      stderr-contains: "missing.log"
+
+  - id: one-failure-among-answers
+    claim: "One search that fails leaves the answers of the others as they are."
+    program: together.cs
+    args: ["log.txt", "error", "(", "warn"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: "error: 2\n(: failed\nwarn: 1\n"
+      stderr-contains: "unclosed group"
+
+  - id: one-client-for-all
+    claim: "Two hundred searches run at once on one client give the answers they give one at a time."
+    program: shared.cs
+    args: ["log.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "200 of 200 as one at a time\n"

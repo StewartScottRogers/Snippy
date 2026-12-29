@@ -116,6 +116,17 @@ def api_reference_findings(pins):
             for name, version in described.items() if version != pins.get(name)]
 
 
+# Windows keeps these names for devices, whatever the extension: a clone that holds one fails.
+RESERVED = {"con", "prn", "aux", "nul", *(f"{p}{n}" for p in ("com", "lpt") for n in range(1, 10))}
+
+
+def reserved_name_findings(recipe, spec):
+    """A file or fixture of a recipe whose name Windows cannot hold."""
+    paths = [p.relative_to(recipe).as_posix() for p in recipe.rglob("*")] + list(spec.get("fixtures") or {})
+    bad = sorted({p for p in paths for part in p.split("/") if part.split(".")[0].rstrip().lower() in RESERVED})
+    return [f"{recipe.relative_to(BOOK).as_posix()}: '{p}' is a device name on Windows; choose another" for p in bad]
+
+
 def main():
     findings = []
     # cross-references need every key, not every spec: folder names, so a half-written recipe
@@ -177,6 +188,7 @@ def main():
         for tool in mcp_tools_used(spec, recipe):
             if tool not in spec.get("mcp-tools", []):
                 findings.append(f"{rel}: tool {tool} is called but not listed in mcp-tools")
+        findings += reserved_name_findings(recipe, spec)
         findings += lint_surface(recipe, spec)
         findings += lint_programs(recipe, spec, pins)
         for ref in spec.get("references", []):

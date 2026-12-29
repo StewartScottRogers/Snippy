@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-merge-two-json-settings]]
+=== Merging Two JSON Settings Files in C#
+
+==== Problem
+
+Your program has default settings in one JavaScript Object Notation (JSON) file and a user's changes in another, and needs one set.
+
+==== Solution
+
+Merge them with a `json` filter:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`-s` reads all the inputs into one array, so `.[0]` is the first file and `.[1]` the second (<<jq>>). The `*` operator merges two objects, going down into objects they share.
+
+Where both have a value, the second wins. A list is one value: the user's list replaces the default list, it is not added to it, so `tags` holds one item here.
+
+`-S` sorts the keys and `-c` writes the result on one line (<<jq>>). Leave out `-c` for a file people will read.
+
+An empty changes file is an error, not an empty set of changes. A user with no changes needs `{}` in it, or your program can skip the merge.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-merge-two-files>>
+* <<csharp-query-json-with-a-filter>>
+* <<jq>>

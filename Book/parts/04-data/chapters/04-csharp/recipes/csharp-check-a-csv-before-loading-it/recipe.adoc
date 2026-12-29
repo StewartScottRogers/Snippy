@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-check-a-csv-before-loading-it]]
+=== Checking a CSV File Before Loading It in C#
+
+==== Problem
+
+A user uploads a comma-separated values (CSV) file, and you want to reject a broken one with a useful message before loading any of it.
+
+==== Solution
+
+Run `csvclean` with its length check and read what it reports:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`--length-mismatch` reports rows with too few or too many fields (<<csvkit>>). The exit code is 1 when there are faults, and also when the file cannot be read.
+
+The faults are written to `StandardError` as CSV, with the line number and the message first and the row after. The program passes that text back through `data` to read it, so a comma inside a value does not split it.
+
+`line_number` is the line of the file where the faulty row ends, less one for the heading. The program adds the one back.
+
+A file with no rows has no faults. If an upload must hold data, test for that separately.
+
+`-a` turns on every check `csvclean` has, such as one for columns with nothing in them (<<csvkit>>). That fault is listed against line 1 and not against a row, so read it differently.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-find-broken-rows>>
+* <<csharp-query-a-csv-with-sql>>
+* <<csvkit>>

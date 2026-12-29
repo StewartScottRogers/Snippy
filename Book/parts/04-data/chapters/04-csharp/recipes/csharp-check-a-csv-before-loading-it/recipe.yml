@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-check-a-csv-before-loading-it
+title: Checking a CSV File Before Loading It in C#
+protocols: [csv]
+tier: data
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--length-mismatch"]
+exit-codes: [0, 1]
+references: [csvkit]
+
+fixtures:
+  good.csv: "id,name\n1,ink\n"
+  bad.csv: "id,name\n1,ink\n2\n3,pen,extra\n"
+  quoted.csv: "id,name\n1,\"two\nlines\"\n2\n"
+  header.csv: "id,name\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each row with the wrong number of fields is reported with its line in the file."
+    program: check.cs
+    args: ["bad.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "line 3: Expected 2 columns, found 1 columns\nline 4: Expected 2 columns, found 3 columns\n"
+
+  - id: a-value-over-two-lines
+    claim: "The line reported counts the lines of the file, not the rows of data."
+    program: check.cs
+    args: ["quoted.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "line 4: Expected 2 columns, found 1 columns\n"
+
+  - id: a-sound-file
+    claim: "A file with no faults gives exit code 0."
+    program: check.cs
+    args: ["good.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "ok\n"
+
+  - id: no-rows
+    claim: "A file with a heading and no rows passes this check."
+    program: check.cs
+    args: ["header.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "ok\n"
+
+  - id: a-missing-file
+    claim: "A file that cannot be read gives exit code 1 and a message, not a list of faults."
+    program: check.cs
+    args: ["missing.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing.csv"
+
+  - id: the-list-itself
+    claim: "The faults are CSV on standard error: the line number and the message first, then the row."
+    program: raw.cs
+    args: ["--length-mismatch", "bad.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "line_number,msg,id,name\n2,\"Expected 2 columns, found 1 columns\",2\n3,\"Expected 2 columns, found 3 columns\",3,pen,extra\n"
+
+  - id: a-faulty-row-over-two-lines
+    claim: "A faulty row that runs over two lines is reported at the line where it ends."
+    program: check.cs
+    args: ["long.csv"]
+    fixtures:
+      "long.csv": "id,name\n\"two\nlines\"\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "line 3: Expected 2 columns, found 1 columns\n"
+
+  - id: an-empty-file
+    claim: "A file with nothing in it passes this check."
+    program: check.cs
+    args: ["nothing.csv"]
+    fixtures:
+      "nothing.csv": ""
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "ok\n"
+
+  - id: every-check
+    claim: "With -a, an empty column is listed against line 1."
+    program: raw.cs
+    args: ["-a", "hollow.csv"]
+    fixtures:
+      "hollow.csv": "id,name,note\n1,ink,\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout-matches: "\\Aline_number,msg,id,name,note\\n1,Empty columns named 'note'!"

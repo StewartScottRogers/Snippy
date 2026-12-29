@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-stop-a-command-that-takes-too-long]]
+=== Stopping a Command That Takes Too Long
+
+==== Problem
+
+Your program runs input it did not write, and one command that never ends must not hang it.
+
+==== Solution
+
+Give `RunAsync` a `CancellationToken` with a time limit:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+A `CancellationTokenSource` made with a time span cancels its token when the time is up. `RunAsync` then throws `OperationCanceledException`, so catch it: there is no `ExitCode` to read, and the output is lost.
+
+Not every command looks at the token. Given one already cancelled, `data`, `disk`, `find`, `fuzzy`, `json`, `view`, and `search` of files, throw.
+
+`csv`, `duplicates`, `list`, and `search` of its standard input, run anyway. Do not count on a time limit to stop those.
+
+That shows which commands look. How soon one notices a limit that expires while it works was tried only with `json`, as in the Solution.
+
+`-n` runs the filter with no input (<<jq>>). Here the filter is the thing that may not end.
+
+The message and exit code 124 are this program{apos}s own choice. Set the limit well above what an honest command needs, since a slow computer must not fail a good one.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csharp-run-a-snip-command>>
+* <<jq>>

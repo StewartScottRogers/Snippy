@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-pass-output-to-another-command]]
+=== Passing One Command's Output to Another in C#
+
+==== Problem
+
+On the console you would join two commands with a pipe, and you want the same from your own code.
+
+==== Solution
+
+Pass the first result{apos}s `StandardOutput` as the second call{apos}s input:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+There is no pipe to set up. `find` returns its names as one string, and that string, sorted, becomes the standard input of `fuzzy`.
+
+`-e` picks the text files (<<fd>>). `-f` gives the letters to rank by, and `--no-extended` takes each of them as a letter, not a search operator (<<fzf>>).
+
+Each command hands back its own exit code, so check the first before you go on.
+
+When `find` returns nothing, `fuzzy` is given an empty list and exits with 1.
+
+`-0` makes `find` end each name with a NUL character, and `--read0` and `--print0` make `fuzzy` read and write the same way (<<fd>>, <<fzf>>). A name stays whole whatever it holds.
+
+The whole output of one command is held in memory before the next starts. For very large output, a pipe between two processes is the better tool.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<pipelines-pick-a-file-from-a-few-letters>>
+* <<csharp-run-a-snip-command>>
+* <<fd>>
+* <<fzf>>

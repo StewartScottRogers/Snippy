@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-find-recently-changed-files]]
+=== Finding Recently Changed Files From C#
+
+==== Problem
+
+You want your program to pick up the files changed since it last ran, without reading every file's time yourself.
+
+==== Solution
+
+Give `find` the length of time with `--changed-within`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`--changed-within` takes a duration such as `2h`, `1d` or `3weeks`, and keeps what was modified in that time (<<fd>>). It also takes a date, such as the day your program last ran.
+
+`-t f` keeps files only, and `-0` ends each name with a NUL character, so a name with a space stays whole.
+
+Files whose names begin with a dot are hidden and left out, as are files named in ignore files such as `.ignore` (<<fd>>). Add `-H` for the first and `-I` for the second.
+
+The times are those the file system holds. A copy made with `File.Copy` keeps the old file's time, so it is not counted as changed.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-changed-in-the-last-24-hours>>
+* <<csharp-get-file-names-safely>>
+* <<fd>>

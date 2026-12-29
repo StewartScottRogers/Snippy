@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-rank-choices-with-fuzzy]]
+=== Ranking a List of Choices From C#
+
+==== Problem
+
+You have a list of names in your program and a few letters typed by a user, and want the likeliest ones.
+
+==== Solution
+
+Send the list to `fuzzy` as its standard input, and the letters with `-f`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+The second argument of `RunAsync` is the text the command reads, here one choice to a line, so a choice must hold no line break. `-f` gives the letters and prints every choice that holds them in order, best first (<<fzf>>).
+
+The letters need not be next to each other: `aple` finds `apple`. A capital letter matches only a capital, while a small letter matches both (<<fzf>>).
+
+Without `--no-extended`, marks such as `!`, `^` and a space are search operators (<<fzf>>), and a user who types `!apple` gets everything but apples.
+
+Exit code 1 means that no choice matched, which is an answer and not a fault. An empty list of choices gives the same.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-find-a-line-from-a-few-letters>>
+* <<fzf>>

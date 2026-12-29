@@ -72,3 +72,49 @@ cases:
     expect:
       exit: 0
       stdout: "exit 0\n\"not-for-agents\"\n"
+
+  - id: separators-on-windows
+    claim: "On Windows the paths in the answer use a backslash."
+    platforms: [windows]
+    program: agent.cs
+    args: ["TODO"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\nnotes\\monday.txt:2:TODO send the invoice\nnotes\\tuesday.txt:1:TODO book the room\n"
+
+  - id: separators-elsewhere
+    claim: "On Linux and macOS the paths in the answer use a slash."
+    platforms: [linux, macos]
+    program: agent.cs
+    args: ["TODO"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\nnotes/monday.txt:2:TODO send the invoice\nnotes/tuesday.txt:1:TODO book the room\n"
+
+  - id: a-full-path-is-read
+    claim: "A full path reads a file outside the folder the server was started in."
+    program: fullpath.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0\nkept outside notes\n"
+
+  - id: what-is-refused-would-rewrite
+    claim: "At the command line, where -I is allowed, it replaces a CSV file with JSON."
+    run: snip data -I --icsv --ojson cat stock.csv
+    fixtures:
+      "stock.csv": "name,qty\nink,5\n"
+    expect:
+      exit: 0
+      stdout: ""
+      files: {stock.csv: "[\n{\n  \"name\": \"ink\",\n  \"qty\": 5\n}\n]\n"}
+
+  - id: the-settings-file-starts-the-server
+    claim: "The command and arguments in mcp.json start the server, which offers its search tool."
+    program: config.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "10 tools, snip_search among them\n"

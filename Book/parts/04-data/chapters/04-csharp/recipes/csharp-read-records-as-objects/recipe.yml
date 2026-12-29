@@ -44,3 +44,14 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing.csv"
+
+  - id: without-infer-none
+    claim: "Without --infer-none, the name 1984 is a number that GetString refuses; nothing cannot be parsed; and JsonSerializer throws without source generation."
+    program: without.cs
+    args: ["years.csv"]
+    fixtures:
+      "years.csv": "name,qty\n1984,3\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "name: Number\nGetString: throws\nparsing nothing: throws\nJsonSerializer: throws\n"

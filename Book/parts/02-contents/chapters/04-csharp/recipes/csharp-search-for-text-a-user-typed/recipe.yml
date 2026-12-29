@@ -1,0 +1,106 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-search-for-text-a-user-typed
+title: Searching for Text a User Typed
+protocols: [search]
+tier: contents
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-F", "--"]
+exit-codes: [0, 1, 2]
+references: [ripgrep]
+
+fixtures:
+  notes.txt: "call f(x\n-v turns it off\nplain line\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The text is searched for as it is, though it looks like an option."
+    program: safe.cs
+    args: ["-v"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "-v turns it off\n"
+
+  - id: a-bracket
+    claim: "A bracket is an ordinary character too."
+    program: safe.cs
+    args: ["f(x"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "call f(x\n"
+
+  - id: read-as-a-pattern
+    claim: "Without -F, the same text is a broken regular expression and the exit code is 2."
+    program: unsafe.cs
+    args: ["f(x"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unclosed group"
+
+  - id: read-as-an-option
+    claim: "Without --, the text -v is taken as the option that inverts the search."
+    program: unsafe.cs
+    args: ["-v"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "plain line"
+
+  - id: shell-marks
+    claim: "Quotation marks and semicolons are searched for like any character."
+    program: safe.cs
+    args: ["say \"a; b\""]
+    fixtures:
+      notes.txt: "call f(x\n-v turns it off\nplain line\nsay \"a; b\"\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "say \"a; b\"\n"
+
+  - id: not-there
+    claim: "Text that is not there gives exit code 1 and no output."
+    program: safe.cs
+    args: ["absent"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: empty-text
+    claim: "Empty text matches every line."
+    program: safe.cs
+    args: [""]
+    fixtures:
+      notes.txt: "one\ntwo\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "one\ntwo\n"
+
+  - id: a-line-break
+    claim: "Text that holds a line break is refused with exit code 2."
+    program: safe.cs
+    args: ["one\ntwo"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "not allowed"
+
+  - id: a-dot-and-a-star
+    claim: "A dot and a star stand for themselves."
+    program: safe.cs
+    args: [".*"]
+    fixtures:
+      "notes.txt": "abc\nfind .* here\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "find .* here\n"

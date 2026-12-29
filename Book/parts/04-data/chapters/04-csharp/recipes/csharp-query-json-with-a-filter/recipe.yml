@@ -1,0 +1,80 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-query-json-with-a-filter
+title: Querying JSON With a Filter From C#
+protocols: [json]
+tier: data
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--arg"]
+exit-codes: [0, 3]
+references: [jq]
+
+fixtures:
+  orders.json: "[{\"who\":\"Ada\",\"total\":40},{\"who\":\"O'Neil\",\"total\":15},{\"who\":\"Ada\",\"total\":5}]\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The filter picks one customer's orders, and their totals come back."
+    program: orders.cs
+    args: ["Ada"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "40\n5\n"
+
+  - id: a-quote-in-the-value
+    claim: "A name with a quotation mark in it needs no escaping."
+    program: orders.cs
+    args: ["O'Neil"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "15\n"
+
+  - id: filter-text-is-only-a-value
+    claim: "Text that looks like part of a filter is only compared, and matches nothing."
+    program: orders.cs
+    args: ["\") or true or (\""]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-bad-filter
+    claim: "A filter with a mistake returns exit code 3 and a message."
+    program: broken.cs
+    timeout: 180
+    expect:
+      exit: 3
+      stdout: ""
+      stderr-contains: "syntax error"
+
+  - id: joined-text-changes-the-filter
+    claim: "A value pasted into the filter can change what it does: this one returns every total."
+    program: joined.cs
+    args: ["x\" or true or \""]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "40\n15\n5\n"
+
+  - id: arg-is-a-string
+    claim: "A value passed with --arg is a string, and equals no number."
+    program: number.cs
+    args: ["--arg"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: argjson-is-a-number
+    claim: "A value passed with --argjson can be compared with a number."
+    program: number.cs
+    args: ["--argjson"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "\"O'Neil\"\n"

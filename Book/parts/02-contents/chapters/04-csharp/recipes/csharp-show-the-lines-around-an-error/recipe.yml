@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-show-the-lines-around-an-error
+title: Showing the Lines Around an Error From C#
+protocols: [search, view]
+tier: contents
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-n", "-m", "-r"]
+exit-codes: [0, 1, 2]
+references: [ripgrep, bat]
+
+fixtures:
+  app.log: "start\nload config\nERROR no key\nretry\nERROR gave up\nbye\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The first of two matching lines is found, and it is printed with a line before and after."
+    program: context.cs
+    args: ["ERROR"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   2 load config\n   3 ERROR no key\n   4 retry\n"
+
+  - id: a-match-on-the-first-line
+    claim: "At the start of the file the range begins at line 1."
+    program: context.cs
+    args: ["start"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   1 start\n   2 load config\n"
+
+  - id: no-match
+    claim: "With no match the program stops with exit code 1 and prints nothing."
+    program: context.cs
+    args: ["zzz"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-match-on-the-last-line
+    claim: "A range that runs past the end of the file stops at the end."
+    program: context.cs
+    args: ["bye"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   5 ERROR gave up\n   6 bye\n"
+
+  - id: a-bad-pattern
+    claim: "A pattern that cannot be read gives exit code 2 and a message."
+    program: context.cs
+    args: ["("]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "regex parse error"
+
+  - id: a-regular-expression
+    claim: "The pattern is a regular expression."
+    program: context.cs
+    args: ["ERR.. gave"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   4 retry\n   5 ERROR gave up\n   6 bye\n"
+
+  - id: a-pattern-like-an-option
+    claim: "After --, a pattern that begins with a hyphen is searched for."
+    program: context.cs
+    args: ["-v"]
+    fixtures:
+      "app.log": "start\nrun -v\nbye\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   1 start\n   2 run -v\n   3 bye\n"

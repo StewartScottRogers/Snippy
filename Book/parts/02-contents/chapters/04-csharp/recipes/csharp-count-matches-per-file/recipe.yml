@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-count-matches-per-file
+title: Counting Matches Per File in C#
+protocols: [search]
+tier: contents
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-c", "--null", "--path-separator"]
+exit-codes: [0, 1, 2]
+references: [ripgrep]
+
+fixtures:
+  src/x y.txt: "TODO a TODO\nTODO b\nTODO c\n"
+  src/z.txt: "TODO d\n"
+  src/a.txt: "TODO e\n-v\n"
+  src/.hidden.txt: "TODO f\n"
+  src/none.txt: "done\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Matching lines are counted for each file, not matches; most come first, equal counts by name, and hidden files are left out."
+    program: count.cs
+    args: ["TODO", "src"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "3 src/x y.txt\n1 src/a.txt\n1 src/z.txt\n"
+
+  - id: a-pattern-like-an-option
+    claim: "After --, a pattern that begins with a hyphen is still a pattern."
+    program: count.cs
+    args: ["-v", "src"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "1 src/a.txt\n"
+
+  - id: no-match
+    claim: "With no match anywhere, nothing is printed and the exit code is 1."
+    program: count.cs
+    args: ["zzz", "src"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-bad-pattern
+    claim: "A pattern that cannot be read gives exit code 2 and a message."
+    program: count.cs
+    args: ["(", "src"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "regex parse error"
+
+  - id: a-colon-and-a-line-break
+    claim: "A name that holds a colon or a line break is read whole."
+    platforms: [linux, macos]
+    program: count.cs
+    args: ["TODO", "odd"]
+    fixtures:
+      "odd/a:1.txt": "TODO\n"
+      "odd/two\nlines.txt": "TODO\nTODO\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "2 odd/two\nlines.txt\n1 odd/a:1.txt\n"

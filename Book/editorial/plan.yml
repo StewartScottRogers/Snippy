@@ -3157,3 +3157,205 @@ recipes:
   task: "You want an agent to search files through MCP."
   batch: csharp-mcp-pilots
   status: accepted
+- key: csharp-get-file-names-safely
+  title: Getting File Names Into a C# Array
+  part: 01-files
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - find
+  task: "You want matching file names as strings in .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-read-search-matches
+  title: Reading Search Matches as Objects in C#
+  part: 02-contents
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want search results as values in .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-rank-choices-with-fuzzy
+  title: Ranking a List of Choices From C#
+  part: 02-contents
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - fuzzy
+  task: "You want to rank strings in .NET by a few letters."
+  batch: csharp-1
+  status: drafted
+- key: csharp-search-for-text-a-user-typed
+  title: Searching for Text a User Typed
+  part: 02-contents
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want to search for untrusted text from .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-find-duplicate-files
+  title: Grouping Duplicate Files in C#
+  part: 03-storage
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - duplicates
+  task: "You want groups of identical files in .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-add-up-folder-sizes
+  title: Adding Up Folder Sizes in C#
+  part: 03-storage
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - disk
+  task: "You want folder sizes as numbers in .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-query-json-with-a-filter
+  title: Querying JSON With a Filter From C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - json
+  task: "You want to query JSON from .NET with a value of your own."
+  batch: csharp-1
+  status: drafted
+- key: csharp-query-a-csv-with-sql
+  title: Querying a CSV File With SQL From C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - csv
+  task: "You want SQL over a CSV file from .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-pass-output-to-another-command
+  title: Passing One Command's Output to Another in C#
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - find
+  - fuzzy
+  task: "You want to chain Snip commands in .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-stop-a-command-that-takes-too-long
+  title: Stopping a Command That Takes Too Long
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - json
+  task: "You want a time limit on a Snip command in .NET."
+  batch: csharp-1
+  status: drafted
+- key: csharp-find-recently-changed-files
+  title: Finding Recently Changed Files From C#
+  part: 01-files
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - find
+  task: "You want recently changed files in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-show-a-folder-as-a-tree
+  title: Getting a Folder Tree as Text in C#
+  part: 01-files
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - list
+  task: "You want a folder tree as a string in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-count-matches-per-file
+  title: Counting Matches Per File in C#
+  part: 02-contents
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want match counts in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-show-the-lines-around-an-error
+  title: Showing the Lines Around an Error From C#
+  part: 02-contents
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - search
+  - view
+  task: "You want context around a match in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-total-records-by-group
+  title: Totalling Records by Group in C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - data
+  task: "You want grouped totals in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-check-a-csv-before-loading-it
+  title: Checking a CSV File Before Loading It in C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - csv
+  task: "You want to validate a CSV file in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-merge-two-json-settings
+  title: Merging Two JSON Settings Files in C#
+  part: 04-data
+  chapter: 04-csharp
+  surface: csharp
+  protocols:
+  - json
+  task: "You want to merge JSON files in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-run-commands-at-the-same-time
+  title: Running Several Commands at the Same Time
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want to run Snip commands concurrently in .NET."
+  batch: csharp-2
+  status: drafted
+- key: csharp-turn-a-failure-into-an-exception
+  title: Turning a Failed Command Into an Exception
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - search
+  task: "You want exceptions from failed Snip commands."
+  batch: csharp-2
+  status: drafted
+- key: csharp-test-a-filter-your-program-uses
+  title: Testing a Filter Your Program Uses
+  part: 05-composition
+  chapter: 03-csharp
+  surface: csharp
+  protocols:
+  - json
+  task: "You want to unit test a Snip filter in .NET."
+  batch: csharp-2
+  status: drafted
