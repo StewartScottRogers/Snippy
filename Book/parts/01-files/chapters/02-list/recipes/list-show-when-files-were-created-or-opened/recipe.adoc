@@ -11,7 +11,7 @@ You want the time a file was created or last opened, not the time it changed.
 
 ==== Solution
 
-In the long listing, `-U` adds the time each file was created and `-u` the time it was last accessed; on Linux the created column holds only a dash:
+In the long listing, `-U` adds the time each file was created and `-u` the time it was last accessed:
 
 include::.generated/solution.adoc[]
 
@@ -25,7 +25,7 @@ The example gives the files old times with `touch -t`, so that you can see them.
 
 The output shown is from Windows, where the created time stays apart from those two.
 
-On Linux `snip` shows no created time: the column has a dash. On macOS, giving a file an older modified time moves its created time back to match.
+Linux keeps it apart too, where the file system records a created time; where it records none, the column has a dash. On macOS, giving a file an older modified time moves its created time back to match.
 
 Systems differ in how often they record a read, and some are set not to. Take the accessed column as a hint, not as proof that nobody opened a file.
 
