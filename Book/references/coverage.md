@@ -13,19 +13,19 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `disk` | 37 | 39 | 22 |
 | `json` | 25 | 25 | 4 |
 | `csvclean` | 6 | 25 | 2 |
-| `csvcut` | 8 | 19 | 2 |
+| `csvcut` | 14 | 19 | 2 |
 | `csvformat` | 12 | 25 | 2 |
 | `csvgrep` | 9 | 22 | 2 |
 | `csvjoin` | 5 | 27 | 2 |
 | `csvjson` | 14 | 32 | 2 |
 | `csvlook` | 6 | 28 | 2 |
-| `csvpy` | 0 | 23 | 2 |
+| `csvpy` | 0 | 0 | 25 |
 | `csvsort` | 10 | 27 | 2 |
-| `csvsql` | 0 | 42 | 2 |
+| `csvsql` | 38 | 38 | 6 |
 | `csvstack` | 5 | 18 | 2 |
 | `csvstat` | 18 | 45 | 2 |
 | `in2csv` | 6 | 32 | 2 |
-| `sql2csv` | 0 | 8 | 2 |
+| `sql2csv` | 8 | 8 | 2 |
 | `data (verbs)` | 73 | 74 | 0 |
 
 # Not covered yet
@@ -52,7 +52,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 ## `csvcut`
 
-`--add-bom`, `--encoding`, `--escapechar`, `--maxfieldsize`, `--no-doublequote`, `--quotechar`, `--quoting`, `--skipinitialspace`, `--tabs`, `--verbose`, `--zero`
+`--add-bom`, `--encoding`, `--tabs`, `--verbose`, `--zero`
 
 ## `csvformat`
 
@@ -74,17 +74,9 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 `--add-bom`, `--date-format`, `--datetime-format`, `--delimiter`, `--encoding`, `--escapechar`, `--linenumbers`, `--locale`, `--maxfieldsize`, `--no-doublequote`, `--no-header-row`, `--no-leading-zeroes`, `--no-number-ellipsis`, `--null-value`, `--quotechar`, `--quoting`, `--skip-lines`, `--skipinitialspace`, `--snifflimit`, `--tabs`, `--verbose`, `--zero`
 
-## `csvpy`
-
-`--agate`, `--blanks`, `--date-format`, `--datetime-format`, `--delimiter`, `--dict`, `--encoding`, `--escapechar`, `--locale`, `--maxfieldsize`, `--no-doublequote`, `--no-header-row`, `--no-inference`, `--no-leading-zeroes`, `--no-number-ellipsis`, `--null-value`, `--quotechar`, `--quoting`, `--skip-lines`, `--skipinitialspace`, `--snifflimit`, `--tabs`, `--verbose`
-
 ## `csvsort`
 
 `--add-bom`, `--datetime-format`, `--encoding`, `--escapechar`, `--linenumbers`, `--maxfieldsize`, `--names`, `--no-doublequote`, `--null-value`, `--quotechar`, `--quoting`, `--skip-lines`, `--skipinitialspace`, `--snifflimit`, `--tabs`, `--verbose`, `--zero`
-
-## `csvsql`
-
-`--add-bom`, `--after-insert`, `--before-insert`, `--blanks`, `--chunk-size`, `--col-len-multiplier`, `--create-if-not-exists`, `--date-format`, `--datetime-format`, `--db`, `--db-schema`, `--delimiter`, `--dialect`, `--encoding`, `--engine-option`, `--escapechar`, `--insert`, `--linenumbers`, `--locale`, `--maxfieldsize`, `--min-col-len`, `--no-constraints`, `--no-create`, `--no-doublequote`, `--no-header-row`, `--no-inference`, `--no-leading-zeroes`, `--null-value`, `--overwrite`, `--prefix`, `--query`, `--quotechar`, `--quoting`, `--skip-lines`, `--skipinitialspace`, `--snifflimit`, `--sql-delimiter`, `--tables`, `--tabs`, `--unique-constraint`, `--verbose`, `--zero`
 
 ## `csvstack`
 
@@ -97,10 +89,6 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 ## `in2csv`
 
 `--add-bom`, `--date-format`, `--datetime-format`, `--delimiter`, `--encoding`, `--encoding-xls`, `--escapechar`, `--linenumbers`, `--locale`, `--maxfieldsize`, `--names`, `--no-doublequote`, `--no-header-row`, `--no-leading-zeroes`, `--null-value`, `--quotechar`, `--quoting`, `--reset-dimensions`, `--sheet`, `--skipinitialspace`, `--snifflimit`, `--tabs`, `--use-sheet-names`, `--verbose`, `--write-sheets`, `--zero`
-
-## `sql2csv`
-
-`--db`, `--encoding`, `--engine-option`, `--execution-option`, `--linenumbers`, `--no-header-row`, `--query`, `--verbose`
 
 ## `data (verbs)`
 
