@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 1. Truth (5), fixed: `--unique-constraint` with several columns means the combination, not each column (`unique-together`).
 2. Truth (4), fixed: length from the longest value had no case that could tell (`length-from-the-longest`); the MySQL wording for `--no-constraints` was muddled.
 3. Reader (1), fixed: says how to keep the leading zeros (`zeros-kept`) and where to go to fill the table. CSV spelled out.
+
+Accepted by the author on 2026-12-29.

@@ -11,3 +11,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 2. Coverage, fixed: the reasons for excluding `-e`, `--engine-option`, `--execution-option` and `-v` were wrong; each has a case now.
 3. Noted: snip 0.1.0-preview.6 ignores an unknown `--execution-option` name without a word, so the prose claims only the refusals tested.
 4. When not (13), fixed; CSV spelled out (9).
+
+Accepted by the author on 2026-12-29.

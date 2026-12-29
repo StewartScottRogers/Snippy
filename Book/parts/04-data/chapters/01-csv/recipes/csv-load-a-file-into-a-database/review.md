@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 1. Truth (4), fixed: `OR REPLACE` had no case; `replace-repeats` added. "Other kinds of database are refused" rested on PostgreSQL alone; MySQL added and the sentence narrowed.
 2. Coverage, fixed: `--engine-option` and `-v` have visible effects; exclusions removed, cases added.
 3. When not (13), fixed; CSV spelled out (9).
+
+Accepted by the author on 2026-12-29.

@@ -11,3 +11,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 2. Truth (4), fixed: `007` prints as `7.0`, not 7. The last-result claim had only one result to choose from; `two-statements` now has two.
 3. Coverage, fixed: the `csvsql` input options were excluded although a test shows each. Cases and Discussion added.
 4. When not (13), fixed: points to loading and joining. CSV spelled out (9).
+
+Accepted by the author on 2026-12-29.

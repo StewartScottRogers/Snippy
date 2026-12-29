@@ -25,11 +25,11 @@
 
 ## In the works
 
-Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [299 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
+Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [304 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
 
 | Command | Recipes | Command | Recipes |
 |---|---|---|---|
-| `snip find` | 25 | `snip csv` | 30 |
+| `snip find` | 25 | `snip csv` | 35 |
 | `snip search` | 25 | `snip json` | 51 |
 | `snip list` | 26 | `snip data` | 61 |
 | `snip view` | 19 | Two commands together | 13 |

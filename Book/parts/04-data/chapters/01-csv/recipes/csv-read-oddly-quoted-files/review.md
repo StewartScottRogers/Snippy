@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 1. Machine (12), fixed: the `-u 3` case passed without `-u 3`, and the `-b -p` case passed without `-b`. Each option now has a case that fails without it, and the prose says what `-b` does.
 2. Truth (4), fixed: cases added for spaces kept in values, a quotation mark never closed, and the same options with `csvsql`; "the other `snip csv` commands" narrowed to `csvsql`.
 3. CSV spelled out (9).
+
+Accepted by the author on 2026-12-29.
