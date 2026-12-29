@@ -5,7 +5,7 @@ key: list-hidden-files-too
 title: Listing Hidden Files Too
 protocols: [list]
 tier: files
-snip-options: [-a, "-1", -f, -T]
+snip-options: [-a, "-1", -f, -T, --almost-all]
 exit-codes: [0, 2, 3]
 references: [eza, snip-readme]
 
@@ -30,6 +30,13 @@ cases:
     expect:
       exit: 0
       stdout: "app.js\nreadme.md\n"
+
+  - id: almost-all
+    claim: --almost-all, or -A, is another spelling of one -a; . and .. are not listed.
+    run: snip list -1 --almost-all project
+    expect:
+      exit: 0
+      stdout: ".env\n.settings\napp.js\nreadme.md\n"
 
   - id: a-twice-adds-dot-entries
     claim: Given twice, -a also lists the folder itself as . and its parent as ..

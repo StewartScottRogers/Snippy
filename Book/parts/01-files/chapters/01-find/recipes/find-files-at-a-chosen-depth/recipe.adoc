@@ -25,5 +25,6 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<find-without-going-too-deep>>, when you want only a deepest level.
 * <<find-leave-out-folders-you-do-not-want>>
 * <<fd>>, the utility whose options and results `snip find` follows.

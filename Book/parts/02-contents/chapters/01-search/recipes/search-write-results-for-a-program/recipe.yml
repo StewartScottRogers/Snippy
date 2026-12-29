@@ -52,10 +52,17 @@ cases:
       stdout-matches: "\\Aproject[\\\\/]a\\.txt\\x00\\Z"
 
   - id: without-line-numbers
-    claim: "--no-line-number leaves the numbers out."
-    run: "snip search --no-line-number TODO project/a.txt"
+    claim: "--no-line-number drops the line numbers that --vimgrep turns on; the column stays."
+    run: "snip search --vimgrep --no-line-number TODO project/a.txt"
     expect:
       exit: 0
-      stdout: |
-        alpha TODO one
-        TODO two
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt:7:alpha TODO one\\nproject[\\\\/]a\\.txt:1:TODO two\\n\\Z"
+
+  - id: two-matches-on-one-line
+    claim: "A line with two matches is written twice, once for each column."
+    fixtures:
+      other/twice.txt: "TODO and TODO\n"
+    run: "snip search --vimgrep TODO other/twice.txt"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aother[\\\\/]twice\\.txt:1:1:TODO and TODO\\nother[\\\\/]twice\\.txt:1:10:TODO and TODO\\n\\Z"

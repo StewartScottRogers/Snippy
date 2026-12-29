@@ -16,6 +16,7 @@ fixtures:
   project/notes/todo.md: "d\n"
   project/v1.0.txt: "e\n"
   project/v100.txt: "f\n"
+  project/notes/old-todo.md: "g\n"
 
 cases:
   - id: solution
@@ -55,8 +56,22 @@ cases:
       stdout-matches: "\\Aproject[\\\\/]v1\\.0\\.txt\\n\\Z"
 
   - id: the-whole-name
-    claim: "With --exact the pattern must be the whole name."
+    claim: "With --exact the pattern must be the whole name, so old-todo.md is left out."
     run: "snip find --exact todo.md project"
     expect:
       exit: 0
       stdout-matches: "\\Aproject[\\\\/]notes[\\\\/]todo\\.md\\n\\Z"
+
+  - id: small-letters-match-either-case
+    claim: "A pattern of small letters matches names in either case."
+    run: "snip find report project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]Report\\.txt\\nproject[\\\\/]notes[\\\\/]report\\-draft\\.md\\nproject[\\\\/]report\\-2026\\.txt\\n\\Z"
+
+  - id: a-capital-asks-for-that-case
+    claim: "A pattern with a capital letter matches only that case."
+    run: "snip find Report project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]Report\\.txt\\n\\Z"

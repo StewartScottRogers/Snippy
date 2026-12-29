@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You want a quick measure of a project.
+You want to know which languages a project holds, and how many lines of code in each.
 
 ==== Solution
 
@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--code` replaces the listing with a table by language: lines of code and their share. Comment lines are not counted as code. `--code=lines` or `--code=percent` shows one of the two.
+`--code` replaces the listing with a table by language: lines of code and their share. It counts the folders below too. Comment lines are not counted as code. `--code=lines` or `--code=percent` shows one of the two.
 
 `--loc` keeps the listing and adds the columns to each file, with `-l`.
 

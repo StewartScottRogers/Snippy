@@ -54,3 +54,13 @@ cases:
         app
         done
         notes.txt
+
+  - id: switched-off-without-status
+    claim: "--no-git drops the columns of --git-repos-no-status as well."
+    run: "snip list -l --git-repos-no-status --no-git --no-permissions --no-user --no-time --no-filesize work"
+    expect:
+      exit: 0
+      stdout: |
+        app
+        done
+        notes.txt

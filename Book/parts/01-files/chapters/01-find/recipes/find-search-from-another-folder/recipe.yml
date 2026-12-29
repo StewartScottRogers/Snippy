@@ -29,3 +29,17 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\A(?=[\\s\\S]*site[\\\\/]pages[\\\\/]about\\.html)(?=[\\s\\S]*site[\\\\/]pages[\\\\/]index\\.html)(?=[\\s\\S]*docs[\\\\/]guide\\.html)([^\\n]+\\n){3}\\Z"
+
+  - id: search-path-without-a-pattern
+    claim: "With --search-path and no pattern, everything in the folder is listed."
+    run: "snip find --search-path docs"
+    expect:
+      exit: 0
+      stdout-matches: "\\Adocs[\\\\/]guide\\.html\\n\\Z"
+
+  - id: a-lone-argument-is-a-pattern
+    claim: "A lone argument is taken as a pattern, not as a folder to search."
+    run: "snip find docs"
+    expect:
+      exit: 0
+      stdout-matches: "\\Adocs[\\\\/]\\n\\Z"

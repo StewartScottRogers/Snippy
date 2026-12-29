@@ -17,9 +17,11 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-With `--quiet`, exit 0 means something matched and exit 1 means nothing did, so `snip find --quiet todo project && ...` runs the rest only when there is work.
+With `--quiet`, exit 0 means something matched and exit 1 means nothing did, so a script can act on the answer without reading any output.
 
-`--max-results` stops after that many matches, which saves time in a large tree. Which match comes first is not promised.
+A folder that does not exist also exits 1, with a message on standard error. Check the folder name before you trust a no.
+
+`--max-results` stops after that many matches. Do not count on which match comes first.
 
 include::.generated/claims.adoc[]
 

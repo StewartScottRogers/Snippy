@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-A line longer than `--max-columns` is not printed. `--max-columns-preview` prints its start and says how much was left.
+A line longer than `--max-columns` is not printed. `--max-columns-preview` prints its start instead, followed by a note that the end was omitted.
 
 `--trim` removes indentation, which helps when the match is deep inside nested code. `--sort path` keeps the files in order.
 
@@ -25,5 +25,6 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<search-print-only-the-matched-text>>, when the rest of the line is of no use.
 * <<search-see-which-files-would-be-searched>>
 * <<ripgrep>>, the utility whose options and results `snip search` follows.

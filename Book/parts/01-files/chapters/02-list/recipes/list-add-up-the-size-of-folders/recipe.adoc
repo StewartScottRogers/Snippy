@@ -11,19 +11,19 @@ A long listing shows a dash for every folder.
 
 ==== Solution
 
-`--total-size` counts what is inside each folder:
+On Linux and macOS, `--total-size` counts what is inside each folder:
 
 include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`-l` is the long listing. `--total-size` walks each folder and shows the sum in the size column; `-B` prints it in bytes. It is not available on Windows, where `snip disk` does the job.
+`-l` is the long listing. `--total-size` walks each folder and shows the sum in the size column.
 
-A second option, `--blocksize`, adds the space each entry takes on the disk, which can differ from its size.
+It does not work on Windows, where the folder keeps its dash. Use `snip disk` there, as in <<disk-get-the-total-size-of-a-folder>>.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<list-take-names-from-another-command-or-skip-dot-entries>>
+* <<disk-see-what-fills-a-folder>>
 * <<eza>>, the utility whose options and results `snip list` follows.

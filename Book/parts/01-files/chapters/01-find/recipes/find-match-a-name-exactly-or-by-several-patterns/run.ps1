@@ -8,4 +8,5 @@ New-Item -ItemType Directory -Force -Path 'project', 'project/notes' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/notes/todo.md'), "d`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/v1.0.txt'), "e`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/v100.txt'), "f`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'project/notes/old-todo.md'), "g`n")
 snip find report --and 2026 project

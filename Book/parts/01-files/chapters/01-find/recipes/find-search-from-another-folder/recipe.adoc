@@ -25,5 +25,6 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<find-in-several-folders-at-once>>, to name the folders after a pattern.
 * <<find-files-by-part-of-the-name>>
 * <<fd>>, the utility whose options and results `snip find` follows.

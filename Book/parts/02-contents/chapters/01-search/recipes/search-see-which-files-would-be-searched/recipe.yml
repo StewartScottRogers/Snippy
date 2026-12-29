@@ -41,3 +41,40 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aproject[\\\\/]a\\.txt\\nproject[\\\\/]sub[\\\\/]b\\.txt\\n\\Z"
+
+  - id: hidden-and-ignored-files-are-left-off
+    claim: "A hidden file and a file that .ignore excludes are not on the list."
+    fixtures:
+      other/.ignore: "old.txt\n"
+      other/.env: "TODO\n"
+      other/old.txt: "TODO\n"
+      other/new.txt: "TODO\n"
+    run: "snip search --files other"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aother[\\\\/]new\\.txt\\n\\Z"
+
+  - id: the-limit-applies-to-a-search
+    claim: "--max-filesize leaves the larger file out of a search too."
+    run: "snip search --max-filesize 100 --sort path -l TODO project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt\\nproject[\\\\/]sub[\\\\/]b\\.txt\\n\\Z"
+
+  - id: a-binary-file-is-listed
+    claim: "A file with a zero byte, taken to be binary, is on the list."
+    fixtures:
+      blob/data.bin: "\0TODO\n"
+    run: "snip search --files blob"
+    expect:
+      exit: 0
+      stdout-matches: "\\Ablob[\\\\/]data\\.bin\\n\\Z"
+
+  - id: a-binary-file-is-not-shown
+    claim: "A search of the folder prints no line of that file."
+    fixtures:
+      blob/data.bin: "\0TODO\n"
+    run: "snip search TODO blob"
+    expect:
+      exit: 1
+      stdout: ""

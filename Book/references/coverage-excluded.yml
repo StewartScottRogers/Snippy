@@ -12,6 +12,7 @@ view:
   --set-terminal-title: acts on a terminal window only
   --unbuffered: accepted for cat compatibility and changes nothing
 list:
+  --stdin: reading piped names is the default, so no case could show what it changes
   --hyperlink: acts on a terminal only
 disk:
   --self-update: would replace the installed program

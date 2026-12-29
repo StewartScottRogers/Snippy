@@ -2946,16 +2946,6 @@ recipes:
   task: "You want to know how much matched, or only the first match of each file."
   batch: find-search-list
   status: drafted
-- key: list-take-names-from-another-command-or-skip-dot-entries
-  title: Listing Hidden Files, or Names Read From a Pipe
-  part: 01-files
-  chapter: 02-list
-  surface: console
-  protocols:
-  - list
-  task: "You want hidden files without the . and .. entries, or facts for names another command prints."
-  batch: find-search-list
-  status: drafted
 - key: list-count-lines-of-code
   title: Counting Lines of Code in a Listing
   part: 01-files

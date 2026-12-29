@@ -17,7 +17,9 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-With `-l`, the long listing, in the column before each folder that is a repository, `+` means it has changes and `|` that it is clean, followed by the branch.
+`-l` is the long listing. Before each repository, `+` means that something is not committed and `|` that the folder is clean; then comes the branch. Other entries get dashes.
+
+Clean says nothing about pushing: `done` has a commit that was never sent anywhere.
 
 Checking state reads every repository. `--git-repos-no-status` shows only the branch and is quicker. `--no-git` overrides both, for an alias that turns them on.
 

@@ -19,6 +19,8 @@ include::.generated/solution.adoc[]
 
 With `--files`, no pattern is needed. The list follows the same ignore rules, hidden files and filters as a search would, so a missing file here explains a missing match.
 
+Being listed is not the whole story. A file with a zero byte is taken to be binary: it is on the list, and a search of the folder may still print nothing from it.
+
 `--sort path` keeps the list in order. `--max-depth` and `--max-filesize` narrow it, and they narrow a search in the same way.
 
 include::.generated/claims.adoc[]

@@ -21,7 +21,7 @@ A name that starts with a dot is hidden, and `snip list` leaves it out until you
 
 On Windows a file can also be hidden by an attribute, whatever its name. `snip` leaves such a file out too, and `-a` brings it back.
 
-Give `-a` once. Given twice, as `-aa`, it also lists `.` and `..`, which stand for the folder and its parent.
+Give `-a` once, or write `--almost-all`, which means the same. Given twice, as `-aa`, it also lists `.` and `..`, which stand for the folder and its parent.
 
 `-f` keeps only files. The hidden folder `.settings` then goes, and the hidden file `.env` stays.
 

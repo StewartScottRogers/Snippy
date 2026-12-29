@@ -7,4 +7,4 @@ mkdir -p project/data project
 printf '%s\n' '0123456789' > project/data/a.bin
 printf '%s\n' '0123456789' > project/data/b.bin
 printf '%s\n' 'hi' > project/readme.txt
-snip list -l -B --total-size --no-permissions --no-user --no-time project
+snip list -l --total-size --no-permissions --no-user --no-time project

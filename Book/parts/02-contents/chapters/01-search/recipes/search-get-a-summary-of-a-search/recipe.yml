@@ -33,4 +33,4 @@ cases:
     run: "snip search --stats --sort path TODO project/a.txt project/sub"
     expect:
       exit: 0
-      stdout-matches: "(?s)2 files contained matches.*2 files searched"
+      stdout-matches: "(?s)3 matches.*3 matched lines.*2 files contained matches.*2 files searched.*seconds"

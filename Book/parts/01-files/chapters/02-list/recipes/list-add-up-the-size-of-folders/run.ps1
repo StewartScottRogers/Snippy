@@ -5,4 +5,4 @@ New-Item -ItemType Directory -Force -Path 'project/data', 'project' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'project/data/a.bin'), "0123456789`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/data/b.bin'), "0123456789`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'project/readme.txt'), "hi`n")
-snip list -l -B --total-size --no-permissions --no-user --no-time project
+snip list -l --total-size --no-permissions --no-user --no-time project

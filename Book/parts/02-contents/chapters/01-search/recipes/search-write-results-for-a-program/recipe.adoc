@@ -17,7 +17,9 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--vimgrep` also turns on line numbers, and `--sort path` keeps the files in order; `--no-line-number` would drop the numbers again. The layout is file, line, column and the whole line, separated by colons, which editors read as a list of places.
+The layout is file, line, column and the whole line, separated by colons, which editors read as a list of places. A line with two matches is written twice.
+
+`--sort path` keeps the files in order. `--vimgrep` turns line numbers on; `--no-line-number` drops them again and leaves the column.
 
 A colon can occur in a file name or in text, so choose another separator with `--field-match-separator`, or use `--null` after names. `--byte-offset` gives positions for a program that seeks in the file. `-H` and `-n` ask for the file name and line number.
 
@@ -25,5 +27,6 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<search-read-results-as-json>>, when the program can read JavaScript Object Notation (JSON).
 * <<search-see-which-files-would-be-searched>>
 * <<ripgrep>>, the utility whose options and results `snip search` follows.

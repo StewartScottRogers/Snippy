@@ -39,3 +39,11 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aproject[\\\\/][^\\n]*[Rr]eport[^\\n]*\\n\\Z"
+
+  - id: a-missing-folder
+    claim: "A folder that does not exist gives exit code 1 too, with a message."
+    run: "snip find --quiet todo missing"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: 'Search path "missing" is not a directory'

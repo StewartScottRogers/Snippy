@@ -42,3 +42,19 @@ cases:
         19 Python     2 a.py
          9 Python     1 b.py
         11 JavaScript 1 c.js
+
+  - id: lines-only
+    claim: "--code=lines shows the line counts without the shares."
+    run: "snip list --code=lines project"
+    expect:
+      exit: 0
+      stdout-matches: "Blanks\\n Python +2 +4 +3 +1 +0\\n JavaScript +1 +1 +1 +0 +0\\n"
+
+  - id: folders-below
+    claim: "Files in folders below are counted too."
+    fixtures:
+      deep/lib/util/d.py: "z = 3\n"
+    run: "snip list --code=lines deep"
+    expect:
+      exit: 0
+      stdout-matches: "Python +1 +1 +1 +0 +0\\n"

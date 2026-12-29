@@ -27,5 +27,6 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<find-files-that-git-ignores>>: in a Git repository, what `.gitignore` excludes is left out already.
 * <<find-files-by-part-of-the-name>>
 * <<fd>>, the utility whose options and results `snip find` follows.

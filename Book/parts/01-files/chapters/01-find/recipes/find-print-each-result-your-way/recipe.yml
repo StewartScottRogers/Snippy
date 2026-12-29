@@ -31,7 +31,7 @@ cases:
       exit: 0
       stdout-matches: "\\Aphotos[\\\\/]a\\.png\\nphotos[\\\\/]b\\.png\\n\\Z"
 
-  - id: braces-and-numbers
+  - id: name-without-extension
     claim: "{/.} is the name alone, without the extension."
     run: "snip find --format \"title={/.}\" jpg photos"
     expect:
@@ -39,3 +39,10 @@ cases:
       stdout: |
         title=a
         title=b
+
+  - id: the-whole-path
+    claim: "{} is the whole path."
+    run: "snip find --format \"copy {}\" jpg photos"
+    expect:
+      exit: 0
+      stdout-matches: "\\Acopy photos[\\\\/]a\\.jpg\\ncopy photos[\\\\/]b\\.jpg\\n\\Z"

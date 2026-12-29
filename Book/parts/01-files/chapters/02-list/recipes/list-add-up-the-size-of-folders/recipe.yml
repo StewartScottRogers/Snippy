@@ -5,7 +5,7 @@ key: list-add-up-the-size-of-folders
 title: Adding Up the Size of Folders
 protocols: [list]
 tier: files
-snip-options: ["--total-size", "--blocksize", "-l", "-B"]
+snip-options: ["--total-size", "-l"]
 exit-codes: [0]
 references: [eza]
 
@@ -19,7 +19,7 @@ cases:
     role: solution
     claim: "The folder's size is the total of what it holds."
     platforms: [linux, macos]
-    run: "snip list -l -B --total-size --no-permissions --no-user --no-time project"
+    run: "snip list -l --total-size --no-permissions --no-user --no-time project"
     expect:
       exit: 0
       stdout: |
@@ -28,7 +28,7 @@ cases:
 
   - id: without-it
     claim: "Without it a folder shows no size of its own."
-    run: "snip list -l -B --no-permissions --no-user --no-time project"
+    run: "snip list -l --no-permissions --no-user --no-time project"
     expect:
       exit: 0
       stdout: |
@@ -38,9 +38,17 @@ cases:
   - id: not-on-windows
     claim: "On Windows --total-size does not add the folder up."
     platforms: [windows]
-    run: "snip list -l -B --total-size --no-permissions --no-user --no-time project"
+    run: "snip list -l --total-size --no-permissions --no-user --no-time project"
     expect:
       exit: 0
       stdout: |
         - data
         3 readme.txt
+
+  - id: disk-on-windows
+    claim: "On Windows snip disk shows the folder's total."
+    platforms: [windows]
+    run: "snip disk project"
+    expect:
+      exit: 0
+      stdout-matches: "22 B /data"

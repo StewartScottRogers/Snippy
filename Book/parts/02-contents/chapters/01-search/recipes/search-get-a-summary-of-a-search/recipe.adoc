@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--sort path` keeps the files in order. `--max-count 1` stops reading a file after its first matching line, and `--heading` writes the file name once, above the matches. `-n` numbers the lines.
+`--sort path` keeps the files in order. `--max-count 1` shows no more than the first matching line of each file, and `--heading` writes the file name once, above the matches. `-n` numbers the lines.
 
 `--stats` ends with totals: matches, matching lines, files with matches and files searched, and the time taken.
 
@@ -25,5 +25,7 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
+* <<search-count-matches>>, when a number for each file is enough.
+* <<search-list-files-that-match>>, when the names are enough.
 * <<search-write-results-for-a-program>>
 * <<ripgrep>>, the utility whose options and results `snip search` follows.
