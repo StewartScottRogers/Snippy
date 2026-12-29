@@ -22,4 +22,4 @@ cases:                     # one per claim the Discussion makes, and each fails 
     timeout: 180           # the first run builds the program
     expect:
       exit: 0
-      stdout-matches: "REGEX"   # or stdout: exact text; stderr-contains: TEXT. Paths differ: use [\\\\/]
+      stdout-matches: "REGEX"   # or stdout: exact text; stderr-contains: TEXT. Paths differ: use [\\/]
