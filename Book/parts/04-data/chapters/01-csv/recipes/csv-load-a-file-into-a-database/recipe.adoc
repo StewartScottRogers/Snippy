@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-load-a-file-into-a-database]]
+=== Loading a CSV File Into a Database
+
+==== Problem
+
+You want to keep the rows of a file in a database, to query them later or to use them from another program.
+
+==== Solution
+
+Name the database with `--db` and add `--insert`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--db` takes a connection string. `sqlite:///shop.db` is a SQLite database in the file `shop.db`, made if it is not there. `--insert` creates a table named after the file and puts the rows in it (<<csvkit>>).
+
+The table must not exist. `--overwrite` replaces it, `--no-create` adds to it, and `--create-if-not-exists` does whichever is needed. `--tables` names the table when the file name differs.
+
+To avoid doubled rows, give the table a unique column with `--unique-constraint` when you create it, then load with `--prefix "OR IGNORE"`, or `"OR REPLACE"`, which are SQLite's words.
+
+`--before-insert` and `--after-insert` run statements of your own around the load. `-I` stores the values as the text in the file.
+
+In `snip`, other kinds of database are refused for want of a driver.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-export-a-query-from-a-database>>
+* <<csv-write-a-table-definition-for-a-file>>
+* <<csvkit>>, the utility whose options and results `snip csv` follows.

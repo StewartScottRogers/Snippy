@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-write-a-table-definition-for-a-file]]
+=== Writing a Table Definition for a CSV File
+
+==== Problem
+
+A database needs a table before it can take your file, and writing the definition by hand is dull and easy to get wrong.
+
+==== Solution
+
+Ask `csvsql` for it, naming the kind of database with `-i`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`csvsql` reads the file and writes a `CREATE TABLE` statement; it connects to nothing (<<csvkit>>). `-i` picks the dialect: `mssql`, `mysql`, `oracle`, `postgresql` or `sqlite`.
+
+A column is marked `NOT NULL` when the file has no empty value in it, and dialects such as MySQL get lengths taken from the longest value. Both describe this file, not the next one. `--no-constraints` leaves them out, though not for MySQL, which cannot make a text column without a length.
+
+`--tables` names the table, `--db-schema` the schema, and `--unique-constraint` lists columns whose values may not repeat.
+
+Look over the types before you use them. `code` is taken for a number here, which loses its leading zeros.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-load-a-file-into-a-database>>
+* <<csv-summarise-the-columns>>
+* <<csvkit>>, the utility whose options and results `snip csv` follows.

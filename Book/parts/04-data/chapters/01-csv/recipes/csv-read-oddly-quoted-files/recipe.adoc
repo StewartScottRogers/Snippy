@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-read-oddly-quoted-files]]
+=== Reading a File With Unusual Quoting
+
+==== Problem
+
+A file wraps its values in single quotes, or puts a backslash before a comma, and `snip csv` splits it in the wrong places.
+
+==== Solution
+
+Say how the file is written. For single quotes and a space after each comma:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+CSV has no single standard, and `csvcut` assumes commas and double quotes (<<csvkit>>). `-q` names another quote character. `-S` skips the space after each comma, which would otherwise be part of the value and of the column name, as `-n`, which lists the names, shows. `-c` picks columns.
+
+For a file that escapes commas with a backslash and uses no quotes, give `-u 3`, meaning no quoting, and `-p` with the backslash. For quotes escaped inside quoted values, give `-b` and `-p`.
+
+The output is written the ordinary way, so these options also convert the file. `-z` limits the length of a value, which catches a quotation mark that was never closed before it swallows the rest of a large file.
+
+The same input options work with the other `snip csv` commands.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-change-the-delimiter>>
+* <<csv-find-broken-rows>>
+* <<csvkit>>, the utility whose options and results `snip csv` follows.

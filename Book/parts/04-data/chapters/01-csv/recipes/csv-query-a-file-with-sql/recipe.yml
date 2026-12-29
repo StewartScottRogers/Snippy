@@ -1,0 +1,97 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-query-a-file-with-sql
+title: Querying a CSV File With SQL
+protocols: [csv]
+tier: data
+snip-options: ["--query", "--tables", "-I", "--sql-delimiter", "--no-leading-zeroes"]
+exit-codes: [0, 1]
+references: [csvkit]
+
+fixtures:
+  sales.csv: "id,region,total,code\n1,North,120.5,007\n2,South,,012\n3,North,30,020\n"
+  staff.csv: "region,manager\nNorth,Ada\nSouth,Ben\n"
+  2026-sales.csv: "id,region,total,code\n1,North,120.5,007\n2,South,,012\n3,North,30,020\n"
+  totals.sql: "select count(*) as orders, sum(total) as total from sales;\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The file becomes a table named after it, and the result is written as CSV."
+    run: "snip csv csvsql --query \"select region, sum(total) as total from sales group by region order by region\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "region,total\nNorth,150.5\nSouth,\n"
+
+  - id: two-files
+    claim: "Each file is a table, so two files can be joined."
+    run: "snip csv csvsql --query \"select s.id, t.manager from sales s join staff t on s.region = t.region order by s.id\" sales.csv staff.csv"
+    expect:
+      exit: 0
+      stdout: "id,manager\n1.0,Ada\n2.0,Ben\n3.0,Ada\n"
+
+  - id: query-in-a-file
+    claim: "--query takes a file name as well."
+    run: "snip csv csvsql --query totals.sql sales.csv"
+    expect:
+      exit: 0
+      stdout: "orders,total\n3,150.5\n"
+
+  - id: an-awkward-name
+    claim: "A name with a hyphen or a leading digit is not a plain table name, and the query fails."
+    run: "snip csv csvsql --query \"select count(*) as n from 2026-sales\" 2026-sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "syntax error"
+
+  - id: a-name-of-your-own
+    claim: "--tables names the table."
+    run: "snip csv csvsql --tables sales --query \"select count(*) as n from sales\" 2026-sales.csv"
+    expect:
+      exit: 0
+      stdout: "n\n3\n"
+
+  - id: codes-become-numbers
+    claim: "A code with leading zeros is read as a number."
+    run: "snip csv csvsql --query \"select code from sales\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "code\n7.0\n12.0\n20.0\n"
+
+  - id: keep-the-zeros
+    claim: "--no-leading-zeroes keeps such a value as text."
+    run: "snip csv csvsql --no-leading-zeroes --query \"select code from sales\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "code\n007\n012\n020\n"
+
+  - id: no-guessing-at-all
+    claim: "-I turns off all guessing of types."
+    run: "snip csv csvsql -I --query \"select code, total from sales\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "code,total\n007,120.5\n012,\n020,30\n"
+
+  - id: two-statements
+    claim: "Statements separated by semicolons run in turn, and the last result is printed."
+    run: "snip csv csvsql --query \"create table north as select * from sales where region = 'North'; select count(*) as n from north\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "n\n2\n"
+
+  - id: another-separator
+    claim: "--sql-delimiter changes the separator, for a statement that contains a semicolon."
+    run: "snip csv csvsql --sql-delimiter \"|\" --query \"create table t as select ';' as mark|select mark from t\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "mark\n;\n"
+
+  - id: no-python-shell
+    claim: "csvpy, which in csvkit opens a Python shell on a file, is refused."
+    run: "snip csv csvpy sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not embed a Python interpreter"

@@ -3016,3 +3016,53 @@ recipes:
   task: "You want the contents of a text file as one string inside JSON."
   batch: disk-fuzzy-view-json
   status: accepted
+- key: csv-query-a-file-with-sql
+  title: Querying a CSV File With SQL
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: "You want to ask a CSV file a question in SQL without setting up a database."
+  batch: csv-sql
+  status: drafted
+- key: csv-write-a-table-definition-for-a-file
+  title: Writing a Table Definition for a CSV File
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: "You need the CREATE TABLE statement that fits a CSV file."
+  batch: csv-sql
+  status: drafted
+- key: csv-load-a-file-into-a-database
+  title: Loading a CSV File Into a Database
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: "You want the rows of a CSV file in a database table."
+  batch: csv-sql
+  status: drafted
+- key: csv-export-a-query-from-a-database
+  title: Saving a Database Query as CSV
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: "You want the result of a database query as a CSV file."
+  batch: csv-sql
+  status: drafted
+- key: csv-read-oddly-quoted-files
+  title: Reading a File With Unusual Quoting
+  part: 04-data
+  chapter: 01-csv
+  surface: console
+  protocols:
+  - csv
+  task: "A file quotes or escapes its values differently, and the columns come out wrong."
+  batch: csv-sql
+  status: drafted

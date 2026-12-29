@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-query-a-file-with-sql]]
+=== Querying a CSV File With SQL
+
+==== Problem
+
+You have a CSV file and a question that is easy to put in Structured Query Language (SQL), and no database.
+
+==== Solution
+
+Give `csvsql` the question with `--query`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--query` loads each file into a temporary SQLite database, runs your query and writes the result as CSV (<<csvkit>>). The table is named after the file without its extension. `--tables` gives other names, which you need when the file name has a hyphen or starts with a digit.
+
+`snip` guesses the type of each column, so `007` becomes the number 7. `--no-leading-zeroes` keeps such values as text, and `-I` stops the guessing altogether.
+
+`--query` also takes the name of a file holding the query. Several statements are separated by semicolons, or by whatever `--sql-delimiter` names, and the last result is the one printed.
+
+csvkit also has `csvpy`, which opens a Python shell on a file. `snip` has no Python in it, and says so.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-join-two-files>>
+* <<csv-load-a-file-into-a-database>>
+* <<csvkit>>, the utility whose options and results `snip csv` follows.

@@ -125,3 +125,58 @@ fuzzy:
 json:
   --unbuffered: changes when output is written, not what is written
   --build-configuration: describes how jq was built
+csvpy:
+  --agate: snip has no Python shell, so no option changes anything
+  --blanks: snip has no Python shell, so no option changes anything
+  --date-format: snip has no Python shell, so no option changes anything
+  --datetime-format: snip has no Python shell, so no option changes anything
+  --delimiter: snip has no Python shell, so no option changes anything
+  --dict: snip has no Python shell, so no option changes anything
+  --encoding: snip has no Python shell, so no option changes anything
+  --escapechar: snip has no Python shell, so no option changes anything
+  --locale: snip has no Python shell, so no option changes anything
+  --maxfieldsize: snip has no Python shell, so no option changes anything
+  --no-doublequote: snip has no Python shell, so no option changes anything
+  --no-header-row: snip has no Python shell, so no option changes anything
+  --no-inference: snip has no Python shell, so no option changes anything
+  --no-leading-zeroes: snip has no Python shell, so no option changes anything
+  --no-number-ellipsis: snip has no Python shell, so no option changes anything
+  --null-value: snip has no Python shell, so no option changes anything
+  --quotechar: snip has no Python shell, so no option changes anything
+  --quoting: snip has no Python shell, so no option changes anything
+  --skip-lines: snip has no Python shell, so no option changes anything
+  --skipinitialspace: snip has no Python shell, so no option changes anything
+  --snifflimit: snip has no Python shell, so no option changes anything
+  --tabs: snip has no Python shell, so no option changes anything
+  --verbose: snip has no Python shell, so no option changes anything
+csvsql:
+  --add-bom: reads the file as the other csv commands do; shown with those
+  --blanks: reads the file as the other csv commands do; shown with those
+  --date-format: reads the file as the other csv commands do; shown with those
+  --datetime-format: reads the file as the other csv commands do; shown with those
+  --delimiter: reads the file as the other csv commands do; shown with those
+  --encoding: reads the file as the other csv commands do; shown with those
+  --escapechar: reads the file as the other csv commands do; shown with those
+  --linenumbers: reads the file as the other csv commands do; shown with those
+  --locale: reads the file as the other csv commands do; shown with those
+  --maxfieldsize: reads the file as the other csv commands do; shown with those
+  --no-doublequote: reads the file as the other csv commands do; shown with those
+  --no-header-row: reads the file as the other csv commands do; shown with those
+  --null-value: reads the file as the other csv commands do; shown with those
+  --quotechar: reads the file as the other csv commands do; shown with those
+  --quoting: reads the file as the other csv commands do; shown with those
+  --skip-lines: reads the file as the other csv commands do; shown with those
+  --skipinitialspace: reads the file as the other csv commands do; shown with those
+  --snifflimit: reads the file as the other csv commands do; shown with those
+  --tabs: reads the file as the other csv commands do; shown with those
+  --zero: reads the file as the other csv commands do; shown with those
+  --verbose: adds detail to error messages
+  --chunk-size: changes how rows are sent, not what is stored
+  --engine-option: tunes the database connection; nothing to see with SQLite
+  --min-col-len: sets text lengths in a database, which SQLite ignores
+  --col-len-multiplier: sets text lengths in a database, which SQLite ignores
+sql2csv:
+  --engine-option: tunes the database connection; nothing to see with SQLite
+  --execution-option: tunes the database connection; nothing to see with SQLite
+  --encoding: the encoding of the query file; a test cannot write one that is not UTF-8
+  --verbose: adds detail to error messages
