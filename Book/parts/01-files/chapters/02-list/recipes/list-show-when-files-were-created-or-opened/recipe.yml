@@ -55,13 +55,13 @@ cases:
       exit: 0
       stdout-matches: '\A9 +(?!2024-01-02)\d{4}-\d\d-\d\d \d\d:\d\d +project\\notes\.txt\n\Z'
 
-  - id: no-created-time-on-linux
-    claim: On Linux the created column has a dash.
+  - id: created-time-on-linux
+    claim: On Linux too, a file given an older modified time keeps the time it was made as its created time.
     platforms: [linux]
     run: snip list -l -U --time-style long-iso --no-permissions --no-user project/notes.txt
     expect:
       exit: 0
-      stdout-matches: '\A9 +- +project/notes\.txt\n\Z'
+      stdout-matches: '\A9 +(?!2024-01-02)\d{4}-\d\d-\d\d \d\d:\d\d +project/notes\.txt\n\Z'
 
   - id: created-moves-back-on-macos
     claim: On macOS, a file given an older modified time shows that time as its created time too.

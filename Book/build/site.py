@@ -273,6 +273,11 @@ def fold_claims_and_references(content):
     return content
 
 
+def as_own_page(content):
+    """A recipe's headings on its own page: the title is the h1, and those below move up with it."""
+    return re.sub(r"<(/?)h([2-5])\b", lambda m: f"<{m.group(1)}h{int(m.group(2)) - 1}", content)
+
+
 def search_text(r):
     """What the contents page's search looks in besides the item's own text (its title and Problem,
     which snippy.js reads from the page): key, surface, protocols, options, types, tools."""
@@ -284,23 +289,6 @@ def search_text(r):
 
 FOLDBAR = ('<div class="foldbar"><button type="button" data-fold="open">Expand all</button>'
            '<button type="button" data-fold="close">Collapse all</button>{extra}</div>')
-
-
-# Remove with parts/04-data/chapters/01-csv/notice.adoc and the note in getting-started.md (machine.py or here).
-DEFENDER_NOTE = (
-    '<div class="card note"><h3>Windows: <code>snip csv</code> may be blocked by Microsoft Defender</h3>'
-    '<p>With Snip 0.1.0-preview.5 on 64-bit Windows, Microsoft Defender may block one of the program&#8217;s files, '
-    '<code>Snip.Csvkit.Sqlite.UnitLibrary.dll</code>, and report it as <code>Trojan:Win32/Wacatac.B!ml</code>. When it '
-    'does, every <code>snip csv</code> command fails with a &#8220;Could not load file or assembly&#8221; error, and so '
-    'do <code>snip --help</code> and <code>snip --ai-help</code>.</p>'
-    '<p>Snip&#8217;s developers believe this is a false positive of Defender&#8217;s machine-learning detection, and are '
-    'reporting it to Microsoft. We don&#8217;t suggest switching Defender off or adding an exclusion.</p>'
-    '<p>If you need <code>snip csv</code> now, you can use the previous release, which was not blocked on the computer '
-    'where we found the problem:</p>'
-    '<pre><code>dotnet tool uninstall -g Snippy.Snip\ndotnet tool install -g Snippy.Snip --version 0.1.0-preview.4</code></pre>'
-    '<p>The book&#8217;s recipes are checked against preview.5, so a few may behave differently with preview.4. For '
-    'example, preview.4 puts commas in large file sizes on Linux and macOS too.</p>'
-    '<p><em>Last updated 28 December 2026. Linux and macOS are not affected.</em></p></div>')
 
 
 def write_book_pages(values, index, titles):
@@ -332,8 +320,7 @@ def write_book_pages(values, index, titles):
             chapter_title, chapter_about = titles.get(chapter, (chapter, ""))
             body.append(f'<details class="fold chapter"><summary><h3>{html.escape(chapter_title)}</h3>'
                         f'<span class="count">{len(in_chapter) or "planned"}</span></summary>'
-                        + ("" if in_chapter else f'<p>{inline(chapter_about)}</p>')
-                        + (DEFENDER_NOTE if chapter == "01-csv" else "") + '<ol>')
+                        + ("" if in_chapter else f'<p>{inline(chapter_about)}</p>') + '<ol>')
             for r in in_chapter:
                 body.append(f'<li data-search="{search_text(r)}"><a href="recipes/{r["key"]}.html">{html.escape(r["title"])}</a>'
                             f'{badges(r)}<p>{inline(r["problem"])}</p></li>')
@@ -403,6 +390,7 @@ def write_book_pages(values, index, titles):
         content = re.sub(r'href="#([a-z0-9-]+)"',
                          lambda m: f'href="{m.group(1)}.html"' if m.group(1) in keys else m.group(0), content)
         content = fold_claims_and_references(content)
+        content = '<div class="recipe-page">' + as_own_page(content + recipe_types_html(r)) + "</div>"
         n = part_numbers[r["part"]]
         part_title = titles.get(r["part"], (r["part"], ""))[0]
         chapter_title = titles.get(r["chapter"], (r["chapter"], ""))[0]
@@ -418,7 +406,7 @@ def write_book_pages(values, index, titles):
             links.append(f'<a class="next" href="{nxt["key"]}.html"><span>Next</span><b>{html.escape(nxt["title"])}</b></a>')
         prevnext = '<nav class="prevnext" aria-label="Recipe">' + "".join(links) + "</nav>"
         (OUT / "recipes" / f'{r["key"]}.html').write_text(
-            page(values, r["title"], r["problem"], content + recipe_types_html(r), root="../", crumbs=crumbs, prevnext=prevnext,
+            page(values, r["title"], r["problem"], content, root="../", crumbs=crumbs, prevnext=prevnext,
                  path=f'recipes/{r["key"]}.html', og_type="article", ld=recipe_ld(values, r),
                  markdown=f'recipes/{r["key"]}.md'), encoding="utf-8")
 
@@ -457,8 +445,7 @@ def write_book_pages(values, index, titles):
             chapter_title, chapter_about = titles.get(chapter, (chapter, ""))
             in_chapter = [r for r in index if r["chapter"] == chapter and r["part"] == part]
             book.append(f'<details class="fold chapter"><summary><h3>{html.escape(chapter_title)}</h3>'
-                        f'<span class="count">{len(in_chapter)}</span></summary><p>{inline(chapter_about)}</p>'
-                        + (DEFENDER_NOTE if chapter == "01-csv" else ""))
+                        f'<span class="count">{len(in_chapter)}</span></summary><p>{inline(chapter_about)}</p>')
             for r in in_chapter:
                 content = colour(bodies[r["key"]])
                 if '<h2 id="_references">' in content:
@@ -708,13 +695,14 @@ def main():
                 "Coming soon: the recipes are written as the Snippy packages reach nuget.org")
     titles = part_and_chapter_titles()
     status_html, parts_html = status_and_parts(index, titles)
-    values = {**ident, "pitch": pitch, "tagline": tagline, "headline": headline, "recipe_total": f"{total:,}",
+    suffix = f" ({stage['label'].lower()})" if stage else ""
+    values = {**ident, "stage_suffix": suffix, "pitch": pitch, "tagline": tagline, "headline": headline, "recipe_total": f"{total:,}",
               # The search-result snippet: under 160 characters, so it is not cut.
               "pitch_one_line": f"{tagline} Executable recipes for snip, one C# console for finding, searching "
                                 "and transforming files and data.", "date": today,
               "repo": REPO, "snip": SNIP, "surly": SURLY,
               "first_recipe": f'recipes/{index[0]["key"]}.html' if index else "contents.html",
-              "defender_note": DEFENDER_NOTE, "status_html": status_html, "parts_html": parts_html, "site_url": SITE_URL,
+              "status_html": status_html, "parts_html": parts_html, "site_url": SITE_URL,
               "keywords": html.escape(", ".join(SEO_KEYWORDS))}
     values["cover_jsonld"] = json_ld({
         "@context": "https://schema.org", "@type": "Book", "name": f'{ident["title"]}: {ident["subtitle"]}',

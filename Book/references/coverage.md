@@ -1,6 +1,6 @@
 # Coverage
 
-Written by `build/coverage.py` from snip 0.1.0-preview.5; do not edit. An option or verb is covered when a case runs it. Excluded ones and their reasons are in `coverage-excluded.yml`.
+Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option or verb is covered when a case runs it. Excluded ones and their reasons are in `coverage-excluded.yml`.
 
 | Command | Covered | Wanted | Excluded |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.5; do not edit. An option
 | `view` | 31 | 38 | 5 |
 | `fuzzy` | 27 | 98 | 17 |
 | `duplicates` | 14 | 14 | 2 |
-| `disk` | 33 | 51 | 10 |
+| `disk` | 31 | 51 | 10 |
 | `json` | 19 | 26 | 3 |
 | `csvclean` | 6 | 25 | 2 |
 | `csvcut` | 8 | 19 | 2 |
@@ -52,7 +52,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.5; do not edit. An option
 
 ## `disk`
 
-`--archive-browsing`, `--collapse-path`, `--db`, `--exclusive-size`, `--log-file`, `--max-cores`, `--no-color`, `--no-unicode`, `--read-from-storage`, `--sequential`, `--show-annexed-size`, `--show-disks`, `--show-mtime`, `--show-relative-size`, `--trash-command`, `--web`, `--web-listen`, `--web-open`
+`--archive-browsing`, `--collapse-path`, `--db`, `--exclusive-size`, `--interactive`, `--log-file`, `--max-cores`, `--mouse`, `--no-color`, `--no-unicode`, `--read-from-storage`, `--sequential`, `--show-annexed-size`, `--show-disks`, `--show-mtime`, `--show-relative-size`, `--trash-command`, `--web`, `--web-listen`, `--web-open`
 
 ## `json`
 

@@ -25,3 +25,5 @@ Reviewed by an AI that did not write the rewrite, against all 14 items of REVIEW
 5. The plan row listed `search`, which the recipe no longer uses; it now lists `data` and `find`.
 
 2026-12-28, preview.5: `--nr-progress-mod` is ported now, so the example of a missing option is `--zstdin`.
+
+2026-12-28: Snip 0.1.0-preview.6 ported `--zstdin` and the `disk` options the cases used, so the examples are now `json --run-tests` and `find --gen-completions`; not reviewed again.

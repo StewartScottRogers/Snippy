@@ -16,3 +16,5 @@ Reviewed by an AI that did not write it, against the 14 items of REVIEW.md, on 2
 
 - `run.ps1`, written by `build.py`, sets only the modified time from `fixture-times`, so its accessed column differs from the printed one. `run.sh` sets both.
 - A dash for the created time on Linux may be a gap in Snip: the upstream utility reads it where the file system records one.
+
+2026-12-28: Snip 0.1.0-preview.6 shows the created time on Linux, so the claim and sentence saying it has a dash there were replaced; not reviewed again.

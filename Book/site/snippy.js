@@ -77,7 +77,17 @@
       var page = new DOMParser().parseFromString(text, "text/html");
       var body = page.querySelector("article.book");
       if (!body) { holder.textContent = ""; return; }
-      var heading = body.querySelector("h2"); if (heading) heading.remove();
+      // On its own page the title is the h1; inside the whole book the headings sit one level down.
+      body = body.querySelector(".recipe-page") || body;
+      var heading = body.querySelector("h1"); if (heading) heading.remove();
+      [3, 2].forEach(function (level) {
+        body.querySelectorAll("h" + level).forEach(function (h) {
+          var lower = page.createElement("h" + (level + 1));
+          Array.prototype.forEach.call(h.attributes, function (a) { lower.setAttribute(a.name, a.value); });
+          lower.innerHTML = h.innerHTML;
+          h.replaceWith(lower);
+        });
+      });
       var refs = body.querySelector("#_references"); if (refs) refs.remove();
       // Links in the recipe's page are relative to recipes/; here they are relative to the book.
       body.querySelectorAll("a[href]").forEach(function (a) {

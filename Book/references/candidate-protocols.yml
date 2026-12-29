@@ -155,14 +155,14 @@ candidates:
   command: "markdown"
   repository: "https://github.com/yshavit/mdq"
   version: "v0.11.0"
-  licence: "Apache-2.0"
+  licence: "Apache-2.0 or MIT"
   language: "Rust"
   kind: "query"
   what: "Cuts sections, links, tables and code blocks out of Markdown."
   why: "A good fit, and useful to AI agents. It is young and below version 1, so its behaviour may still move."
   scores: {use: 5, need: 8, open: 9, ease: 6}
   status: candidate
-  researched: 2026-12-26
+  researched: 2026-12-28
 - name: "ExifTool (read)"
   command: "metadata"
   repository: "https://github.com/exiftool/exiftool"
@@ -403,3 +403,75 @@ candidates:
   scores: {use: 8, need: 1, open: 9, ease: 7}
   status: rejected
   researched: 2026-12-26
+- name: "typos"
+  command: "spelling"
+  repository: "https://github.com/crate-ci/typos"
+  version: "v1.53.0"
+  licence: "MIT or Apache-2.0"
+  language: "Rust"
+  kind: "check"
+  what: "Finds spelling mistakes in source code and text, across a whole folder."
+  why: "A job none of the ten does, useful to people and agents before a commit. Only the report would be ported; correcting files would be left out. The word list and the rules for names in code make it a large job."
+  scores: {use: 7, need: 9, open: 9, ease: 3}
+  status: candidate
+  researched: 2026-12-28
+- name: "check-jsonschema"
+  command: "schema"
+  repository: "https://github.com/python-jsonschema/check-jsonschema"
+  version: "0.40.0"
+  licence: "Apache-2.0"
+  language: "Python"
+  kind: "check"
+  what: "Checks JSON and YAML files against a JSON Schema."
+  why: "Catches a bad configuration file before it is used. Only schemas read from files would be ported, since Snip uses no network. The work is in following the JSON Schema specification."
+  scores: {use: 6, need: 9, open: 9, ease: 5}
+  status: candidate
+  researched: 2026-12-28
+- name: "jc"
+  command: "parse"
+  repository: "https://github.com/kellyjonbrazil/jc"
+  version: "1.27.1"
+  licence: "MIT"
+  language: "Python"
+  kind: "convert"
+  what: "Turns the output of other commands and common file formats into JSON."
+  why: "Gives an agent fields in place of columns of text. There is one parser for each command, so it is a very large job, and some times depend on the computer's time zone."
+  scores: {use: 7, need: 7, open: 9, ease: 2}
+  status: candidate
+  researched: 2026-12-28
+- name: "jd"
+  command: "jsondiff"
+  repository: "https://github.com/josephburnett/jd"
+  version: "v2.5.1"
+  licence: "MIT"
+  language: "Go"
+  kind: "changes"
+  what: "Shows what differs between two JSON or YAML documents."
+  why: "Compares the data, not the lines. It overlaps dyff, already listed, and reads JSON as well as YAML."
+  scores: {use: 5, need: 7, open: 9, ease: 7}
+  status: candidate
+  researched: 2026-12-28
+- name: "grex"
+  command: "regex"
+  repository: "https://github.com/pemistahl/grex"
+  version: "v1.4.6"
+  licence: "Apache-2.0"
+  language: "Rust"
+  kind: "generate"
+  what: "Builds a regular expression that matches the examples you give it."
+  why: "Small and self-contained, and it helps with the commands that take a regular expression. Few people need it often."
+  scores: {use: 5, need: 7, open: 9, ease: 6}
+  status: candidate
+  researched: 2026-12-28
+- name: "daff"
+  command: "tablediff"
+  repository: "https://github.com/paulfitz/daff"
+  version: "v1.4.2"
+  licence: "MIT"
+  language: "Haxe"
+  kind: "changes"
+  what: "Shows what differs between two tables, by row and by cell."
+  why: "Compares CSV files by their data. Only the comparison would be ported; patching and merging in place would be left out. Its alignment rules would have to be matched exactly."
+  scores: {use: 4, need: 7, open: 9, ease: 4}
+  status: candidate
+  researched: 2026-12-28
