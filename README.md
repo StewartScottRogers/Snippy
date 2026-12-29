@@ -25,7 +25,7 @@
 
 ## In the works
 
-Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [312 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
+Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [332 recipes](https://snippy.ohreallymedia.com/contents.html) are written so far:
 
 | Command | Recipes | Command | Recipes |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Recipes are written, run and checked one command at a time, against the preview 
 | `snip view` | 19 | Two commands together | 16 |
 | `snip fuzzy` | 17 | Snip for AI agents | 6 |
 | `snip duplicates` | 11 | `snip disk` | 17 |
-| From C# and MCP | 3 | | |
+| From C# and MCP | 23 | | |
 
 The program is being built in the open at **[StewartScottRogers/Snip](https://github.com/StewartScottRogers/Snip)**.
 

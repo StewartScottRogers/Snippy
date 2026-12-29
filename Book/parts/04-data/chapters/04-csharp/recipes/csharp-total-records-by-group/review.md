@@ -13,3 +13,5 @@ Second pass (2026-12-29), every sentence checked against a case or a citation:
 - "No warning" now has a case.
 
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.
+
+Accepted by the author on 2026-12-29.

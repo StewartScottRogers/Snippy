@@ -13,3 +13,5 @@ Second pass (2026-12-29), every sentence checked against a case or a citation:
 - Cases added for: the raw CSV list, a faulty row over two lines (reported where it ends), an empty file, and `-a` with an empty column (items 3 and 5 above, closed).
 
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.
+
+Accepted by the author on 2026-12-29.

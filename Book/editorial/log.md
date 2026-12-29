@@ -42,3 +42,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-29 | 10 C# recipes (ADR-0008, phase 3, first C# batch) | Proposed | Every verdict accept after review fixes; awaiting the author |
 | 2026-12-29 | 10 more C# recipes (ADR-0008, phase 3, second C# batch) | Proposed | Every verdict accept after review fixes; awaiting the author |
 | 2026-12-29 | Second pass over the 23 C# and MCP recipes: a case or citation for every claim, or the claim cut | Proposed | All pass on Windows and Linux; the 3 published ones gained cases and one rendering fix, for the author to see |
+| 2026-12-29 | The 20 C# recipes of both batches, with the pass that gave every claim a case or cut it | Accepted | Accepted by the author |
