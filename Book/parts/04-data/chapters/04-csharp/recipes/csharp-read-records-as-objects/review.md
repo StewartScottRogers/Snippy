@@ -9,3 +9,5 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 5. Added when to use `snip` itself (item 13).
 
 For the author: the key says "objects"; the program now builds records of its own, so it can stand. Run on Windows only.
+
+Accepted by the author on 2026-12-29.

@@ -8,3 +8,5 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 4. Added that printed paths differ by platform, and when not to use the recipe (item 13).
 
 Run on Windows only.
+
+Accepted by the author on 2026-12-29.

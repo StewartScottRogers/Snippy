@@ -10,3 +10,5 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29). Read th
 6. "AI" is spelled out; added when to use something else (items 9, 13).
 
 Not held by a case: that no tool at all writes or starts a program (cited). The "Verified against" line gives `snip-mcp 0.1.0`, the version the server reports, not the package's preview. Run on Windows only.
+
+Accepted by the author on 2026-12-29.

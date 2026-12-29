@@ -3135,7 +3135,7 @@ recipes:
   - search
   task: "You want to call a Snip command from .NET code."
   batch: csharp-mcp-pilots
-  status: drafted
+  status: accepted
 - key: csharp-read-records-as-objects
   title: Reading CSV Records Into C#
   part: 04-data
@@ -3145,7 +3145,7 @@ recipes:
   - data
   task: "You want the rows of a data file as values in a .NET program."
   batch: csharp-mcp-pilots
-  status: drafted
+  status: accepted
 - key: mcp-search-files-from-an-agent
   title: Letting an Agent Search Your Files
   part: 05-composition
@@ -3156,4 +3156,4 @@ recipes:
   - find
   task: "You want an agent to search files through MCP."
   batch: csharp-mcp-pilots
-  status: drafted
+  status: accepted
