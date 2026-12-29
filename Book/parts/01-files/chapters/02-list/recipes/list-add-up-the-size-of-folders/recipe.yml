@@ -22,9 +22,9 @@ cases:
     run: "snip list -l --total-size --no-permissions --no-user --no-time project"
     expect:
       exit: 0
-      stdout: |
+      stdout: |2
         22 data
-        3 readme.txt
+         3 readme.txt
 
   - id: without-it
     claim: "Without it a folder shows no size of its own."
