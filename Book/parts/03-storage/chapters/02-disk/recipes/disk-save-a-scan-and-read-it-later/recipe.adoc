@@ -33,6 +33,8 @@ Filters are different. Options such as `-T`, which counts one kind of file, work
 
 The folder does not have to be there. `server.json` was made on another computer, and it can be read on this one. The file does hold the name of every file it counted, so think before you send it to anyone.
 
+A scan can also go into a database. `--db` names the file, and the run prints its list as usual. Add `-r`, or `--read-from-storage`, to show the stored figures without scanning, however the folder has changed since.
+
 A saved scan shows the folder as it was. A file that is missing, or is not a saved scan, exits 1.
 
 If the scan is quick, do not save it: <<disk-see-what-fills-a-folder>> is one command and always current.

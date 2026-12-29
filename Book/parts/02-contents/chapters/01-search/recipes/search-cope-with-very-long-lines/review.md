@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 
 1. Fixed, truth: the preview was said to say how much was left. It says only that the end was omitted.
 2. Fixed, reader (13): See Also now points to `search-print-only-the-matched-text`.
+
+Accepted by the author on 2026-12-29.

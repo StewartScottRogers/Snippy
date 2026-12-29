@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[fuzzy-match-symbols-as-plain-text]]
+=== Matching Symbols as Plain Text
+
+==== Problem
+
+You search for text that begins with `!` or `^` and get the wrong lines.
+
+==== Solution
+
+Turn off the search syntax with `--no-extended`. At a bash or zsh prompt, use single quotes around the text in place of the double ones:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip fuzzy` reads some characters at the start or end of a term as instructions: `!` leaves matches out, `^` means starts with, `$` means ends with and `'` means exactly (<<fzf>>). `-f` gives the search text and prints the matches.
+
+`--no-extended`, or `+x`, takes the whole text as it is written. Matching is still fuzzy, so the letters may have others between them; add `--exact` if they must be next to each other.
+
+With the syntax off, a space is also an ordinary character, and you cannot combine terms. When you need to leave lines out, keep the syntax and see <<fuzzy-combine-and-exclude-terms>>.
+
+At their prompt, bash and zsh take an exclamation mark between double quotes for a command from your history. Single quotes stop that.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<fuzzy-combine-and-exclude-terms>>
+* <<fuzzy-match-exact-words>>
+* <<fzf>>, the utility whose options and results `snip fuzzy` follows.

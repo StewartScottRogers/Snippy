@@ -5,8 +5,8 @@ key: disk-see-what-fills-a-folder
 title: Seeing What Fills a Folder
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -H, --reverse-sort]
-exit-codes: [0, 1]
+snip-options: [-n, -p, -a, -H, --reverse-sort, "--archive-browsing", "-t", "--web", "-l", "--log-file"]
+exit-codes: [0, 1, 2]
 references: [gdu, snip-readme]
 
 fixtures:
@@ -100,3 +100,27 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing: "
+
+  - id: inside-an-archive
+    claim: "--archive-browsing counts the files packed in an archive, so that -t can list them."
+    fixtures:
+      pack/d/inside.txt: "abcdefgh\n"
+    run: "cd pack && tar -cf old.tar d && snip disk -np -t 5 --archive-browsing ."
+    expect:
+      exit: 0
+      stdout-matches: "old\\.tar[\\\\/]d[\\\\/]inside\\.txt"
+
+  - id: no-web-page
+    claim: "--web is refused: snip does not serve a page."
+    run: "snip disk --web home"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "--web is not supported"
+
+  - id: a-log-of-the-scan
+    claim: "-l writes a log of the run to a file."
+    run: "snip disk -np -l run.log home && snip search -c msg=analyzing run.log"
+    expect:
+      exit: 0
+      stdout-matches: "\\n1\\n\\Z"

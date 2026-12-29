@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 1. Fixed, truth (4): the `--stats` case now checks matches, matching lines and the time as well.
 2. Fixed, truth (5): "stops reading a file" was untested; now says what is shown.
 3. Fixed, reader (13): See Also now points to the count and file-list recipes.
+
+Accepted by the author on 2026-12-29.

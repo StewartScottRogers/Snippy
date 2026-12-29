@@ -29,6 +29,8 @@ For many files, give a pattern instead, with `--map-syntax` or `-m`: `"*.job:Pyt
 
 A backup suffix such as `.bak` is ignored by itself. `--ignored-suffix` adds one of your own.
 
+The colours come from a theme. `--theme-dark` and `--theme-light` name one for each kind of background, and `--theme` with `dark` or `light` says which kind you have. `--italic-text always` also writes italic where the theme has it, which not every terminal can show.
+
 To find the names you can give, see <<view-list-the-known-languages>>. An unknown language exits 1. The other commands are listed in <<snip-readme>>.
 
 include::.generated/claims.adoc[]

@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 1. Fixed, truth (5): "`--no-git` overrides both" was tested with one. Added the other case.
 2. Fixed, reader: explained the dashes, and that a clean repository may hold commits never pushed. Reworded the first sentence.
 3. The setup needs Git 2.28 or later, for `git init -b`.
+
+Accepted by the author on 2026-12-29.

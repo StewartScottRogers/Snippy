@@ -27,6 +27,8 @@ To make only one term exact, leave out `-e` and put one single quote in front of
 
 Small letters match capitals as well. One capital in a term makes the whole term keep to the case you typed, unless you add `-i`.
 
+That rule about capitals is called smart case. `--smart-case` asks for it again after an `-i` given earlier, such as one in the variable `FZF_DEFAULT_OPTS` (<<fzf>>).
+
 The best match still comes first. To keep the order of the list, see <<fuzzy-keep-the-original-order>>.
 
 The exit code is 1 when no line matches. With `-f`, `snip fuzzy` prints its matches and ends; without it, the interactive finder opens, so a script needs `-f`. The other commands are listed in <<snip-readme>>.

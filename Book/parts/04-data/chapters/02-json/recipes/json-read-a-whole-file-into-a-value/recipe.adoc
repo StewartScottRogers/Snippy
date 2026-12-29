@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-read-a-whole-file-into-a-value]]
+=== Putting a Whole Text File Into a JSON Value
+
+==== Problem
+
+You need to send the text of a file inside a JSON document, and pasting it breaks the quoting.
+
+==== Solution
+
+Name a variable and a file with `--rawfile`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--rawfile body note.txt` sets `$body` to the whole text of the file as one string (<<jq>>). `snip json` does the escaping, so quotation marks and line ends cannot break the JSON.
+
+`-n` reads no input, since the document is built from nothing, and `-c` writes it on one line. The filter is in a file, named with `-f`, because shells treat `$body` as a variable of their own.
+
+Give `--rawfile` once for each file. A file that cannot be opened exits 2.
+
+The line end at the end of the file is part of the text. Remove it with `rtrimstr("\n")` when it matters, as for a key or a password. A file written on Windows may need `rtrimstr("\r")` after that.
+
+When the string is all you want, `-R` with `-s` and the filter `.` gives one file as the input, with no name to choose. To work on its lines, see <<json-read-plain-text-lines>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-pass-a-shell-value-safely>>
+* <<json-read-plain-text-lines>>
+* <<jq>>, the utility whose options and results `snip json` follows.

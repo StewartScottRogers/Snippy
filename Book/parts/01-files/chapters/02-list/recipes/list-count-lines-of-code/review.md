@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 
 1. Fixed, truth (4): added a case for `--code=lines`.
 2. Fixed, reader: said that folders below are counted, with a case, and made the Problem say what is wanted.
+
+Accepted by the author on 2026-12-29.

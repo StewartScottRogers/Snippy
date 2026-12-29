@@ -10,3 +10,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 1. Fixed, proof: the `--no-line-number` case passed without the option, since numbers are already off through a pipe. It now turns them off under `--vimgrep`.
 2. Fixed, truth (4): added a case for a line with two matches, which is written twice.
 3. Fixed, reader (13, 14): split a long paragraph and pointed to the JSON recipe.
+
+Accepted by the author on 2026-12-29.

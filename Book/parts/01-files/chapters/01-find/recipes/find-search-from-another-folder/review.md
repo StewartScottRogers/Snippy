@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 
 1. Fixed, truth (4): searching with no pattern, and a lone argument being a pattern, had no cases. Added both.
 2. Fixed, reader (13): See Also now points to `find-in-several-folders-at-once`.
+
+Accepted by the author on 2026-12-29.

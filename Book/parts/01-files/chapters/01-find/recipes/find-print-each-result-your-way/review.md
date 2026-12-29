@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 
 1. Fixed, truth (4): `{}` was described with no case. Added one.
 2. Fixed, machine (12): the case id `braces-and-numbers` said nothing about its claim; now `name-without-extension`.
+
+Accepted by the author on 2026-12-29.

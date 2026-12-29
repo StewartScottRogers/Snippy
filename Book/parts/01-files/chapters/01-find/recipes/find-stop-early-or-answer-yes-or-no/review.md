@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 
 1. Fixed, truth: exit 1 was said to mean that nothing matched, but a missing folder exits 1 too. Added the case and said so.
 2. Fixed, truth (5): removed the untested remark that `--max-results` saves time, and the `&&` example, which had no case and fails in Windows PowerShell 5.1.
+
+Accepted by the author on 2026-12-29.

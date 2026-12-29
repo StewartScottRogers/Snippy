@@ -31,6 +31,8 @@ The same options build a new document. `-n` runs the filter without reading any 
 
 For any number of values, end the command with `--args` and the values. The filter finds them in the list `$ARGS.positional`. When the values are not yours, write `--args --`. Without the second `--`, a value that begins with a hyphen is read as an option. `--arg` has no such trouble.
 
+The values after `--args` are texts. With `--jsonargs` in its place, each is read as JSON, so `1` arrives as a number.
+
 `-r` prints a text without its quotation marks. A condition whose values never change needs none of this: see <<json-get-one-field-from-matching-records>>.
 
 include::.generated/claims.adoc[]

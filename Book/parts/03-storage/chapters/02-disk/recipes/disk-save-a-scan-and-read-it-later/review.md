@@ -13,3 +13,7 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 4. `server.json` is written by hand in the form of a scan, as the comment in `recipe.yml` says. The prose tells it as a scan from another computer.
 
 2026-12-27, preview.4: gdu's terminal screen is now ported, so the case `the-screen-is-not-ported` is removed (it hung) and the text says what `-n` is for. The screen itself is not tested. `-s` with `-o` is now ported: it saves the total alone. The case `a-total-is-not-saved` is replaced by two cases that show this.
+
+2026-12-29, `--db` and `-r` added. Fixed, Truth: the case fixed folder sizes that other cases here leave loose across systems; it now asks for the same listing three times over. `--read-from-storage` is run too. The paragraph moved above the advice on when not to save. Run on Windows only. Accept, pending the author.
+
+Accepted by the author on 2026-12-29.

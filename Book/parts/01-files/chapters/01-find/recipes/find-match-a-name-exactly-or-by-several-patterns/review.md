@@ -9,3 +9,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 
 1. Fixed, truth (4): the smart-case sentence had no case. Added one for small letters and one for a capital.
 2. Fixed, truth (5): the `--exact` case passed without the option. Added `old-todo.md`, which only `--exact` leaves out.
+
+Accepted by the author on 2026-12-29.

@@ -11,3 +11,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 2. Fixed, truth (4): `--blocksize` had no case, and on Windows it added nothing in a trial. Removed the paragraph. This may be a program fault or a limit to document.
 3. Fixed, reader: the Solution now says it is for Linux and macOS, with a Windows case for `snip disk` and a pointer to the disk recipes.
 4. Check on Linux and macOS: the solution case expects 22 bytes for `data`, which this review could not run.
+
+Accepted by the author on 2026-12-29.

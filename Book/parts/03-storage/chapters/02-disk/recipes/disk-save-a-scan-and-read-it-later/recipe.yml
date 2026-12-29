@@ -5,7 +5,7 @@ key: disk-save-a-scan-and-read-it-later
 title: Saving a Scan and Reading It Later
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -o, -f, -s, -t, -T]
+snip-options: [-n, -p, -a, -o, -f, -s, -t, -T, "--db", "-r"]
 exit-codes: [0, 1]
 references: [gdu, snip-readme]
 
@@ -139,3 +139,10 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "reading analysis: "
+
+  - id: kept-in-a-database
+    claim: "With --db a scan is stored in a database, and -r shows that stored scan: a file made since is not in it."
+    run: "snip disk -npa --db scan.sqlite photos && echo x> photos/new.txt && snip disk -npa --db scan.sqlite -r photos && snip disk -npa --db scan.sqlite --read-from-storage photos"
+    expect:
+      exit: 0
+      stdout-matches: '\A( +[\d.]+ (?:B|KiB) /trips\n +[\d.]+ (?:B|KiB) /pets\n +80 B list\.txt\n)\1\1\Z'

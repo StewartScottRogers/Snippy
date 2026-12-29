@@ -31,6 +31,10 @@ Hidden folders, whose names start with a dot, are counted: `.mail` is in the lis
 
 A folder that does not exist exits 1.
 
+An archive such as a `.tar` or `.zip` counts as one file. `--archive-browsing` looks inside, and with `-t`, the list of the largest files, names what is packed there.
+
+When a scan does not do what you expect, `-l`, or `--log-file`, writes a log of the run to a file. gdu has a `--web` screen for a browser; `snip disk` refuses it, since `snip` does not use the network.
+
 This recipe looks one level down. To see more levels at once, use <<disk-list-every-folder-to-a-depth>>. To go straight to the big files, wherever they are, use <<disk-list-the-largest-files>>.
 
 include::.generated/claims.adoc[]

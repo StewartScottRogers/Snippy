@@ -8,3 +8,5 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-28. Ver
 ## Findings
 
 1. Fixed, reader (13): See Also now points to the Git ignore recipe, which covers ignored folders without an option.
+
+Accepted by the author on 2026-12-29.

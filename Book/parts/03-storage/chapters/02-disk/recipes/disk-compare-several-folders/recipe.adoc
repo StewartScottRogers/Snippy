@@ -33,6 +33,8 @@ The folders must lie side by side. If one is inside another, `snip` refuses with
 
 When the folders are all in one parent folder and you want every one of them, name the parent: see <<disk-see-what-fills-a-folder>>.
 
+When you do not yet know where to look, start with the disks. On Linux and macOS, `-d` lists the mounted ones with their size, used and free space. On Windows it is refused, with exit 1.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

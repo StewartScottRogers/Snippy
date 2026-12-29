@@ -31,6 +31,8 @@ Without `-f`, `snip fuzzy` opens the interactive finder of fzf, where you type a
 
 The option `-q` gives the finder its query. With `-1` and `-0` as well, the finder stays shut when there is one match or none: `-1` prints a sole match, and `-0` ends when there is none. With more, the finder opens.
 
+`--man` prints the whole manual, which is that of fzf, the utility `snip fuzzy` follows. Sent to a pipe or a file, it is the unformatted source of the page.
+
 The exit code is 0 when something matches and 1 when nothing does. If you get too much, see <<fuzzy-match-exact-words>>. The other commands are listed in <<snip-readme>>.
 
 include::.generated/claims.adoc[]
