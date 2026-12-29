@@ -4,9 +4,9 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 | Command | Covered | Wanted | Excluded |
 |---|---|---|---|
-| `find` | 21 | 46 | 2 |
-| `list` | 42 | 63 | 2 |
-| `search` | 47 | 108 | 2 |
+| `find` | 40 | 46 | 2 |
+| `list` | 49 | 62 | 3 |
+| `search` | 61 | 108 | 2 |
 | `view` | 36 | 36 | 7 |
 | `fuzzy` | 30 | 30 | 85 |
 | `duplicates` | 14 | 14 | 2 |
@@ -32,15 +32,15 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 ## `find`
 
-`--and`, `--base-directory`, `--case-sensitive`, `--exact`, `--exact-depth`, `--exclude`, `--fixed-strings`, `--format`, `--hyperlink`, `--ignore-case`, `--ignore-contain`, `--ignore-file`, `--list-details`, `--max-results`, `--min-depth`, `--no-ignore-parent`, `--no-ignore-vcs`, `--no-require-git`, `--one-file-system`, `--prune`, `--quiet`, `--regex`, `--search-path`, `--show-errors`, `--strip-cwd-prefix`
+`--hyperlink`, `--list-details`, `--one-file-system`, `--regex`, `--show-errors`, `--strip-cwd-prefix`
 
 ## `list`
 
-`--almost-all`, `--blocksize`, `--code`, `--color-scale`, `--color-scale-mode`, `--context`, `--dereference`, `--extended`, `--follow-symlinks`, `--git-repos`, `--git-repos-no-status`, `--loc`, `--mounts`, `--no-git`, `--no-symlinks`, `--numeric`, `--short-nix`, `--show-symlinks`, `--smart-group`, `--stdin`, `--total-size`
+`--blocksize`, `--color-scale`, `--color-scale-mode`, `--context`, `--dereference`, `--extended`, `--follow-symlinks`, `--mounts`, `--no-symlinks`, `--numeric`, `--short-nix`, `--show-symlinks`, `--smart-group`
 
 ## `search`
 
-`--auto-hybrid-regex`, `--binary`, `--block-buffered`, `--byte-offset`, `--color`, `--colors`, `--dfa-size-limit`, `--field-context-separator`, `--field-match-separator`, `--files`, `--follow`, `--generate`, `--glob-case-insensitive`, `--glob-not`, `--heading`, `--hostname-bin`, `--hyperlink-format`, `--ignore-file`, `--ignore-file-case-insensitive`, `--in`, `--in0`, `--line-buffered`, `--max-bytes`, `--max-columns`, `--max-columns-preview`, `--max-count`, `--max-depth`, `--max-filesize`, `--mmap`, `--no-ignore-dot`, `--no-ignore-exclude`, `--no-ignore-files`, `--no-ignore-global`, `--no-ignore-messages`, `--no-ignore-parent`, `--no-ignore-vcs`, `--no-line-number`, `--no-messages`, `--no-pcre2-unicode`, `--no-pre`, `--no-require-git`, `--no-unicode`, `--null`, `--null-data`, `--one-file-system`, `--path-separator`, `--pcre2-version`, `--pre`, `--pre-glob`, `--pretty`, `--regex-size-limit`, `--search-zip`, `--sort-files`, `--stats`, `--stop-on-nonmatch`, `--text`, `--threads`, `--trace`, `--trim`, `--type-clear`, `--vimgrep`
+`--auto-hybrid-regex`, `--binary`, `--block-buffered`, `--color`, `--colors`, `--dfa-size-limit`, `--field-context-separator`, `--follow`, `--generate`, `--glob-case-insensitive`, `--glob-not`, `--hostname-bin`, `--hyperlink-format`, `--ignore-file`, `--ignore-file-case-insensitive`, `--in`, `--in0`, `--line-buffered`, `--max-bytes`, `--mmap`, `--no-ignore-dot`, `--no-ignore-exclude`, `--no-ignore-files`, `--no-ignore-global`, `--no-ignore-messages`, `--no-ignore-parent`, `--no-ignore-vcs`, `--no-messages`, `--no-pcre2-unicode`, `--no-pre`, `--no-require-git`, `--no-unicode`, `--null-data`, `--one-file-system`, `--path-separator`, `--pcre2-version`, `--pre`, `--pre-glob`, `--pretty`, `--regex-size-limit`, `--search-zip`, `--sort-files`, `--stop-on-nonmatch`, `--text`, `--threads`, `--trace`, `--type-clear`
 
 ## `disk`
 
