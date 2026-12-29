@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-query-a-csv-with-sql]]
+=== Querying a CSV File With SQL From C#
+
+==== Problem
+
+You want to group or total a comma-separated values (CSV) file without loading it into a database yourself.
+
+==== Solution
+
+Give `csvsql` your query with `--query`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`--query` loads the file into a temporary SQLite database, runs the query and writes the result as CSV (<<csvkit>>). The table is named after the file.
+
+Text you already hold can go in as standard input, and the table is then called `stdin`.
+
+A column of numbers is read as floating point, so a sum prints as `150.0`. `cast` in the query keeps it whole.
+
+Keep the query fixed. Do not paste a user{apos}s text into it: Structured Query Language (SQL) has no `--arg` here, and the text could change the query.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-query-a-file-with-sql>>
+* <<csharp-read-records-as-objects>>
+* <<csvkit>>

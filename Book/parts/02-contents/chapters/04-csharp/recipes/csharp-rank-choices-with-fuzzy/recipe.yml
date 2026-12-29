@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-rank-choices-with-fuzzy
+title: Ranking a List of Choices From C#
+protocols: [fuzzy]
+tier: contents
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-f"]
+exit-codes: [0, 1]
+references: [fzf]
+
+fixtures:
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The choices that match the letters come back, best first."
+    program: rank.cs
+    args: ["aple"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "apple\npineapple\n"
+
+  - id: nothing-matches
+    claim: "When nothing matches, the exit code is 1 and there is no output."
+    program: rank.cs
+    args: ["zzz"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: no-choices
+    claim: "An empty list of choices also gives exit code 1."
+    program: empty.cs
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""

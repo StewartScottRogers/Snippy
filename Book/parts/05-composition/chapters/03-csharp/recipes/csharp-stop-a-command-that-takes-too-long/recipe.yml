@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-stop-a-command-that-takes-too-long
+title: Stopping a Command That Takes Too Long
+protocols: [json]
+tier: composition
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-n"]
+exit-codes: [0, 3]
+references: [jq]
+
+fixtures:
+
+cases:
+  - id: solution
+    role: solution
+    claim: "A filter that never ends is stopped after the time allowed."
+    program: limit.cs
+    args: ["def forever: forever; forever"]
+    timeout: 180
+    expect:
+      exit: 3
+      stdout: "stopped: took too long\n"
+
+  - id: finished-in-time
+    claim: "A command that finishes in time returns its result as usual."
+    program: limit.cs
+    args: ["6 * 7"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "42\n"

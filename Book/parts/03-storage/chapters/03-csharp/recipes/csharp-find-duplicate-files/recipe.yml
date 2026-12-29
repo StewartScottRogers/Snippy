@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-find-duplicate-files
+title: Grouping Duplicate Files in C#
+protocols: [duplicates]
+tier: storage
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-r", "-0", "-f"]
+exit-codes: [0]
+references: [duff]
+
+fixtures:
+  docs/a.txt: "same\n"
+  docs/sub/b.txt: "same\n"
+  docs/c.txt: "other\n"
+  docs/d.txt: "one of three\n"
+  docs/e.txt: "one of three\n"
+  docs/f.txt: "one of three\n"
+  unique/x.txt: "x\n"
+  unique/y.txt: "yy\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each set of identical files comes back as one group."
+    program: groups.cs
+    args: ["docs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "docs/a.txt, docs/sub/b.txt\ndocs/d.txt, docs/e.txt, docs/f.txt\n"
+
+  - id: no-duplicates
+    claim: "When no two files are alike, nothing is printed and the exit code is 0."
+    program: groups.cs
+    args: ["unique"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""

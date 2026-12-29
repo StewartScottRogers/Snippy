@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-search-for-text-a-user-typed]]
+=== Searching for Text a User Typed
+
+==== Problem
+
+You search for whatever a user typed, and a bracket or a leading hyphen must not change what your program does.
+
+==== Solution
+
+Put `-F` and `--` before the text:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+No shell reads the arguments, so quotation marks and semicolons are harmless. Two other things still give text a meaning.
+
+`search` reads its pattern as a regular expression. `-F` makes every character stand for itself (<<ripgrep>>).
+
+A word that starts with a hyphen is read as an option. `--` ends the options, and everything after it is a pattern or a path.
+
+Use both whenever the text comes from outside your program. The same `--` works before a file name a user gave you.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csharp-read-search-matches>>
+* <<ripgrep>>

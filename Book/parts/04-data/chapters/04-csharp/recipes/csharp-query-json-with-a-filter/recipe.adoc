@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-query-json-with-a-filter]]
+=== Querying JSON With a Filter From C#
+
+==== Problem
+
+You want to pull values out of JavaScript Object Notation (JSON) by a condition, using a value your program holds.
+
+==== Solution
+
+Keep the filter fixed and pass the value with `--arg`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`json` takes a jq filter (<<jq>>). `--arg who` with a value makes that value the variable `$who` inside it.
+
+Never build the filter by joining strings. A value passed with `--arg` is data, whatever characters it holds, and cannot change what the filter does.
+
+`-r` writes strings and numbers without JSON quoting. A filter that will not compile gives exit code 3.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-pass-a-shell-value-safely>>
+* <<jq>>

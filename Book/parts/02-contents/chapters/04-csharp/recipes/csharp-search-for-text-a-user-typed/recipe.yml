@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-search-for-text-a-user-typed
+title: Searching for Text a User Typed
+protocols: [search]
+tier: contents
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-F", "--"]
+exit-codes: [0, 2]
+references: [ripgrep]
+
+fixtures:
+  notes.txt: "call f(x\n-v turns it off\nplain line\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The text is searched for as it is, though it looks like an option."
+    program: safe.cs
+    args: ["-v"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "-v turns it off\n"
+
+  - id: a-bracket
+    claim: "A bracket is an ordinary character too."
+    program: safe.cs
+    args: ["f(x"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "call f(x\n"
+
+  - id: read-as-a-pattern
+    claim: "Without -F, the same text is a broken regular expression and the exit code is 2."
+    program: unsafe.cs
+    args: ["f(x"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unclosed group"
+
+  - id: read-as-an-option
+    claim: "Without --, the text -v is taken as the option that inverts the search."
+    program: unsafe.cs
+    args: ["-v"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "plain line"

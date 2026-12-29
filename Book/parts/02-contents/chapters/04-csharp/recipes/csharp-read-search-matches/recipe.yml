@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-read-search-matches
+title: Reading Search Matches as Objects in C#
+protocols: [search]
+tier: contents
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--json", "--sort"]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  src/a.cs: "int x;\n// TODO: name it\n"
+  src/b.cs: "// TODO: test: twice\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each match is read with its file, its line number and its text."
+    program: matches.cs
+    args: ["TODO"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "src/a.cs, line 2: // TODO: name it\nsrc/b.cs, line 1: // TODO: test: twice\n"
+
+  - id: no-match
+    claim: "With no match there are only summary messages, nothing is printed and the exit code is 1."
+    program: matches.cs
+    args: ["zzz"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""

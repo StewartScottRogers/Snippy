@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-read-search-matches]]
+=== Reading Search Matches as Objects in C#
+
+==== Problem
+
+You want to act on each search match in code, and splitting `file:line:text` at the colons breaks on the first colon in the text.
+
+==== Solution
+
+Ask `search` for JavaScript Object Notation (JSON) and read one message per line:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`--json` writes a message to a line: one when a file begins, one for each match, one when the file ends and a summary (<<ripgrep>>). Keep those whose `type` is `match`.
+
+The path, line number and text are separate values, so colons in the text do no harm. `--sort path` keeps the files in order.
+
+A path or line that is not valid UTF-8 arrives under `bytes`, encoded as base64, in place of `text`. Handle that if your files may hold it.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-write-results-for-a-program>>
+* <<csharp-run-a-snip-command>>
+* <<ripgrep>>

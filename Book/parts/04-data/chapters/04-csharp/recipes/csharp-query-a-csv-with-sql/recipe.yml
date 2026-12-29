@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-query-a-csv-with-sql
+title: Querying a CSV File With SQL From C#
+protocols: [csv]
+tier: data
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--query"]
+exit-codes: [0, 1]
+references: [csvkit]
+
+fixtures:
+  sales.csv: "region,total\nNorth,120\nSouth,80\nNorth,30\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The query runs over the file and the result comes back as CSV text."
+    program: query.cs
+    args: ["sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "region,total\nNorth,150\nSouth,80\n"
+
+  - id: text-you-already-hold
+    claim: "With no file, the table is read from standard input and is named stdin."
+    program: memory.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "n\n2\n"
+
+  - id: a-missing-file
+    claim: "A file that is not there returns a failing exit code and a message naming it."
+    program: query.cs
+    args: ["missing.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing.csv"

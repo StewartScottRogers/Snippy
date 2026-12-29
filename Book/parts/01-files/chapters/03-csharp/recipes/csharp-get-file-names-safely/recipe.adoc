@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-get-file-names-safely]]
+=== Getting File Names Into a C# Array
+
+==== Problem
+
+You want the files that match as strings in your program, and a name with an odd character must not be split in two.
+
+==== Solution
+
+Ask `find` to end each name with a NUL character, and split on it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`-0` ends each name with a NUL character in place of a line end (<<fd>>). A file name may hold a space, and on Linux even a line break, but never a NUL, so the split is always right.
+
+`-e` picks files by their extension. The names come in no promised order, so the program sorts them.
+
+The separator in a path depends on the system, so the program turns backslashes into slashes before printing. Keep the names as they came if you will open the files.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-pass-names-with-spaces-safely>>
+* <<csharp-run-a-snip-command>>
+* <<fd>>

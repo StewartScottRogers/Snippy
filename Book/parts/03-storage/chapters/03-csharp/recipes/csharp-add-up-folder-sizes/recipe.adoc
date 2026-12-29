@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-add-up-folder-sizes]]
+=== Adding Up Folder Sizes in C#
+
+==== Problem
+
+You want the size of each folder as a number in your program, not as text such as `1.2 MiB`.
+
+==== Solution
+
+Have `disk` export its scan as JavaScript Object Notation (JSON), and add up the files:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`-o -` writes the whole scan to standard output in gdu{apos}s export form, and `-n` and `-p` keep the screen and the progress display away (<<gdu>>).
+
+The fourth item of the export is the folder you named. A folder is an array: its first item holds its name, and the rest are its files and folders.
+
+`asize` is the length of a file in bytes. Adding those gives the same figure on every system, which space on disk does not.
+
+The export lists every file, so for a very large tree it is a large text to hold in memory.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-read-what-an-exported-scan-holds>>
+* <<gdu>>

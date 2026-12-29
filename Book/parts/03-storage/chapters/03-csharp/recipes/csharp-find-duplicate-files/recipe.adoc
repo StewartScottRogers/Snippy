@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csharp-find-duplicate-files]]
+=== Grouping Duplicate Files in C#
+
+==== Problem
+
+You want your program to know which files are copies of each other, group by group.
+
+==== Solution
+
+Have `duplicates` head each group with its size in files:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
+
+`-r` looks in the folders below (<<duff>>). `-f` sets the heading written before each group, and `%n` is the number of files in it. `-0` ends the heading and every name with a NUL character, so no name can be mistaken for a heading or split.
+
+Read a number, then that many names, and repeat.
+
+The order of groups and of names is not promised, so the program sorts both. It only reports: nothing is deleted.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<duplicates-handle-names-with-spaces>>
+* <<csharp-get-file-names-safely>>
+* <<duff>>
