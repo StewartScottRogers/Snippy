@@ -155,14 +155,14 @@ candidates:
   command: "markdown"
   repository: "https://github.com/yshavit/mdq"
   version: "v0.11.0"
-  licence: "Apache-2.0"
+  licence: "Apache-2.0 or MIT"
   language: "Rust"
   kind: "query"
   what: "Cuts sections, links, tables and code blocks out of Markdown."
   why: "A good fit, and useful to AI agents. It is young and below version 1, so its behaviour may still move."
   scores: {use: 5, need: 8, open: 9, ease: 6}
   status: candidate
-  researched: 2026-12-26
+  researched: 2026-12-28
 - name: "ExifTool (read)"
   command: "metadata"
   repository: "https://github.com/exiftool/exiftool"
