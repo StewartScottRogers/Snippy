@@ -17,17 +17,13 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`snip data` follows Miller (<<miller>>). `--icsv --ocsv` reads and writes CSV (comma-separated values). An agent that knows Miller may reach for `--zstdin`, which reads input compressed with Zstandard. `snip` knows the option, does not have it yet, and says so: `snip data: --zstdin is not yet ported from Miller.`
+`snip json` follows jq (<<jq>>). An agent that knows jq may reach for `--run-tests`, which runs a file of tests. `snip` knows the option, does not have it, and says so: `snip json: --run-tests is not yet ported from jq.`
 
-After those words, no other spelling will help. Leave the option out and run the command again. `snip json` answers in the same way, for `--run-tests` of jq.
+After those words, no other spelling will help. Leave the option out and run the command again. `snip find` answers in the same way, for `--gen-completions` of fd (<<fd>>).
 
-A spelling mistake looks different. `snip data` calls the option not recognized and exits 1. `snip find` calls the argument unexpected and exits 2, the same code as for a missing part, so read the words.
+A spelling mistake looks different. `snip data`, after Miller (<<miller>>), calls a misspelt option not recognized and exits 1. `snip find` calls the argument unexpected and exits 2, the same code as for a missing part, so read the words.
 
-The tip in such a message may not help. For `--gen-completion`, `snip find` proposes `--gen-completions`, an option of fd (<<fd>>) that is not ported either.
-
-`snip disk --interactive --mouse` gives a message that names no option. Try the command without the options before giving it up.
-
-`snip disk -np` works: `-n` prints a listing instead of opening a screen that waits for keys, and `-p` leaves out the progress display.
+The tip in such a message may not help. For `--gen-completion`, `snip find` proposes `--gen-completions`, which is not ported either.
 
 A pipe reports the exit code of its last command, so here the 2 is lost. The message on standard error is still there.
 

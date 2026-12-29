@@ -1,4 +1,45 @@
 {
-  "packages": {},
-  "types": []
+ "packages": {
+  "Snippy.Snip.Api": "0.1.0-preview.6"
+ },
+ "types": [
+  {
+   "package": "Snippy.Snip.Api",
+   "namespace": "Snip.Api",
+   "name": "SnipClient",
+   "fullName": "Snip.Api.SnipClient",
+   "declaration": "sealed class SnipClient",
+   "isSupporting": true,
+   "members": [
+    {
+     "kind": "method",
+     "name": "RunAsync",
+     "signature": "Task<SnipResult> RunAsync(IReadOnlyList<string> arguments, string standardInput = \"\", CancellationToken cancellationToken = default)"
+    },
+    {
+     "kind": "constructor",
+     "name": "SnipClient",
+     "signature": "SnipClient(IReadOnlyList<ISnipCommand> commands)"
+    }
+   ]
+  },
+  {
+   "package": "Snippy.Snip.Api",
+   "namespace": "Snip.Api",
+   "name": "SnipClients",
+   "fullName": "Snip.Api.SnipClients",
+   "declaration": "static class SnipClients",
+   "isSupporting": false,
+   "members": [
+    {
+     "kind": "method",
+     "name": "CreateDefault",
+     "signature": "static SnipClient CreateDefault()",
+     "summary": "Creates a client that runs every Snip command.",
+     "returns": "The client."
+    }
+   ],
+   "summary": "Creates `SnipClient` instances."
+  }
+ ]
 }

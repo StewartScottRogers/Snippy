@@ -2,5 +2,3 @@
 == Working with CSV
 
 `snip csv`, after csvkit: tabular filtering, conversion and transformation.
-
-include::notice.adoc[]
