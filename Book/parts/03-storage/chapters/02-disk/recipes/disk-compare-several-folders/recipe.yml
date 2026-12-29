@@ -5,7 +5,7 @@ key: disk-compare-several-folders
 title: Comparing the Sizes of Several Folders
 protocols: [disk]
 tier: storage
-snip-options: [-n, -p, -a, -s, --depth, -t, --reverse-sort]
+snip-options: [-n, -p, -a, -s, --depth, -t, --reverse-sort, "-d"]
 exit-codes: [0, 1]
 references: [gdu]
 
@@ -107,3 +107,19 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "missing: "
+
+  - id: mounted-disks
+    claim: "On Linux, -d lists the mounted disks with their sizes."
+    platforms: [linux]
+    run: "snip disk -d -n"
+    expect:
+      exit: 0
+      stdout-matches: "Device"
+  - id: mounted-disks-elsewhere
+    claim: On Windows and macOS, -d is refused.
+    platforms: [windows, macos]
+    run: snip disk -d -n
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Only Linux platform is supported"

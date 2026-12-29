@@ -33,6 +33,8 @@ To carry the document inside another one, as a text, use the filter `tojson`. It
 
 A file that is not valid JSON exits 5. To read a document that is already on one line, see <<json-pretty-print-a-file>>.
 
+Into a pipe or a file `snip json` writes no colour. `-C` forces it, which puts terminal codes into the output, and `-M` turns it off at a terminal.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

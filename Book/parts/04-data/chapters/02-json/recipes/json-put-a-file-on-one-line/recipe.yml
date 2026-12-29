@@ -5,7 +5,7 @@ key: json-put-a-file-on-one-line
 title: Putting a JSON File on One Line
 protocols: [json]
 tier: data
-snip-options: [-c, -j, -r, -a]
+snip-options: [-c, -j, -r, -a, "-C", "-M"]
 exit-codes: [0, 5]
 references: [jq, snip-readme]
 
@@ -132,3 +132,17 @@ cases:
       exit: 0
       stdout: |
         {"port":9090,"limit":1E+2}
+
+  - id: colour-forced
+    claim: "-C colours the output even into a pipe, by adding terminal codes."
+    run: "snip json -C -c .a two.json"
+    expect:
+      exit: 0
+      stdout: "\u001b[0;39m1\u001b[0m\n\u001b[0;90mnull\u001b[0m\n"
+
+  - id: colour-off
+    claim: "-M writes no colour codes."
+    run: "snip json -M -c . two.json"
+    expect:
+      exit: 0
+      stdout: "{\"a\":1}\n{\"b\":2}\n"

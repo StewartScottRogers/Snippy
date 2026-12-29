@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-match-symbols-as-plain-text
+title: Matching Symbols as Plain Text
+protocols: [fuzzy]
+tier: contents
+snip-options: ["-f", "--no-extended", "+x", "--exact"]
+exit-codes: [0]
+references: [fzf]
+
+fixtures:
+  lines.txt: "!important\nimportant\n^caret\ncaret\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With --no-extended, the exclamation mark is searched for like any letter."
+    run: "snip view lines.txt | snip fuzzy --no-extended -f \"!important\""
+    expect:
+      exit: 0
+      stdout: "!important\n"
+
+  - id: read-as-an-instruction
+    claim: "Without it, a leading exclamation mark means leave out, so the other lines are printed."
+    run: "snip view lines.txt | snip fuzzy -f \"!important\""
+    expect:
+      exit: 0
+      stdout: "^caret\ncaret\n"
+
+  - id: the-short-form
+    claim: "+x is the short form."
+    run: "snip view lines.txt | snip fuzzy +x -f \"^caret\""
+    expect:
+      exit: 0
+      stdout: "^caret\n"
+
+  - id: a-caret-as-an-instruction
+    claim: "Without it, a leading caret means starts with."
+    run: "snip view lines.txt | snip fuzzy -f \"^caret\""
+    expect:
+      exit: 0
+      stdout: "caret\n"

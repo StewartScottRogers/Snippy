@@ -37,6 +37,8 @@ A saved scan shows the folder as it was. A file that is missing, or is not a sav
 
 If the scan is quick, do not save it: <<disk-see-what-fills-a-folder>> is one command and always current.
 
+A scan can also go into a database: `--db` names the file, and a later run with `-r`, or `--read-from-storage`, shows the stored figures without scanning, however the folder has changed since.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

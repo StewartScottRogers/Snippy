@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[view-highlight-lines-you-want-to-point-at]]
+=== Highlighting the Lines You Want to Point At
+
+==== Problem
+
+You want to show a file to someone with the line that matters picked out.
+
+==== Solution
+
+Name the line with `-H`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-H`, or `--highlight-line`, gives the named line a darker background. It takes one line, or a range such as `1:2`.
+
+A highlight is colour, and `snip view` drops colour when its output goes to a pipe or a file (<<bat>>). `--color always` keeps it. `--style plain` leaves out the line numbers and the frame.
+
+`-f` is the short way to force both colour and decorations, for a program that displays terminal codes. To a reader of plain text those codes are clutter.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-remove-colour-codes-from-a-log>>
+* <<view-some-lines-of-a-file>>
+* <<bat>>, the utility whose options and results `snip view` follows.

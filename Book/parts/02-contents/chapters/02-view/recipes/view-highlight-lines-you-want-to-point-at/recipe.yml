@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-highlight-lines-you-want-to-point-at
+title: Highlighting the Lines You Want to Point At
+protocols: [view]
+tier: contents
+snip-options: ["-H", "-f", "--style", "--color", "--highlight-line"]
+exit-codes: [0]
+references: [bat]
+
+fixtures:
+  config.ini: "[server]\nport=8080\ndebug=true\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Line 3 is printed on a darker background, shown here as the codes a terminal reads."
+    run: "snip view --color always --style plain -H 3 config.ini"
+    expect:
+      exit: 0
+      stdout: "\u001b[38;2;248;248;242m[server]\u001b[0m\n\u001b[38;2;248;248;242mport=8080\u001b[0m\n\u001b[48;2;51;51;51;38;2;248;248;242mdebug=true\u001b[0m\u001b[48;2;51;51;51m                                                                     \u001b[0m\n"
+
+  - id: a-range
+    claim: "-H takes a range of lines."
+    run: "snip view --color always --style plain --highlight-line 1:2 config.ini"
+    expect:
+      exit: 0
+      stdout: "\u001b[48;2;51;51;51;38;2;248;248;242m[server]\u001b[0m\u001b[48;2;51;51;51m                                                                       \u001b[0m\n\u001b[48;2;51;51;51;38;2;248;248;242mport=8080\u001b[0m\u001b[48;2;51;51;51m                                                                      \u001b[0m\n\u001b[38;2;248;248;242mdebug=true\u001b[0m\n"
+
+  - id: lost-in-a-pipe
+    claim: "Without being told to colour, piped output carries no highlight."
+    run: "snip view --style plain -H 3 config.ini"
+    expect:
+      exit: 0
+      stdout: "[server]\nport=8080\ndebug=true\n"
+
+  - id: forced-with-decorations
+    claim: "-f forces both the colour and the decorations into a pipe."
+    run: "snip view -f -H 3 config.ini"
+    expect:
+      exit: 0
+      stdout: "\u001b[38;2;131;148;150m─────┬─────────────────────────────────────────────────────────────────────────\u001b[0m\n     \u001b[38;2;131;148;150m│ \u001b[0mFile: \u001b[1mconfig.ini\u001b[0m\n\u001b[38;2;131;148;150m─────┼─────────────────────────────────────────────────────────────────────────\u001b[0m\n\u001b[38;2;131;148;150m   1\u001b[0m \u001b[38;2;131;148;150m│\u001b[0m \u001b[38;2;248;248;242m[server]\u001b[0m\n\u001b[38;2;131;148;150m   2\u001b[0m \u001b[38;2;131;148;150m│\u001b[0m \u001b[38;2;248;248;242mport=8080\u001b[0m\n\u001b[38;2;131;148;150m   3\u001b[0m \u001b[38;2;131;148;150m│\u001b[0m \u001b[48;2;51;51;51;38;2;248;248;242mdebug=true\u001b[0m\u001b[48;2;51;51;51m                                                              \u001b[0m\n\u001b[38;2;131;148;150m─────┴─────────────────────────────────────────────────────────────────────────\u001b[0m\n"

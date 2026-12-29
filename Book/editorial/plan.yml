@@ -2846,3 +2846,43 @@ recipes:
   task: "You want a range around a mean, or the share still surviving over time."
   batch: data-verbs
   status: accepted
+- key: view-highlight-lines-you-want-to-point-at
+  title: Highlighting the Lines You Want to Point At
+  part: 02-contents
+  chapter: 02-view
+  surface: console
+  protocols:
+  - view
+  task: "You want to show someone a file with one line marked."
+  batch: disk-fuzzy-view-json
+  status: drafted
+- key: fuzzy-match-symbols-as-plain-text
+  title: Matching Symbols as Plain Text
+  part: 02-contents
+  chapter: 03-fuzzy
+  surface: console
+  protocols:
+  - fuzzy
+  task: "Your search text begins with a symbol that fuzzy treats as an instruction."
+  batch: disk-fuzzy-view-json
+  status: drafted
+- key: json-read-a-log-with-damaged-records
+  title: Reading a Log With Damaged Records
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: "One broken record stops the whole file from being read."
+  batch: disk-fuzzy-view-json
+  status: drafted
+- key: json-read-a-whole-file-into-a-value
+  title: Putting a Whole Text File Into a JSON Value
+  part: 04-data
+  chapter: 02-json
+  surface: console
+  protocols:
+  - json
+  task: "You want the contents of a text file as one string inside JSON."
+  batch: disk-fuzzy-view-json
+  status: drafted

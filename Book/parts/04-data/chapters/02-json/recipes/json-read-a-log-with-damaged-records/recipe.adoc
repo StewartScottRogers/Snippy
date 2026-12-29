@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[json-read-a-log-with-damaged-records]]
+=== Reading a Log With Damaged Records
+
+==== Problem
+
+A log or a download has one broken record, and the whole file is refused.
+
+==== Solution
+
+If each record starts with the record separator character, read it with `--seq`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--seq` reads JavaScript Object Notation (JSON) text sequences, in which a record separator character (byte 30) starts each record (<<jq>>). A damaged record is dropped with a warning, and reading goes on. `-c` prints each result on one line. The output carries the same separators.
+
+Most logs have no such separators, and `--seq` will not help them.
+
+For a file cut off partway, `--stream` reports values as it reads them, each with its path, before it meets the fault. `--stream-errors` reports the fault itself as a value, with its message and place.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-skip-records-that-fail>>
+* <<json-check-that-a-file-is-valid>>
+* <<jq>>, the utility whose options and results `snip json` follows.

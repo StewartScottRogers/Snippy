@@ -5,7 +5,7 @@ key: json-pass-a-shell-value-safely
 title: Passing a Value into a JSON Filter
 protocols: [json]
 tier: data
-snip-options: [--arg, --argjson, -f, -r, -n, -c, --args]
+snip-options: [--arg, --argjson, -f, -r, -n, -c, --args, "--jsonargs"]
 exit-codes: [0, 2, 3]
 references: [jq, snip-readme]
 
@@ -126,3 +126,12 @@ cases:
       exit: 0
       stdout: |
         4
+
+  - id: json-arguments
+    claim: "--jsonargs reads each argument after it as JSON, not as text."
+    fixtures:
+      all.jq: "$ARGS.positional\n"
+    run: "snip json -n -c -f all.jq --jsonargs 1 2"
+    expect:
+      exit: 0
+      stdout: "[1,2]\n"

@@ -8,12 +8,32 @@ duplicates:
   -h: the program's own help text
   -v: prints the version
 view:
+  --italic-text: depends on the terminal that shows the output
+  --theme-dark: depends on the terminal that shows the output
+  --theme-light: depends on the terminal that shows the output
+  --completion: for shell setup and bug reports, not a reader's task
+  --diagnostic: for shell setup and bug reports, not a reader's task
   --acknowledgements: prints the list of credits
   --set-terminal-title: acts on a terminal window only
   --unbuffered: accepted for cat compatibility and changes nothing
 list:
   --hyperlink: acts on a terminal only
 disk:
+  --log-file: changes nothing a reader sees in the listing
+  --max-cores: changes nothing a reader sees in the listing
+  --sequential: changes nothing a reader sees in the listing
+  --show-annexed-size: changes nothing a reader sees in the listing
+  --archive-browsing: changes the interactive screen only; the printed listing is the same
+  --collapse-path: changes the interactive screen only; the printed listing is the same
+  --mouse: changes the interactive screen only; the printed listing is the same
+  --interactive: changes the interactive screen only; the printed listing is the same
+  --no-color: changes the interactive screen only; the printed listing is the same
+  --show-mtime: changes the interactive screen only; the printed listing is the same
+  --show-relative-size: changes the interactive screen only; the printed listing is the same
+  --trash-command: changes the interactive screen only; the printed listing is the same
+  --web: changes the interactive screen only; the printed listing is the same
+  --web-listen: changes the interactive screen only; the printed listing is the same
+  --web-open: changes the interactive screen only; the printed listing is the same
   --self-update: would replace the installed program
   --enable-profiling: a developer's tool, not a reader's task
   --ctrl-c-quits: acts in the interactive screen only
@@ -23,6 +43,76 @@ disk:
   --no-view-file: acts in the interactive screen only
   --shell: acts in the interactive screen only
 fuzzy:
+  --smart-case: the default, so no case could show what it changes
+  --walker: lists files only when input is a terminal, which a test has none of
+  --walker-root: lists files only when input is a terminal, which a test has none of
+  --walker-skip: lists files only when input is a terminal, which a test has none of
+  --bind: acts on the interactive screen, which a test cannot drive
+  --color: acts on the interactive screen, which a test cannot drive
+  --expect: acts on the interactive screen, which a test cannot drive
+  --filepath-word: acts on the interactive screen, which a test cannot drive
+  --freeze-left: acts on the interactive screen, which a test cannot drive
+  --freeze-right: acts on the interactive screen, which a test cannot drive
+  --header-border: acts on the interactive screen, which a test cannot drive
+  --header-first: acts on the interactive screen, which a test cannot drive
+  --header-label: acts on the interactive screen, which a test cannot drive
+  --header-label-pos: acts on the interactive screen, which a test cannot drive
+  --header-lines-border: acts on the interactive screen, which a test cannot drive
+  --height: acts on the interactive screen, which a test cannot drive
+  --highlight-line: acts on the interactive screen, which a test cannot drive
+  --history: acts on the interactive screen, which a test cannot drive
+  --history-size: acts on the interactive screen, which a test cannot drive
+  --hscroll-off: acts on the interactive screen, which a test cannot drive
+  --id-nth: acts on the interactive screen, which a test cannot drive
+  --info: acts on the interactive screen, which a test cannot drive
+  --info-command: acts on the interactive screen, which a test cannot drive
+  --input-border: acts on the interactive screen, which a test cannot drive
+  --input-label: acts on the interactive screen, which a test cannot drive
+  --input-label-pos: acts on the interactive screen, which a test cannot drive
+  --jump-labels: acts on the interactive screen, which a test cannot drive
+  --keep-right: acts on the interactive screen, which a test cannot drive
+  --layout: acts on the interactive screen, which a test cannot drive
+  --list-border: acts on the interactive screen, which a test cannot drive
+  --list-label: acts on the interactive screen, which a test cannot drive
+  --list-label-pos: acts on the interactive screen, which a test cannot drive
+  --listen: acts on the interactive screen, which a test cannot drive
+  --man: acts on the interactive screen, which a test cannot drive
+  --margin: acts on the interactive screen, which a test cannot drive
+  --marker: acts on the interactive screen, which a test cannot drive
+  --marker-multi-line: acts on the interactive screen, which a test cannot drive
+  --min-height: acts on the interactive screen, which a test cannot drive
+  --multi: acts on the interactive screen, which a test cannot drive
+  --no-bold: acts on the interactive screen, which a test cannot drive
+  --no-color: acts on the interactive screen, which a test cannot drive
+  --no-hscroll: acts on the interactive screen, which a test cannot drive
+  --no-input: acts on the interactive screen, which a test cannot drive
+  --no-multi-line: acts on the interactive screen, which a test cannot drive
+  --no-scrollbar: acts on the interactive screen, which a test cannot drive
+  --no-separator: acts on the interactive screen, which a test cannot drive
+  --no-spinner: acts on the interactive screen, which a test cannot drive
+  --padding: acts on the interactive screen, which a test cannot drive
+  --pointer: acts on the interactive screen, which a test cannot drive
+  --popup: acts on the interactive screen, which a test cannot drive
+  --preview: acts on the interactive screen, which a test cannot drive
+  --preview-border: acts on the interactive screen, which a test cannot drive
+  --preview-label: acts on the interactive screen, which a test cannot drive
+  --preview-label-pos: acts on the interactive screen, which a test cannot drive
+  --preview-window: acts on the interactive screen, which a test cannot drive
+  --preview-wrap-sign: acts on the interactive screen, which a test cannot drive
+  --prompt: acts on the interactive screen, which a test cannot drive
+  --raw: acts on the interactive screen, which a test cannot drive
+  --scroll-off: acts on the interactive screen, which a test cannot drive
+  --scrollbar: acts on the interactive screen, which a test cannot drive
+  --separator: acts on the interactive screen, which a test cannot drive
+  --spinner: acts on the interactive screen, which a test cannot drive
+  --style: acts on the interactive screen, which a test cannot drive
+  --tabstop: acts on the interactive screen, which a test cannot drive
+  --tmux: acts on the interactive screen, which a test cannot drive
+  --track: acts on the interactive screen, which a test cannot drive
+  --with-shell: acts on the interactive screen, which a test cannot drive
+  --wrap: acts on the interactive screen, which a test cannot drive
+  --wrap-sign: acts on the interactive screen, which a test cannot drive
+  --disabled: acts on the interactive screen, which a test cannot drive
   # The interactive screen cannot be run by a test; these act in it only.
   --border: interactive screen only
   --border-label: interactive screen only
@@ -40,4 +130,5 @@ fuzzy:
   --cycle: interactive screen only
   --header: interactive screen only
 json:
+  --unbuffered: changes when output is written, not what is written
   --build-configuration: describes how jq was built
