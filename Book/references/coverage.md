@@ -7,11 +7,11 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `find` | 21 | 46 | 2 |
 | `list` | 42 | 63 | 2 |
 | `search` | 47 | 108 | 2 |
-| `view` | 31 | 38 | 5 |
-| `fuzzy` | 27 | 98 | 17 |
+| `view` | 36 | 36 | 7 |
+| `fuzzy` | 30 | 30 | 85 |
 | `duplicates` | 14 | 14 | 2 |
-| `disk` | 31 | 51 | 10 |
-| `json` | 19 | 26 | 3 |
+| `disk` | 37 | 39 | 22 |
+| `json` | 25 | 25 | 4 |
 | `csvclean` | 6 | 25 | 2 |
 | `csvcut` | 8 | 19 | 2 |
 | `csvformat` | 12 | 25 | 2 |
@@ -42,21 +42,9 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 `--auto-hybrid-regex`, `--binary`, `--block-buffered`, `--byte-offset`, `--color`, `--colors`, `--dfa-size-limit`, `--field-context-separator`, `--field-match-separator`, `--files`, `--follow`, `--generate`, `--glob-case-insensitive`, `--glob-not`, `--heading`, `--hostname-bin`, `--hyperlink-format`, `--ignore-file`, `--ignore-file-case-insensitive`, `--in`, `--in0`, `--line-buffered`, `--max-bytes`, `--max-columns`, `--max-columns-preview`, `--max-count`, `--max-depth`, `--max-filesize`, `--mmap`, `--no-ignore-dot`, `--no-ignore-exclude`, `--no-ignore-files`, `--no-ignore-global`, `--no-ignore-messages`, `--no-ignore-parent`, `--no-ignore-vcs`, `--no-line-number`, `--no-messages`, `--no-pcre2-unicode`, `--no-pre`, `--no-require-git`, `--no-unicode`, `--null`, `--null-data`, `--one-file-system`, `--path-separator`, `--pcre2-version`, `--pre`, `--pre-glob`, `--pretty`, `--regex-size-limit`, `--search-zip`, `--sort-files`, `--stats`, `--stop-on-nonmatch`, `--text`, `--threads`, `--trace`, `--trim`, `--type-clear`, `--vimgrep`
 
-## `view`
-
-`--completion`, `--diagnostic`, `--force-colorization`, `--highlight-line`, `--italic-text`, `--theme-dark`, `--theme-light`
-
-## `fuzzy`
-
-`--bind`, `--color`, `--disabled`, `--expect`, `--filepath-word`, `--freeze-left`, `--freeze-right`, `--header-border`, `--header-first`, `--header-label`, `--header-label-pos`, `--header-lines-border`, `--height`, `--highlight-line`, `--history`, `--history-size`, `--hscroll-off`, `--id-nth`, `--info`, `--info-command`, `--input-border`, `--input-label`, `--input-label-pos`, `--jump-labels`, `--keep-right`, `--layout`, `--list-border`, `--list-label`, `--list-label-pos`, `--listen`, `--man`, `--margin`, `--marker`, `--marker-multi-line`, `--min-height`, `--multi`, `--no-bold`, `--no-color`, `--no-extended`, `--no-hscroll`, `--no-input`, `--no-multi-line`, `--no-scrollbar`, `--no-separator`, `--no-spinner`, `--padding`, `--pointer`, `--popup`, `--preview`, `--preview-border`, `--preview-label`, `--preview-label-pos`, `--preview-window`, `--preview-wrap-sign`, `--prompt`, `--raw`, `--scroll-off`, `--scrollbar`, `--separator`, `--smart-case`, `--spinner`, `--style`, `--tabstop`, `--tmux`, `--track`, `--walker`, `--walker-root`, `--walker-skip`, `--with-shell`, `--wrap`, `--wrap-sign`
-
 ## `disk`
 
-`--archive-browsing`, `--collapse-path`, `--db`, `--exclusive-size`, `--interactive`, `--log-file`, `--max-cores`, `--mouse`, `--no-color`, `--no-unicode`, `--read-from-storage`, `--sequential`, `--show-annexed-size`, `--show-disks`, `--show-mtime`, `--show-relative-size`, `--trash-command`, `--web`, `--web-listen`, `--web-open`
-
-## `json`
-
-`--color-output`, `--jsonargs`, `--monochrome-output`, `--rawfile`, `--seq`, `--stream-errors`, `--unbuffered`
+`--exclusive-size`, `--no-unicode`
 
 ## `csvclean`
 
