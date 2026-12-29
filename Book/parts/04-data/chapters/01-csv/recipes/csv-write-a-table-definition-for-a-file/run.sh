@@ -9,4 +9,9 @@ id,region,total,code
 2,South,,012
 3,North,30,020
 EOF
+cat > names.csv <<'EOF'
+name,n
+ab,1
+abcdefg,2
+EOF
 snip csv csvsql -i postgresql sales.csv

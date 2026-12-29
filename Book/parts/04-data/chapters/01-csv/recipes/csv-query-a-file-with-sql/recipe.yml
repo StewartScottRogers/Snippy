@@ -5,7 +5,7 @@ key: csv-query-a-file-with-sql
 title: Querying a CSV File With SQL
 protocols: [csv]
 tier: data
-snip-options: ["--query", "--tables", "-I", "--sql-delimiter", "--no-leading-zeroes"]
+snip-options: ["--query", "--tables", "-I", "--sql-delimiter", "--no-leading-zeroes", "-d", "-y", "-t", "-e", "--date-format", "--datetime-format", "-L", "--blanks", "--null-value", "-H", "-K", "-l", "--add-bom"]
 exit-codes: [0, 1]
 references: [csvkit]
 
@@ -14,6 +14,15 @@ fixtures:
   staff.csv: "region,manager\nNorth,Ada\nSouth,Ben\n"
   2026-sales.csv: "id,region,total,code\n1,North,120.5,007\n2,South,,012\n3,North,30,020\n"
   totals.sql: "select count(*) as orders, sum(total) as total from sales;\n"
+  semi.csv: "a;b\n1;2\n"
+  tab.csv: "a\tb\n1\t2\n"
+  latin.csv: "name,n\ncafé,1\n"
+  days.csv: "d,n\n03/04/2026,1\n"
+  meet.csv: "d,n\n04.03.2026 17h30,1\n"
+  german.csv: "amount,n\n\"1.234,5\",1\n"
+  gaps.csv: "name,x\nna,1\nBo,missing\n"
+  bare.csv: "1,North\n2,South\n"
+  report.csv: "report\nid,n\n1,2\n"
 
 cases:
   - id: solution
@@ -76,7 +85,7 @@ cases:
 
   - id: two-statements
     claim: "Statements separated by semicolons run in turn, and the last result is printed."
-    run: "snip csv csvsql --query \"create table north as select * from sales where region = 'North'; select count(*) as n from north\" sales.csv"
+    run: "snip csv csvsql --query \"create table north as select * from sales where region = 'North'; select 1 as a; select count(*) as n from north\" sales.csv"
     expect:
       exit: 0
       stdout: "n\n2\n"
@@ -95,3 +104,115 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "does not embed a Python interpreter"
+
+  - id: a-name-in-quotes
+    claim: "In double quotes the awkward name works as it is."
+    run: "snip csv csvsql --query \"select count(*) as n from \\\"2026-sales\\\"\" 2026-sales.csv"
+    expect:
+      exit: 0
+      stdout: "n\n3\n"
+
+  - id: a-separator-of-your-own
+    claim: "-d names the separator; -y 0 turns off the guess that would otherwise find it."
+    run: "snip csv csvsql -y 0 -d \";\" --query \"select b from semi\" semi.csv"
+    expect:
+      exit: 0
+      stdout: "b\n2.0\n"
+
+  - id: no-guessing-the-separator
+    claim: "With -y 0 and no -d, a file with semicolons is one column."
+    run: "snip csv csvsql -y 0 --query \"select * from semi\" semi.csv"
+    expect:
+      exit: 0
+      stdout: "a;b\n1;2\n"
+
+  - id: tabs
+    claim: "-t reads a file separated by tabs."
+    run: "snip csv csvsql -y 0 -t --query \"select b from tab\" tab.csv"
+    expect:
+      exit: 0
+      stdout: "b\n2.0\n"
+
+  - id: another-encoding
+    claim: "-e names the encoding of the file; named wrongly, é is read as two letters."
+    run: "snip csv csvsql -e latin-1 --query \"select length(name) as letters from latin\" latin.csv"
+    expect:
+      exit: 0
+      stdout: "letters\n5\n"
+
+  - id: day-before-month
+    claim: "--date-format says how a date is written."
+    run: "snip csv csvsql --date-format \"%d/%m/%Y\" --query \"select d from days\" days.csv"
+    expect:
+      exit: 0
+      stdout: "d\n2026-04-03\n"
+
+  - id: month-before-day
+    claim: "Without it, 03/04/2026 is read as March 4."
+    run: "snip csv csvsql --query \"select d from days\" days.csv"
+    expect:
+      exit: 0
+      stdout: "d\n2026-03-04\n"
+
+  - id: date-and-time
+    claim: "--datetime-format says how a date with a time is written."
+    run: "snip csv csvsql --datetime-format \"%d.%m.%Y %Hh%M\" --query \"select d from meet\" meet.csv"
+    expect:
+      exit: 0
+      stdout: "d\n2026-03-04 17:30:00.000000\n"
+
+  - id: decimal-comma
+    claim: "-L reads numbers written the way a locale writes them."
+    run: "snip csv csvsql -L de_DE --query \"select amount from german\" german.csv"
+    expect:
+      exit: 0
+      stdout: "amount\n1234.5\n"
+
+  - id: empty-words
+    claim: "A value such as na is read as empty, and is not counted."
+    run: "snip csv csvsql --query \"select count(name) as n from gaps\" gaps.csv"
+    expect:
+      exit: 0
+      stdout: "n\n1\n"
+
+  - id: keep-the-empty-words
+    claim: "--blanks keeps such words as text."
+    run: "snip csv csvsql --blanks --query \"select count(name) as n from gaps\" gaps.csv"
+    expect:
+      exit: 0
+      stdout: "n\n2\n"
+
+  - id: another-empty-word
+    claim: "--null-value names one more word that means empty."
+    run: "snip csv csvsql --null-value missing --query \"select count(x) as n from gaps\" gaps.csv"
+    expect:
+      exit: 0
+      stdout: "n\n1\n"
+
+  - id: no-heading
+    claim: "-H reads a file without a heading line and calls the columns a, b and so on."
+    run: "snip csv csvsql -H --query \"select b from bare where a = 2\" bare.csv"
+    expect:
+      exit: 0
+      stdout: "b\nSouth\n"
+
+  - id: lines-above-the-heading
+    claim: "-K skips lines above the heading."
+    run: "snip csv csvsql -K 1 --query \"select n from report\" report.csv"
+    expect:
+      exit: 0
+      stdout: "n\n2.0\n"
+
+  - id: numbered
+    claim: "-l puts a line number first in the result."
+    run: "snip csv csvsql -l --query \"select region from sales where id = 1\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "line_number,region\n1,North\n"
+
+  - id: byte-order-mark
+    claim: "--add-bom starts the result with a byte-order mark."
+    run: "snip csv csvsql --add-bom --query \"select 1 as a\" sales.csv"
+    expect:
+      exit: 0
+      stdout: "\uFEFFa\n1\n"

@@ -17,13 +17,15 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-CSV has no single standard, and `csvcut` assumes commas and double quotes (<<csvkit>>). `-q` names another quote character. `-S` skips the space after each comma, which would otherwise be part of the value and of the column name, as `-n`, which lists the names, shows. `-c` picks columns.
+Comma-separated values (CSV) have no single standard, and `csvcut` assumes commas and double quotes (<<csvkit>>). `-q` names another quote character. `-S` skips the space after each comma, which would otherwise be part of the value and of the column name, as `-n`, which lists the names, shows. `-c` picks columns.
 
-For a file that escapes commas with a backslash and uses no quotes, give `-u 3`, meaning no quoting, and `-p` with the backslash. For quotes escaped inside quoted values, give `-b` and `-p`.
+For backslashes before commas or quotes, give `-p` with the backslash. If the file uses no quoting, add `-u 3`, or a value that begins with a quotation mark loses it.
+
+`-b` says that quotes inside a value are not doubled. Leave it off a file that does double them, or they are misread.
 
 The output is written the ordinary way, so these options also convert the file. `-z` limits the length of a value, which catches a quotation mark that was never closed before it swallows the rest of a large file.
 
-The same input options work with the other `snip csv` commands.
+`csvsql` takes these input options too.
 
 include::.generated/claims.adoc[]
 

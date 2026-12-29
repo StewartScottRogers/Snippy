@@ -150,33 +150,7 @@ csvpy:
   --tabs: snip has no Python shell, so no option changes anything
   --verbose: snip has no Python shell, so no option changes anything
 csvsql:
-  --add-bom: reads the file as the other csv commands do; shown with those
-  --blanks: reads the file as the other csv commands do; shown with those
-  --date-format: reads the file as the other csv commands do; shown with those
-  --datetime-format: reads the file as the other csv commands do; shown with those
-  --delimiter: reads the file as the other csv commands do; shown with those
-  --encoding: reads the file as the other csv commands do; shown with those
-  --escapechar: reads the file as the other csv commands do; shown with those
-  --linenumbers: reads the file as the other csv commands do; shown with those
-  --locale: reads the file as the other csv commands do; shown with those
-  --maxfieldsize: reads the file as the other csv commands do; shown with those
-  --no-doublequote: reads the file as the other csv commands do; shown with those
-  --no-header-row: reads the file as the other csv commands do; shown with those
-  --null-value: reads the file as the other csv commands do; shown with those
-  --quotechar: reads the file as the other csv commands do; shown with those
-  --quoting: reads the file as the other csv commands do; shown with those
-  --skip-lines: reads the file as the other csv commands do; shown with those
-  --skipinitialspace: reads the file as the other csv commands do; shown with those
-  --snifflimit: reads the file as the other csv commands do; shown with those
-  --tabs: reads the file as the other csv commands do; shown with those
-  --zero: reads the file as the other csv commands do; shown with those
-  --verbose: adds detail to error messages
+  --zero: csvsql takes no column numbers, so there is nothing to count from zero
   --chunk-size: changes how rows are sent, not what is stored
-  --engine-option: tunes the database connection; nothing to see with SQLite
-  --min-col-len: sets text lengths in a database, which SQLite ignores
-  --col-len-multiplier: sets text lengths in a database, which SQLite ignores
-sql2csv:
-  --engine-option: tunes the database connection; nothing to see with SQLite
-  --execution-option: tunes the database connection; nothing to see with SQLite
-  --encoding: the encoding of the query file; a test cannot write one that is not UTF-8
-  --verbose: adds detail to error messages
+  --min-col-len: "no effect to see: the only database is SQLite, whose column types are written without lengths"
+  --col-len-multiplier: "no effect to see: the only database is SQLite, whose column types are written without lengths"

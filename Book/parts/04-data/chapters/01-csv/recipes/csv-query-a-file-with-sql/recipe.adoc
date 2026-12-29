@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You have a CSV file and a question that is easy to put in Structured Query Language (SQL), and no database.
+You have a comma-separated values (CSV) file and a question that is easy to put in Structured Query Language (SQL), and no database.
 
 ==== Solution
 
@@ -17,11 +17,19 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--query` loads each file into a temporary SQLite database, runs your query and writes the result as CSV (<<csvkit>>). The table is named after the file without its extension. `--tables` gives other names, which you need when the file name has a hyphen or starts with a digit.
+`--query` loads each file into a temporary SQLite database, runs your query and writes the result as CSV (<<csvkit>>). The table is named after the file without its extension, and each file you name is another table.
 
-`snip` guesses the type of each column, so `007` becomes the number 7. `--no-leading-zeroes` keeps such values as text, and `-I` stops the guessing altogether.
+A name such as `2026-sales` is not a plain table name. Put it in double quotes in the query, or give another with `--tables`.
+
+`snip` guesses the type of each column, so `007` becomes a number and prints as `7.0`. `--no-leading-zeroes` keeps such values as text, and `-I` stops the guessing altogether.
 
 `--query` also takes the name of a file holding the query. Several statements are separated by semicolons, or by whatever `--sql-delimiter` names, and the last result is the one printed.
+
+`csvsql` takes input options. `-d`, `-t` and `-y` settle the separator, `-e` the encoding, `-H` and `-K` the headings. `-l` and `--add-bom` change the result.
+
+`--date-format` and `--datetime-format` say how dates are written, and `-L` how numbers are. Words such as `na` count as empty; `--blanks` keeps them, and `--null-value` adds one.
+
+For questions you will ask again, load the file into a database instead (<<csv-load-a-file-into-a-database>>). For a join on one column, <<csv-join-two-files>> needs no SQL.
 
 csvkit also has `csvpy`, which opens a Python shell on a file. `snip` has no Python in it, and says so.
 

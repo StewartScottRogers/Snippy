@@ -5,7 +5,7 @@ key: csv-load-a-file-into-a-database
 title: Loading a CSV File Into a Database
 protocols: [csv]
 tier: data
-snip-options: ["--db", "--insert", "--overwrite", "--no-create", "--create-if-not-exists", "--prefix", "--tables", "--unique-constraint", "--before-insert", "--after-insert", "-I"]
+snip-options: ["--db", "--insert", "--overwrite", "--no-create", "--create-if-not-exists", "--prefix", "--tables", "--unique-constraint", "--before-insert", "--after-insert", "-I", "--engine-option", "-v"]
 exit-codes: [0, 1]
 references: [csvkit]
 
@@ -86,3 +86,34 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "necessary database backend"
+
+  - id: replace-repeats
+    claim: "--prefix \"OR REPLACE\" puts the new row in place of the old one."
+    run: "snip csv csvsql --db sqlite:///j.db --insert --unique-constraint id sales.csv && snip csv csvsql --db sqlite:///j.db --insert --no-create --prefix \"OR REPLACE\" --tables sales more.csv && snip csv sql2csv --db sqlite:///j.db --query \"select id, total from sales order by id\""
+    expect:
+      exit: 0
+      stdout: "id,total\n1.0,120.5\n2.0,\n3.0,99.0\n4.0,5.0\n"
+
+  - id: mysql-too
+    claim: "MySQL is refused in the same way."
+    run: "snip csv csvsql --db mysql://user@localhost/shop --insert sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "necessary database backend"
+
+  - id: an-unsupported-setting
+    claim: "--engine-option passes a setting to the connection, and snip refuses one it does not support."
+    run: "snip csv csvsql --db sqlite:///k.db --insert --engine-option echo True sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support the engine option"
+
+  - id: the-error-in-full
+    claim: "-v names an error in full."
+    run: "snip csv csvsql --db sqlite:///l.db --insert sales.csv && snip csv csvsql --db sqlite:///l.db --insert -v sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "sqlalchemy.exc."

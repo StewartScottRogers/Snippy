@@ -21,4 +21,42 @@ id,region,total,code
 3,North,30,020
 EOF
 printf '%s\n' 'select count(*) as orders, sum(total) as total from sales;' > totals.sql
+cat > semi.csv <<'EOF'
+a;b
+1;2
+EOF
+cat > tab.csv <<'EOF'
+a	b
+1	2
+EOF
+cat > latin.csv <<'EOF'
+name,n
+café,1
+EOF
+cat > days.csv <<'EOF'
+d,n
+03/04/2026,1
+EOF
+cat > meet.csv <<'EOF'
+d,n
+04.03.2026 17h30,1
+EOF
+cat > german.csv <<'EOF'
+amount,n
+"1.234,5",1
+EOF
+cat > gaps.csv <<'EOF'
+name,x
+na,1
+Bo,missing
+EOF
+cat > bare.csv <<'EOF'
+1,North
+2,South
+EOF
+cat > report.csv <<'EOF'
+report
+id,n
+1,2
+EOF
 snip csv csvsql --query "select region, sum(total) as total from sales group by region order by region" sales.csv

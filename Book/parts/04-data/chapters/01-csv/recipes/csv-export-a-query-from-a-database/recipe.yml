@@ -5,13 +5,14 @@ key: csv-export-a-query-from-a-database
 title: Saving a Database Query as CSV
 protocols: [csv]
 tier: data
-snip-options: ["--db", "--query", "-H", "-l"]
+snip-options: ["--db", "--query", "-H", "-l", "-e", "--engine-option", "--execution-option", "-v"]
 exit-codes: [0, 1]
 references: [csvkit]
 
 fixtures:
   sales.csv: "id,region,total,code\n1,North,120.5,007\n2,South,,012\n3,North,30,020\n"
   big.sql: "select id, total from sales where total > 100;\n"
+  word.sql: "select 'café' as word;\n"
 
 setup:
   - "snip csv csvsql --db sqlite:///shop.db --insert sales.csv"
@@ -60,3 +61,41 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "no such table"
+
+  - id: into-a-file
+    claim: "Redirected, the result is a CSV file."
+    run: "snip csv sql2csv --db sqlite:///shop.db big.sql > report.csv && snip view report.csv"
+    expect:
+      exit: 0
+      stdout: "id,total\n1.0,120.5\n"
+
+  - id: the-encoding-of-the-query
+    claim: "-e names the encoding of the query file; named wrongly, the letters come out wrong."
+    run: "snip csv sql2csv --db sqlite:///shop.db -e latin-1 word.sql"
+    expect:
+      exit: 0
+      stdout: "word\ncafÃ©\n"
+
+  - id: an-unsupported-setting
+    claim: "--engine-option passes a setting to the connection, and snip refuses one it does not support."
+    run: "snip csv sql2csv --db sqlite:///shop.db --engine-option echo True big.sql"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support the engine option"
+
+  - id: a-setting-for-the-query
+    claim: "--execution-option passes a setting to the query, and a bad value is refused."
+    run: "snip csv sql2csv --db sqlite:///shop.db --execution-option isolation_level bogus big.sql"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Invalid value"
+
+  - id: the-error-in-full
+    claim: "-v names an error in full."
+    run: "snip csv sql2csv --db sqlite:///shop.db -v --query \"select * from missing_table\""
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "sqlalchemy.exc."

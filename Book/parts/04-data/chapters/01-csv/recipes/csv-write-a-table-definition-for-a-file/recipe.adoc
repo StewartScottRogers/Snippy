@@ -17,13 +17,15 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`csvsql` reads the file and writes a `CREATE TABLE` statement; it connects to nothing (<<csvkit>>). `-i` picks the dialect: `mssql`, `mysql`, `oracle`, `postgresql` or `sqlite`.
+`csvsql` reads the comma-separated values (CSV) file and writes a `CREATE TABLE` statement; it connects to nothing (<<csvkit>>). `-i` picks the dialect: `mssql`, `mysql`, `oracle`, `postgresql` or `sqlite`.
 
-A column is marked `NOT NULL` when the file has no empty value in it, and dialects such as MySQL get lengths taken from the longest value. Both describe this file, not the next one. `--no-constraints` leaves them out, though not for MySQL, which cannot make a text column without a length.
+A column is marked `NOT NULL` when the file has no empty value in it, and for MySQL a text column gets the length of its longest value. Both describe this file, not the next one. `--no-constraints` leaves both out. With `-i mysql` and a text column it fails instead, because MySQL needs the length.
 
-`--tables` names the table, `--db-schema` the schema, and `--unique-constraint` lists columns whose values may not repeat.
+`--tables` names the table, `--db-schema` the schema, and `--unique-constraint` names a column whose values may not repeat, or several that may not repeat together.
 
-Look over the types before you use them. `code` is taken for a number here, which loses its leading zeros.
+Look over the types before you use them. `code` is taken for a number here, which would lose its leading zeros; `--no-leading-zeroes` makes it text.
+
+To make the table and fill it in one step, see <<csv-load-a-file-into-a-database>>.
 
 include::.generated/claims.adoc[]
 

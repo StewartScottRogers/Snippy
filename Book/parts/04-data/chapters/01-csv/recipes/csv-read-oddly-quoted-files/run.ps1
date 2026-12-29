@@ -4,4 +4,8 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'quoted.csv'), "name, city`n'Smith, Jo', Leeds`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'escaped.csv'), "name,city`nSmith\, Jo,Leeds`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'inner.csv'), "note,n`n`"say \`"hi\`"`",1`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'leading.csv'), "name,city`n`"Jo`" Smith\, Jr,Leeds`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'doubled.csv'), "note,n`n`"say `"`"hi`"`"`",1`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'open.csv'), "note,n`n`"open,1`nb,2`nc,3`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'plain.csv'), "a,b`n`"1`",x`n")
 snip csv csvcut -q "'" -S -c city quoted.csv

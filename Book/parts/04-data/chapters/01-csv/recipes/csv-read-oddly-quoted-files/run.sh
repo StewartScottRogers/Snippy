@@ -15,4 +15,22 @@ cat > inner.csv <<'EOF'
 note,n
 "say \"hi\"",1
 EOF
+cat > leading.csv <<'EOF'
+name,city
+"Jo" Smith\, Jr,Leeds
+EOF
+cat > doubled.csv <<'EOF'
+note,n
+"say ""hi""",1
+EOF
+cat > open.csv <<'EOF'
+note,n
+"open,1
+b,2
+c,3
+EOF
+cat > plain.csv <<'EOF'
+a,b
+"1",x
+EOF
 snip csv csvcut -q "'" -S -c city quoted.csv

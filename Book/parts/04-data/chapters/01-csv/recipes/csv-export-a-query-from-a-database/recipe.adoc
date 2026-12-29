@@ -17,13 +17,17 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`sql2csv` runs one query and writes the result as CSV to standard output (<<csvkit>>); redirect it into a file to keep it. `--db` takes a connection string, such as `sqlite:///shop.db`, and `--query` the query.
+`sql2csv` runs one query and writes the result as comma-separated values (CSV) to standard output (<<csvkit>>); redirect it into a file to keep it. `--db` takes a connection string, such as `sqlite:///shop.db`, and `--query` the query.
 
-A longer query is easier to keep in a file, named at the end of the line, or to send through a pipe.
+A longer query is easier to keep in a file, named at the end of the line, or to send through a pipe. `-e` says how that file is encoded, if it is not UTF-8 (Unicode Transformation Format, 8-bit).
 
 `-H` leaves out the line of column names, for a program that wants data only, and `-l` numbers the lines.
 
 Numbers come out as the database holds them. A column that `csvsql` loaded as a floating-point number prints `30` as `30.0`.
+
+A query that fails exits 1, and `-v` names the error in full. `--engine-option` and `--execution-option` pass settings to the database. `snip` refuses the engine option `echo`, and a wrong value for `isolation_level`.
+
+If the data is still in a CSV file, no database is needed: <<csv-query-a-file-with-sql>>.
 
 include::.generated/claims.adoc[]
 

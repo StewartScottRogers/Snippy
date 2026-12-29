@@ -10,5 +10,6 @@ id,region,total,code
 3,North,30,020
 EOF
 printf '%s\n' 'select id, total from sales where total > 100;' > big.sql
+printf '%s\n' 'select '\''café'\'' as word;' > word.sql
 snip csv csvsql --db sqlite:///shop.db --insert sales.csv
 snip csv sql2csv --db sqlite:///shop.db --query "select id, region, total from sales order by id"

@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-You want to keep the rows of a file in a database, to query them later or to use them from another program.
+You want to keep the rows of a comma-separated values (CSV) file in a database, to query them later or to use them from another program.
 
 ==== Solution
 
@@ -25,7 +25,11 @@ To avoid doubled rows, give the table a unique column with `--unique-constraint`
 
 `--before-insert` and `--after-insert` run statements of your own around the load. `-I` stores the values as the text in the file.
 
-In `snip`, other kinds of database are refused for want of a driver.
+`--engine-option` passes a setting to the database connection; `snip` refuses some, such as `echo`. `-v` names an error in full.
+
+For one question about a file you need no database of your own (<<csv-query-a-file-with-sql>>).
+
+`snip` has no driver for PostgreSQL or MySQL, and refuses them.
 
 include::.generated/claims.adoc[]
 

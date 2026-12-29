@@ -5,12 +5,13 @@ key: csv-write-a-table-definition-for-a-file
 title: Writing a Table Definition for a CSV File
 protocols: [csv]
 tier: data
-snip-options: ["-i", "--no-constraints", "--tables", "--unique-constraint", "--db-schema"]
+snip-options: ["-i", "--no-constraints", "--tables", "--unique-constraint", "--db-schema", "--no-leading-zeroes"]
 exit-codes: [0, 1]
 references: [csvkit]
 
 fixtures:
   sales.csv: "id,region,total,code\n1,North,120.5,007\n2,South,,012\n3,North,30,020\n"
+  names.csv: "name,n\nab,1\nabcdefg,2\n"
 
 cases:
   - id: solution
@@ -63,3 +64,24 @@ cases:
     expect:
       exit: 0
       stdout: "CREATE TABLE sales (\n\tid DECIMAL NOT NULL, \n\tregion VARCHAR NOT NULL, \n\ttotal DECIMAL, \n\tcode DECIMAL NOT NULL, \n\tUNIQUE (id)\n);\n"
+
+  - id: length-from-the-longest
+    claim: "The length of a text column is that of its longest value."
+    run: "snip csv csvsql -i mysql names.csv"
+    expect:
+      exit: 0
+      stdout: "CREATE TABLE names (\n\tname VARCHAR(7) NOT NULL, \n\tn DECIMAL(38, 0) NOT NULL\n);\n"
+
+  - id: unique-together
+    claim: "--unique-constraint with two columns forbids the same pair twice."
+    run: "snip csv csvsql -i postgresql --unique-constraint id,region sales.csv"
+    expect:
+      exit: 0
+      stdout: "CREATE TABLE sales (\n\tid DECIMAL NOT NULL, \n\tregion VARCHAR NOT NULL, \n\ttotal DECIMAL, \n\tcode DECIMAL NOT NULL, \n\tUNIQUE (id, region)\n);\n"
+
+  - id: zeros-kept
+    claim: "--no-leading-zeroes makes the code a text column."
+    run: "snip csv csvsql -i postgresql --no-leading-zeroes sales.csv"
+    expect:
+      exit: 0
+      stdout: "CREATE TABLE sales (\n\tid DECIMAL NOT NULL, \n\tregion VARCHAR NOT NULL, \n\ttotal DECIMAL, \n\tcode VARCHAR NOT NULL\n);\n"
