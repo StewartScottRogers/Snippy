@@ -25,9 +25,11 @@ Each file is a table named after it, without `.csv`. Give two files and join the
 
 Types are guessed from the values, so numbers sort as numbers. A sum of them comes back with a decimal point until you `CAST` it. `-I` stops the guessing and keeps everything as text.
 
+One word in a column of numbers makes the whole column text. `SUM` then counts the word as nothing, `MAX` returns it and the exit code is still 0.
+
 Ask for `ORDER BY` when the order matters to you.
 
-No row found is a heading and exit code 0. A mistake in the query or a missing file gives 1, with the reason in `standardError`, so the program checks `exitCode` first.
+No row found is a heading and exit code 0. A mistake in the query, a missing file or a file with no rows under its heading gives 1, with the reason in `standardError`, so the program checks `exitCode` first.
 
 `--db` with `--insert` would write a database file. The tool only reads, so it refuses (<<snip-mcp-readme>>).
 

@@ -27,9 +27,11 @@ The pattern is a regular expression matched against each name. In lower case it 
 
 Hidden files are left out until you add `-H`, and files named in an `.ignore` file until you add `--no-ignore`. An agent told that nothing was found may need one of them.
 
-The program sorts the paths, so that its output does not depend on the order in which the folders were walked.
+The program adds `--print0`, which ends each path with a null character, so a name with a line break stays one path. It sorts the paths, so the order in which folders were walked does not show.
 
-Nothing found is exit code 0 with no output. A missing folder or an age that cannot be read gives 1, so the program checks `exitCode` before it prints.
+Nothing found is exit code 0 with no output. A missing folder or an age that cannot be read gives 1.
+
+Exit code 0 does not mean everything was searched: one missing folder among several leaves it at 0. So does a folder that cannot be opened, which `--show-errors` names. The program treats anything in `standardError` as failure.
 
 `-l` asks `fd` to run `ls`, and no tool starts a program (<<snip-mcp-readme>>).
 

@@ -31,6 +31,10 @@ A range past the end, or one written backwards, is no error: the answer is empty
 
 The program checks `exitCode` before it prints. A missing file gives 1, and its message is in `standardError`.
 
+A binary file is no error to `snip_view`. With `--number` the answer is a warning from `bat` in place of the lines, exit code 0, so the program looks for it and exits 1.
+
+`bat` judges by the first part of the file: a zero byte far into it goes unnoticed. Without `--number`, a binary file{apos}s bytes come back as they are.
+
 One call returns at most 500,000 characters (<<snip-mcp-readme>>). A larger answer is a tool error with none of the output, so read a large file in ranges.
 
 To find the lines before reading them, search first: see <<mcp-search-files-from-an-agent>>.

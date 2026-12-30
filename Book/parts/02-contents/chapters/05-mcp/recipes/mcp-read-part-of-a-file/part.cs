@@ -2,6 +2,7 @@
 #:package ModelContextProtocol.Core@2.4.0
 
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -24,5 +25,14 @@ if (exitCode != 0)
     return exitCode;
 }
 
-Console.Write(result.GetProperty("standardOutput").GetString()!.ReplaceLineEndings("\n"));
+string lines = result.GetProperty("standardOutput").GetString()!.ReplaceLineEndings("\n");
+
+// A binary file gets a warning where its numbered lines would be, and exit code 0.
+if (lines.Contains("[bat warning]") && !Regex.IsMatch(lines, @"^ *\d+ "))
+{
+    Console.Error.Write(lines);
+    return 1;
+}
+
+Console.Write(lines);
 return 0;

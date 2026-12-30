@@ -31,7 +31,7 @@ cases:
     timeout: 180
     expect:
       exit: 0
-      stdout: "photos/2024/beach.txt = photos/old/sea side.txt\nphotos/2024/dog.txt = photos/old/dog.txt\n"
+      stdout: "[\"photos/2024/beach.txt\", \"photos/old/sea side.txt\"]\n[\"photos/2024/dog.txt\", \"photos/old/dog.txt\"]\n"
 
   - id: hidden-files
     claim: "With -a, the copy in the hidden folder .trash and the hidden file .dog.txt join their groups."
@@ -40,7 +40,7 @@ cases:
     timeout: 180
     expect:
       exit: 0
-      stdout: "photos/.trash/beach.txt = photos/2024/beach.txt = photos/old/sea side.txt\nphotos/2024/dog.txt = photos/old/.dog.txt = photos/old/dog.txt\n"
+      stdout: "[\"photos/.trash/beach.txt\", \"photos/2024/beach.txt\", \"photos/old/sea side.txt\"]\n[\"photos/2024/dog.txt\", \"photos/old/.dog.txt\", \"photos/old/dog.txt\"]\n"
 
   - id: empty-files
     claim: "Without -z, empty files are identical to one another and are reported as a group."
@@ -58,7 +58,7 @@ cases:
     timeout: 180
     expect:
       exit: 0
-      stdout: "photos/2024/beach.txt = photos/old/sea side.txt\nphotos/2024/dog.txt = photos/old/dog.txt\n"
+      stdout: "[\"photos/2024/beach.txt\", \"photos/old/sea side.txt\"]\n[\"photos/2024/dog.txt\", \"photos/old/dog.txt\"]\n"
 
   - id: nothing-the-same
     claim: "When no two files are the same, nothing is printed and the exit code is 0."
@@ -113,5 +113,30 @@ cases:
     timeout: 180
     expect:
       exit: 0
-      stdout: "photos/2024/beach.txt = photos/old/sea side.txt\nphotos/2024/dog.txt = photos/old/dog.txt\n"
-      files: {"photos/2024/beach.txt": "a beach at noon\n", "photos/old/sea side.txt": "a beach at noon\n", "photos/old/dog.txt": "a dog asleep on a mat\n"}
+      stdout: "[\"photos/2024/beach.txt\", \"photos/old/sea side.txt\"]\n[\"photos/2024/dog.txt\", \"photos/old/dog.txt\"]\n"
+      files: {"photos/2024/beach.txt": "a beach at noon\n", "photos/2024/dog.txt": "a dog asleep on a mat\n", "photos/old/sea side.txt": "a beach at noon\n", "photos/old/beach.txt": "a beach at dusk\n", "photos/old/dog.txt": "a dog asleep on a mat\n", "photos/.trash/beach.txt": "a beach at noon\n", "photos/old/.dog.txt": "a dog asleep on a mat\n", "photos/2024/empty.txt": "", "photos/old/empty.txt": ""}
+
+  - id: a-name-that-holds-an-equals-sign
+    claim: "A name that holds an equals sign between spaces and a comma stays one name."
+    program: copies.cs
+    args: ["odd"]
+    fixtures:
+      "odd/a = b, c.txt": "same\n"
+      "odd/c.txt": "same\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "[\"odd/a = b, c.txt\", \"odd/c.txt\"]\n"
+
+  - id: a-line-break-in-a-name
+    claim: "A name with a line break in it is written with the break escaped, so the group stays on one line."
+    platforms: [linux, macos]
+    program: copies.cs
+    args: ["broken"]
+    fixtures:
+      "broken/two\nlines.txt": "same\n"
+      "broken/c.txt": "same\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "[\"broken/c.txt\", \"broken/two\\nlines.txt\"]\n"

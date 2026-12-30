@@ -11,7 +11,7 @@ A disk is filling up, and you want your agent to say which parts of a folder tak
 
 ==== Solution
 
-Call `snip_disk` on the folder, and go into the largest entry with another call.
+Call `snip_disk` on the folder. To see inside an entry, call it again on that entry.
 
 include::.generated/solution.adoc[]
 
@@ -19,17 +19,22 @@ include::.generated/solution.adoc[]
 
 The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
 
-`snip_disk` takes the options of `gdu` (<<gdu>>). `--non-interactive` asks for a printed list rather than a screen to browse (<<gdu>>).
+`snip_disk` takes the options of `gdu` (<<gdu>>). The server has no terminal, so `gdu` prints a list instead of opening its screen (<<gdu>>), and `--interactive` is refused.
 
 `--show-apparent-size` counts the lengths of files rather than the space they take on the disk, which on Linux and macOS is more for a small file. `--no-prefix` gives whole bytes; without it the sizes are rounded.
 
-A folder{apos}s name has `/` before it, and its size is the sum of the lengths of the files under it.
+A folder{apos}s name has `/` before it, and its size is the sum of the lengths of the files under it. An empty folder is shown as 512 bytes.
 
 Hidden folders are counted like any other.
 
-`--top 2` skips the folders and names the largest files anywhere below, with full paths. The second program cuts those down to the path inside the folder.
+`--top 2` skips the folders and names the largest files anywhere below, with full paths. This second program cuts those down to the path inside the folder:
 
-A missing folder gives a nonzero `exitCode`, so the programs report it instead of printing an empty list.
+[source,csharp]
+----
+include::largest.cs[]
+----
+
+A missing folder gives a nonzero `exitCode`. A folder that cannot be read leaves it at 0 and says so in `standardError`, so the sizes are short. Both programs exit 1 in either case.
 
 `-o` with a file name would save the scan to a file, so the tool refuses it (<<snip-mcp-readme>>).
 

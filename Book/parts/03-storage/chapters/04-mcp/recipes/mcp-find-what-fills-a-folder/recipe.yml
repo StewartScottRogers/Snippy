@@ -7,17 +7,91 @@ protocols: [disk]
 tier: storage
 surface: mcp
 mcp-tools: [snip_disk]
-snip-options: ["--non-interactive", "--show-apparent-size", "--no-prefix", "--top"]
+snip-options: ["--show-apparent-size", "--no-prefix", "--top"]
 exit-codes: [0, 1, 2]
 references: [snip-mcp-readme, gdu]
 
 fixtures:
-  "home/video/trip.mov": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
-  "home/.thumbnails/page.bin": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
-  "home/docs/plan.txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
-  "home/thumbs/a.txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
-  "home/thumbs/b.txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
-  "home/readme.txt": "xxxxxxxxxxxxxxxxxxx\n"
+  home/video/trip.mov: |
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+  home/.thumbnails/page.bin: |
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+  home/docs/plan.txt: |
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+  home/thumbs/a.txt: |
+    0123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678
+  home/thumbs/b.txt: |
+    0123456789012345678901234567890123456789012345678
+  home/readme.txt: |
+    0123456789012345678
 
 cases:
   - id: solution
@@ -43,7 +117,7 @@ cases:
     claim: "On Linux and macOS, without --show-apparent-size each of the small files is shown as the 4,096 bytes it takes on the disk."
     platforms: [linux, macos]
     program: call.cs
-    args: ["snip_disk", "--non-interactive", "--no-prefix", "home/thumbs"]
+    args: ["snip_disk", "--no-prefix", "home/thumbs"]
     timeout: 180
     expect:
       exit: 0
@@ -53,7 +127,7 @@ cases:
     claim: "On Windows, without --show-apparent-size these files are still shown by their lengths."
     platforms: [windows]
     program: call.cs
-    args: ["snip_disk", "--non-interactive", "--no-prefix", "home/thumbs"]
+    args: ["snip_disk", "--no-prefix", "home/thumbs"]
     timeout: 180
     expect:
       exit: 0
@@ -62,7 +136,7 @@ cases:
   - id: rounded-without-no-prefix
     claim: "Without --no-prefix, 2,000 bytes are shown as 2.0 KiB."
     program: call.cs
-    args: ["snip_disk", "--non-interactive", "--show-apparent-size", "home/video"]
+    args: ["snip_disk", "--show-apparent-size", "home/video"]
     timeout: 180
     expect:
       exit: 0
@@ -80,7 +154,7 @@ cases:
   - id: full-paths
     claim: "The paths --top returns are full paths, even when the folder is named by a relative one."
     program: call.cs
-    args: ["snip_disk", "--non-interactive", "--show-apparent-size", "--top", "1", "home"]
+    args: ["snip_disk", "--show-apparent-size", "--top", "1", "home"]
     timeout: 180
     expect:
       exit: 0
@@ -114,3 +188,67 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aexit 2, isError False\\n.*not allowed here"
+
+
+  - id: an-empty-folder
+    claim: "An empty folder is listed with 512 bytes, although it holds no file."
+    program: empty.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "512 /nothing\n"
+
+  - id: an-interactive-screen-is-refused
+    claim: "snip_disk refuses --interactive, which would open a screen, with exit code 2."
+    program: call.cs
+    args: ["snip_disk", "--interactive", "home"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n(.*\\n)*.*not allowed here"
+
+  - id: a-folder-that-cannot-be-read
+    claim: "A folder the server cannot read is a warning: the program prints the list, passes the warning on and exits 1."
+    platforms: [linux, macos]
+    program: locked.cs
+    args: ["fills.cs"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout-matches: "\\A2000 /video\\n"
+      stderr-contains: "locked"
+
+  - id: unreadable-for-the-largest
+    claim: "The second program reports a folder it could not read in the same way."
+    platforms: [linux, macos]
+    program: locked.cs
+    args: ["largest.cs"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "2000 video/trip.mov\n900 .thumbnails/page.bin\n"
+      stderr-contains: "locked"
+
+  - id: a-line-break-in-a-name
+    claim: "A name with a line break in it arrives whole."
+    platforms: [linux, macos]
+    program: fills.cs
+    args: ["odd"]
+    fixtures:
+      "odd/two\nlines.txt": "odd\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "4 two\nlines.txt\n"
+
+  - id: a-line-break-among-the-largest
+    claim: "The second program keeps such a name whole too."
+    platforms: [linux, macos]
+    program: largest.cs
+    args: ["odd"]
+    fixtures:
+      "odd/two\nlines.txt": "odd\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "4 two\nlines.txt\n"

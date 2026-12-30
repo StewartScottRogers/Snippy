@@ -13,32 +13,58 @@ await using McpClient snip = await McpClient.CreateAsync(new StdioClientTranspor
 
 string file = args[0], groupColumn = args[1], valueColumn = args[2];
 
-CallToolResult answer = await snip.CallToolAsync("snip_data", new Dictionary<string, object?>
+// Miller takes a comma as the gap between two names, so it cannot be told of a name that holds one.
+if (groupColumn.Contains(',') || valueColumn.Contains(','))
 {
-    ["arguments"] = new[]
-    {
-        "--icsv", "--ocsv",
-        "stats1", "-a", "sum,count", "-f", valueColumn, "-g", groupColumn,
-        "then", "sort", "-f", groupColumn,
-        file,
-    },
-});
-
-JsonElement result = answer.StructuredContent!.Value;
-int exitCode = result.GetProperty("exitCode").GetInt32();
-if (exitCode != 0)
-{
-    Console.Error.Write(result.GetProperty("standardError").GetString());
-    return exitCode;
-}
-
-// A column that is not there is no error to the command, so look for the columns asked for.
-string summary = result.GetProperty("standardOutput").GetString()!.ReplaceLineEndings("\n");
-if (!summary.StartsWith($"{groupColumn},{valueColumn}_sum,"))
-{
-    Console.Error.WriteLine($"Nothing to add up: check that {file} has columns {groupColumn} and {valueColumn}.");
+    Console.Error.WriteLine("A column whose name holds a comma cannot be named here.");
     return 1;
 }
 
+// The command does not object to a column that is not there, so read the first record and look.
+(int exitCode, string firstRecord) = await RunAsync("--icsv", "--ojson", "head", "-n", "1", file);
+if (exitCode != 0)
+{
+    return exitCode;
+}
+
+if (string.IsNullOrWhiteSpace(firstRecord))
+{
+    Console.Error.WriteLine($"Nothing to add up: {file} has no rows.");
+    return 1;
+}
+
+using JsonDocument records = JsonDocument.Parse(firstRecord);
+foreach (string column in (string[])[groupColumn, valueColumn])
+{
+    if (!records.RootElement[0].TryGetProperty(column, out _))
+    {
+        Console.Error.WriteLine($"Nothing to add up: {file} has no column {column}.");
+        return 1;
+    }
+}
+
+(exitCode, string summary) = await RunAsync(
+    "--icsv", "--ocsv",
+    "stats1", "-a", "sum,count", "-f", valueColumn, "-g", groupColumn,
+    "then", "sort", "-f", groupColumn,
+    file);
 Console.Write(summary);
-return 0;
+return exitCode;
+
+// Runs snip_data, and passes on what it says about a failure.
+async Task<(int ExitCode, string Output)> RunAsync(params string[] arguments)
+{
+    CallToolResult answer = await snip.CallToolAsync("snip_data", new Dictionary<string, object?>
+    {
+        ["arguments"] = arguments,
+    });
+
+    JsonElement result = answer.StructuredContent!.Value;
+    int code = result.GetProperty("exitCode").GetInt32();
+    if (code != 0)
+    {
+        Console.Error.Write(result.GetProperty("standardError").GetString());
+    }
+
+    return (code, result.GetProperty("standardOutput").GetString()!.ReplaceLineEndings("\n"));
+}

@@ -27,7 +27,7 @@ The filter is one item of `arguments`. No shell reads it, so its spaces and bars
 
 Pass a value the agent was given with `--arg wanted Bo` and use it as `$wanted`. It stays a value and is never read as part of the filter.
 
-A missing field is `null` with exit code 0. Add `-e` if the agent should be told instead: the code is then 1.
+A missing field is `null` with exit code 0, and an empty file prints nothing, also with 0. Add `-e` if the agent should be told: `null` or `false` then gives 1, and no result 4.
 
 A broken filter gives 3, a missing file 2 and a file that is not JSON 5. None of these sets `isError`, so check `exitCode`.
 

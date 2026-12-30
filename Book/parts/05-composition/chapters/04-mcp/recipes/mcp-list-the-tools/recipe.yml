@@ -7,7 +7,7 @@ protocols: [find, view]
 tier: composition
 surface: mcp
 mcp-tools: [snip_find, snip_view]
-snip-options: ["--help"]
+snip-options: ["--help", "-h"]
 exit-codes: [0, 2]
 references: [snip-mcp-readme]
 
@@ -84,3 +84,39 @@ cases:
     expect:
       exit: 0
       stdout: "10 tools\n"
+
+
+  - id: help-from-every-tool
+    claim: "Every tool returns usage text: eight for --help, snip_csv for a command followed by --help, and snip_duplicates for -h."
+    program: help.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "snip_csv csvsql --help: exit 0, usage True\nsnip_data --help: exit 0, usage True\nsnip_disk --help: exit 0, usage True\nsnip_duplicates -h: exit 0, usage True\nsnip_find --help: exit 0, usage True\nsnip_fuzzy --help: exit 0, usage True\nsnip_json --help: exit 0, usage True\nsnip_list --help: exit 0, usage True\nsnip_search --help: exit 0, usage True\nsnip_view --help: exit 0, usage True\n"
+
+  - id: help-that-is-refused
+    claim: "snip_csv refuses --help alone, with exit code 2."
+    program: call.cs
+    args: ["snip_csv", "--help"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n"
+
+  - id: help-on-duplicates
+    claim: "snip_duplicates answers --help with exit code 1."
+    program: call.cs
+    args: ["snip_duplicates", "--help"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 1, isError False\\n"
+
+  - id: help-on-a-verb
+    claim: "snip_data with a verb before --help returns that verb's options."
+    program: call.cs
+    args: ["snip_data", "sort", "--help"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0, isError False\\nUsage: mlr sort (?=[\\s\\S]*-nr)"

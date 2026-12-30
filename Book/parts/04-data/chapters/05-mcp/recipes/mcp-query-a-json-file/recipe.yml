@@ -8,7 +8,7 @@ tier: data
 surface: mcp
 mcp-tools: [snip_json]
 snip-options: ["-r", "-c", "-e", "--arg"]
-exit-codes: [0, 1, 2, 3, 5]
+exit-codes: [0, 1, 2, 3, 4, 5]
 references: [snip-mcp-readme, jq]
 
 fixtures:
@@ -143,3 +143,35 @@ cases:
     expect:
       exit: 0
       stdout: "line feed\n"
+
+
+  - id: fail-on-false
+    claim: "With -e, a result of false gives exit code 1 too."
+    program: call.cs
+    args: ["snip_json", "-e", ".users[1].admin", "config.json"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 1, isError False\nfalse\n"
+
+  - id: an-empty-file
+    claim: "An empty file gives no output and exit code 0."
+    program: query.cs
+    args: [".service", "empty.json"]
+    fixtures:
+      "empty.json": ""
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: no-result-with-e
+    claim: "With -e, a filter that yields nothing gives exit code 4."
+    program: call.cs
+    args: ["snip_json", "-e", ".service", "empty.json"]
+    fixtures:
+      "empty.json": ""
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 4, isError False\n"

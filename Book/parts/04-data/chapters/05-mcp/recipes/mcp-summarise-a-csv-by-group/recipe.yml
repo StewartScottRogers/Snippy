@@ -7,7 +7,7 @@ protocols: [data]
 tier: data
 surface: mcp
 mcp-tools: [snip_data]
-snip-options: ["--icsv", "--ocsv", "--opprint", "-a", "-f", "-g", "-nr"]
+snip-options: ["--icsv", "--ocsv", "--opprint", "--ojson", "-a", "-f", "-g", "-nr"]
 exit-codes: [0, 1]
 references: [snip-mcp-readme, miller]
 
@@ -99,14 +99,14 @@ cases:
       stdout: "exit 0, isError False\n"
 
   - id: the-program-reports-it
-    claim: "The program says which columns to check instead of printing an incomplete summary."
+    claim: "The program names the column that is not there instead of printing an incomplete summary."
     program: totals.cs
     args: ["sales.csv", "region", "price"]
     timeout: 180
     expect:
       exit: 1
       stdout: ""
-      stderr-contains: "columns region and price"
+      stderr-contains: "sales.csv has no column price"
 
   - id: a-missing-file
     claim: "A file that is not there gives exit code 1 and a message."
@@ -117,3 +117,69 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "gone.csv"
+
+
+  - id: a-word-is-the-largest
+    claim: "A cell that holds a word comes out as the largest value of its group."
+    program: call.cs
+    args: ["snip_data", "--icsv", "--ocsv", "stats1", "-a", "max", "-f", "units", "-g", "region", "gaps.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\nregion,units_max\nnorth,5\nsouth,many\n"
+
+  - id: a-heading-and-no-rows
+    claim: "A file with a heading and no rows is reported, not printed as an empty summary."
+    program: totals.cs
+    args: ["bare.csv", "region", "units"]
+    fixtures:
+      "bare.csv": "region,units\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "bare.csv has no rows"
+
+  - id: no-such-group-column-reported
+    claim: "The program names a group column that is not there."
+    program: totals.cs
+    args: ["sales.csv", "area", "units"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "sales.csv has no column area"
+
+  - id: a-quote-in-a-column-name
+    claim: "A column whose name holds quotes is summarised like any other."
+    program: totals.cs
+    args: ["quoted.csv", "the \"best\"", "units"]
+    fixtures:
+      "quoted.csv": "\"the \"\"best\"\"\",units\nink,5\nink,2\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "\"the \"\"best\"\"\",units_sum,units_count\nink,7,2\n"
+
+  - id: a-comma-is-two-names
+    claim: "A comma in the name after -g is read as the gap between two names: a column called a,b cannot be named, and the answer is empty with exit code 0."
+    program: call.cs
+    args: ["snip_data", "--icsv", "--ocsv", "stats1", "-a", "sum", "-f", "units", "-g", "a,b", "comma.csv"]
+    fixtures:
+      "comma.csv": "\"a,b\",units\nink,5\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\n"
+
+  - id: the-program-refuses-a-comma
+    claim: "The program says that a column name with a comma cannot be used, and prints no summary."
+    program: totals.cs
+    args: ["comma.csv", "a,b", "units"]
+    fixtures:
+      "comma.csv": "\"a,b\",units\nink,5\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "holds a comma"

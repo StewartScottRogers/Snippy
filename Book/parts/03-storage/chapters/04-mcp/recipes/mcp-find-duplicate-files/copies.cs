@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 #:package ModelContextProtocol.Core@2.4.0
 
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -36,8 +37,9 @@ foreach (string entry in result.GetProperty("standardOutput").GetString()!.Split
 }
 
 // The order in which files are met can differ, so sort within each group and then the groups.
+// Each group is one line, a JSON array: a name may hold any character and still be told apart.
 IEnumerable<string> report = groups
-    .Select(group => string.Join(" = ", group.Order(StringComparer.Ordinal)))
+    .Select(group => $"[{string.Join(", ", group.Order(StringComparer.Ordinal).Select(Quote))}]")
     .Order(StringComparer.Ordinal);
 
 foreach (string line in report)
@@ -48,3 +50,5 @@ foreach (string line in report)
 // A folder that could not be read leaves the exit code at 0, so the warnings count as failure.
 Console.Error.Write(warnings);
 return exitCode == 0 && warnings.Length > 0 ? 1 : exitCode;
+
+static string Quote(string name) => $"\"{JsonEncodedText.Encode(name, JavaScriptEncoder.UnsafeRelaxedJsonEscaping)}\"";

@@ -27,6 +27,8 @@ The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip 
 
 The program sorts each group and then the groups, so the report does not depend on the order in which files were met.
 
+It writes each group on one line as a JavaScript Object Notation (JSON) array of names. A name that holds ` = `, a comma or a line break is still one name.
+
 `exitCode` is 0 even when a folder is not there, so an empty answer proves nothing by itself. Read `standardError` as well.
 
 `-e` returns all but one name of each group, with no heading to say which group a name came from. Look at the whole groups before removing anything.

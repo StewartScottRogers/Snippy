@@ -7,7 +7,7 @@ protocols: [find]
 tier: files
 surface: mcp
 mcp-tools: [snip_find]
-snip-options: ["--changed-before", "--changed-within", "--glob", "-e", "-t", "-H", "--no-ignore", "-l"]
+snip-options: ["--changed-before", "--changed-within", "--glob", "-e", "-t", "-H", "--no-ignore", "-l", "--print0", "--show-errors"]
 exit-codes: [0, 1, 2]
 references: [snip-mcp-readme, fd]
 
@@ -158,10 +158,42 @@ cases:
 
   - id: long-listing-is-refused
     claim: "The option -l would start the program ls, so it is refused with exit code 2."
-    program: find.cs
-    args: ["-l", "report", "shared"]
+    program: call.cs
+    args: ["snip_find", "-l", "report", "shared"]
     timeout: 180
     expect:
-      exit: 2
-      stdout: ""
-      stderr-contains: "running 'ls' is not allowed here"
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n.*running 'ls' is not allowed here"
+
+
+  - id: one-folder-of-two-missing
+    claim: "With one folder of two missing, the other is searched; the program prints what it found, passes the message on and exits 1."
+    program: find.cs
+    args: ["march", "shared", "nowhere"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: "shared/report-march.txt\n"
+      stderr-contains: "nowhere"
+
+  - id: a-folder-that-cannot-be-opened
+    claim: "A folder the server cannot open is named in a warning, and the program exits 1 after the paths it could find."
+    platforms: [linux, macos]
+    program: locked.cs
+    timeout: 180
+    expect:
+      exit: 1
+      stdout-matches: "\\Ashared/report-draft\\.txt\\n"
+      stderr-contains: "shared/locked"
+
+  - id: a-line-break-in-a-name
+    claim: "A name with a line break in it arrives as one path."
+    platforms: [linux, macos]
+    program: find.cs
+    args: ["two", "odd"]
+    fixtures:
+      "odd/two\nlines.txt": "odd\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "odd/two\nlines.txt\n"

@@ -136,3 +136,27 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aexit 1, database made: False\\n.*readonly database"
+
+
+  - id: a-word-among-the-numbers
+    claim: "One word in a column of numbers makes it text: SUM counts the word as nothing and MAX returns it, with exit code 0."
+    program: ask.cs
+    args: ["SELECT region, SUM(units) AS total, MAX(units) AS largest FROM typed GROUP BY region ORDER BY region", "typed.csv"]
+    fixtures:
+      "typed.csv": "region,units\nnorth,5\nnorth,many\nsouth,10\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "region,total,largest\nnorth,5.0,many\nsouth,10,10\n"
+
+  - id: a-heading-and-no-rows
+    claim: "A file with a heading and no rows makes no table."
+    program: ask.cs
+    args: ["SELECT * FROM bare", "bare.csv"]
+    fixtures:
+      "bare.csv": "region,units\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "no such table: bare"

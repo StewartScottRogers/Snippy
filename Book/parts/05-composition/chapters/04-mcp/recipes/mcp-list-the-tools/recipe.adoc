@@ -27,6 +27,8 @@ Neither property is required. With neither, `snip_find` lists everything it find
 
 The schema does not list the command{apos}s options. Pass `--help` in `arguments` to get them, here from `snip_view`.
 
+Some differ. `snip_csv` wants a command first, as in `csvsql --help`, and `snip_duplicates` takes `-h`. For the options of a `snip_data` verb, ask the verb: `sort --help`.
+
 A misspelled property, or `arguments` as one string, comes back as an answer with `isError` set and a message saying what to send. A tool name the server does not have makes the call throw.
 
 Every description says that its tool only reads. That limits what a call changes, not what it reads: the server does not confine which files a command can read (<<snip-mcp-readme>>).

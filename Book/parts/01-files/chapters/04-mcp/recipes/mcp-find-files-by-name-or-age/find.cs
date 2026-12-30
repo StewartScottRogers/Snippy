@@ -13,22 +13,16 @@ await using McpClient snip = await McpClient.CreateAsync(new StdioClientTranspor
 
 CallToolResult answer = await snip.CallToolAsync("snip_find", new Dictionary<string, object?>
 {
-    ["arguments"] = args,
+    // Name what could not be read, and end each path with a null character, which no file name holds.
+    ["arguments"] = (string[])["--show-errors", "--print0", .. args],
 });
 
 JsonElement result = answer.StructuredContent!.Value;
 int exitCode = result.GetProperty("exitCode").GetInt32();
-if (exitCode != 0)
-{
-    Console.Error.Write(result.GetProperty("standardError").GetString());
-    return exitCode;
-}
-
 IEnumerable<string> paths = result
     .GetProperty("standardOutput")
     .GetString()!
-    .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-    .Select(path => path.TrimEnd('\r'))
+    .Split('\0', StringSplitOptions.RemoveEmptyEntries)
     .Order(StringComparer.Ordinal);
 
 foreach (string path in paths)
@@ -36,4 +30,7 @@ foreach (string path in paths)
     Console.WriteLine(path);
 }
 
-return 0;
+// A folder that could not be searched can leave the exit code at 0, so the warnings count as failure.
+string warnings = result.GetProperty("standardError").GetString()!;
+Console.Error.Write(warnings);
+return exitCode == 0 && warnings.Length > 0 ? 1 : exitCode;

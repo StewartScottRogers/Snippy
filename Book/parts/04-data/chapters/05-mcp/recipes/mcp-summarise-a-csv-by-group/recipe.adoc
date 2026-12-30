@@ -25,9 +25,15 @@ The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip 
 
 `--opprint` lines the columns up, for a person who will read the answer.
 
-An empty cell is not counted. A cell holding a word is counted but adds nothing, so compare the count with what you expect.
+An empty cell is not counted, so a count can be lower than the number of rows.
 
-A misspelled column is not an error: `exitCode` is 0 and the figures are missing. The program checks the heading and says so instead.
+A cell holding a word is counted and adds nothing to the sum, so neither figure shows it. Ask for `max` as well: the word comes out as the largest.
+
+A misspelled column or a file with no rows is not an error: `exitCode` is 0 and figures are missing. So the program first reads one record with `head` and names what is not there.
+
+That first call writes JavaScript Object Notation (JSON), by `--ojson`, so each column name arrives exact.
+
+Miller reads a comma after `-f` or `-g` as the gap between two names. A column whose name holds a comma cannot be named, and the program says that.
 
 A missing file does give a nonzero `exitCode`, with the reason in `standardError`.
 
