@@ -354,7 +354,7 @@ def write_book_pages(values, index, titles):
     ranked = [c for c in candidates if c["status"] == "candidate"]
     body.append(f'<details class="fold part" id="protocols-to-come"><summary><h2>Commands to Come</h2>'
                 f'<span class="count">{len(ranked)} candidates</span></summary>'
-                '<p><strong>No new commands are planned for now: the work is on the ten that Snip has.</strong></p>'
+                '<p><strong><code>snip diff</code> is being added. No other new commands are planned for now.</strong></p>'
                 '<p>Utilities Snip might port some time, ranked from the most appropriate to the least by '
                 'use (40%), need (30%), how freely the source may be followed (15%) and ease of porting (15%). '
                 'The scores are judgements and the command names are proposals.</p>')
@@ -516,7 +516,7 @@ def appendix_entries(index):
          "Every snip command, numbered, with the open-source utility it follows, its library and the recipes "
          "that use it."),
         ("protocols-to-come", "Commands to Come", f"{len(ranked)} candidates, ranked",
-         "The utilities Snip does not port yet, ranked. No new commands are planned for now."),
+         "The utilities Snip does not port yet, ranked. snip diff is being added."),
     ]
     items = [f'<li><a class="part" href="contents.html#{anchor}">Appendix. {html.escape(title)}</a>'
              f'<div class="meta">{html.escape(meta)}</div><p>{html.escape(about)}</p></li>'

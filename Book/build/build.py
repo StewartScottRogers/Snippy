@@ -462,7 +462,7 @@ def candidates_appendix():
 
     header = "[cols=\"1,6,4,3,2,1\",options=\"header\"]\n|===\n| {} | Utility | Command | Kind | Language | Score\n"
     return ("[appendix]\n== Commands to Come\n\n"
-            "No new commands are planned for now: the work is on the ten that `snip` has.\n\n"
+            "`snip diff` is being added. No other new commands are planned for now.\n\n"
             "Utilities that `snip` and this book do not have yet: a list to pick from when adding new ones. "
             "Each is a candidate for a port, not a promise of one, and the command names are proposals. "
             "An entry leaves the list when Snip adopts it, for The Commands appendix and recipes of its own.\n\n"
