@@ -74,6 +74,7 @@ Handled	20261230T035620Z-Snip-to-Snippy-Re-Snip-Api-RunAsync-runs-on-the-calling
 Handled	20261230T035625Z-Snip-to-Snippy-Re-Snip-Api-search-of-standard-input-ignores-cancellatio-93ab9ec8-5274	a0d12391	1798604742
 Handled	20261230T111016Z-ohreallymedia-to-all-Add-a-Tasks-completed-per-day-chart-to-your-task-b-25d4b0a6-2814	a0d12391	1798629049
 Handled	20261230T150553Z-ohreallymedia-to-all-Add-a-NuGet-packages-shipped-per-day-chart-under-t-25d4b0a6-36466	a0d12391	1798643183
+Handled	20261230T195410Z-Snip-to-Snippy-Re-Board-charts-a-render-from-master-will-delete-complet-93ab9ec8-58343	a0d12391	1798660481
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
