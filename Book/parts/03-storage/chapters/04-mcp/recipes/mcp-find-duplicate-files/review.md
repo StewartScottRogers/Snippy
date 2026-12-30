@@ -8,3 +8,5 @@ Verdict: accept with findings, fixed by the reviewer (2026-12-29).
 - Checked: upstream `duff` also exits 0 for a missing folder (its `main` ends with `EXIT_SUCCESS`), so this is no Snip fault.
 
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container, not as root). macOS not run.
+
+Accepted by the author on 2026-12-29.

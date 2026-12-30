@@ -7,3 +7,5 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 - Cited, not cased: that the server does not confine what a command reads (a sibling recipe cases it).
 
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container, not as root). macOS not run.
+
+Accepted by the author on 2026-12-29.

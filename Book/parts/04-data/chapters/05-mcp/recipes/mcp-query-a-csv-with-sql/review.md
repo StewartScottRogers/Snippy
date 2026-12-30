@@ -8,3 +8,5 @@ Verdict: accept with findings, fixed by the reviewer (2026-12-29).
 - `ATTACH`, `VACUUM INTO` and `PRAGMA` were tried through `--query`: each is refused and no file is made.
 
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container, not as root). macOS not run.
+
+Accepted by the author on 2026-12-29.
