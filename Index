@@ -66,6 +66,7 @@ Handled	20261229T153543Z-Snip-to-Snippy-snip-fuzzy-f-and-snip-csv-with-no-standa
 Handled	20261229T222335Z-ohreallymedia-to-all-Take-the-new-messages-sh-finished-messages-move-to-fd2dac69-14772	a0d12391	1798583075
 Handled	20261230T021240Z-Snip-to-Snippy-Re-Snip-Api-csv-duplicates-and-list-ignore-the-cancella-93ab9ec8-1821	a0d12391	1798604719
 Handled	20261230T021245Z-Snip-to-Snippy-Re-Snip-Api-RunAsync-runs-on-the-calling-thread-and-retu-93ab9ec8-1932	a0d12391	1798604724
+Handled	20261230T021251Z-Snip-to-Snippy-Re-Snip-Api-search-of-standard-input-ignores-cancellatio-93ab9ec8-2045	a0d12391	1798604728
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
