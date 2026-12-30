@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-find-duplicate-files]]
+=== Finding Duplicate Files from an Agent
+
+==== Problem
+
+You want your agent to tell you which files in a folder are copies of each other, and to remove nothing.
+
+==== Solution
+
+Call `snip_duplicates` on the folder and group the names it returns.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
+
+`snip_duplicates` takes the options of `duff` (<<duff>>). `-r` goes into folders; without it a folder is skipped. Files match by their contents, whatever their names.
+
+`-z` leaves out empty files, which are otherwise all copies of one another. `-a` includes hidden files and folders.
+
+`-f` sets the heading printed before each group, here `=`, and `-0` ends every heading and name with a null character, so the program can tell where each one ends.
+
+The program sorts each group and then the groups, so the report does not depend on the order in which files were met.
+
+`exitCode` is 0 even when a folder is not there, so an empty answer proves nothing by itself. Read `standardError` as well.
+
+`-e` returns all but one name of each group, with no heading to say which group a name came from. Look at the whole groups before removing anything.
+
+The tool only reads (<<snip-mcp-readme>>): removing a file is a step for you or for another tool.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-find-what-fills-a-folder>>
+* <<duplicates-find-identical-files-under-a-folder>>
+* <<duff>>

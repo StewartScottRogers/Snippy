@@ -1,0 +1,5 @@
+{"service": "shop",
+ "ports": [80, 443],
+ "users": [{"name": "Ada", "admin": true},
+           {"name": "Bo", "admin": false},
+           {"name": "Cy", "admin": true}]}

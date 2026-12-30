@@ -1,0 +1,167 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: mcp-find-files-by-name-or-age
+title: Finding Files by Name or Age from an Agent
+protocols: [find]
+tier: files
+surface: mcp
+mcp-tools: [snip_find]
+snip-options: ["--changed-before", "--changed-within", "--glob", "-e", "-t", "-H", "--no-ignore", "-l"]
+exit-codes: [0, 1, 2]
+references: [snip-mcp-readme, fd]
+
+fixtures:
+  "shared/report-march.txt": "March\n"
+  "shared/report-draft.txt": "draft\n"
+  "shared/sales/Report-2019.txt": "2019\n"
+  "shared/notes.txt": "notes\n"
+  "shared/report.csv": "month,total\n"
+  "shared/.thumbnails/report.txt": "cached\n"
+  "shared/.ignore": "archive/\n"
+  "shared/archive/report-2018.txt": "2018\n"
+
+fixture-times:
+  "shared/report-march.txt": "2020-03-10 12:00"
+  "shared/sales/Report-2019.txt": "2019-06-01 12:00"
+  "shared/notes.txt": "2020-01-15 12:00"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "snip_find returns the files with report in the name that were last changed before 2021, with a slash between folders on every system."
+    program: find.cs
+    args: ["--changed-before", "2021-01-01", "report", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/report-march.txt\nshared/sales/Report-2019.txt\n"
+
+  - id: by-name-alone
+    claim: "Without an age, the new draft and the CSV file are found too."
+    program: find.cs
+    args: ["report", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/report-draft.txt\nshared/report-march.txt\nshared/report.csv\nshared/sales/Report-2019.txt\n"
+
+  - id: changed-lately
+    claim: "With --changed-within 1d, only the files changed in the last day are found."
+    program: find.cs
+    args: ["--changed-within", "1d", "report", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/report-draft.txt\nshared/report.csv\n"
+
+  - id: a-capital-letter
+    claim: "A pattern with a capital letter matches that case only."
+    program: find.cs
+    args: ["Report", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/sales/Report-2019.txt\n"
+
+  - id: a-regular-expression
+    claim: "The pattern is a regular expression: ^report-m is a name that begins with report-m."
+    program: find.cs
+    args: ["^report-m", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/report-march.txt\n"
+
+  - id: a-wildcard
+    claim: "With --glob, the pattern is a wildcard that the whole name must match, in either case when it is written in lower case."
+    program: find.cs
+    args: ["--glob", "report-*", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/report-draft.txt\nshared/report-march.txt\nshared/sales/Report-2019.txt\n"
+
+  - id: by-extension
+    claim: "With -e and the pattern . for any name, only files with that extension are found."
+    program: find.cs
+    args: ["-e", "csv", ".", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/report.csv\n"
+
+  - id: the-name-not-the-path
+    claim: "The pattern is matched against the name, not the path: sales finds the folder, with a slash after it, and nothing inside."
+    program: find.cs
+    args: ["sales", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/sales/\n"
+
+  - id: files-only
+    claim: "With -t f, the folder is left out."
+    program: find.cs
+    args: ["-t", "f", "sales", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: hidden-files
+    claim: "With -H, the file in the hidden folder .thumbnails is found as well."
+    program: find.cs
+    args: ["-H", "-e", "txt", "report", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/.thumbnails/report.txt\nshared/report-draft.txt\nshared/report-march.txt\nshared/sales/Report-2019.txt\n"
+
+  - id: ignored-files
+    claim: "A folder named in an .ignore file is left out until --no-ignore is given."
+    program: find.cs
+    args: ["--no-ignore", "2018", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "shared/archive/report-2018.txt\n"
+
+  - id: the-ignored-folder-without-it
+    claim: "Without --no-ignore, the file in the ignored folder is not found, and the exit code is 0."
+    program: find.cs
+    args: ["2018", "shared"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-folder
+    claim: "A folder that is not there gives exit code 1 and a message."
+    program: find.cs
+    args: ["report", "nowhere"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "nowhere"
+
+  - id: an-age-it-cannot-read
+    claim: "An age that is neither a duration nor a date gives exit code 1 and a message."
+    program: find.cs
+    args: ["--changed-within", "soon", "report", "shared"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "soon"
+
+  - id: long-listing-is-refused
+    claim: "The option -l would start the program ls, so it is refused with exit code 2."
+    program: find.cs
+    args: ["-l", "report", "shared"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "running 'ls' is not allowed here"

@@ -1,0 +1,6 @@
+region,item,units
+north,ink,5
+south,pen,3
+north,pen,4
+south,ink,10
+east,pad,2

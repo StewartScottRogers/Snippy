@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-summarise-a-csv-by-group]]
+=== Summarising a CSV File by Group from an Agent
+
+==== Problem
+
+You want your agent to total a column of a comma-separated values (CSV) file for each region, product or other group, without doing arithmetic itself.
+
+==== Solution
+
+Call `snip_data` with the `stats1` verb.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
+
+`snip_data` takes the arguments of Miller (<<miller>>). `--icsv` and `--ocsv` read and write CSV. After `stats1`, `-a` names the figures, `-f` the column to work on and `-g` the columns to group by.
+
+`then` passes the result to another verb. `sort -f` orders by name; `sort` with `-nr` and `units_sum` orders by total, largest first. Without either, groups keep the order in which the file first mentions them.
+
+`--opprint` lines the columns up, for a person who will read the answer.
+
+An empty cell is not counted. A cell holding a word is counted but adds nothing, so compare the count with what you expect.
+
+A misspelled column is not an error: `exitCode` is 0 and the figures are missing. The program checks the heading and says so instead.
+
+A missing file does give a nonzero `exitCode`, with the reason in `standardError`.
+
+For questions that join files or filter groups, Structured Query Language (SQL) may read better: see <<mcp-query-a-csv-with-sql>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-query-a-csv-with-sql>>
+* <<mcp-query-a-json-file>>
+* <<miller>>

@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-query-a-csv-with-sql]]
+=== Querying a CSV File with SQL from an Agent
+
+==== Problem
+
+You want your agent to ask a question of a comma-separated values (CSV) file in Structured Query Language (SQL), without building a database first.
+
+==== Solution
+
+Call `snip_csv` with `csvsql`, a query and the file.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
+
+`snip_csv` holds the csvkit commands (<<csvkit>>), so the first item names one, here `csvsql`. `--query` runs a query and returns the result as CSV.
+
+Each file is a table named after it, without `.csv`. Give two files and join them, put a name with a hyphen in double quotes, or choose the name with `--tables`.
+
+Types are guessed from the values, so numbers sort as numbers. A sum of them comes back with a decimal point until you `CAST` it. `-I` stops the guessing and keeps everything as text.
+
+Ask for `ORDER BY` when the order matters to you.
+
+No row found is a heading and exit code 0. A mistake in the query or a missing file gives 1, with the reason in `standardError`, so the program checks `exitCode` first.
+
+`--db` with `--insert` would write a database file. The tool only reads, so it refuses (<<snip-mcp-readme>>).
+
+For one total per group, `snip_data` needs no query: see <<mcp-summarise-a-csv-by-group>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-summarise-a-csv-by-group>>
+* <<mcp-query-a-json-file>>
+* <<csvkit>>

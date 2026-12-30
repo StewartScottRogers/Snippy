@@ -1,0 +1,49 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-list-the-tools]]
+=== Connecting an Agent and Listing the Tools
+
+==== Problem
+
+You are connecting an artificial intelligence (AI) agent to Snip and want to see which tools it gets and what each one takes.
+
+==== Solution
+
+Start the server, ask it for its tools, and read the input schema of each.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
+
+`ListToolsAsync` returns a tool for each Snip command. Each has a name, a description and an input schema written in JavaScript Object Notation (JSON).
+
+The ten schemas name the same two properties. `arguments` holds the words you would type after the command, one in each item. `standardInput` holds text for the command to read.
+
+Neither property is required. With neither, `snip_find` lists everything it finds in the server{apos}s folder.
+
+The schema does not list the command{apos}s options. Pass `--help` in `arguments` to get them, here from `snip_view`.
+
+A misspelled property, or `arguments` as one string, comes back as an answer with `isError` set and a message saying what to send. A tool name the server does not have makes the call throw.
+
+Every description says that its tool only reads. That limits what a call changes, not what it reads: the server does not confine which files a command can read (<<snip-mcp-readme>>).
+
+An agent application needs no program of yours, only this `mcp.json`, which starts the server with `dnx`:
+
+[source,json]
+----
+include::mcp.json[]
+----
+
+For an agent that runs shell commands and has no MCP client, see <<agents-list-what-snip-can-do>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-search-files-from-an-agent>>
+* <<mcp-give-a-tool-text-to-read>>
+* <<snip-mcp-readme>>

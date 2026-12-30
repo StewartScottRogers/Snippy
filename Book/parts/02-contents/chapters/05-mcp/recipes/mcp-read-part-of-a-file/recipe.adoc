@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-read-part-of-a-file]]
+=== Reading Part of a File from an Agent
+
+==== Problem
+
+Your agent needs some lines of a long file, and sending the whole file would waste its context.
+
+==== Solution
+
+Call `snip_view` with `--line-range`.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
+
+`snip_view` takes the options of `bat` (<<bat>>). `--line-range` takes the first and last line, counted from 1, with a colon between. `--number` puts each line{apos}s number before it, so the agent can ask for the next part.
+
+Leave out the end, as in `5:`, to read to the end of the file. `2:+2` asks for line 2 and two more.
+
+For the last lines, write `--line-range=-2:` as one item. As two items, `-2:` is read as an option and refused.
+
+Give `--line-range` twice for two parts. The parts, and the same range of two files, run together with nothing to mark the join. Ask for one at a time if that matters.
+
+A range past the end, or one written backwards, is no error: the answer is empty.
+
+The program checks `exitCode` before it prints. A missing file gives 1, and its message is in `standardError`.
+
+One call returns at most 500,000 characters (<<snip-mcp-readme>>). A larger answer is a tool error with none of the output, so read a large file in ranges.
+
+To find the lines before reading them, search first: see <<mcp-search-files-from-an-agent>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-search-files-from-an-agent>>
+* <<mcp-give-a-tool-text-to-read>>
+* <<bat>>

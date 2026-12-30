@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-give-a-tool-text-to-read]]
+=== Giving a Tool Text to Read
+
+==== Problem
+
+Your agent holds some text, such as the reply from a web service, and you want a Snip tool to work on it without saving it to a file first.
+
+==== Solution
+
+Send the text in the call{apos}s `standardInput` property.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
+
+Every tool takes `standardInput`, a string the command reads where it would read a pipe (<<snip-mcp-readme>>). No shell reads it, so it needs no quoting beyond what JavaScript Object Notation (JSON) itself does.
+
+`snip_data` with no file reads it. `--icsv` and `--ocsv` say that comma-separated values (CSV) come in and go out, and in `sort -nr units` the option `-nr` puts the largest number first.
+
+`snip_json` with no file reads it too. `-r` prints a string without its quotes.
+
+Give `snip_search` and `snip_view` the path `-`, which means standard input. `--line-range` then picks lines of the text.
+
+Name a file as well and `snip_json` reads the file and ignores the text.
+
+Always pass `-` to `snip_search`, even though text is there. In this preview empty text counts as no text, and the search then reads the files in the server{apos}s folder.
+
+A call with no text and no file gives `snip_json` nothing to read, which is not an error. An agent that expects output should check that it got some.
+
+For text that is already in a file, name the file instead: see <<mcp-query-a-json-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-list-the-tools>>
+* <<mcp-query-a-json-file>>
+* <<snip-mcp-readme>>

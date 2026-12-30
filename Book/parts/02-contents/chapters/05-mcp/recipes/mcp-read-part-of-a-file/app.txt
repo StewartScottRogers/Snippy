@@ -1,0 +1,6 @@
+09:00 start
+09:02 load config
+09:03 open port
+09:07 first request
+09:12 slow query
+09:15 stop

@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: mcp-find-what-fills-a-folder
+title: Finding What Fills a Folder from an Agent
+protocols: [disk]
+tier: storage
+surface: mcp
+mcp-tools: [snip_disk]
+snip-options: ["--non-interactive", "--show-apparent-size", "--no-prefix", "--top"]
+exit-codes: [0, 1, 2]
+references: [snip-mcp-readme, gdu]
+
+fixtures:
+  "home/video/trip.mov": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  "home/.thumbnails/page.bin": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  "home/docs/plan.txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  "home/thumbs/a.txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  "home/thumbs/b.txt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  "home/readme.txt": "xxxxxxxxxxxxxxxxxxx\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "snip_disk lists what is in the folder, largest first, the hidden folder .thumbnails included, with a slash before the name of each folder."
+    program: fills.cs
+    args: ["home"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "2000 /video\n900 /.thumbnails\n600 /docs\n150 /thumbs\n20 readme.txt\n"
+
+  - id: a-file-is-its-length
+    claim: "With --show-apparent-size and --no-prefix, a file's size is its length in bytes."
+    program: fills.cs
+    args: ["home/thumbs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "100 a.txt\n50 b.txt\n"
+
+  - id: space-on-disk-off-windows
+    claim: "On Linux and macOS, without --show-apparent-size each of the small files is shown as the 4,096 bytes it takes on the disk."
+    platforms: [linux, macos]
+    program: call.cs
+    args: ["snip_disk", "--non-interactive", "--no-prefix", "home/thumbs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0, isError False\\n(?=[\\s\\S]* a\\.txt)(?=[\\s\\S]* b\\.txt)( +4096 [ab]\\.txt\\n){2}\\Z"
+
+  - id: space-on-disk-on-windows
+    claim: "On Windows, without --show-apparent-size these files are still shown by their lengths."
+    platforms: [windows]
+    program: call.cs
+    args: ["snip_disk", "--non-interactive", "--no-prefix", "home/thumbs"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0, isError False\\n +100 a\\.txt\\n +50 b\\.txt\\n\\Z"
+
+  - id: rounded-without-no-prefix
+    claim: "Without --no-prefix, 2,000 bytes are shown as 2.0 KiB."
+    program: call.cs
+    args: ["snip_disk", "--non-interactive", "--show-apparent-size", "home/video"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0, isError False\\n +2\\.0 KiB trip\\.mov\\n\\Z"
+
+  - id: the-largest-files
+    claim: "With --top 2, the two largest files anywhere under the folder are listed, each with its full path."
+    program: largest.cs
+    args: ["home"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "2000 video/trip.mov\n900 .thumbnails/page.bin\n"
+
+  - id: full-paths
+    claim: "The paths --top returns are full paths, even when the folder is named by a relative one."
+    program: call.cs
+    args: ["snip_disk", "--non-interactive", "--show-apparent-size", "--top", "1", "home"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0, isError False\\n +[\\d.]+ KiB (?:[A-Z]:\\\\|/)[^\\n]*home[\\\\/]video[\\\\/]trip\\.mov\\n\\Z"
+
+  - id: a-missing-folder
+    claim: "A folder that is not there gives exit code 1, and the program passes the message on."
+    program: fills.cs
+    args: ["nowhere"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "nowhere"
+
+  - id: a-missing-folder-for-the-largest
+    claim: "The second program reports a missing folder too."
+    program: largest.cs
+    args: ["nowhere"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "nowhere"
+
+  - id: saving-a-report-is-refused
+    claim: "snip_disk refuses -o with a file, which would write one, with exit code 2."
+    program: call.cs
+    args: ["snip_disk", "-o", "report.json", "home"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n.*not allowed here"

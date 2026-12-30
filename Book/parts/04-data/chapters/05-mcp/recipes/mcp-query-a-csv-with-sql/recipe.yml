@@ -1,0 +1,138 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: mcp-query-a-csv-with-sql
+title: Querying a CSV File with SQL from an Agent
+protocols: [csv]
+tier: data
+surface: mcp
+mcp-tools: [snip_csv]
+snip-options: ["--query", "--tables", "-I", "--db"]
+exit-codes: [0, 1, 2]
+references: [snip-mcp-readme, csvkit]
+
+fixtures:
+  "sales.csv": "region,item,units\nnorth,ink,5\nsouth,pen,3\nnorth,pen,4\nsouth,ink,10\neast,pad,2\n"
+  "managers.csv": "region,manager\nnorth,Ada\nsouth,Bo\neast,Cy\n"
+  "new-stock.csv": "item,shelf\nink,A\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "snip_csv runs the query over sales.csv, as the table sales, and returns the total for each region, largest first."
+    program: ask.cs
+    args: ["SELECT region, CAST(SUM(units) AS INTEGER) AS total FROM sales GROUP BY region ORDER BY total DESC", "sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "region,total\nsouth,13\nnorth,9\neast,2\n"
+
+  - id: without-the-cast
+    claim: "Without the CAST, the sums come back with a decimal point."
+    program: ask.cs
+    args: ["SELECT region, SUM(units) AS total FROM sales GROUP BY region ORDER BY total DESC", "sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "region,total\nsouth,13.0\nnorth,9.0\neast,2.0\n"
+
+  - id: two-files
+    claim: "Two files are two tables, which one query can join."
+    program: ask.cs
+    args: ["SELECT manager, item FROM sales JOIN managers USING (region) WHERE units > 4 ORDER BY manager", "sales.csv", "managers.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "manager,item\nAda,ink\nBo,ink\n"
+
+  - id: a-hyphen-in-the-name
+    claim: "A table whose file name holds a hyphen is written in double quotes."
+    program: ask.cs
+    args: ["SELECT item FROM \"new-stock\"", "new-stock.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "item\nink\n"
+
+  - id: a-hyphen-without-quotes
+    claim: "Without the quotes, the hyphen is a syntax error with exit code 1."
+    program: ask.cs
+    args: ["SELECT item FROM new-stock", "new-stock.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "syntax error"
+
+  - id: a-table-name-of-your-own
+    claim: "With --tables, the table has the name you give."
+    program: call.cs
+    args: ["snip_csv", "csvsql", "--tables", "stock", "--query", "SELECT item FROM stock", "new-stock.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\nitem\nink\n"
+
+  - id: numbers-sort-as-numbers
+    claim: "A column of numbers is sorted as numbers."
+    program: ask.cs
+    args: ["SELECT units FROM sales ORDER BY units", "sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "units\n2.0\n3.0\n4.0\n5.0\n10.0\n"
+
+  - id: kept-as-text
+    claim: "With -I, types are not guessed: the column is text, so 10 sorts before 2."
+    program: call.cs
+    args: ["snip_csv", "csvsql", "-I", "--query", "SELECT units FROM sales ORDER BY units", "sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\nunits\n10\n2\n3\n4\n5\n"
+
+  - id: no-rows
+    claim: "A query that matches no row returns the heading alone, with exit code 0."
+    program: ask.cs
+    args: ["SELECT item FROM sales WHERE units > 100", "sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "item\n"
+
+  - id: an-unknown-column
+    claim: "A column that does not exist gives exit code 1 and a message that names it."
+    program: ask.cs
+    args: ["SELECT price FROM sales", "sales.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "no such column: price"
+
+  - id: a-missing-file
+    claim: "A file that is not there gives exit code 1."
+    program: ask.cs
+    args: ["SELECT 1", "gone.csv"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "gone.csv"
+
+  - id: no-command
+    claim: "The first item must name a csvkit command; a query alone is refused with exit code 2."
+    program: call.cs
+    args: ["snip_csv", "--query", "SELECT 1", "sales.csv"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n"
+
+  - id: no-database-is-made
+    claim: "Asked to store the table in a database file, csvsql refuses with exit code 1 and makes no file."
+    program: create.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 1, database made: False\\n.*readonly database"

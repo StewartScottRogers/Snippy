@@ -3359,3 +3359,101 @@ recipes:
   task: "You want to unit test a Snip filter in .NET."
   batch: csharp-2
   status: accepted
+- key: mcp-list-the-tools
+  title: Connecting an Agent and Listing the Tools
+  part: 05-composition
+  chapter: 04-mcp
+  surface: mcp
+  protocols:
+  - find
+  - view
+  task: You are connecting an artificial intelligence (AI) agent to Snip and want to see which tools it gets and what each
+    one takes.
+  batch: mcp-1
+  status: drafted
+- key: mcp-give-a-tool-text-to-read
+  title: Giving a Tool Text to Read
+  part: 05-composition
+  chapter: 04-mcp
+  surface: mcp
+  protocols:
+  - data
+  - search
+  - json
+  - view
+  task: Your agent holds some text, such as the reply from a web service, and you want a Snip tool to work on it without saving
+    it to a file first.
+  batch: mcp-1
+  status: drafted
+- key: mcp-read-part-of-a-file
+  title: Reading Part of a File from an Agent
+  part: 02-contents
+  chapter: 05-mcp
+  surface: mcp
+  protocols:
+  - view
+  task: Your agent needs some lines of a long file, and sending the whole file would waste its context.
+  batch: mcp-1
+  status: drafted
+- key: mcp-find-files-by-name-or-age
+  title: Finding Files by Name or Age from an Agent
+  part: 01-files
+  chapter: 04-mcp
+  surface: mcp
+  protocols:
+  - find
+  task: You want your agent to find files by what they are called, or by how long ago they changed.
+  batch: mcp-1
+  status: drafted
+- key: mcp-query-a-json-file
+  title: Querying a JSON File from an Agent
+  part: 04-data
+  chapter: 05-mcp
+  surface: mcp
+  protocols:
+  - json
+  task: You want your agent to get a few values out of a JavaScript Object Notation (JSON) file without reading all of it.
+  batch: mcp-1
+  status: drafted
+- key: mcp-summarise-a-csv-by-group
+  title: Summarising a CSV File by Group from an Agent
+  part: 04-data
+  chapter: 05-mcp
+  surface: mcp
+  protocols:
+  - data
+  task: You want your agent to total a column of a comma-separated values (CSV) file for each region, product or other group,
+    without doing arithmetic itself.
+  batch: mcp-1
+  status: drafted
+- key: mcp-query-a-csv-with-sql
+  title: Querying a CSV File with SQL from an Agent
+  part: 04-data
+  chapter: 05-mcp
+  surface: mcp
+  protocols:
+  - csv
+  task: You want your agent to ask a question of a comma-separated values (CSV) file in Structured Query Language (SQL), without
+    building a database first.
+  batch: mcp-1
+  status: drafted
+- key: mcp-find-what-fills-a-folder
+  title: Finding What Fills a Folder from an Agent
+  part: 03-storage
+  chapter: 04-mcp
+  surface: mcp
+  protocols:
+  - disk
+  task: A disk is filling up, and you want your agent to say which parts of a folder take the room.
+  batch: mcp-1
+  status: drafted
+- key: mcp-find-duplicate-files
+  title: Finding Duplicate Files from an Agent
+  part: 03-storage
+  chapter: 04-mcp
+  surface: mcp
+  protocols:
+  - duplicates
+  task: You want your agent to tell you which files in a folder are copies of each other, and to remove nothing.
+  batch: mcp-1
+  status: drafted
