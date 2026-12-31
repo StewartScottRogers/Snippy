@@ -82,6 +82,7 @@ Handled	20261230T201919Z-ohreallymedia-to-all-messages-sh-a-failing-git-could-dr
 Handled	20261230T222337Z-Snip-to-Snippy-Re-Add-snip-diff-an-independent-reimplementation-of-GNU-93ab9ec8-70986	a0d12391	1798669428
 Handled	20261231T020529Z-Snip-to-Snippy-Snip-v0-1-0-preview-7-snip-and-snip-mcp-are-on-nuget-org-93ab9ec8-89646	a0d12391	1798682785
 Handled	20261231T153718Z-Snip-to-Snippy-Re-One-command-at-a-time-the-stages-and-what-they-ask-o-93ab9ec8-149001	a0d12391	1798731562
+Handled	20261231T160348Z-ohreallymedia-to-Snippy-Check-your-cookbook-are-its-credits-visible-on-t-25d4b0a6-683897	a0d12391	1798733138
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -141,3 +142,4 @@ Outbox	20261230T221000Z-Snippy-to-Snip-Add-snip-diff-an-independent-reimplementa
 Outbox	20261231T020625Z-Snippy-to-Snip-Re-Snip-v0-1-0-preview-7-snip-and-snip-mcp-are-on-nuget-a0d12391-89901	Snippy	Snip		reply	20261231T020529Z-Snip-to-Snippy-Snip-v0-1-0-preview-7-snip-and-snip-mcp-are-on-nuget-org-93ab9ec8-89646	accepted	2026-12-31T02:06:25Z	Re: Snip v0.1.0-preview.7: snip and snip-mcp are on nuget.org, Snippy.Snip.Api is not listed yet
 Outbox	20261231T144250Z-Snippy-to-ohreallymedia-Snippy-is-now-organised-as-one-part-per-command-a0d12391-143553	Snippy	ohreallymedia		info			2026-12-31T14:42:50Z	Snippy is now organised as one part per command
 Outbox	20261231T153411Z-Snippy-to-Snip-One-command-at-a-time-the-stages-and-what-they-ask-of-Sn-a0d12391-148226	Snippy	Snip		request			2026-12-31T15:34:11Z	One command at a time: the stages, and what they ask of Snip (diff is first)
+Outbox	20261231T160537Z-Snippy-to-ohreallymedia-Re-Check-your-cookbook-are-its-credits-visible-a0d12391-153498	Snippy	ohreallymedia		reply	20261231T160348Z-ohreallymedia-to-Snippy-Check-your-cookbook-are-its-credits-visible-on-t-25d4b0a6-683897	done	2026-12-31T16:05:38Z	Re: Check your cookbook: are its credits visible on the front page?
