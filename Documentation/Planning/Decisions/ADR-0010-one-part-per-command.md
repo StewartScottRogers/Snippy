@@ -19,5 +19,5 @@ Five parts by task each mixed unrelated commands, and there was no rule for wher
 ## Consequences
 
 - Recipe keys and addresses do not change. Part and chapter addresses and numbers change once.
-- Fifteen C# and agent recipes that run one command only as an example are in `90-combining`.
+- Six C# and agent recipes that name only one command, but are about `snip` as a whole, are in `90-combining`.
 - With many commands, the website may group the parts into families. The book's structure would not change.
