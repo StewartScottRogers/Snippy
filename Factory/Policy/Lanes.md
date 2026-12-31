@@ -10,6 +10,8 @@ A lane is one agent run on one task. The runner tells it its role; the role says
 | planner | the board, when `Backlog/` runs low | New tasks in `Backlog/`, from the Snip documentation and from the inbox answers; review tasks through `Factory/plan_reviews.py` | Any task in `Doing/` |
 | mechanic | factory | `Factory/`, `Book/build/`, the templates; the decision records | Any recipe |
 
+Titles, to sign Logs, reports and `review.md` with, and to name in commit messages: author `Snippy Lane Author`, reviewer `Snippy Lane Reviewer`, verifier `Snippy Lane Verifier`, planner `Snippy Lane Planner`, mechanic `Snippy Factory Mechanic`. A sub-agent started by the Snippy Cookbook Author takes the title of the job it does.
+
 Every role reads `Book/AI.md` and `Policy/` first and writes its Log entry last. A reviewer is always a fresh run that has not seen the author's run. Roles may propose changes to their own instructions as factory tasks; they may not change them in the same run.
 
 ## Processes: stop only your own, by PID
