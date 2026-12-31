@@ -10,7 +10,7 @@ by {author}
 Published by {publisher}.
 
 Edition:: Edition {edition}, {revdate}, in preparation. This is a preview: it is rebuilt whenever the source changes, and it has not been released.
-Programs:: The recipes will be checked against the released `Snippy.Snip` package. No version is released yet.
+Programs:: The recipes are checked against released preview packages on nuget.org; the `snip` program is pinned at `Snippy.Snip` {snippy-snip-version}.
 Text:: Creative Commons Attribution-NoDerivatives 4.0 International, https://creativecommons.org/licenses/by-nd/4.0/[CC BY-ND 4.0]: share it unchanged, with credit to the author.
 Example code:: https://www.apache.org/licenses/LICENSE-2.0[Apache License 2.0]: use it, change it and port it, and keep the copyright notice.
 The mark and the cover:: The mark and the cover design are placeholders, all rights reserved, apart from the licence on the text.

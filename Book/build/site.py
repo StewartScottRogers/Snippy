@@ -686,7 +686,7 @@ def main():
     today = datetime.date.today().isoformat()
     # The cover leads with what the book does (it proves its claims), then how: Snip comes after.
     tagline = "Command-line documentation that proves its claims."
-    pitch = ("Every recipe will be a test that runs: a snip command, the files it works on, and the observed result "
+    pitch = ("Every recipe is a test that runs: a snip command, the files it works on, and the observed result "
              "printed beside each claim. The claims are checked against the released Snip packages on nuget.org, "
              "and the same recipes are read by people, run as test cases and looked up by AI agents.")
     index = json.loads((BOOK / "generated" / "index.json").read_text(encoding="utf-8"))["recipes"]

@@ -582,7 +582,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
     llms = [f"# {values['title']}: {values['subtitle']}" + (f" ({stage['label'].lower()})" if stage else ""),
             f"> A cookbook for Snip, one cross-platform C# console (.NET 10) for finding, searching and "
             f"transforming files and data, with ports of fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and "
-            f"Miller. Each recipe will show one task as a `snip` command, as a C# program, or as an AI agent driving "
+            f"Miller. Each recipe shows one task as a `snip` command, as a C# program, or as an AI agent driving "
             f"`snip-mcp`. Every claim a recipe makes is a test, and the recipe shows the command that checks it "
             f"and the result.",
             (f"{stage['line']} " if stage else "") + f"{status} The program is "
