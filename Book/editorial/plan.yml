@@ -662,7 +662,7 @@ recipes:
   task: A search leaves files out because of some ignore file, and you want to drop that rule or add your own without searching
     everything.
   batch: coverage-search
-  status: drafted
+  status: accepted
 - key: search-files-in-another-encoding
   title: Searching Files That Are Not UTF-8
   part: 03-search
@@ -682,7 +682,7 @@ recipes:
   - search
   task: Another step has written the names of the files that matter, and you want to search those and no others.
   batch: coverage-search
-  status: drafted
+  status: accepted
 - key: search-files-that-are-not-plain-text
   title: Searching Files That Are Not Plain Text
   part: 03-search
@@ -692,7 +692,7 @@ recipes:
   - search
   task: A file holds some zero bytes among its text, and a search says only that a binary file matches.
   batch: coverage-search
-  status: drafted
+  status: accepted
 - key: search-follow-links
   title: Searching Through Linked Folders
   part: 03-search
@@ -702,7 +702,7 @@ recipes:
   - search
   task: A folder is linked into your project, and a search of the project finds nothing in it.
   batch: coverage-search
-  status: drafted
+  status: accepted
 - key: search-ignored-and-hidden-files
   title: Searching Files That Are Skipped by Default
   part: 03-search
@@ -722,7 +722,7 @@ recipes:
   - search
   task: A search of a large folder is slow or floods the screen, because of big generated files and folders far down.
   batch: coverage-search
-  status: drafted
+  status: accepted
 - key: search-keep-your-own-defaults
   title: Keeping Your Usual Search Options
   part: 03-search
@@ -762,7 +762,7 @@ recipes:
   - search
   task: Search results lose their colour when they go through a pager or into a log, and you want to keep it or change it.
   batch: coverage-search
-  status: drafted
+  status: accepted
 - key: search-cope-with-very-long-lines
   title: Coping With Very Long Lines
   part: 03-search
@@ -902,7 +902,7 @@ recipes:
   - search
   task: Your agent searches for a common word and the answer is so long that it crowds out everything else.
   batch: coverage-search
-  status: drafted
+  status: accepted
 - key: view-highlight-lines-you-want-to-point-at
   title: Highlighting the Lines You Want to Point At
   part: 04-view
