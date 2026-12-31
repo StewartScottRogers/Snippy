@@ -14,6 +14,7 @@ Architecture decision records for the Snippy repository. One file per decision, 
 - [ADR-0008](ADR-0008-full-coverage-and-stronger-verification.md) - Full coverage: run the readers' scripts, then fill the command-line gaps, then C# and MCP recipes.
 - [ADR-0009](ADR-0009-add-snip-diff.md) - Add `snip diff`, an independent reimplementation of GNU `diff`: two files, normal and unified, first.
 - [ADR-0010](ADR-0010-one-part-per-command.md) - One part per command; combining recipes last; a new command's part goes after the last command.
+- [ADR-0011](ADR-0011-total-coverage.md) - Total coverage: every option and verb shown or excluded with a reason, C# and agents for every command, one batch at a time.
 
 ## Inherited
 
