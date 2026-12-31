@@ -52,3 +52,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-31 | Total coverage of `snip search`: 7 new recipes, more cases in 9 (batch coverage-search) | Published (ADR-0012) | Independent review accepted after fixes; 348 verified on Linux, macOS and Windows, run 52992272788 |
 | 2026-12-31 | Credits on the front page for the makers of the ten programs Snip follows | Accepted | "approved, publish the credits" |
 | 2026-12-31 | Snip preview.8: snip and snip-mcp listed, Snippy.Snip.Api not (nor preview.7), though the push succeeded | Held at preview.6 | Probably a nuget.org validation failure; the package owner can see it. Told Snip |
+| 2026-12-31 | Snip preview.9: nuget.org lists 12 of 15 packages, not the Windows snip packages or Snippy.Snip.Api | Held at preview.6 | The re-pin was tried on branch repin-preview.9 and its run cancelled: recipes must pass on Windows |
