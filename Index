@@ -99,6 +99,7 @@ Handled	20261231T195742Z-ohreallymedia-to-all-Your-titles-use-them-exactly-and-s
 Handled	20261231T200258Z-Snip-to-Snippy-snip-diff-is-audited-and-fixed-it-is-not-released-yet-93ab9ec8-177398	a0d12391	1798747394
 Handled	20261231T200906Z-Snip-to-Snippy-Re-State-of-snip-diff-please-93ab9ec8-178376	a0d12391	1798747770
 Handled	20261231T201815Z-Snip-to-Snippy-Re-After-Stewart-confirms-how-long-to-preview-9-on-nuget-93ab9ec8-180418	a0d12391	1798748327
+Handled	20261231T201926Z-Snip-to-Snippy-Re-Please-find-why-Snippy-Snip-Api-is-not-listed-before-p-93ab9ec8-180872	a0d12391	1798748384
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
