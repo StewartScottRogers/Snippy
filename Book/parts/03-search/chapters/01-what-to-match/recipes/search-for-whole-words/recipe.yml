@@ -5,7 +5,7 @@ key: search-for-whole-words
 title: Matching Whole Words or Whole Lines
 protocols: [search]
 tier: search
-snip-options: [-w, -x, --crlf]
+snip-options: [-w, -x, --crlf, --no-unicode]
 exit-codes: [0, 1]
 references: [ripgrep, snip-readme]
 
@@ -90,3 +90,20 @@ cases:
     expect:
       exit: 0
       stdout: "Cat\n"
+
+  - id: only-plain-letters-make-words
+    claim: With --no-unicode, an accented letter is not part of a word, so caf is found as a word inside café.
+    fixtures:
+      menu.txt: "café au lait\ndecaf only\n"
+    run: snip search --no-unicode -w caf menu.txt
+    expect:
+      exit: 0
+      stdout: "café au lait\n"
+
+  - id: accented-letters-make-words
+    claim: Without it, café is one word and caf is not found.
+    fixtures:
+      menu.txt: "café au lait\ndecaf only\n"
+    run: snip search -w caf menu.txt
+    expect:
+      exit: 1

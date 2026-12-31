@@ -5,7 +5,7 @@ key: search-print-only-the-matched-text
 title: Printing Only the Part That Matched
 protocols: [search]
 tier: search
-snip-options: [-o, -n, --column, -I, -c, --count-matches, --sort]
+snip-options: [-o, -n, --column, -I, -c, --count-matches, --sort, --stop-on-nonmatch]
 exit-codes: [0, 1]
 references: [ripgrep]
 
@@ -70,3 +70,10 @@ cases:
     expect:
       exit: 1
       stdout: ""
+
+  - id: stop-after-the-first-run
+    claim: With --stop-on-nonmatch, reading stops at the first line without a match after one that had a match.
+    run: snip search --stop-on-nonmatch -o "[\w.]+@[\w.]+" mail.log
+    expect:
+      exit: 0
+      stdout: "ann@example.com\nbob@example.org\n"

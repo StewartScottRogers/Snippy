@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-files-named-in-a-list]]
+=== Searching the Files Named in a List
+
+==== Problem
+
+Another step has written the names of the files that matter, and you want to search those and no others.
+
+==== Solution
+
+Name the list with `--in`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--in` reads one path on each line and searches them as if you had typed them on the command line (<<ripgrep>>). Named files are searched even when an ignore file excludes them.
+
+Add `-H` when the answer must say which file each line is in.
+
+Use `--in0` when the names end with a zero byte, which is safe for any name, and give `-` to read them from a pipe.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-choose-files-with-a-glob>> to choose files by pattern instead.
+* <<find-pass-names-with-spaces-safely>> for writing such a list.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

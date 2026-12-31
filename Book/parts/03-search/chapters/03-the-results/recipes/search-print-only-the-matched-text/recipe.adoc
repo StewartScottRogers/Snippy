@@ -31,6 +31,8 @@ To count instead of listing, note the difference: `-c` counts matching lines, `-
 
 To print only a piece of each match, such as the domain, capture it and use `-r`: see <<search-replace-in-the-printed-results>>.
 
+In a sorted file, where the lines you want sit together, `--stop-on-nonmatch` stops at the first line that does not match after them.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

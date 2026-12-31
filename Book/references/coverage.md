@@ -4,14 +4,14 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 | Command | Covered | Wanted | Excluded |
 |---|---|---|---|
-| `find` | 40 | 46 | 2 |
+| `find` | 39 | 45 | 2 |
 | `list` | 49 | 62 | 3 |
-| `search` | 61 | 108 | 2 |
+| `search` | 88 | 88 | 22 |
 | `view` | 36 | 36 | 7 |
 | `fuzzy` | 30 | 30 | 85 |
 | `duplicates` | 14 | 14 | 2 |
 | `disk` | 37 | 39 | 22 |
-| `json` | 25 | 25 | 4 |
+| `json` | 26 | 26 | 4 |
 | `csvclean` | 6 | 25 | 2 |
 | `csvcut` | 14 | 19 | 2 |
 | `csvformat` | 12 | 25 | 2 |
@@ -37,10 +37,6 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 ## `list`
 
 `--blocksize`, `--color-scale`, `--color-scale-mode`, `--context`, `--dereference`, `--extended`, `--follow-symlinks`, `--mounts`, `--no-symlinks`, `--numeric`, `--short-nix`, `--show-symlinks`, `--smart-group`
-
-## `search`
-
-`--auto-hybrid-regex`, `--binary`, `--block-buffered`, `--color`, `--colors`, `--dfa-size-limit`, `--field-context-separator`, `--follow`, `--generate`, `--glob-case-insensitive`, `--glob-not`, `--hostname-bin`, `--hyperlink-format`, `--ignore-file`, `--ignore-file-case-insensitive`, `--in`, `--in0`, `--line-buffered`, `--max-bytes`, `--mmap`, `--no-ignore-dot`, `--no-ignore-exclude`, `--no-ignore-files`, `--no-ignore-global`, `--no-ignore-messages`, `--no-ignore-parent`, `--no-ignore-vcs`, `--no-messages`, `--no-pcre2-unicode`, `--no-pre`, `--no-require-git`, `--no-unicode`, `--null-data`, `--one-file-system`, `--path-separator`, `--pcre2-version`, `--pre`, `--pre-glob`, `--pretty`, `--regex-size-limit`, `--search-zip`, `--sort-files`, `--stop-on-nonmatch`, `--text`, `--threads`, `--trace`, `--type-clear`
 
 ## `disk`
 

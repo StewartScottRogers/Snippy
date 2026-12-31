@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-files-that-are-not-plain-text
+title: Searching Files That Are Not Plain Text
+protocols: [search]
+tier: search
+snip-options: [-a, --binary, --null-data, -g, --sort]
+exit-codes: [0]
+references: [ripgrep]
+
+fixtures:
+  dump/app.dat: "header\0TODO rotate the key\n"
+  dump/records.dat: "name=ada\0TODO=call\0name=alan\0"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -a, the file is searched as text and the matching line is printed, zero byte and all.
+    run: snip search -a "TODO rotate" dump/app.dat
+    expect:
+      exit: 0
+      stdout: "header\0TODO rotate the key\n"
+
+  - id: by-default
+    claim: Without -a, a named binary file gets one message saying that it matches, and no line.
+    run: snip search "TODO rotate" dump/app.dat
+    expect:
+      exit: 0
+      stdout-matches: "binary file matches"
+
+  - id: skipped-in-a-folder
+    claim: When a folder is searched, a binary file is left out without a message.
+    run: snip search "TODO rotate" dump
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: binary-in-a-folder
+    claim: With --binary, a folder search reports that the binary file matches, without printing the line.
+    run: snip search --binary "TODO rotate" dump
+    expect:
+      exit: 0
+      stdout-matches: '\Adump[\\/]app\.dat: binary file matches'
+
+  - id: records-ended-by-zero-bytes
+    claim: With --null-data, the zero byte ends a line, so only the record that matches is printed.
+    run: snip search --null-data "call" dump/records.dat
+    expect:
+      exit: 0
+      stdout: "TODO=call\0"

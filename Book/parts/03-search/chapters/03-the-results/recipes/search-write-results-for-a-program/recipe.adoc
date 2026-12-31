@@ -23,6 +23,8 @@ The layout is file, line, column and the whole line, separated by colons, which 
 
 A colon can occur in a file name or in text, so choose another separator with `--field-match-separator`, or use `--null` after names. `--byte-offset` gives positions for a program that seeks in the file. `-H` and `-n` ask for the file name and line number.
 
+Windows prints paths with backslashes. `--path-separator "/"` gives a program the same paths on every system.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-follow-links
+title: Searching Through Linked Folders
+protocols: [search]
+tier: search
+snip-options: [-L]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  shared/rules.txt: "TODO review the rules\n"
+  project/readme.txt: "nothing to do\n"
+
+# mklink /J makes a junction on Windows and needs no rights; ln makes a link on Linux and macOS. "|| cd ." lets a second run pass.
+setup:
+  - mklink /J "project\shared" "shared" || ln -sn ../shared project/shared || cd .
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -L, the linked folder is searched as if it were part of the project.
+    run: snip search -L "TODO" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]shared[\\/]rules\.txt:TODO review the rules\n\Z'
+
+  - id: by-default
+    claim: Without -L, the link is not entered.
+    run: snip search "TODO" project
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-link-named
+    claim: A link named on the command line is searched without -L.
+    run: snip search "TODO" project/shared
+    expect:
+      exit: 0
+      stdout-matches: 'rules\.txt:TODO review the rules\n\Z'

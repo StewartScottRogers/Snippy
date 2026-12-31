@@ -652,6 +652,17 @@ recipes:
   task: The files come out in a different order from one run to the next.
   batch: search-full
   status: accepted
+- key: search-choose-which-ignore-files-count
+  title: Choosing Which Ignore Files Count
+  part: 03-search
+  chapter: 02-which-files
+  surface: console
+  protocols:
+  - search
+  task: A search leaves files out because of some ignore file, and you want to drop that rule or add your own without searching
+    everything.
+  batch: coverage-search
+  status: drafted
 - key: search-files-in-another-encoding
   title: Searching Files That Are Not UTF-8
   part: 03-search
@@ -662,6 +673,36 @@ recipes:
   task: A file from an older program or from Windows does not match.
   batch: search-full
   status: accepted
+- key: search-files-named-in-a-list
+  title: Searching the Files Named in a List
+  part: 03-search
+  chapter: 02-which-files
+  surface: console
+  protocols:
+  - search
+  task: Another step has written the names of the files that matter, and you want to search those and no others.
+  batch: coverage-search
+  status: drafted
+- key: search-files-that-are-not-plain-text
+  title: Searching Files That Are Not Plain Text
+  part: 03-search
+  chapter: 02-which-files
+  surface: console
+  protocols:
+  - search
+  task: A file holds some zero bytes among its text, and a search says only that a binary file matches.
+  batch: coverage-search
+  status: drafted
+- key: search-follow-links
+  title: Searching Through Linked Folders
+  part: 03-search
+  chapter: 02-which-files
+  surface: console
+  protocols:
+  - search
+  task: A folder is linked into your project, and a search of the project finds nothing in it.
+  batch: coverage-search
+  status: drafted
 - key: search-ignored-and-hidden-files
   title: Searching Files That Are Skipped by Default
   part: 03-search
@@ -672,6 +713,16 @@ recipes:
   task: A text you know is there is not found because the file is hidden or ignored.
   batch: search-full
   status: accepted
+- key: search-keep-away-from-huge-files-and-deep-folders
+  title: Keeping a Search Away From Huge Files and Deep Folders
+  part: 03-search
+  chapter: 02-which-files
+  surface: console
+  protocols:
+  - search
+  task: A search of a large folder is slow or floods the screen, because of big generated files and folders far down.
+  batch: coverage-search
+  status: drafted
 - key: search-keep-your-own-defaults
   title: Keeping Your Usual Search Options
   part: 03-search
@@ -702,6 +753,16 @@ recipes:
   task: A search finds nothing and you want to know which files it looked at.
   batch: find-search-list
   status: accepted
+- key: search-colour-the-matches
+  title: Colouring the Matches
+  part: 03-search
+  chapter: 03-the-results
+  surface: console
+  protocols:
+  - search
+  task: Search results lose their colour when they go through a pager or into a log, and you want to keep it or change it.
+  batch: coverage-search
+  status: drafted
 - key: search-cope-with-very-long-lines
   title: Coping With Very Long Lines
   part: 03-search
@@ -832,6 +893,16 @@ recipes:
   task: You want to search for untrusted text from .NET.
   batch: csharp-1
   status: accepted
+- key: mcp-search-without-flooding-the-context
+  title: Searching From an Agent Without Flooding Its Context
+  part: 03-search
+  chapter: 05-for-ai-agents
+  surface: mcp
+  protocols:
+  - search
+  task: Your agent searches for a common word and the answer is so long that it crowds out everything else.
+  batch: coverage-search
+  status: drafted
 - key: view-highlight-lines-you-want-to-point-at
   title: Highlighting the Lines You Want to Point At
   part: 04-view

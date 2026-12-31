@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-keep-away-from-huge-files-and-deep-folders
+title: Keeping a Search Away From Huge Files and Deep Folders
+protocols: [search]
+tier: search
+snip-options: [--max-filesize, -d, --sort, -l]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  site/page.txt: "TODO title\n"
+  site/export.txt: "TODO row row row row row row row row row row row row row row row row row row row row row\n"
+  site/a/b/deep.txt: "TODO deep\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --max-filesize 50, the file larger than 50 bytes is not searched.
+    run: snip search --sort path -l --max-filesize 50 "TODO" site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]a[\\/]b[\\/]deep\.txt\nsite[\\/]page\.txt\n\Z'
+
+  - id: everything
+    claim: Without the limit, all three files are found.
+    run: snip search --sort path -l "TODO" site
+    expect:
+      exit: 0
+      stdout-matches: 'deep\.txt\n[^\n]*export\.txt\n[^\n]*page\.txt\n\Z'
+
+  - id: not-too-deep
+    claim: With -d 1, only the files directly in the folder are searched.
+    run: snip search --sort path -l -d 1 "TODO" site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]export\.txt\nsite[\\/]page\.txt\n\Z'
+
+  - id: both
+    claim: The two limits can be given together.
+    run: snip search -l -d 1 --max-filesize 50 "TODO" site
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]page\.txt\n\Z'
+
+  - id: a-named-file-is-searched
+    claim: A file named on the command line is searched however large it is.
+    run: snip search -l --max-filesize 50 "TODO" site/export.txt
+    expect:
+      exit: 0
+      stdout-matches: 'export\.txt'

@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-choose-which-ignore-files-count]]
+=== Choosing Which Ignore Files Count
+
+==== Problem
+
+A search leaves files out because of some ignore file, and you want to drop that rule or add your own without searching everything.
+
+==== Solution
+
+To stop `.ignore` files applying, add `--no-ignore-dot`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip search` reads rules from several places: `.ignore` files, `.gitignore` files in a Git repository, and the same files in the folders above (<<ripgrep>>). Each has a switch of its own.
+
+`--no-ignore-dot` drops `.ignore`, `--no-ignore-vcs` drops `.gitignore`, and `--no-ignore-parent` drops whatever comes from folders above the one you searched.
+
+To add rules for one search, put them in a file and name it with `--ignore-file`. `--no-ignore-files` turns that off again, which helps when the option comes from your settings.
+
+A `.gitignore` counts only inside a Git repository. In a downloaded copy of a project, `--no-require-git` makes it count all the same.
+
+On a system where `Notes.txt` and `notes.txt` are the same file, `--ignore-file-case-insensitive` makes the rules agree with it.
+
+A rule file that cannot be read is reported and the search goes on; `--no-ignore-messages` keeps the report quiet.
+
+The examples add `-l` and `--sort path` to list the file names in a fixed order. To drop every rule at once, use `--no-ignore` instead, as in <<search-ignored-and-hidden-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-ignored-and-hidden-files>> for searching everything that is skipped.
+* <<search-see-which-files-would-be-searched>> to check the rules before searching.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

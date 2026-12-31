@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-colour-the-matches
+title: Colouring the Matches
+protocols: [search]
+tier: search
+snip-options: [--color, --colors, -p, --hyperlink-format]
+exit-codes: [0]
+references: [ripgrep]
+
+fixtures:
+  notes/todo.txt: "TODO water the plants\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --color always, the output carries colour codes although it goes to a pipe.
+    run: snip search --color always "TODO" notes
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[31mTODO'
+
+  - id: plain-when-piped
+    claim: Without it, output that does not go to a terminal has no colour codes.
+    run: snip search "TODO" notes
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]todo\.txt:TODO water the plants\n\Z'
+
+  - id: choose-a-colour
+    claim: With --colors, the matched text takes the colour you name.
+    run: snip search --color always --colors "match:fg:green" "TODO" notes
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[32mTODO'
+
+  - id: clear-and-underline
+    claim: match:none clears the colour of a match, and a style can then be set on its own.
+    run: snip search --color always --colors "match:none" --colors "match:style:underline" "TODO" notes/todo.txt
+    expect:
+      exit: 0
+      stdout: "\e[0m\e[4mTODO\e[0m water the plants\n"
+
+  - id: pretty
+    claim: With -p, the output has colour, the file name above its matches and line numbers.
+    run: snip search -p "TODO" notes
+    expect:
+      exit: 0
+      stdout-matches: '\A[^\n]*todo\.txt[^\n]*\n[^\n]*32m1[^\n]*TODO'
+
+  - id: links
+    claim: With --hyperlink-format, a path printed in colour is also a link a terminal can open.
+    run: snip search --color always --hyperlink-format "vscode" "TODO" notes
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\]8;;vscode://file'

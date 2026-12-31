@@ -27,6 +27,8 @@ A line written on Windows usually ends with a carriage return and a line feed. T
 
 `-w` does not ignore capitals; add `-i` for that, as in <<search-ignore-letter-case>>. The options are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
 
+Accented letters count as letters. `--no-unicode` turns that off, and `caf` then stands as a word inside `café`, which is rarely what you want.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

@@ -1,0 +1,108 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-choose-which-ignore-files-count
+title: Choosing Which Ignore Files Count
+protocols: [search]
+tier: search
+snip-options: [--no-ignore-dot, --no-ignore-parent, --no-ignore-vcs, --no-require-git, --ignore-file, --ignore-file-case-insensitive, --no-ignore-files, --no-ignore-messages, --sort, -l]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  shop/.ignore: "vendor/\n"
+  shop/app.py: "TODO tax\n"
+  shop/vendor/lib.py: "TODO upstream\n"
+  shop/drafts/plan.txt: "TODO plan\n"
+  extra.txt: "drafts/\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --no-ignore-dot, the rules in .ignore are not applied, so the vendor folder is searched.
+    run: snip search --sort path -l --no-ignore-dot "TODO" shop
+    expect:
+      exit: 0
+      stdout-matches: '\Ashop[\\/]app\.py\nshop[\\/]drafts[\\/]plan\.txt\nshop[\\/]vendor[\\/]lib\.py\n\Z'
+
+  - id: by-default
+    claim: Without it, .ignore leaves the vendor folder out.
+    run: snip search --sort path -l "TODO" shop
+    expect:
+      exit: 0
+      stdout-matches: '\Ashop[\\/]app\.py\nshop[\\/]drafts[\\/]plan\.txt\n\Z'
+
+  - id: a-file-of-your-own
+    claim: With --ignore-file, the rules in the file you name are applied too.
+    run: snip search --sort path -l --ignore-file extra.txt "TODO" shop
+    expect:
+      exit: 0
+      stdout-matches: '\Ashop[\\/]app\.py\n\Z'
+
+  - id: named-files-off
+    claim: With --no-ignore-files, --ignore-file is ignored.
+    run: snip search --sort path -l --ignore-file extra.txt --no-ignore-files "TODO" shop
+    expect:
+      exit: 0
+      stdout-matches: '\Ashop[\\/]app\.py\nshop[\\/]drafts[\\/]plan\.txt\n\Z'
+
+  - id: rules-from-above
+    claim: A folder's .ignore applies to a search that starts below it.
+    run: snip search "upstream" shop/vendor/..
+    expect:
+      exit: 1
+
+  - id: no-parent-rules
+    claim: With --no-ignore-parent, rules from folders above the one searched are not applied.
+    fixtures:
+      site/.ignore: "old.txt\n"
+      site/pages/old.txt: "TODO redirect\n"
+    run: snip search --no-ignore-parent "TODO" site/pages
+    expect:
+      exit: 0
+      stdout-matches: '\Asite[\\/]pages[\\/]old\.txt:TODO redirect\n\Z'
+
+  - id: gitignore-outside-a-repository
+    claim: With --no-require-git, a .gitignore is obeyed in a folder that is not a Git repository.
+    fixtures:             # here, not above, so that no .gitignore is committed beside the recipe
+      plain/.gitignore: "out.txt\n"
+      plain/out.txt: "TODO built\n"
+      plain/in.txt: "TODO written\n"
+    run: snip search --no-require-git "TODO" plain
+    expect:
+      exit: 0
+      stdout-matches: '\Aplain[\\/]in\.txt:TODO written\n\Z'
+
+  - id: git-rules-off
+    claim: With --no-ignore-vcs as well, the .gitignore is not applied.
+    fixtures:
+      plain/.gitignore: "out.txt\n"
+      plain/out.txt: "TODO built\n"
+      plain/in.txt: "TODO written\n"
+    run: snip search --sort path -l --no-require-git --no-ignore-vcs "TODO" plain
+    expect:
+      exit: 0
+      stdout-matches: '\Aplain[\\/]in\.txt\nplain[\\/]out\.txt\n\Z'
+
+  - id: without-regard-to-case
+    claim: With --ignore-file-case-insensitive, a rule in .ignore matches names whatever their case.
+    fixtures:
+      docs/.ignore: "NOTES.TXT\n"
+      docs/notes.txt: "TODO notes\n"
+    run: snip search --ignore-file-case-insensitive "TODO" docs
+    expect:
+      exit: 1
+
+  - id: a-missing-rule-file
+    claim: An ignore file that does not exist is reported on standard error, and the search goes on.
+    run: snip search --ignore-file missing.txt "tax" shop
+    expect:
+      exit: 0
+      stderr-contains: "missing.txt"
+
+  - id: quietly
+    claim: With --no-ignore-messages, that report is left out.
+    run: snip search --ignore-file missing.txt --no-ignore-messages "tax" shop
+    expect:
+      exit: 0
+      stderr-matches: '\A\Z'

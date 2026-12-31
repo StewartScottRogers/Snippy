@@ -5,7 +5,7 @@ key: search-test-for-a-match-in-a-script
 title: Testing Whether a Text Is There
 protocols: [search]
 tier: search
-snip-options: [-q]
+snip-options: [-q, --no-messages]
 exit-codes: [0, 1, 2]
 references: [ripgrep, snip-readme]
 
@@ -108,3 +108,9 @@ cases:
       exit: 0
       stdout: ""
 
+  - id: a-missing-file-quietly
+    claim: With --no-messages, a file that is not there is not reported, and the exit code is still 2.
+    run: snip search --no-messages ERROR missing.log
+    expect:
+      exit: 2
+      stderr-matches: '\A\Z'

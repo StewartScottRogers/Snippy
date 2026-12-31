@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-files-that-are-not-plain-text]]
+=== Searching Files That Are Not Plain Text
+
+==== Problem
+
+A file holds some zero bytes among its text, and a search says only that a binary file matches.
+
+==== Solution
+
+Add `-a` to search the file as text:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A file with a zero byte in it is taken to be binary (<<ripgrep>>). Name such a file and `snip search` says that it matches without showing where. Search its folder and it is skipped in silence.
+
+`-a` turns that detection off. The line is printed as it is, control characters included, so send it to a file if your terminal objects.
+
+`--binary` sits between the two. A folder search reports binary files that match, and still prints no lines from them. A `-g` glob narrows which files are looked at, and `--sort path` fixes their order.
+
+If the zero bytes separate records, as in some logs and dumps, use `--null-data`. Each record is then a line of its own, and the answer is only the records that match.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-ignored-and-hidden-files>> for the other files a search skips.
+* <<search-files-in-another-encoding>> for text that is not UTF-8 (Unicode Transformation Format, 8-bit).
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

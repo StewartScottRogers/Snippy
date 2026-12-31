@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-colour-the-matches]]
+=== Colouring the Matches
+
+==== Problem
+
+Search results lose their colour when they go through a pager or into a log, and you want to keep it or change it.
+
+==== Solution
+
+Ask for colour with `--color always`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+By default, `snip search` colours its results only when they go to a terminal (<<ripgrep>>). `--color always` colours them wherever they go.
+
+`--colors` changes one thing at a time, written as what, which and how: `match:fg:green`. `match:none` clears a setting first.
+
+`-p` stands for colour, file names as headings and line numbers, which suits a pager.
+
+`--hyperlink-format` turns each printed path into a link. `vscode` opens the file in Visual Studio Code.
+
+A program that reads the results will find the codes in its way. Leave colour off for it, or give it JSON as in <<search-read-results-as-json>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-remove-colour-codes-from-a-log>> to read a log that already has them.
+* <<search-write-results-for-a-program>> for output a program can read.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

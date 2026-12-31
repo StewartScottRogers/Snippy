@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-search-without-flooding-the-context]]
+=== Searching From an Agent Without Flooding Its Context
+
+==== Problem
+
+Your agent searches for a common word and the answer is so long that it crowds out everything else.
+
+==== Solution
+
+Call `snip_search` with `--max-count`, so each file gives only its first matches.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>), and calls the tool named first, here `snip_search`, with the arguments after it.
+
+`--max-count 1` keeps the first matching line of each file (<<ripgrep>>). `-n` adds its line number, so the agent can read around it next, and `--sort path` keeps the files in order.
+
+Ask for less when that is enough. `-l` gives only the names of the files, and `-c` a count for each.
+
+A single line can be as long as a whole file. `--max-columns` leaves such a line out and says that it did.
+
+Finding nothing is exit code 1 with `isError` false, so the program reads `exitCode` to tell it from a failure.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-read-part-of-a-file>> to read around a match.
+* <<mcp-search-files-from-an-agent>> for what the server allows and refuses.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

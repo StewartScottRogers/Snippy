@@ -5,7 +5,7 @@ key: search-show-lines-around-a-match
 title: Showing the Lines Around Each Match
 protocols: [search]
 tier: search
-snip-options: [-A, -B, -C, -n, --context-separator, --no-context-separator]
+snip-options: [-A, -B, -C, -n, --context-separator, --no-context-separator, --field-context-separator]
 exit-codes: [0, 1]
 references: [ripgrep, snip-readme]
 
@@ -93,3 +93,10 @@ cases:
     expect:
       exit: 0
       stdout: "run tests\npack\nFAILED: package\ndisk full\n"
+
+  - id: mark-context-your-way
+    claim: With --field-context-separator, the hyphen after a context line's number is replaced by the text you give.
+    run: snip search -n -C 1 --field-context-separator " | " FAILED build.log
+    expect:
+      exit: 0
+      stdout-matches: '2 \| compile core\n3:FAILED: core\.cs\n4 \| missing semicolon\n'

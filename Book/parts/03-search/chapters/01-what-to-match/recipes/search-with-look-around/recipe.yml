@@ -5,7 +5,7 @@ key: search-with-look-around
 title: Matching Text by What Surrounds It
 protocols: [search]
 tier: search
-snip-options: [-P, -o, -n, --engine]
+snip-options: [-P, -o, -n, --engine, --regex-size-limit]
 exit-codes: [0, 2]
 references: [ripgrep, snip-readme]
 
@@ -87,3 +87,9 @@ cases:
       exit: 0
       stdout: "40\n55\n"
 
+  - id: too-large-a-pattern
+    claim: A pattern that compiles to more than --regex-size-limit allows is refused with exit code 2.
+    run: snip search --regex-size-limit 1K "\w{100}" words.txt
+    expect:
+      exit: 2
+      stderr-contains: "exceeds size limit"

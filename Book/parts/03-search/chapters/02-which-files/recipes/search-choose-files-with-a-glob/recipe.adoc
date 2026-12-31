@@ -33,6 +33,8 @@ A file you name yourself is searched whatever the globs say. When a glob leaves 
 
 For a whole kind of file, a type name is shorter than a glob: see <<search-only-some-file-types>>. A glob also brings back ignored files, as <<search-ignored-and-hidden-files>> shows.
 
+To have every `-g` ignore capitals, add `--glob-case-insensitive`.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

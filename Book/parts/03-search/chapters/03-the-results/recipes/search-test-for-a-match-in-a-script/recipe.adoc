@@ -31,6 +31,8 @@ A folder search skips some files, hidden ones among them, so "no match" speaks o
 
 The command after `||` also runs if the one after `&&` fails. Use your shell{apos}s `if` when that could do harm.
 
+`--no-messages` keeps a missing or unreadable file quiet. The exit code still says that something went wrong.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

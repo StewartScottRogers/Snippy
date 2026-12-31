@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-files-named-in-a-list
+title: Searching the Files Named in a List
+protocols: [search]
+tier: search
+snip-options: [--in, --in0]
+exit-codes: [0, 2]
+references: [ripgrep]
+
+fixtures:
+  changed.txt: "src/a.txt\nsrc/b.txt\n"
+  changed.nul: "src/a.txt\0src/b.txt\0"
+  src/a.txt: "TODO first\n"
+  src/b.txt: "done\n"
+  src/c.txt: "TODO third\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --in, only the files named in the list are searched.
+    run: snip search --in changed.txt "TODO"
+    expect:
+      exit: 0
+      stdout-matches: 'TODO first\n\Z'
+
+  - id: with-names
+    claim: With -H added, each match says which file it is in.
+    run: snip search --in changed.txt -H "TODO"
+    expect:
+      exit: 0
+      stdout-matches: '\Asrc/a\.txt:TODO first\n\Z'
+
+  - id: names-ended-by-zero-bytes
+    claim: With --in0, the names in the list are ended by zero bytes, as snip find -0 writes them.
+    run: snip search --in0 changed.nul -H "TODO"
+    expect:
+      exit: 0
+      stdout-matches: '\Asrc/a\.txt:TODO first\n\Z'
+
+  - id: straight-from-find
+    claim: A dash reads the list from standard input, so snip find can supply it.
+    run: snip find -0 -e txt . src | snip search --in0 - --sort path "TODO"
+    expect:
+      exit: 0
+      stdout-matches: 'TODO first[\s\S]*TODO third'
+
+  - id: a-missing-list
+    claim: A list that does not exist is an error, with exit code 2.
+    run: snip search --in missing.txt "TODO"
+    expect:
+      exit: 2
+      stderr-contains: "missing.txt"

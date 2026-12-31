@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-follow-links]]
+=== Searching Through Linked Folders
+
+==== Problem
+
+A folder is linked into your project, and a search of the project finds nothing in it.
+
+==== Solution
+
+Add `-L` to follow links:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A search walks the folders under the one you name and does not step through links (<<ripgrep>>). That keeps it from leaving the project, or from going round in a circle.
+
+`-L` follows them. The results show the path through the link, which is the path your project uses.
+
+When you want only the linked folder, name the link. No option is needed.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-symbolic-links>> to list the links first.
+* <<search-see-which-files-would-be-searched>> to check what a search will reach.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

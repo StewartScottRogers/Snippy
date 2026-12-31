@@ -5,7 +5,7 @@ key: search-choose-files-with-a-glob
 title: Choosing Which Files Are Searched by Name
 protocols: [search]
 tier: search
-snip-options: [-g, --iglob, --sort]
+snip-options: [-g, --iglob, --sort, --glob-case-insensitive]
 exit-codes: [0, 1]
 references: [ripgrep]
 
@@ -87,3 +87,10 @@ cases:
     expect:
       exit: 0
       stdout: "let timeout = 30;\n"
+
+  - id: every-glob-without-case
+    claim: With --glob-case-insensitive, every -g glob ignores the difference between capitals and small letters.
+    run: snip search --glob-case-insensitive -g "*.txt" "timeout" project
+    expect:
+      exit: 0
+      stdout-matches: 'NOTES\.TXT:timeout notes\n\Z'

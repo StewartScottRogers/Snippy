@@ -5,7 +5,7 @@ key: search-write-results-for-a-program
 title: Writing Results for Another Program
 protocols: [search]
 tier: search
-snip-options: ["--vimgrep", "--field-match-separator", "--byte-offset", "--null", "--no-line-number", "--sort"]
+snip-options: ["--vimgrep", "--field-match-separator", "--byte-offset", "--null", "--no-line-number", "--sort", --path-separator]
 exit-codes: [0]
 references: [ripgrep]
 
@@ -66,3 +66,10 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aother[\\\\/]twice\\.txt:1:1:TODO and TODO\\nother[\\\\/]twice\\.txt:1:10:TODO and TODO\\n\\Z"
+
+  - id: forward-slashes-everywhere
+    claim: With --path-separator, printed paths use the character you give on every system.
+    run: snip search --path-separator "/" TODO project/sub
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject/sub/b\.txt:\s*TODO three\n\Z'

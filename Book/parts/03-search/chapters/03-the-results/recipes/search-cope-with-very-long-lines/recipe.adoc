@@ -21,6 +21,8 @@ A line longer than `--max-columns` is not printed. `--max-columns-preview` print
 
 `--trim` removes indentation, which helps when the match is deep inside nested code. `--sort path` keeps the files in order.
 
+`--max-bytes` reads only the start of each file, which bounds the work when some files are very large.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

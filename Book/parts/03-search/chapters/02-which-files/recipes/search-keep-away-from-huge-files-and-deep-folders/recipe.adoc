@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-keep-away-from-huge-files-and-deep-folders]]
+=== Keeping a Search Away From Huge Files and Deep Folders
+
+==== Problem
+
+A search of a large folder is slow or floods the screen, because of big generated files and folders far down.
+
+==== Solution
+
+Limit the size of the files with `--max-filesize`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--max-filesize` leaves out any file larger than the number of bytes you give; `K`, `M` and `G` are accepted after the number (<<ripgrep>>). Nothing says that a file was left out.
+
+`-d`, or `--max-depth`, limits how far down the folders the search goes. `1` means the files in the folder you name and no others.
+
+The limits are for the walk through folders. A file you name yourself is searched whatever its size.
+
+`-l` and `--sort path` in the examples list the file names in a fixed order.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-only-some-file-types>> to narrow a search by kind.
+* <<search-cope-with-very-long-lines>> when the lines are the problem.
+* <<ripgrep>>, the utility whose options and results `snip search` follows.

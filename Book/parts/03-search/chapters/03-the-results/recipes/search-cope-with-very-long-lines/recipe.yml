@@ -5,7 +5,7 @@ key: search-cope-with-very-long-lines
 title: Coping With Very Long Lines
 protocols: [search]
 tier: search
-snip-options: ["--max-columns", "--max-columns-preview", "--trim", "--sort"]
+snip-options: ["--max-columns", "--max-columns-preview", "--trim", "--sort", --max-bytes]
 exit-codes: [0]
 references: [ripgrep]
 
@@ -41,3 +41,10 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aproject[\\\\/]sub[\\\\/]b\\.txt:TODO three\\n\\Z"
+
+  - id: read-only-the-start
+    claim: With --max-bytes, only that much of each file is read and searched.
+    run: snip search --max-bytes 10 TODO project/a.txt
+    expect:
+      exit: 0
+      stdout: "alpha TODO\n"

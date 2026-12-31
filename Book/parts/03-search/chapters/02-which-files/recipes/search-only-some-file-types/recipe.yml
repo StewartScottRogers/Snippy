@@ -5,7 +5,7 @@ key: search-only-some-file-types
 title: Searching Only One Kind of File
 protocols: [search]
 tier: search
-snip-options: [-t, -T, --type-add, --type-list, --sort]
+snip-options: [-t, -T, --type-add, --type-list, --sort, --type-clear]
 exit-codes: [0, 1, 2]
 references: [ripgrep]
 
@@ -73,3 +73,10 @@ cases:
     expect:
       exit: 0
       stdout: "Set the timeout first.\n"
+
+  - id: forget-a-type
+    claim: With --type-clear, a type loses its patterns, and asking for it is then an error.
+    run: snip search --type-clear md -t md "timeout" project
+    expect:
+      exit: 2
+      stderr-contains: "md"

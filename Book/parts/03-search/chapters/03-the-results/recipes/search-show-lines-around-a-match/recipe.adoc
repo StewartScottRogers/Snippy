@@ -29,6 +29,8 @@ A line of two hyphens separates groups that are not next to each other in the fi
 
 To see a whole file, use <<view-print-a-file-without-decorations>>; for one stretch of it by line number, <<view-some-lines-of-a-file>>. The options are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
 
+`--field-context-separator` changes the hyphen that follows the number of a context line. The colon on a match stays.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

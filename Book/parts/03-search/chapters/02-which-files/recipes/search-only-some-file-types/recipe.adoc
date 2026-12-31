@@ -31,6 +31,8 @@ Finding nothing exits 1. A type name that does not exist exits 2, so a script ca
 
 A file you name yourself is searched even if it is of another type. To pick files by any part of their names or folders, use <<search-choose-files-with-a-glob>> instead.
 
+`--type-clear` empties a type, so that `--type-add` can give it patterns of your own instead of adding to the usual ones.
+
 include::.generated/claims.adoc[]
 
 ==== See Also
