@@ -4,7 +4,7 @@ schema: 3
 key: KEY
 title: TITLE AS A VERB PHRASE
 protocols: [PROTOCOL]      # the snip command, e.g. find
-tier: files                # files | contents | storage | data | composition
+tier: find                 # the part's name without its number
 snip-options: []           # every option the cases use; each explained in the Discussion
 exit-codes: [0]
 references: []

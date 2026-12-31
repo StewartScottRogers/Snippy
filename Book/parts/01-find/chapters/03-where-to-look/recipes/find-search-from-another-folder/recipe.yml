@@ -1,0 +1,45 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-search-from-another-folder
+title: Searching From Another Folder
+protocols: [find]
+tier: find
+snip-options: ["--base-directory", "--search-path"]
+exit-codes: [0]
+references: [fd]
+
+fixtures:
+  site/pages/index.html: "1\n"
+  site/pages/about.html: "2\n"
+  docs/guide.html: "3\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The results are written from inside site, as if you had changed to it."
+    run: "snip find --base-directory site html"
+    expect:
+      exit: 0
+      stdout-matches: "\\Apages[\\\\/]about\\.html\\npages[\\\\/]index\\.html\\n\\Z"
+
+  - id: two-places
+    claim: "--search-path names a place to search, and may be repeated."
+    run: "snip find --search-path site --search-path docs html"
+    expect:
+      exit: 0
+      stdout-matches: "\\A(?=[\\s\\S]*site[\\\\/]pages[\\\\/]about\\.html)(?=[\\s\\S]*site[\\\\/]pages[\\\\/]index\\.html)(?=[\\s\\S]*docs[\\\\/]guide\\.html)([^\\n]+\\n){3}\\Z"
+
+  - id: search-path-without-a-pattern
+    claim: "With --search-path and no pattern, everything in the folder is listed."
+    run: "snip find --search-path docs"
+    expect:
+      exit: 0
+      stdout-matches: "\\Adocs[\\\\/]guide\\.html\\n\\Z"
+
+  - id: a-lone-argument-is-a-pattern
+    claim: "A lone argument is taken as a pattern, not as a folder to search."
+    run: "snip find docs"
+    expect:
+      exit: 0
+      stdout-matches: "\\Adocs[\\\\/]\\n\\Z"

@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Duplicates for AI Agents
+
+An AI agent using `snip duplicates` through the `snip-mcp` host.

@@ -16,7 +16,7 @@ import re, shutil, sys
 from collections import Counter
 from pathlib import Path
 import yaml
-from recipes import BOOK, TIERS, pinned_packages, recipes
+from recipes import BOOK, pinned_packages, recipes
 
 PLAN = BOOK / "editorial" / "plan.yml"
 TEMPLATES = {"console": "recipe-template", "csharp": "recipe-template-csharp", "mcp": "recipe-template-mcp"}
@@ -34,9 +34,8 @@ def save(rows):
 
 
 def tier_of(part):
-    """01-foundations -> foundations: a part folder names its tier."""
-    name = re.sub(r"^\d+-", "", part)
-    return name if name in TIERS else "scenarios" if "scenario" in name else "new-protocols"
+    """01-find -> find: a part folder names its tier."""
+    return re.sub(r"^\d+-", "", part)
 
 
 def init():

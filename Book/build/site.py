@@ -82,13 +82,15 @@ def rendered_content(path):
 
 
 def part_and_chapter_titles():
-    """{folder name: (title, description)} from each part.adoc and chapter.adoc."""
+    """{part folder or part/chapter folder: (title, description)} from each part.adoc and chapter.adoc."""
     titles = {}
     adocs = list((BOOK / "parts").glob("*/part.adoc")) + list((BOOK / "parts").glob("*/chapters/*/chapter.adoc"))
     for adoc in adocs:
         lines = [l for l in adoc.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith(("//", "include::"))]
         title = re.sub(r"^=+\s*", "", lines[0]) if lines else adoc.parent.name
-        titles[adoc.parent.name] = (title, without_asciidoc_marks(" ".join(lines[1:])))
+        folder = adoc.parent.name
+        name = folder if adoc.name == "part.adoc" else f"{adoc.parent.parent.parent.name}/{folder}"
+        titles[name] = (title, without_asciidoc_marks(" ".join(lines[1:])))
     return titles
 
 
@@ -317,7 +319,7 @@ def write_book_pages(values, index, titles):
                     f'<span class="count">{len(in_part)} recipes</span></summary><p>{inline(about)}</p>')
         for chapter in chapters_of(part):
             in_chapter = [r for r in in_part if r["chapter"] == chapter]
-            chapter_title, chapter_about = titles.get(chapter, (chapter, ""))
+            chapter_title, chapter_about = titles.get(f"{part}/{chapter}", (chapter, ""))
             body.append(f'<details class="fold chapter"><summary><h3>{html.escape(chapter_title)}</h3>'
                         f'<span class="count">{len(in_chapter) or "planned"}</span></summary>'
                         + ("" if in_chapter else f'<p>{inline(chapter_about)}</p>') + '<ol>')
@@ -393,7 +395,7 @@ def write_book_pages(values, index, titles):
         content = '<div class="recipe-page">' + as_own_page(content + recipe_types_html(r)) + "</div>"
         n = part_numbers[r["part"]]
         part_title = titles.get(r["part"], (r["part"], ""))[0]
-        chapter_title = titles.get(r["chapter"], (r["chapter"], ""))[0]
+        chapter_title = titles.get(f"{r['part']}/{r['chapter']}", (r["chapter"], ""))[0]
         crumbs = (f'<p class="crumbs"><a href="../contents.html">Contents</a> › '
                   f'<a href="../contents.html#part-{n}">Part {n}. {html.escape(part_title)}</a> › {html.escape(chapter_title)}'
                   f' <a class="md" href="{r["key"]}.md" type="text/markdown">This recipe as Markdown</a></p>')
@@ -442,7 +444,7 @@ def write_book_pages(values, index, titles):
         book.append(f'<details class="fold part" id="part-{n}"><summary><h2>Part {n}. {html.escape(title)}</h2></summary>'
                     f'<p>{inline(about)}</p>')
         for chapter in chapters_of(part):
-            chapter_title, chapter_about = titles.get(chapter, (chapter, ""))
+            chapter_title, chapter_about = titles.get(f"{part}/{chapter}", (chapter, ""))
             in_chapter = [r for r in index if r["chapter"] == chapter and r["part"] == part]
             book.append(f'<details class="fold chapter"><summary><h3>{html.escape(chapter_title)}</h3>'
                         f'<span class="count">{len(in_chapter)}</span></summary><p>{inline(chapter_about)}</p>')

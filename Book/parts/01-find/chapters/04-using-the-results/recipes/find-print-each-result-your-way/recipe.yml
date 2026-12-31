@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-print-each-result-your-way
+title: Printing Each Result Your Way
+protocols: [find]
+tier: find
+snip-options: ["--format"]
+exit-codes: [0]
+references: [fd]
+
+fixtures:
+  photos/a.jpg: "1\n"
+  photos/b.jpg: "2\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each file is printed as the template says, with its name and its folder."
+    run: "snip find --format \"{/} is in {//}\" jpg photos"
+    expect:
+      exit: 0
+      stdout: |
+        a.jpg is in photos
+        b.jpg is in photos
+
+  - id: without-the-extension
+    claim: "{.} is the path without its extension."
+    run: "snip find --format \"{.}.png\" jpg photos"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aphotos[\\\\/]a\\.png\\nphotos[\\\\/]b\\.png\\n\\Z"
+
+  - id: name-without-extension
+    claim: "{/.} is the name alone, without the extension."
+    run: "snip find --format \"title={/.}\" jpg photos"
+    expect:
+      exit: 0
+      stdout: |
+        title=a
+        title=b
+
+  - id: the-whole-path
+    claim: "{} is the whole path."
+    run: "snip find --format \"copy {}\" jpg photos"
+    expect:
+      exit: 0
+      stdout-matches: "\\Acopy photos[\\\\/]a\\.jpg\\ncopy photos[\\\\/]b\\.jpg\\n\\Z"

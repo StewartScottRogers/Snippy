@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-with-look-around
+title: Matching Text by What Surrounds It
+protocols: [search]
+tier: search
+snip-options: [-P, -o, -n, --engine]
+exit-codes: [0, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  prices.txt: "price: 40 USD\nprice: 55 EUR\ncost: 12 USD\n"
+  words.txt: "the the end\nat last\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With -P, a look-behind asks for text before the match without making it part of the match."
+    run: 'snip search -P -o "(?<=price: )[0-9]+" prices.txt'
+    expect:
+      exit: 0
+      stdout: "40\n55\n"
+
+  - id: default-engine
+    claim: "Without -P, look-around is refused with exit code 2."
+    run: 'snip search -o "(?<=price: )[0-9]+" prices.txt'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "look-around"
+
+  - id: engine-auto
+    claim: "--engine auto accepts the same pattern."
+    run: 'snip search --engine auto -o "(?<=price: )[0-9]+" prices.txt'
+    expect:
+      exit: 0
+      stdout: "40\n55\n"
+
+  - id: look-ahead
+    claim: "A look-ahead asks for text after the match."
+    run: 'snip search -P -o "[0-9]+(?= USD)" prices.txt'
+    expect:
+      exit: 0
+      stdout: "40\n12\n"
+
+  - id: whole-line
+    claim: "Without -o, the whole line that holds the match is printed."
+    run: 'snip search -P -n "[0-9]+(?= USD)" prices.txt'
+    expect:
+      exit: 0
+      stdout: "1:price: 40 USD\n3:cost: 12 USD\n"
+
+  - id: not-before
+    claim: "A negative look-behind matches only where the text does not come before."
+    run: 'snip search -P -n "(?<!price: )[0-9]{2}" prices.txt'
+    expect:
+      exit: 0
+      stdout: "3:cost: 12 USD\n"
+
+  - id: not-after
+    claim: "A negative look-ahead at the start of a line leaves out the lines that begin with a word."
+    run: 'snip search -P -n "^(?!price).*USD" prices.txt'
+    expect:
+      exit: 0
+      stdout: "3:cost: 12 USD\n"
+
+  - id: backreference
+    claim: "-P also allows a backreference, which finds a doubled word."
+    run: 'snip search -P -o "\b(\w+) \1\b" words.txt'
+    expect:
+      exit: 0
+      stdout: "the the\n"
+
+  - id: any-length-behind
+    claim: "A look-behind that could be of any length is refused with exit code 2."
+    run: 'snip search -P -o "(?<=price:\s+)[0-9]+" prices.txt'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "lookbehind"
+
+  - id: keep-out
+    claim: "\\K drops what was matched before it, and what comes before it may be of any length."
+    run: 'snip search -P -o "price:\s+\K[0-9]+" prices.txt'
+    expect:
+      exit: 0
+      stdout: "40\n55\n"
+

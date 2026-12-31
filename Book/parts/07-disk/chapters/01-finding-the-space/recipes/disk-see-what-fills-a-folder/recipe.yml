@@ -1,0 +1,126 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-see-what-fills-a-folder
+title: Seeing What Fills a Folder
+protocols: [disk]
+tier: disk
+snip-options: [-n, -p, -a, -H, --reverse-sort, "--archive-browsing", "-t", "--web", "-l", "--log-file"]
+exit-codes: [0, 1, 2]
+references: [gdu, snip-readme]
+
+fixtures:
+  home/videos/trip.mov: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  home/photos/lake.jpg: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  home/photos/beach.jpg: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  home/.mail/inbox.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  home/notes.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+
+# Folder sizes are matched by pattern: a folder's own entry may count for something on some file systems.
+cases:
+  - id: solution
+    role: solution
+    claim: The folder's direct children are listed largest first, a folder with a slash before its name and everything in it counted.
+    run: snip disk -npa home
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) /videos\n +[\d.]+ (?:B|KiB) /photos\n +[\d.]+ (?:B|KiB) /\.mail\n +80 B notes\.txt\n\Z'
+
+  - id: look-inside-one
+    claim: Given the photos folder, snip lists what is in that one.
+    run: snip disk -npa home/photos
+    expect:
+      exit: 0
+      stdout: "      480 B lake.jpg\n      240 B beach.jpg\n"
+
+  - id: smallest-first
+    claim: The option --reverse-sort lists the smallest first.
+    run: snip disk -npa --reverse-sort home
+    expect:
+      exit: 0
+      stdout-matches: '\A +80 B notes\.txt\n +[\d.]+ (?:B|KiB) /\.mail\n +[\d.]+ (?:B|KiB) /photos\n +[\d.]+ (?:B|KiB) /videos\n\Z'
+
+  - id: without-hidden-folders
+    claim: The option -H leaves out the hidden folder .mail.
+    run: snip disk -npa -H home
+    expect:
+      exit: 0
+      stdout-matches: '\A +[\d.]+ (?:B|KiB) /videos\n +[\d.]+ (?:B|KiB) /photos\n +80 B notes\.txt\n\Z'
+
+  - id: space-on-disk
+    claim: Without -a the same four entries are listed, in an order and with sizes that depend on the platform and the file system.
+    run: snip disk -np home
+    expect:
+      exit: 0
+      stdout-matches: '\A(?=[\s\S]*/videos\n)(?=[\s\S]*/photos\n)(?=[\s\S]*/\.mail\n)(?=[\s\S]* notes\.txt\n)( +[\d.]+ (?:B|KiB) \S+\n){4}\Z'
+
+  - id: no-space-on-disk-on-windows
+    platforms: [windows]
+    claim: On Windows gdu, and snip with it, reports a file's length as its space on disk, so without -a the sizes are the same.
+    run: snip disk -np home/photos
+    expect:
+      exit: 0
+      stdout: |2
+              480 B lake.jpg
+              240 B beach.jpg
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist exits 1, with a message that names it.
+    run: snip disk -npa missing
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "missing: "
+
+  - id: inside-an-archive
+    claim: "--archive-browsing counts the files packed in an archive, so that -t can list them."
+    fixtures:
+      pack/d/inside.txt: "abcdefgh\n"
+    run: "cd pack && tar -cf old.tar d && snip disk -np -t 5 --archive-browsing ."
+    expect:
+      exit: 0
+      stdout-matches: "old\\.tar[\\\\/]d[\\\\/]inside\\.txt"
+
+  - id: no-web-page
+    claim: "--web is refused: snip does not serve a page."
+    run: "snip disk --web home"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "--web is not supported"
+
+  - id: a-log-of-the-scan
+    claim: "-l writes a log of the run to a file."
+    run: "snip disk -np -l run.log home && snip search -c msg=analyzing run.log"
+    expect:
+      exit: 0
+      stdout-matches: "\\n1\\n\\Z"

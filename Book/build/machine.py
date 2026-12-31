@@ -496,7 +496,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
     urls = site_urls(site, repo)
     keys = {r["key"] for r in index}
     part_title = lambda r: f"Part {part_numbers[r['part']]}. {titles.get(r['part'], (r['part'], ''))[0]}"
-    chapter_title = lambda r: titles.get(r["chapter"], (r["chapter"], ""))[0]
+    chapter_title = lambda r: titles.get(f"{r['part']}/{r['chapter']}", (r["chapter"], ""))[0]
     chapter_url = lambda r: f"{site}chapters/{r['part']}/{r['chapter']}.md"
     ctx = {"urls": urls, "keys": keys, "title_of": {r["key"]: r["title"] for r in index}, "part_title": part_title, "chapter_title": chapter_title,
            "chapter_url": chapter_url, "site": site}
@@ -508,7 +508,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
     chapters = [(part, chapter) for part, chapter_folders in book_parts().items() for chapter in chapter_folders]
     for part, chapter in chapters:
         in_chapter = [r for r in index if r["part"] == part and r["chapter"] == chapter]
-        about = titles.get(chapter, (chapter, ""))[1]
+        about = titles.get(f"{part}/{chapter}", (chapter, ""))[1]
         here = {"part": part, "chapter": chapter}
         lines = [f"# {part_title(here)} › {chapter_title(here)}",
                  f"> {' '.join(about.split())}" if about.strip() else "",
@@ -619,7 +619,7 @@ def write_machine_files(out, values, index, titles, bodies, protocols, part_numb
         lines = []
         for chapter in chapter_folders:
             in_chapter = [r for r in in_part if r["chapter"] == chapter]
-            c_title, c_about = titles.get(chapter, (chapter, ""))
+            c_title, c_about = titles.get(f"{part}/{chapter}", (chapter, ""))
             note = f": {' '.join(c_about.split())}" if c_about.strip() else ""
             count = plural(len(in_chapter), 'recipe') if in_chapter else "planned"
             lines.append(f"- [{c_title}]({site}chapters/{part}/{chapter}.md) ({count}){note}")

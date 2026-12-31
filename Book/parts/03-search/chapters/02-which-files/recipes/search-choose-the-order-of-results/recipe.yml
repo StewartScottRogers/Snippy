@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-choose-the-order-of-results
+title: Getting Results in the Same Order Every Time
+protocols: [search]
+tier: search
+snip-options: [--sort, --sortr, -l]
+exit-codes: [0, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  notes/alpha.txt: "TODO alpha\n"
+  notes/beta/item.txt: "TODO item\n"
+  notes/Zulu.txt: "TODO zulu\n"
+  notes/beta-old.txt: "TODO old\n"
+
+fixture-times:
+  notes/alpha.txt: "2026-04-01 09:00"
+  notes/beta/item.txt: "2026-03-01 09:00"
+  notes/Zulu.txt: "2026-02-01 09:00"
+  notes/beta-old.txt: "2026-01-01 09:00"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With --sort path, the files come in order of path."
+    run: 'snip search --sort path TODO notes'
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]Zulu\.txt:TODO zulu\r?\nnotes[\\/]alpha\.txt:TODO alpha\r?\nnotes[\\/]beta[\\/]item\.txt:TODO item\r?\nnotes[\\/]beta-old\.txt:TODO old\r?\n\Z'
+
+  - id: reversed
+    claim: "With --sortr path, the order is reversed."
+    run: 'snip search --sortr path -l TODO notes'
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]beta-old\.txt\r?\nnotes[\\/]beta[\\/]item\.txt\r?\nnotes[\\/]alpha\.txt\r?\nnotes[\\/]Zulu\.txt\r?\n\Z'
+
+  - id: oldest-first
+    claim: "With --sort modified, the file changed longest ago comes first."
+    run: 'snip search --sort modified -l TODO notes'
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]beta-old\.txt\r?\nnotes[\\/]Zulu\.txt\r?\nnotes[\\/]beta[\\/]item\.txt\r?\nnotes[\\/]alpha\.txt\r?\n\Z'
+
+  - id: newest-first
+    claim: "With --sortr modified, the file changed last comes first."
+    run: 'snip search --sortr modified -l TODO notes'
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]alpha\.txt\r?\nnotes[\\/]beta[\\/]item\.txt\r?\nnotes[\\/]Zulu\.txt\r?\nnotes[\\/]beta-old\.txt\r?\n\Z'
+
+  - id: paths-as-given
+    claim: "With --sort path, files named on the command line keep the order they were named in."
+    run: 'snip search --sort path -l TODO notes/beta-old.txt notes/alpha.txt'
+    expect:
+      exit: 0
+      stdout: "notes/beta-old.txt\nnotes/alpha.txt\n"
+
+  - id: named-reversed
+    claim: "With --sortr path, named files are rearranged into reverse order of path."
+    run: 'snip search --sortr path -l TODO notes/alpha.txt notes/beta-old.txt'
+    expect:
+      exit: 0
+      stdout: "notes/beta-old.txt\nnotes/alpha.txt\n"
+
+  - id: named-oldest-first
+    claim: "With --sort modified, named files are rearranged, oldest first."
+    run: 'snip search --sort modified -l TODO notes/alpha.txt notes/beta-old.txt'
+    expect:
+      exit: 0
+      stdout: "notes/beta-old.txt\nnotes/alpha.txt\n"
+
+  - id: named-newest-first
+    claim: "With --sortr modified, named files are rearranged, newest first."
+    run: 'snip search --sortr modified -l TODO notes/beta-old.txt notes/alpha.txt'
+    expect:
+      exit: 0
+      stdout: "notes/alpha.txt\nnotes/beta-old.txt\n"
+
+  - id: unknown-order
+    claim: "An order that is not known exits 2."
+    run: 'snip search --sort name TODO notes'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unrecognized"
+

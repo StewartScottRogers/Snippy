@@ -5,8 +5,8 @@
 
 What follows this section is Surly's and speaks of servers, ports, C# and MCP. For a console recipe these rules are enough,
 with `../AI.md` "Rules that do not bend", `../REVIEW.md`, and one finished recipe as the model of length and voice:
-`parts/04-data/chapters/01-csv/recipes/csv-keep-some-columns-of-a-file/` (exact output) or
-`parts/03-storage/chapters/01-duplicates/recipes/duplicates-find-identical-files-under-a-folder/` (output matched by a pattern).
+`parts/08-csv/chapters/01-columns-and-rows/recipes/csv-keep-some-columns-of-a-file/` (exact output) or
+`parts/06-duplicates/chapters/01-finding/recipes/duplicates-find-identical-files-under-a-folder/` (output matched by a pattern).
 
 **What you write.** For each key in your batch, `parts/<part>/chapters/<chapter>/recipes/<key>/` is already
 scaffolded: write its `recipe.yml` and `recipe.adoc`. The reviewer writes `review.md`. Key, title and task come from `plan.yml` unchanged; the task is the Problem.

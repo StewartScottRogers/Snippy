@@ -16,7 +16,7 @@ Anyone who works with files and data on the command line and wants one tool that
 
 === How This Book Is Organised
 
-Five parts, by what you are doing: finding and listing files; searching and inspecting what is in them; finding duplicates and where the space went; working with CSV, JSON and other records; and combining commands, including from an AI agent. Open at any recipe; each will stand alone.
+One part for each command, in the order of The Commands, then a last part for recipes that combine several. Open at any recipe; each will stand alone.
 
 === Conventions Used in This Book
 

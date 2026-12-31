@@ -6,13 +6,14 @@ Architecture decision records for the Snippy repository. One file per decision, 
 
 - [ADR-0001](ADR-0001-snippy-follows-surlys-method.md) - Snippy follows Surly's method; Surly's decisions are kept in `Surly/` and carry over where they are about the method.
 - [ADR-0002](ADR-0002-the-website-before-the-packages.md) - The website is published before the packages: zero recipes, every part and chapter planned, a placeholder cover and mark.
-- [ADR-0003](ADR-0003-parts-by-task-and-commands-not-protocols.md) - Five parts by task; `protocols.yml` lists the ten `snip` commands; keys start with the command.
+- [ADR-0003](ADR-0003-parts-by-task-and-commands-not-protocols.md) - Five parts by task; `protocols.yml` lists the ten `snip` commands; keys start with the command. The five parts are replaced by ADR-0010.
 - [ADR-0004](ADR-0004-snip-placeholder-and-what-verify-still-needs.md) - `Snip/` is a placeholder for https://github.com/StewartScottRogers/Snip; the verify scripts still speak of surl and curl and are adapted with the first recipe.
 - [ADR-0005](ADR-0005-the-first-recipe-and-fixture-times.md) - The first recipe: the console verify path speaks of `snip`, three packages are pinned, and `recipe.yml` gains `fixture-times`. Lists what is still Surly's.
 - [ADR-0006](ADR-0006-commands-to-come-the-first-round.md) - Commands to Come: its fields, pass-or-fail checks, scores and first round; the appendix is now in the book too.
 - [ADR-0007](ADR-0007-no-new-commands-for-now.md) - No new commands for now: finish the ten, search first; Commands to Come stays public and says so. Lifted for `diff` by ADR-0009.
 - [ADR-0008](ADR-0008-full-coverage-and-stronger-verification.md) - Full coverage: run the readers' scripts, then fill the command-line gaps, then C# and MCP recipes.
 - [ADR-0009](ADR-0009-add-snip-diff.md) - Add `snip diff`, an independent reimplementation of GNU `diff`: two files, normal and unified, first.
+- [ADR-0010](ADR-0010-one-part-per-command.md) - One part per command; combining recipes last; a new command's part goes after the last command.
 
 ## Inherited
 

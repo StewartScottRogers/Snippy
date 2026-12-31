@@ -1,0 +1,76 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: agents-recognise-a-part-not-yet-ported
+title: Recognising a Part Not Yet Ported
+protocols: [json, find, data]
+tier: combining
+snip-options: [--run-tests, --gen-completions, --help]
+exit-codes: [0, 1, 2]
+references: [jq, fd, miller, snip-readme]
+
+fixtures:
+  orders.csv: "item,amount\ndesk,120\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: An option of jq that snip does not have exits 2, and the message has the words not yet ported.
+    run: snip json --run-tests
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "snip json: --run-tests is not yet ported from jq."
+
+  - id: another-command
+    claim: Another command says the same, here snip find for an option of fd.
+    run: snip find --gen-completions bash
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "--gen-completions' is not yet ported from fd."
+
+  - id: the-same-command-without-it
+    claim: The command itself works without the option.
+    run: snip json -n 1
+    expect:
+      exit: 0
+      stdout: "1\n"
+
+  - id: a-spelling-mistake
+    claim: For snip find, a misspelt option exits 2 as well, but the message calls it unexpected, and its tip names an option that is not ported.
+    run: snip find --gen-completion
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-matches: "\\A(?!.*not yet ported).*unexpected argument '--gen-completion' found.*a similar argument exists: '--gen-completions'"
+
+  - id: a-misspelt-option-of-data
+    claim: For snip data, a misspelt option exits 1, without those words.
+    run: snip data --icsv --ocsv --zstdn cat orders.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-matches: '\A(?!.*not yet ported).*"--zstdn" not recognized'
+
+  - id: a-pipe-hides-the-code
+    claim: Before a pipe, the exit code 2 is lost, and here the pipeline exits 0.
+    run: snip json --run-tests | snip view
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "is not yet ported from jq."
+
+  - id: ask-first
+    claim: The help for snip data names the parts of Miller that are not ported.
+    run: snip --ai-help data
+    expect:
+      exit: 0
+      stdout-matches: 'Not yet ported \(exit 2, "not yet ported from Miller"\): `snip data help auxents`'
+
+  - id: the-help-of-the-original-does-not-say
+    claim: The --help of a command is the original's text, here without the words not yet ported.
+    run: snip json --help
+    expect:
+      exit: 0
+      stdout-matches: '\Ajq - (?!.*not yet ported)'

@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-get-a-summary-of-a-search
+title: Getting a Summary of a Search
+protocols: [search]
+tier: search
+snip-options: ["--max-count", "--heading", "--stats", "--sort", "-n"]
+exit-codes: [0]
+references: [ripgrep]
+
+fixtures:
+  project/a.txt: |
+    alpha TODO one
+    beta
+    TODO two
+  project/sub/b.txt: |
+    gamma
+        TODO three
+  project/big.txt: "TODO xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each file's name is a heading over its first match."
+    run: "snip search --heading -n --max-count 1 --sort path TODO project/a.txt project/sub"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]a\\.txt\\n1:alpha TODO one\\n\\nproject[\\\\/]sub[\\\\/]b\\.txt\\n2:    TODO three\\n\\Z"
+
+  - id: totals
+    claim: "--stats adds counts of matches and files after the results."
+    run: "snip search --stats --sort path TODO project/a.txt project/sub"
+    expect:
+      exit: 0
+      stdout-matches: "(?s)3 matches.*3 matched lines.*2 files contained matches.*2 files searched.*seconds"

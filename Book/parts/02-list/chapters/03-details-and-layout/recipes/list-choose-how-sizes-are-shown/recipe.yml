@@ -1,0 +1,90 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-choose-how-sizes-are-shown
+title: Choosing How File Sizes Are Shown
+protocols: [list]
+tier: list
+snip-options: [-l, -f, -b, --binary, -B, --bytes, --no-filesize, --no-permissions, --no-user, --no-time]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/small.log: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  project/large.log: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  project/old/readme.txt: "old\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The long listing gives sizes in powers of 1000; -b gives them in powers of 1024 and -B in bytes.
+    run: snip list -l -f --no-permissions --no-user --no-time project && snip list -l -f -b --no-permissions --no-user --no-time project && snip list -l -f -B --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\A2\.0k large\.log\n1\.0k small\.log\n2\.0Ki large\.log\n *1,?000 small\.log\n2,?000 large\.log\n1,?000 small\.log\n\Z'
+
+  - id: decimal-by-default
+    claim: Without an option, 2,000 bytes is 2.0k and 1,000 bytes is 1.0k.
+    run: snip list -l -f --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "2.0k large.log\n1.0k small.log\n"
+
+  - id: binary
+    claim: With -b, a size under 1,024 bytes stays in bytes and 2,000 bytes is 2.0Ki.
+    run: snip list -l -f --binary --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\A2\.0Ki large\.log\n *1,?000 small\.log\n\Z'
+
+  - id: bytes
+    platforms: [windows]
+    claim: On Windows, with -B, every size is a whole number of bytes, with a comma at the thousands.
+    run: snip list -l -f --bytes --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "2,000 large.log\n1,000 small.log\n"
+
+  - id: bytes-elsewhere
+    platforms: [linux, macos]
+    claim: On Linux and macOS, with -B in the C locale, the digits are not grouped.
+    run: LC_ALL=C snip list -l -f --bytes --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "2000 large.log\n1000 small.log\n"
+
+  - id: b-wins
+    claim: Given both -b and -B, the sizes are in powers of 1024, whichever comes last.
+    run: snip list -l -f -b -B --no-permissions --no-user --no-time project && snip list -l -f -B -b --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\A2\.0Ki large\.log\n *1,?000 small\.log\n2\.0Ki large\.log\n *1,?000 small\.log\n\Z'
+
+  - id: a-folder-has-a-dash
+    claim: A folder has a dash for its size.
+    run: snip list -l -B --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout-matches: '\A2,?000 large\.log\n +- old\n1,?000 small\.log\n\Z'
+
+  - id: no-sizes
+    claim: With --no-filesize, there is no size column.
+    run: snip list -l --no-filesize --no-permissions --no-user --no-time project
+    expect:
+      exit: 0
+      stdout: "large.log\nold\nsmall.log\n"
+
+  - id: b-needs-l
+    claim: Without -l no sizes are shown, and -B changes nothing.
+    run: snip list -1 -B project
+    expect:
+      exit: 0
+      stdout: "large.log\nold\nsmall.log\n"
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -l -B missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

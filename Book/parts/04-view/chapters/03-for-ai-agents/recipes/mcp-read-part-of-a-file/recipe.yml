@@ -1,0 +1,168 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: mcp-read-part-of-a-file
+title: Reading Part of a File from an Agent
+protocols: [view]
+tier: view
+surface: mcp
+mcp-tools: [snip_view]
+snip-options: ["--number", "--line-range"]
+exit-codes: [0, 1, 2]
+references: [snip-mcp-readme, bat]
+
+fixtures:
+  "app.txt": "09:00 start\n09:02 load config\n09:03 open port\n09:07 first request\n09:12 slow query\n09:15 stop\n"
+  "worker.txt": "10:00 start\n10:01 ready\n10:09 stop\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "snip_view returns lines 2 to 4 of the file, each with its number."
+    program: part.cs
+    args: ["app.txt", "2:4"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   2 09:02 load config\n   3 09:03 open port\n   4 09:07 first request\n"
+
+  - id: lines-without-numbers
+    claim: "Without --number, the lines come back as they are in the file."
+    program: call.cs
+    args: ["snip_view", "--line-range", "2:3", "app.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\n09:02 load config\n09:03 open port\n"
+
+  - id: from-a-line-to-the-end
+    claim: "A range with nothing after the colon runs to the end of the file."
+    program: part.cs
+    args: ["app.txt", "5:"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "   5 09:12 slow query\n   6 09:15 stop\n"
+
+  - id: a-count-of-further-lines
+    claim: "A plus sign counts further lines: 2:+2 is lines 2 to 4."
+    program: call.cs
+    args: ["snip_view", "--line-range", "2:+2", "app.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\n09:02 load config\n09:03 open port\n09:07 first request\n"
+
+  - id: the-last-lines
+    claim: "Written as one item with an equals sign, a range of -2: is the last two lines."
+    program: call.cs
+    args: ["snip_view", "--line-range=-2:", "app.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\n09:12 slow query\n09:15 stop\n"
+
+  - id: the-last-lines-as-two-items
+    claim: "Written as two items, -2: is taken for an option and refused with exit code 2."
+    program: call.cs
+    args: ["snip_view", "--line-range", "-2:", "app.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n.*unexpected argument '-2'"
+
+  - id: two-ranges
+    claim: "Two --line-range options give both parts, with nothing between them."
+    program: call.cs
+    args: ["snip_view", "--line-range", "1:1", "--line-range", "6:6", "app.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\n09:00 start\n09:15 stop\n"
+
+  - id: two-files
+    claim: "Two files give the range from each, with no heading to tell them apart."
+    program: call.cs
+    args: ["snip_view", "--line-range", "1:1", "app.txt", "worker.txt"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\n09:00 start\n10:00 start\n"
+
+  - id: past-the-end
+    claim: "A range that starts past the last line gives no output and exit code 0."
+    program: part.cs
+    args: ["app.txt", "50:60"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-range-backwards
+    claim: "A range whose end comes before its start gives no output and exit code 0."
+    program: part.cs
+    args: ["app.txt", "4:2"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file
+    claim: "A file that is not there gives exit code 1, and the program passes the message on."
+    program: part.cs
+    args: ["gone.txt", "1:2"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "gone.txt"
+
+  - id: too-much-for-one-call
+    claim: "A whole file of 720,000 characters is a tool error with no output; a range of the same file is returned."
+    program: large.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 2, isError True\nexit 0, isError False\nline 059999\nline 060000\n"
+
+  - id: a-binary-file
+    claim: "A file with a zero byte in its first line is reported by the program, with exit code 1, and no lines are printed."
+    program: part.cs
+    args: ["app.bin", "1:2"]
+    fixtures:
+      "app.bin": "\x00\x01\nsecond\n"
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Binary content from file 'app.bin'"
+
+  - id: a-warning-with-exit-0
+    claim: "With --number, a binary file is answered with a warning from bat in place of the lines, with exit code 0 and isError not set."
+    program: call.cs
+    args: ["snip_view", "--number", "app.bin"]
+    fixtures:
+      "app.bin": "\x00\x01\nsecond\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 0, isError False\\n[^\\n]*bat warning[^\\n]*Binary content[^\\n]*\\n\\Z"
+
+  - id: a-binary-file-without-numbers
+    claim: "Without --number, the lines of a binary file come back as they are."
+    program: call.cs
+    args: ["snip_view", "--line-range", "2:2", "app.bin"]
+    fixtures:
+      "app.bin": "\x00\x01\nsecond\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\nsecond\n"
+
+  - id: a-zero-byte-far-in
+    claim: "bat judges a file by its first part: with the only zero byte on line 301, the lines are numbered and returned."
+    program: late.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "exit 0, isError False\n   1 aaaaaaaaa\nexit 0, isError False\n 301 \x00\n"

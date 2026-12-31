@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-load-a-file-into-a-database
+title: Loading a CSV File Into a Database
+protocols: [csv]
+tier: csv
+snip-options: ["--db", "--insert", "--overwrite", "--no-create", "--create-if-not-exists", "--prefix", "--tables", "--unique-constraint", "--before-insert", "--after-insert", "-I", "--engine-option", "-v"]
+exit-codes: [0, 1]
+references: [csvkit]
+
+fixtures:
+  sales.csv: "id,region,total,code\n1,North,120.5,007\n2,South,,012\n3,North,30,020\n"
+  more.csv: "id,region,total,code\n3,North,99,020\n4,East,5,031\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The table is created and filled, and nothing is printed."
+    run: "snip csv csvsql --db sqlite:///shop.db --insert sales.csv"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-rows
+    claim: "The rows are then in the database."
+    run: "snip csv csvsql --db sqlite:///a.db --insert sales.csv && snip csv sql2csv --db sqlite:///a.db --query \"select * from sales\""
+    expect:
+      exit: 0
+      stdout: "id,region,total,code\n1.0,North,120.5,7.0\n2.0,South,,12.0\n3.0,North,30.0,20.0\n"
+
+  - id: a-second-load-fails
+    claim: "Loading again fails, because the table exists."
+    run: "snip csv csvsql --db sqlite:///b.db --insert sales.csv && snip csv csvsql --db sqlite:///b.db --insert sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "already exists"
+
+  - id: replace-the-table
+    claim: "--overwrite drops the table first."
+    run: "snip csv csvsql --db sqlite:///d.db --insert sales.csv && snip csv csvsql --db sqlite:///d.db --insert --overwrite sales.csv && snip csv sql2csv --db sqlite:///d.db --query \"select count(*) as n from sales\""
+    expect:
+      exit: 0
+      stdout: "n\n3\n"
+
+  - id: add-rows
+    claim: "--no-create adds rows to a table that is there."
+    run: "snip csv csvsql --db sqlite:///e.db --insert sales.csv && snip csv csvsql --db sqlite:///e.db --insert --no-create --tables sales more.csv && snip csv sql2csv --db sqlite:///e.db --query \"select count(*) as n from sales\""
+    expect:
+      exit: 0
+      stdout: "n\n5\n"
+
+  - id: create-only-if-needed
+    claim: "--create-if-not-exists works whether or not the table is there."
+    run: "snip csv csvsql --db sqlite:///f.db --insert --create-if-not-exists --tables sales sales.csv && snip csv csvsql --db sqlite:///f.db --insert --create-if-not-exists --tables sales more.csv && snip csv sql2csv --db sqlite:///f.db --query \"select count(*) as n from sales\""
+    expect:
+      exit: 0
+      stdout: "n\n5\n"
+
+  - id: skip-repeats
+    claim: "With a unique column, --prefix \"OR IGNORE\" skips rows that are already there."
+    run: "snip csv csvsql --db sqlite:///g.db --insert --unique-constraint id sales.csv && snip csv csvsql --db sqlite:///g.db --insert --no-create --prefix \"OR IGNORE\" --tables sales more.csv && snip csv sql2csv --db sqlite:///g.db --query \"select id, total from sales order by id\""
+    expect:
+      exit: 0
+      stdout: "id,total\n1.0,120.5\n2.0,\n3.0,30.0\n4.0,5.0\n"
+
+  - id: statements-around-the-load
+    claim: "--before-insert and --after-insert run your own statements around the load."
+    run: "snip csv csvsql --db sqlite:///h.db --insert --before-insert \"create table log (n)\" --after-insert \"insert into log select count(*) from sales\" sales.csv && snip csv sql2csv --db sqlite:///h.db --query \"select n from log\""
+    expect:
+      exit: 0
+      stdout: "n\n3\n"
+
+  - id: keep-the-text
+    claim: "-I stores every value as text, so leading zeros stay."
+    run: "snip csv csvsql --db sqlite:///i.db --insert -I sales.csv && snip csv sql2csv --db sqlite:///i.db --query \"select code from sales\""
+    expect:
+      exit: 0
+      stdout: "code\n007\n012\n020\n"
+
+  - id: another-kind-of-database
+    claim: "A database that is not SQLite needs a driver that snip does not have."
+    run: "snip csv csvsql --db postgresql://user@localhost/shop --insert sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "necessary database backend"
+
+  - id: replace-repeats
+    claim: "--prefix \"OR REPLACE\" puts the new row in place of the old one."
+    run: "snip csv csvsql --db sqlite:///j.db --insert --unique-constraint id sales.csv && snip csv csvsql --db sqlite:///j.db --insert --no-create --prefix \"OR REPLACE\" --tables sales more.csv && snip csv sql2csv --db sqlite:///j.db --query \"select id, total from sales order by id\""
+    expect:
+      exit: 0
+      stdout: "id,total\n1.0,120.5\n2.0,\n3.0,99.0\n4.0,5.0\n"
+
+  - id: mysql-too
+    claim: "MySQL is refused in the same way."
+    run: "snip csv csvsql --db mysql://user@localhost/shop --insert sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "necessary database backend"
+
+  - id: an-unsupported-setting
+    claim: "--engine-option passes a setting to the connection, and snip refuses one it does not support."
+    run: "snip csv csvsql --db sqlite:///k.db --insert --engine-option echo True sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "does not support the engine option"
+
+  - id: the-error-in-full
+    claim: "-v names an error in full."
+    run: "snip csv csvsql --db sqlite:///l.db --insert sales.csv && snip csv csvsql --db sqlite:///l.db --insert -v sales.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "sqlalchemy.exc."

@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-tidy-the-header-row
+title: Tidying the Header Row
+protocols: [csv]
+tier: csv
+snip-options: [--header-normalize-space, --length-mismatch, --label, -c]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  prices.csv: "\"  item   name \",\"unit\nprice\",qty \n\" Blue  pen \",3,4\n"
+  april.csv: "item,qty\npen\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The spaces at the ends of each name are removed and each run of spaces or line break becomes one space; the values are left as they were.
+    run: snip csv csvclean --header-normalize-space prices.csv
+    expect:
+      exit: 0
+      stdout: "item name,unit price,qty\n Blue  pen ,3,4\n"
+
+  - id: the-name-before
+    claim: Before the cleaning, the name with a line break in it cannot be asked for as unit price, and the command exits 1.
+    run: snip csv csvcut -c "unit price" prices.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'unit price' is invalid"
+
+  - id: the-name-after
+    claim: Piped through the cleaning, the column is found by its tidy name.
+    run: snip csv csvclean --header-normalize-space prices.csv | snip csv csvcut -c "unit price"
+    expect:
+      exit: 0
+      stdout: "unit price\n3\n"
+
+  - id: label-the-errors
+    claim: With --label, each error reported on standard error starts with the label given, and a short row exits 1.
+    run: snip csv csvclean --header-normalize-space --length-mismatch --label april april.csv
+    expect:
+      exit: 1
+      stdout: "item,qty\npen\n"
+      stderr-contains: "april,1,\"Expected 2 columns, found 1 columns\",pen"
+
+  - id: label-with-the-file-name
+    claim: With --label - the label is the name of the file.
+    run: snip csv csvclean --length-mismatch --label - april.csv
+    expect:
+      exit: 1
+      stdout: "item,qty\npen\n"
+      stderr-contains: "april.csv,1,"
+
+  - id: something-must-be-asked
+    claim: csvclean with no check and no fix asked for exits 2.
+    run: snip csv csvclean prices.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "No checks or fixes were enabled"

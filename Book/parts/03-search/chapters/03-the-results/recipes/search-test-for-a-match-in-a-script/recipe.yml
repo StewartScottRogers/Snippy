@@ -1,0 +1,110 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-test-for-a-match-in-a-script
+title: Testing Whether a Text Is There
+protocols: [search]
+tier: search
+snip-options: [-q]
+exit-codes: [0, 1, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  app.log: "start\nERROR disk full\nstop\n"
+  failed.txt: "errors found\n"
+  clean.txt: "no errors\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The log holds ERROR, so the command after && runs."
+    run: 'snip search -q ERROR app.log && snip view failed.txt || snip view clean.txt'
+    expect:
+      exit: 0
+      stdout: "errors found\n"
+
+  - id: the-other-path
+    claim: "The log does not hold FATAL, so the command after || runs."
+    run: 'snip search -q FATAL app.log && snip view failed.txt || snip view clean.txt'
+    expect:
+      exit: 0
+      stdout: "no errors\n"
+
+  - id: match-exits-0
+    claim: "With -q, a match prints nothing and the exit code is 0."
+    run: 'snip search -q ERROR app.log'
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: no-match-exits-1
+    claim: "With no match, nothing is printed and the exit code is 1."
+    run: 'snip search -q FATAL app.log'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: missing-file
+    claim: "A file that does not exist exits 2, with a message on standard error."
+    run: 'snip search -q ERROR gone.log'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "gone.log"
+
+  - id: bad-pattern
+    claim: "A pattern that cannot be read exits 2."
+    run: 'snip search -q "(" app.log'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unclosed group"
+
+  - id: error-takes-second-path
+    claim: "An error takes the path after || too."
+    run: 'snip search -q ERROR gone.log && snip view failed.txt || snip view clean.txt'
+    expect:
+      exit: 0
+      stdout: "no errors\n"
+      stderr-contains: "gone.log"
+
+  - id: match-beside-an-error
+    claim: "With -q, a match gives 0 even when another path cannot be read."
+    run: 'snip search -q ERROR app.log gone.log'
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: without-q-the-error-wins
+    claim: "Without -q, the same search prints the match and exits 2."
+    run: 'snip search ERROR app.log gone.log'
+    expect:
+      exit: 2
+      stdout-matches: 'ERROR disk full'
+      stderr-contains: "gone.log"
+
+  - id: failed-command-takes-second-path
+    claim: "The command after || also runs when the command after && fails."
+    run: 'snip search -q ERROR app.log && snip view gone.txt || snip view clean.txt'
+    expect:
+      exit: 0
+      stdout: "no errors\n"
+      stderr-contains: "gone.txt"
+
+  - id: hidden-file-passed-over
+    claim: "A folder search passes over a hidden file, so a match there gives exit code 1."
+    fixtures:
+      logs/.old.log: "ERROR disk full\n"
+      logs/new.log: "start\n"
+    run: 'snip search -q ERROR logs'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: piped-input
+    claim: "Without a path, snip search reads what is piped to it."
+    run: 'snip view app.log | snip search -q ERROR'
+    expect:
+      exit: 0
+      stdout: ""
+

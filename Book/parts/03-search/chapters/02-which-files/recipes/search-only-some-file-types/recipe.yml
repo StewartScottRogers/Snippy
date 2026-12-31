@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-only-some-file-types
+title: Searching Only One Kind of File
+protocols: [search]
+tier: search
+snip-options: [-t, -T, --type-add, --type-list, --sort]
+exit-codes: [0, 1, 2]
+references: [ripgrep]
+
+fixtures:
+  project/app.py: "timeout = 30\n"
+  project/app.js: "const timeout = 30;\n"
+  project/guide.md: "Set the timeout first.\n"
+  project/deploy: "#!/usr/bin/env python\ntimeout = 5\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -t py, only the Python file is searched, although other files hold the word.
+    run: snip search -t py "timeout" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.py:timeout = 30\n\Z'
+
+  - id: two-types
+    claim: Each further -t adds a type.
+    run: snip search --sort path -t py -t js "timeout" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.js:const timeout = 30;\nproject[\\/]app\.py:timeout = 30\n\Z'
+
+  - id: all-but-one-type
+    claim: With -T md, every file is searched except the Markdown one.
+    run: snip search --sort path -T md "timeout" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.js:const timeout = 30;\nproject[\\/]app\.py:timeout = 30\nproject[\\/]deploy:timeout = 5\n\Z'
+
+  - id: the-type-list
+    claim: The --type-list option prints each type with the name patterns that make it up.
+    run: snip search --type-list
+    expect:
+      exit: 0
+      stdout-matches: '\npy: [^\n]*\*\.py'
+
+  - id: a-type-of-your-own
+    claim: With --type-add, a new name stands for the name patterns you give it.
+    run: snip search --sort path --type-add "web:*.{js,md}" -t web "timeout" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.js:const timeout = 30;\nproject[\\/]guide\.md:Set the timeout first\.\n\Z'
+
+  - id: not-remembered
+    claim: A type added in one command is unknown to the next, which exits 2.
+    run: snip search -t web "timeout" project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unrecognized file type: web"
+
+  - id: no-file-of-that-type
+    claim: When no file of the type holds a match, the exit code is 1.
+    run: snip search -t rust "timeout" project
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-named-file-is-searched
+    claim: A file named on the command line is searched whatever type is asked for.
+    run: snip search -t py "timeout" project/guide.md
+    expect:
+      exit: 0
+      stdout: "Set the timeout first.\n"

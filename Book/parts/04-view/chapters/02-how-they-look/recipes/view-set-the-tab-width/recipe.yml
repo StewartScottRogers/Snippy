@@ -1,0 +1,97 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-set-the-tab-width
+title: Setting How Wide a Tab Is
+protocols: [view]
+tier: view
+snip-options: [--tabs, --decorations, --style, -n]
+exit-codes: [0, 1, 2]
+references: [bat, snip-readme]
+
+fixtures:
+  loop.txt: "for x\n\tif x\n\t\tprint x\n"
+  table.txt: "id\tqty\n1001\t4\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each tab at the start of a line becomes two spaces.
+    run: snip view --decorations always --style plain --tabs 2 loop.txt
+    expect:
+      exit: 0
+      stdout: "for x\n  if x\n    print x\n"
+
+  - id: to-the-next-stop
+    claim: A tab fills up to the next multiple of the width, so columns stay in line.
+    run: snip view --decorations always --style plain --tabs 8 table.txt
+    expect:
+      exit: 0
+      stdout: "id      qty\n1001    4\n"
+
+  - id: a-long-value-breaks-the-column
+    claim: When a value is as long as the width or longer, the columns no longer line up.
+    run: snip view --decorations always --style plain --tabs 4 table.txt
+    expect:
+      exit: 0
+      stdout: "id  qty\n1001    4\n"
+
+  - id: numbering-uses-four
+    claim: With line numbers and no --tabs, a tab is 4 columns wide.
+    run: snip view -n loop.txt
+    expect:
+      exit: 0
+      stdout: "   1 for x\n   2     if x\n   3         print x\n"
+
+  - id: with-numbers
+    claim: With -n, --tabs sets the width beside the numbers.
+    run: snip view -n --tabs 2 loop.txt
+    expect:
+      exit: 0
+      stdout: "   1 for x\n   2   if x\n   3     print x\n"
+
+  - id: zero-keeps-tabs
+    claim: With --tabs 0 the tabs are passed through as they are, beside the numbers too.
+    run: snip view -n --tabs 0 loop.txt
+    expect:
+      exit: 0
+      stdout: "   1 for x\n   2 \tif x\n   3 \t\tprint x\n"
+
+  - id: ignored-in-a-pipe
+    claim: In a pipe with no decorations, --tabs changes nothing.
+    run: snip view --tabs 2 loop.txt
+    expect:
+      exit: 0
+      stdout: "for x\n\tif x\n\t\tprint x\n"
+
+  - id: the-variable-on-windows
+    claim: The variable BAT_TABS sets the width when --tabs is not given.
+    platforms: [windows]
+    run: set BAT_TABS=2&& snip view -n loop.txt
+    expect:
+      exit: 0
+      stdout: "   1 for x\n   2   if x\n   3     print x\n"
+
+  - id: the-variable
+    claim: The variable BAT_TABS sets the width when --tabs is not given.
+    platforms: [linux, macos]
+    run: BAT_TABS=2 snip view -n loop.txt
+    expect:
+      exit: 0
+      stdout: "   1 for x\n   2   if x\n   3     print x\n"
+
+  - id: not-a-number-fails
+    claim: A width that is not a number exits 2.
+    run: snip view --tabs two loop.txt
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "must be a number"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -n --tabs 2 missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "

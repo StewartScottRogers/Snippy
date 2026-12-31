@@ -1,4 +1,0 @@
-// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
-== Storage in C#
-
-Duplicate files and disk usage from .NET code.

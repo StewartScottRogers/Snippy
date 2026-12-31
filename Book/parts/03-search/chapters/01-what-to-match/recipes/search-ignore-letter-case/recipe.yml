@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-ignore-letter-case
+title: Searching Without Regard to Capitals
+protocols: [search]
+tier: search
+snip-options: [-i, -s, -S]
+exit-codes: [0, 1]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  events.log: |
+    Error: disk full
+    error: retrying
+    ERROR: gave up
+    all quiet
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -i a word matches however it is capitalised.
+    run: snip search -i error events.log
+    expect:
+      exit: 0
+      stdout: "Error: disk full\nerror: retrying\nERROR: gave up\n"
+
+  - id: capitals-count
+    claim: Without -i only the capitals as typed match.
+    run: snip search error events.log
+    expect:
+      exit: 0
+      stdout: "error: retrying\n"
+
+  - id: smart-case-lower
+    claim: With -S a pattern in small letters ignores case.
+    run: snip search -S error events.log
+    expect:
+      exit: 0
+      stdout: "Error: disk full\nerror: retrying\nERROR: gave up\n"
+
+  - id: smart-case-upper
+    claim: With -S a pattern that has a capital matches only as typed.
+    run: snip search -S Error events.log
+    expect:
+      exit: 0
+      stdout: "Error: disk full\n"
+
+  - id: sensitive-again
+    claim: A -s after -i makes capitals count again.
+    run: snip search -i -s error events.log
+    expect:
+      exit: 0
+      stdout: "error: retrying\n"
+
+  - id: ignore-after-sensitive
+    claim: A -i after -s ignores case.
+    run: snip search -s -i error events.log
+    expect:
+      exit: 0
+      stdout: "Error: disk full\nerror: retrying\nERROR: gave up\n"
+
+  - id: nothing-found
+    claim: A word that is not there in any capitals gives exit code 1.
+    run: snip search -i warning events.log
+    expect:
+      exit: 1
+      stdout: ""

@@ -1,0 +1,159 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-convert-dates
+title: Converting Dates in a JSON File
+protocols: [json]
+tier: json
+snip-options: [-c, -f]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  events.json: |
+    [
+      {"id": 1, "time": 1767225600},
+      {"id": 2, "time": 1782907200}
+    ]
+  gaps.json: |
+    [{"id": 1, "time": 1767225600}, {"id": 2}]
+  milliseconds.json: |
+    [{"id": 1, "time": 1767225600500}]
+  text.json: |
+    [{"id": 1, "time": "1767225600"}]
+  dates.json: |
+    [{"id": 1, "time": "2026-01-01T00:00:00Z"}]
+  offset.json: |
+    [{"id": 1, "time": "2026-01-01T02:00:00+02:00"}]
+  early.json: |
+    [{"id": 1, "time": -86400}]
+  format.jq: |
+    map(.time |= strftime("%d.%m.%Y %H:%M"))
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each number of seconds becomes a date and a time in UTC.
+    run: 'snip json -c "map(.time |= todate)" events.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"},{"id":2,"time":"2026-07-01T12:00:00Z"}]
+
+  - id: keep-both
+    claim: The date can go in a field of its own.
+    run: 'snip json -c "map(.date = (.time | todate))" events.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":1767225600,"date":"2026-01-01T00:00:00Z"},{"id":2,"time":1782907200,"date":"2026-07-01T12:00:00Z"}]
+
+  - id: own-format
+    claim: strftime writes the date in a form of your own.
+    run: snip json -c -f format.jq events.json
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"01.01.2026 00:00"},{"id":2,"time":"01.07.2026 12:00"}]
+
+  - id: milliseconds-wrong
+    platforms: [windows]
+    claim: On Windows, milliseconds taken for seconds exit 5.
+    run: 'snip json -c "map(.time |= todate)" milliseconds.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: error converting number of seconds since epoch to datetime
+
+  - id: milliseconds-wrong-elsewhere
+    platforms: [linux, macos]
+    claim: On Linux and macOS, milliseconds taken for seconds give a year far in the future, and the exit code is 0.
+    run: 'snip json -c "map(.time |= todate)" milliseconds.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"57971-02-25T00:08:20Z"}]
+
+  - id: milliseconds
+    claim: 'Divided by 1000, milliseconds give the right date, and the half second is dropped.'
+    run: 'snip json -c "map(.time |= (. / 1000 | todate))" milliseconds.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"}]
+
+  - id: missing-fails
+    claim: 'A record without a time exits 5, and nothing is printed.'
+    run: 'snip json -c "map(.time |= todate)" gaps.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: strftime/1 requires
+
+  - id: skip-missing
+    claim: 'With numbers, only the times that are there are converted, and the record without one is left alone.'
+    run: 'snip json -c "map((.time | numbers) |= todate)" gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"},{"id":2}]
+
+  - id: text-first
+    claim: Seconds stored as text are converted after tonumber.
+    run: 'snip json -c "map(.time |= (tonumber | todate))" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"2026-01-01T00:00:00Z"}]
+
+  - id: and-back
+    claim: fromdate gives the seconds again.
+    run: 'snip json -c "map(.time |= fromdate)" dates.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":1767225600}]
+
+  - id: offset-fails
+    claim: 'fromdate exits 5 for a date with an offset such as +02:00 in place of Z.'
+    run: 'snip json -c "map(.time |= fromdate)" offset.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: does not match format
+
+  - id: text-is-skipped
+    claim: 'With numbers, a time stored as text is left as it is, and the exit code is 0.'
+    run: 'snip json -c "map((.time | numbers) |= todate)" text.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"1767225600"}]
+
+  - id: before-1970
+    platforms: [windows]
+    claim: 'On Windows, a time one day before the start of 1970 exits 5.'
+    run: 'snip json -c "map(.time |= todate)" early.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: error converting number of seconds since epoch to datetime
+
+  - id: before-1970-elsewhere
+    platforms: [linux, macos]
+    claim: On Linux and macOS, the same time is converted.
+    run: 'snip json -c "map(.time |= todate)" early.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"id":1,"time":"1969-12-31T00:00:00Z"}]
+
+  - id: to-a-new-file
+    claim: 'With > the converted records go to a new file.'
+    run: 'snip json -c "map(.time |= todate)" events.json > readable.json'
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        readable.json: |
+          [{"id":1,"time":"2026-01-01T00:00:00Z"},{"id":2,"time":"2026-07-01T12:00:00Z"}]

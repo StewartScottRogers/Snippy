@@ -24,7 +24,9 @@ BOOK_DIR = "$PWD"
 PS_DIR = "$surlyDir"
 PLACEHOLDER = re.compile(r"\{\{([a-z0-9-]+)\}\}")
 REQUIRED = ["schema", "key", "title", "protocols", "tier", "cases"]
-TIERS = ["files", "contents", "storage", "data", "composition"]   # a part folder names its tier (01-files -> files)
+# A part folder names its tier (01-find -> find), so a new command's part needs no change here (ADR-0010).
+TIERS = [p.name.split("-", 1)[-1] for p in sorted((Path(__file__).resolve().parent.parent / "parts").iterdir())
+         if (p / "part.adoc").exists()]
 SCHEMAS = [1, 2, 3]
 SURFACES = ["console", "csharp", "mcp"]
 CASE_KINDS = ["run", "program", "mcp"]

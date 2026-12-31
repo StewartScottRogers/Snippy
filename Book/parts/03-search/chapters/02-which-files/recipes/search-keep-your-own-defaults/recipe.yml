@@ -1,0 +1,153 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-keep-your-own-defaults
+title: Keeping Your Usual Search Options
+protocols: [search]
+tier: search
+snip-options: [--smart-case, --line-number, --sort, -s, --no-config, --debug, --glob]
+exit-codes: [0, 1, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  rg.conf: "# Ignore case unless I type a capital\n--smart-case\n--line-number\n--sort=path\n"
+  wrong.conf: "--max-columns 10\n"
+  glob.conf: "--glob\n!b.txt\n"
+  notes/a.txt: "TODO water plants\n"
+  notes/b.txt: "shopping\ntodo: pay rent\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The options in the file named by RIPGREP_CONFIG_PATH apply: case is ignored for a lower-case pattern, lines are numbered and files come in order of path."
+    platforms: [linux, macos]
+    run: 'export RIPGREP_CONFIG_PATH=rg.conf && snip search todo notes'
+    expect:
+      exit: 0
+      stdout: "notes/a.txt:1:TODO water plants\nnotes/b.txt:2:todo: pay rent\n"
+
+  - id: applies-on-windows
+    claim: "The same file applies on Windows."
+    platforms: [windows]
+    run: 'set RIPGREP_CONFIG_PATH=rg.conf&& snip search todo notes'
+    expect:
+      exit: 0
+      stdout: "notes\\a.txt:1:TODO water plants\nnotes\\b.txt:2:todo: pay rent\n"
+
+  - id: powershell-on-windows
+    claim: "Set in PowerShell with $env:, the variable applies the same file."
+    platforms: [windows]
+    run: 'powershell -NoProfile -Command "$env:RIPGREP_CONFIG_PATH = ''rg.conf''; snip search todo notes"'
+    expect:
+      exit: 0
+      stdout: "notes\\a.txt:1:TODO water plants\nnotes\\b.txt:2:todo: pay rent\n"
+
+  - id: command-line-wins-on-windows
+    claim: "An option typed on the command line overrides the file: -s matches case again."
+    platforms: [windows]
+    run: 'set RIPGREP_CONFIG_PATH=rg.conf&& snip search -s TODO notes'
+    expect:
+      exit: 0
+      stdout: "notes\\a.txt:1:TODO water plants\n"
+
+  - id: left-out-on-windows
+    claim: "With --no-config, the file is not read."
+    platforms: [windows]
+    run: 'set RIPGREP_CONFIG_PATH=rg.conf&& snip search --no-config todo notes/a.txt'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: one-argument-a-line-on-windows
+    claim: "An option and its value on one line are read as one argument, which is refused with exit code 2."
+    platforms: [windows]
+    run: 'set RIPGREP_CONFIG_PATH=wrong.conf&& snip search TODO notes'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unrecognized flag --max-columns 10"
+
+  - id: two-lines-on-windows
+    claim: "Written on two lines, the option and its value are read: the glob leaves out b.txt."
+    platforms: [windows]
+    run: 'set RIPGREP_CONFIG_PATH=glob.conf&& snip search "water|rent" notes'
+    expect:
+      exit: 0
+      stdout: "notes\\a.txt:TODO water plants\n"
+
+  - id: missing-file-on-windows
+    claim: "A file that is not there gives a message on standard error, and the search runs without it."
+    platforms: [windows]
+    run: 'set RIPGREP_CONFIG_PATH=gone.conf&& snip search TODO notes/a.txt'
+    expect:
+      exit: 0
+      stdout: "TODO water plants\n"
+      stderr-contains: "RIPGREP_CONFIG_PATH"
+
+  - id: debug-on-windows
+    claim: "--debug says on standard error which arguments came from the file."
+    platforms: [windows]
+    run: 'set RIPGREP_CONFIG_PATH=rg.conf&& snip search --debug todo notes'
+    expect:
+      exit: 0
+      stdout-matches: 'a\.txt'
+      stderr-contains: "arguments loaded from config file"
+
+  - id: command-line-wins
+    claim: "An option typed on the command line overrides the file: -s matches case again."
+    platforms: [linux, macos]
+    run: 'export RIPGREP_CONFIG_PATH=rg.conf && snip search -s TODO notes'
+    expect:
+      exit: 0
+      stdout: "notes/a.txt:1:TODO water plants\n"
+
+  - id: left-out
+    claim: "With --no-config, the file is not read."
+    platforms: [linux, macos]
+    run: 'export RIPGREP_CONFIG_PATH=rg.conf && snip search --no-config todo notes/a.txt'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: one-argument-a-line
+    claim: "An option and its value on one line are read as one argument, which is refused with exit code 2."
+    platforms: [linux, macos]
+    run: 'export RIPGREP_CONFIG_PATH=wrong.conf && snip search TODO notes'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unrecognized flag --max-columns 10"
+
+  - id: two-lines
+    claim: "Written on two lines, the option and its value are read: the glob leaves out b.txt."
+    platforms: [linux, macos]
+    run: 'export RIPGREP_CONFIG_PATH=glob.conf && snip search "water|rent" notes'
+    expect:
+      exit: 0
+      stdout: "notes/a.txt:TODO water plants\n"
+
+  - id: missing-file
+    claim: "A file that is not there gives a message on standard error, and the search runs without it."
+    platforms: [linux, macos]
+    run: 'export RIPGREP_CONFIG_PATH=gone.conf && snip search TODO notes/a.txt'
+    expect:
+      exit: 0
+      stdout: "TODO water plants\n"
+      stderr-contains: "RIPGREP_CONFIG_PATH"
+
+  - id: debug
+    claim: "--debug says on standard error which arguments came from the file."
+    platforms: [linux, macos]
+    run: 'export RIPGREP_CONFIG_PATH=rg.conf && snip search --debug todo notes'
+    expect:
+      exit: 0
+      stdout-matches: 'a\.txt'
+      stderr-contains: "arguments loaded from config file"
+
+  - id: no-variable
+    claim: "Without the variable, the file is not read, wherever it lies."
+    run: 'snip search todo notes/a.txt'
+    expect:
+      exit: 1
+      stdout: ""
+

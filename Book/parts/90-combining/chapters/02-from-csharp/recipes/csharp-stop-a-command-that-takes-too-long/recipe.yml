@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-stop-a-command-that-takes-too-long
+title: Stopping a Command That Takes Too Long
+protocols: [json]
+tier: combining
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["-n"]
+exit-codes: [0, 124]
+references: [jq]
+
+fixtures:
+
+cases:
+  - id: solution
+    role: solution
+    claim: "A filter that never ends is stopped after the time allowed."
+    program: limit.cs
+    args: ["def forever: forever; forever"]
+    timeout: 180
+    expect:
+      exit: 124
+      stdout: "stopped: took too long\n"
+
+  - id: finished-in-time
+    claim: "A command that finishes in time returns its result as usual."
+    program: limit.cs
+    args: ["6 * 7"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "42\n"
+
+  - id: output-is-lost
+    claim: "What a stopped command had worked out is not handed back."
+    program: limit.cs
+    args: ["1, (def forever: forever; forever)"]
+    timeout: 180
+    expect:
+      exit: 124
+      stdout: "stopped: took too long\n"
+
+  - id: which-commands-look
+    claim: "Given a token already cancelled, data, disk, find, fuzzy, json, view and search of files throw, while csv, duplicates, list and search of its input run anyway."
+    program: which.cs
+    fixtures:
+      "stock/a.csv": "item,price\nink,3\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "csv: ran, exit 0\ndata: stopped\ndisk: stopped\nduplicates: ran, exit 0\nfind: stopped\nfuzzy: stopped\njson: stopped\nlist: ran, exit 0\nsearch, files: stopped\nsearch, input: ran, exit 0\nview: stopped\n"

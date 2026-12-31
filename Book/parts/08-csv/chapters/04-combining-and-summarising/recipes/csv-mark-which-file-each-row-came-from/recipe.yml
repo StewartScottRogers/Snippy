@@ -1,0 +1,124 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-mark-which-file-each-row-came-from
+title: Marking Which File Each Row Came From
+protocols: [csv]
+tier: csv
+snip-options: [--filenames, -n, -g, -c, -m, -r]
+exit-codes: [0, 1, 2]
+references: [csvkit, snip-readme]
+
+fixtures:
+  paris.csv: |
+    code,amount
+    020,10.50
+    007,9
+  rome.csv: |
+    code,amount
+    031,4
+  new-rome.csv: |
+    code,amount
+    044,6
+  north/may.csv: |
+    code,amount
+    020,10.50
+  south/may.csv: |
+    code,amount
+    031,4
+
+cases:
+  - id: solution
+    role: solution
+    claim: The first column, named file, holds the name of the file each row came from; the other values are as they were.
+    run: snip csv csvstack --filenames -n file paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nparis.csv,020,10.50\nparis.csv,007,9\nrome.csv,031,4\n"
+
+  - id: the-default-name
+    claim: Without -n the column is named group.
+    run: snip csv csvstack --filenames paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "group,code,amount\nparis.csv,020,10.50\nparis.csv,007,9\nrome.csv,031,4\n"
+
+  - id: the-folder-is-not-shown
+    claim: The folder is not part of the label, so two files of the same name cannot be told apart.
+    run: snip csv csvstack --filenames -n file north/may.csv south/may.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nmay.csv,020,10.50\nmay.csv,031,4\n"
+
+  - id: a-backslash
+    claim: On Windows, a backslash separates folders too, and the folder is left out of the label.
+    platforms: [windows]
+    run: snip csv csvstack --filenames -n file north\may.csv south/may.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nmay.csv,020,10.50\nmay.csv,031,4\n"
+
+  - id: your-own-labels
+    claim: With -g each file gets a label of your own, in the order of the files.
+    run: snip csv csvstack -g North,South -n shop north/may.csv south/may.csv
+    expect:
+      exit: 0
+      stdout: "shop,code,amount\nNorth,020,10.50\nSouth,031,4\n"
+
+  - id: file-names-win
+    claim: With --filenames as well, the labels given to -g are ignored.
+    run: snip csv csvstack --filenames -g North,South -n shop paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "shop,code,amount\nparis.csv,020,10.50\nparis.csv,007,9\nrome.csv,031,4\n"
+
+  - id: a-label-for-each-file
+    claim: A number of labels that differs from the number of files exits 2.
+    run: snip csv csvstack -g North -n shop north/may.csv south/may.csv
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "The number of grouping values must be equal to the number of CSV files being stacked."
+
+  - id: a-name-alone-does-nothing
+    claim: With -n alone no column is added, and the exit code is 0.
+    run: snip csv csvstack -n shop paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "code,amount\n020,10.50\n007,9\n031,4\n"
+
+  - id: a-name-already-in-use
+    claim: If the files already have a column of that name, its values are replaced by the labels and the exit code is 0.
+    run: snip csv csvstack -g Paris,Rome -n code paris.csv rome.csv
+    expect:
+      exit: 0
+      stdout: "code,code,amount\nParis,Paris,10.50\nParis,Paris,9\nRome,Rome,4\n"
+
+  - id: get-one-file-back
+    claim: The rows of one file can be picked out again by the new column.
+    run: snip csv csvstack --filenames -n file paris.csv rome.csv | snip csv csvgrep -c file -m rome.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nrome.csv,031,4\n"
+
+  - id: part-of-a-file-name
+    claim: The option -m matches part of a name, so rome.csv also picks out the rows of new-rome.csv.
+    run: snip csv csvstack --filenames -n file rome.csv new-rome.csv | snip csv csvgrep -c file -m rome.csv
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nrome.csv,031,4\nnew-rome.csv,044,6\n"
+
+  - id: the-start-of-a-file-name
+    claim: The pattern ^rome matches only at the start of the name, and leaves new-rome.csv out.
+    run: snip csv csvstack --filenames -n file rome.csv new-rome.csv | snip csv csvgrep -c file -r "^rome"
+    expect:
+      exit: 0
+      stdout: "file,code,amount\nrome.csv,031,4\n"
+
+  - id: a-missing-file
+    claim: If one file does not exist, nothing is printed and the exit code is 1.
+    run: snip csv csvstack --filenames -n file paris.csv oslo.csv
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "No such file or directory: 'oslo.csv'"

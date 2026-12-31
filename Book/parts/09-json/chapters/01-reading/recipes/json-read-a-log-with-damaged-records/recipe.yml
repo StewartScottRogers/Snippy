@@ -1,0 +1,71 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-read-a-log-with-damaged-records
+title: Reading a Log With Damaged Records
+protocols: [json]
+tier: json
+snip-options: ["--seq", "--stream", "--stream-errors", "-c"]
+exit-codes: [0, 5]
+references: [jq]
+
+fixtures:
+  log.seq: "\u001e{\"a\":1}\n\u001e{\"b\":\n\u001e{\"c\":3}\n"
+  cut.json: "[1,2\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The damaged record is passed over without a warning, and the ones around it are read."
+    run: "snip json -c --seq . log.seq"
+    expect:
+      exit: 0
+      stdout: "\u001e{\"a\":1}\n\u001e{\"c\":3}\n"
+      stderr-matches: '\A\Z'
+
+  - id: with-a-warning
+    claim: "Another kind of damage, a missing colon, is passed over with a warning."
+    fixtures:
+      colon.seq: "\u001e{\"b\" 2}\n\u001e{\"c\":3}\n"
+    run: "snip json -c --seq . colon.seq"
+    expect:
+      exit: 0
+      stdout: "\u001e{\"c\":3}\n"
+      stderr-contains: "ignoring parse error"
+
+  - id: without-it
+    claim: "Read as ordinary JSON, the same file is refused."
+    run: "snip json -c . log.seq"
+    expect:
+      exit: 5
+      stdout: ""
+
+  - id: a-file-cut-short
+    claim: "A file cut short is refused, with exit 5."
+    run: "snip json -c . cut.json"
+    expect:
+      exit: 5
+      stdout: ""
+
+  - id: the-values-before-the-break
+    claim: "--stream prints values as they are read, so 1 is printed before the fault; the 2 just ahead of the break is not."
+    run: "snip json -c --stream . cut.json"
+    expect:
+      exit: 5
+      stdout: "[[0],1]\n"
+
+  - id: the-break-as-data
+    claim: "--stream-errors turns the fault into a value your filter can see, and the exit code is 0."
+    run: "snip json -c --stream-errors . cut.json"
+    expect:
+      exit: 0
+      stdout: "[[0],1]\n[\"Unfinished JSON term at EOF at line 2, column 0\",[1]]\n"
+
+  - id: no-separators
+    claim: "--seq on a log without the separators prints no record, and still exits 0."
+    fixtures:
+      plain.log: "{\"a\":1}\n{\"b\":\n{\"c\":3}\n"
+    run: "snip json -c --seq . plain.log"
+    expect:
+      exit: 0
+      stdout: ""

@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-turn-colours-and-icons-on-or-off
+title: Turning Colours and Icons On or Off
+protocols: [list]
+tier: list
+snip-options: ['-1', -l, --color, --colour, --icons]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/readme.md: "read me\n"
+  project/src/main.c: "int main(void) { return 0; }\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --color=never and --icons=never, the listing is the names and nothing else.
+    run: snip list -1 --color=never --icons=never project
+    expect:
+      exit: 0
+      stdout: "readme.md\nsrc\n"
+
+  - id: plain-when-saved
+    claim: Without either option, output that does not go to a terminal has no colour codes and no icons.
+    run: snip list -1 project
+    expect:
+      exit: 0
+      stdout: "readme.md\nsrc\n"
+
+  - id: colour-always
+    claim: With --color=always, colour codes are written even when the output does not go to a terminal.
+    run: snip list -1 --color=always project
+    expect:
+      exit: 0
+      stdout-matches: '\A[^\n]*readme[^\n]*\n\x1b\[[0-9;]*msrc\x1b\[0m\n\Z'
+
+  - id: icons-always
+    claim: With --icons=always, an icon and a space come before each name.
+    run: snip list -1 --icons=always project
+    expect:
+      exit: 0
+      stdout-matches: '\A[^\x00-\x7f] +readme\.md\n[^\x00-\x7f] +src\n\Z'
+
+  - id: auto-is-the-usual
+    claim: The value auto means only on a terminal, so nothing is added here.
+    run: snip list -1 --color=auto --icons=auto project
+    expect:
+      exit: 0
+      stdout: "readme.md\nsrc\n"
+
+  - id: without-a-value
+    claim: --color and --icons with no value mean auto.
+    run: snip list -1 project --color --icons
+    expect:
+      exit: 0
+      stdout: "readme.md\nsrc\n"
+
+  - id: the-next-word-is-taken
+    claim: A folder written directly after --color is taken for its value, and the command exits 2.
+    run: snip list -1 --color project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'project' for '--color"
+
+  - id: the-last-one-wins
+    claim: When --color is given twice, the last one counts.
+    run: snip list -1 --color=always --color=never project
+    expect:
+      exit: 0
+      stdout: "readme.md\nsrc\n"
+
+  - id: the-british-spelling
+    claim: --colour is the same option.
+    run: snip list -1 --colour=always project
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]*msrc'
+
+  - id: long-listing-too
+    claim: In the long listing, --color=always colours the columns as well as the names.
+    run: snip list -l --color=always --no-permissions --no-user --no-time project/readme.md
+    expect:
+      exit: 0
+      stdout-matches: '\A\x1b\[[0-9;]*m8\x1b\[0m '
+
+  - id: no-color-variable
+    claim: On Linux and macOS, --color=always colours the names even when NO_COLOR is set.
+    platforms: [linux, macos]
+    run: NO_COLOR=1 snip list -1 --color=always project
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]*msrc'
+
+  - id: a-missing-folder-fails
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: snip list -1 --color=never missing
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

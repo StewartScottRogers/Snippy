@@ -1,0 +1,118 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-read-results-as-json
+title: Reading Search Results From a Program
+protocols: [search]
+tier: search
+snip-options: [--json, -C, -c, -l]
+exit-codes: [0, 1, 2]
+references: [ripgrep, snip-readme]
+
+fixtures:
+  todo.txt: "TODO: buy milk\ndone: post letter\nTODO: call home\n"
+  accent.txt: "\u00e9 x TODO\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each match message carries its line number and its line."
+    run: 'snip search --json TODO todo.txt | snip json -c "select(.data.line_number) | [.data.line_number, .data.lines.text]"'
+    expect:
+      exit: 0
+      stdout: "[1,\"TODO: buy milk\\n\"]\n[3,\"TODO: call home\\n\"]\n"
+
+  - id: message-types
+    claim: "A search of one file with matches writes a begin message, one match for each matching line, an end and a summary."
+    run: 'snip search --json TODO todo.txt | snip json -r .type'
+    expect:
+      exit: 0
+      stdout: "begin\nmatch\nmatch\nend\nsummary\n"
+
+  - id: path
+    claim: "The path is in data.path.text."
+    run: 'snip search --json TODO todo.txt | snip json -r "select(.data.line_number) | .data.path.text"'
+    expect:
+      exit: 0
+      stdout: "todo.txt\ntodo.txt\n"
+
+  - id: submatches
+    claim: "submatches lists each piece of the line that matched, with where it starts and ends."
+    run: 'snip search --json milk todo.txt | snip json -c "select(.data.line_number) | .data.submatches"'
+    expect:
+      exit: 0
+      stdout: "[{\"match\":{\"text\":\"milk\"},\"start\":10,\"end\":14}]\n"
+
+  - id: bytes-not-characters
+    claim: "start and end count bytes: the accented letter before the match counts as two."
+    run: 'snip search --json TODO accent.txt | snip json "select(.data.line_number) | .data.submatches[0].start"'
+    expect:
+      exit: 0
+      stdout: "5\n"
+
+  - id: context
+    claim: "With -C 1, the lines around a match come as context messages."
+    run: 'snip search --json -C 1 post todo.txt | snip json -r .type'
+    expect:
+      exit: 0
+      stdout: "begin\ncontext\nmatch\ncontext\nend\nsummary\n"
+
+  - id: no-match
+    claim: "With no match, only the summary is written, and the exit code is 1."
+    run: 'snip search --json zebra todo.txt'
+    expect:
+      exit: 1
+      stdout-matches: '\A\{.*"type":"summary"\}\n\Z'
+
+  - id: no-match-one-line
+    claim: "The summary is then the only message."
+    run: 'snip search --json zebra todo.txt | snip json -r .type'
+    expect:
+      exit: 0
+      stdout: "summary\n"
+
+  - id: count-overrides
+    claim: "-c after --json prints the count instead of JSON."
+    run: 'snip search --json -c TODO todo.txt'
+    expect:
+      exit: 0
+      stdout: "2\n"
+
+  - id: list-overrides
+    claim: "-l after --json prints the file name instead of JSON."
+    run: 'snip search --json -l TODO todo.txt'
+    expect:
+      exit: 0
+      stdout: "todo.txt\n"
+
+  - id: json-after-count
+    claim: "--json after -c writes JSON, not the count."
+    run: 'snip search -c --json TODO todo.txt | snip json -r .type'
+    expect:
+      exit: 0
+      stdout: "begin\nmatch\nmatch\nend\nsummary\n"
+
+  - id: bad-pattern
+    claim: "A pattern that cannot be read exits 2 with a message on standard error and nothing on standard output."
+    run: 'snip search --json "(" todo.txt'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unclosed group"
+
+  - id: not-utf8-on-windows
+    claim: "A line that is not UTF-8 comes as bytes, in base64, instead of text."
+    platforms: [windows]
+    run: 'powershell -NoProfile -Command "[IO.File]::WriteAllBytes(''old.txt'', [byte[]](99,97,102,233,32,97,117,32,108,97,105,116,10))" && snip search --json caf old.txt'
+    expect:
+      exit: 0
+      stdout-matches: '"lines":\{"bytes":"Y2Fm6SBhdSBsYWl0Cg=="\}'
+
+  - id: not-utf8
+    claim: "A line that is not UTF-8 comes as bytes, in base64, instead of text."
+    platforms: [linux, macos]
+    run: 'printf ''caf\351 au lait\n'' > old.txt && snip search --json caf old.txt'
+    expect:
+      exit: 0
+      stdout-matches: '"lines":\{"bytes":"Y2Fm6SBhdSBsYWl0Cg=="\}'
+

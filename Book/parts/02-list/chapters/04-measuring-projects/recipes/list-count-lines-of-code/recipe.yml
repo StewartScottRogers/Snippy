@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-count-lines-of-code
+title: Counting Lines of Code in a Listing
+protocols: [list]
+tier: list
+snip-options: ["--code", "--loc", "-l"]
+exit-codes: [0]
+references: [eza]
+
+fixtures:
+  project/a.py: |
+    x = 1
+    y = 2
+    # note
+  project/b.py: "print(1)\n"
+  project/c.js: "let a = 1;\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "A table of languages with their lines of code is printed in place of a listing."
+    run: "snip list --code project"
+    expect:
+      exit: 0
+      stdout: " Language    Files  Lines  Code  Comments  Blanks  Code %\n Python          2      4     3         1       0   75.0%  ████████████████\n JavaScript      1      1     1         0       0   25.0%  █████▍\n───────────────────────────────────────────────────────────────────────────\n Total           3      5     4         1       0  100.0%\n"
+
+  - id: percent-only
+    claim: "--code=percent shows each language's share."
+    run: "snip list --code=percent project"
+    expect:
+      exit: 0
+      stdout: " Language    Files  Code %\n Python          2   75.0%  ████████████████\n JavaScript      1   25.0%  █████▍\n────────────────────────────────────────────\n Total           3  100.0%\n"
+
+  - id: beside-each-file
+    claim: "--loc adds the language and lines to a long listing."
+    run: "snip list -l --loc=lines --no-permissions --no-user --no-time project"
+    expect:
+      exit: 0
+      stdout: |
+        19 Python     2 a.py
+         9 Python     1 b.py
+        11 JavaScript 1 c.js
+
+  - id: lines-only
+    claim: "--code=lines shows the line counts without the shares."
+    run: "snip list --code=lines project"
+    expect:
+      exit: 0
+      stdout-matches: "Blanks\\n Python +2 +4 +3 +1 +0\\n JavaScript +1 +1 +1 +0 +0\\n"
+
+  - id: folders-below
+    claim: "Files in folders below are counted too."
+    fixtures:
+      deep/lib/util/d.py: "z = 3\n"
+    run: "snip list --code=lines deep"
+    expect:
+      exit: 0
+      stdout-matches: "Python +1 +1 +1 +0 +0\\n"

@@ -1,0 +1,77 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-remove-empty-columns-and-rows
+title: Removing Empty Columns and Rows
+protocols: [csv]
+tier: csv
+snip-options: [-C, -x, -c, --empty-columns]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+fixtures:
+  export.csv: |
+    item,stock,,note
+    pen,40,,
+    ,,,
+    ink,9,,late
+    ,,,
+
+cases:
+  - id: solution
+    role: solution
+    claim: -C 3 leaves out the third column, which holds nothing, and -x drops the rows that are then completely empty.
+    run: snip csv csvcut -C 3 -x export.csv
+    expect:
+      exit: 0
+      stdout: "item,stock,note\npen,40,\nink,9,late\n"
+
+  - id: find-the-empty-column
+    claim: csvclean --empty-columns names the number of the empty column on standard error, exits 1 and prints the file unchanged.
+    run: snip csv csvclean --empty-columns export.csv
+    expect:
+      exit: 1
+      stdout: "item,stock,,note\npen,40,,\n,,,\nink,9,,late\n,,,\n"
+      stderr-contains: "Try: csvcut -C 3"
+
+  - id: rows-only
+    claim: -x on its own drops the empty rows and keeps the empty column.
+    run: snip csv csvcut -x export.csv
+    expect:
+      exit: 0
+      stdout: "item,stock,,note\npen,40,,\nink,9,,late\n"
+
+  - id: column-only
+    claim: -C 3 on its own drops the column, and each empty row is still printed as commas.
+    run: snip csv csvcut -C 3 export.csv
+    expect:
+      exit: 0
+      stdout: "item,stock,note\npen,40,\n,,\nink,9,late\n,,\n"
+
+  - id: judged-after-cutting
+    claim: A row is judged by the columns that are kept, so without note and the empty column the header loses nothing and only rows with an item or a count remain.
+    run: snip csv csvcut -c item,stock -x export.csv
+    expect:
+      exit: 0
+      stdout: "item,stock\npen,40\nink,9\n"
+
+  - id: a-row-with-only-a-cut-value
+    claim: A row whose one value is in a column that is cut away is dropped too.
+    run: snip csv csvcut -c stock -x notes.csv
+    fixtures:
+      notes.csv: |
+        item,stock
+        pen,40
+        paper,
+    expect:
+      exit: 0
+      stdout: "stock\n40\n"
+
+  - id: spaces-are-not-empty
+    claim: A value made of a space, or the letters N/A, counts as something, and its row is kept.
+    run: snip csv csvcut -x marks.csv
+    fixtures:
+      marks.csv: "item,stock\n , \nN/A,\n,\n"
+    expect:
+      exit: 0
+      stdout: "item,stock\n , \nN/A,\n"

@@ -1,0 +1,143 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-read-oddly-quoted-files
+title: Reading a File With Unusual Quoting
+protocols: [csv]
+tier: csv
+snip-options: ["-q", "-S", "-c", "-n", "-u", "-p", "-b", "-z"]
+exit-codes: [0, 1]
+references: [csvkit]
+
+fixtures:
+  quoted.csv: "name, city\n'Smith, Jo', Leeds\n"
+  escaped.csv: "name,city\nSmith\\, Jo,Leeds\n"
+  inner.csv: "note,n\n\"say \\\"hi\\\"\",1\n"
+  leading.csv: "name,city\n\"Jo\" Smith\\, Jr,Leeds\n"
+  doubled.csv: "note,n\n\"say \"\"hi\"\"\",1\n"
+  open.csv: "note,n\n\"open,1\nb,2\nc,3\n"
+  plain.csv: "a,b\n\"1\",x\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With the quote character and the spaces named, the city column is found and read."
+    run: "snip csv csvcut -q \"'\" -S -c city quoted.csv"
+    expect:
+      exit: 0
+      stdout: "city\nLeeds\n"
+
+  - id: names-as-read
+    claim: "Without -S the space after the comma is part of the name."
+    run: "snip csv csvcut -n -q \"'\" quoted.csv"
+    expect:
+      exit: 0
+      stdout: "  1: name\n  2:  city\n"
+
+  - id: without-the-quote-character
+    claim: "Without -q the comma inside the name splits it in two."
+    run: "snip csv csvcut -S -c city quoted.csv"
+    expect:
+      exit: 0
+      stdout: "city\nJo'\n"
+
+  - id: a-backslash-before-the-comma
+    claim: "-u 3 with -p reads a file that escapes commas and uses no quotes."
+    run: "snip csv csvcut -u 3 -p \"\\\\\" escaped.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: backslashes-inside-quotes
+    claim: "-p reads quotes escaped by a backslash, and they are written doubled."
+    run: "snip csv csvcut -p \"\\\\\" inner.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\",1\n"
+
+  - id: a-limit-on-length
+    claim: "-z stops with exit 1 when a value is longer than the limit."
+    run: "snip csv csvcut -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "field longer than the maximum"
+
+  - id: values-keep-the-space
+    claim: "Without -S the space is part of each value too."
+    run: "snip csv csvcut -q \"'\" -c 2 quoted.csv"
+    expect:
+      exit: 0
+      stdout: " city\n Leeds\n"
+
+  - id: a-value-starting-with-a-quote-mark
+    claim: "-u 3 keeps a quotation mark at the start of a value as part of it."
+    run: "snip csv csvcut -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: the-quote-mark-without-u
+    claim: "Without -u 3 that mark is taken for quoting and lost."
+    run: "snip csv csvcut -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Jo Smith, Jr\",Leeds\n"
+
+  - id: without-the-escape-character
+    claim: "Without -p the escaped quotes are misread."
+    run: "snip csv csvcut inner.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \\hi\\\"\"\"\"\",1\n"
+
+  - id: not-doubled
+    claim: "-b says quotes are not doubled, so a doubled quote is misread."
+    run: "snip csv csvcut -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",1\n"
+
+  - id: a-quote-never-closed
+    claim: "-z also stops at a quotation mark that is never closed."
+    run: "snip csv csvcut -z 6 open.csv"
+    expect:
+      exit: 1
+      stdout: "note,n\n"
+      stderr-contains: "field longer than the maximum"
+
+  - id: sql-quote-character
+    claim: "csvsql takes -q as csvcut does."
+    run: "snip csv csvsql -q \"'\" -S --query \"select city from quoted\" quoted.csv"
+    expect:
+      exit: 0
+      stdout: "city\nLeeds\n"
+
+  - id: sql-escape-character
+    claim: "csvsql takes -p as csvcut does."
+    run: "snip csv csvsql -p \"\\\\\" --query \"select city from escaped\" escaped.csv"
+    expect:
+      exit: 0
+      stdout: "city\nLeeds\n"
+
+  - id: sql-no-quoting
+    claim: "With -u 3, csvsql leaves the quotation marks in the value."
+    run: "snip csv csvsql -u 3 --query \"select a from plain\" plain.csv"
+    expect:
+      exit: 0
+      stdout: "a\n\"\"\"1\"\"\"\n"
+
+  - id: sql-not-doubled
+    claim: "csvsql takes -b as csvcut does."
+    run: "snip csv csvsql -b --query \"select note from doubled\" doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note\n\"say \"\"hi\"\"\"\"\"\"\"\n"
+
+  - id: sql-limit
+    claim: "csvsql takes -z as csvcut does."
+    run: "snip csv csvsql -z 3 --query \"select 1\" quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "field longer than the maximum"

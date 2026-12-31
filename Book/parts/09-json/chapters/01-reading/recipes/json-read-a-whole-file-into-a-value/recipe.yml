@@ -1,0 +1,68 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-read-a-whole-file-into-a-value
+title: Putting a Whole Text File Into a JSON Value
+protocols: [json]
+tier: json
+snip-options: ["-n", "-c", "--rawfile", "-f", "-R", "-s"]
+exit-codes: [0, 2]
+references: [jq]
+
+fixtures:
+  note.txt: "Line one\nHe said \"go\"\n"
+  key.txt: "abc123\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The file becomes one string, with its line ends and quotation marks escaped."
+    fixtures:
+      message.jq: "{title: \"Note\", body: $body}\n"
+    run: "snip json -n -c --rawfile body note.txt -f message.jq"
+    expect:
+      exit: 0
+      stdout: "{\"title\":\"Note\",\"body\":\"Line one\\nHe said \\\"go\\\"\\n\"}\n"
+
+  - id: two-files
+    claim: "The option may be given more than once."
+    fixtures:
+      both.jq: "{body: $body, key: $key}\n"
+    run: "snip json -n -c --rawfile body note.txt --rawfile key key.txt -f both.jq"
+    expect:
+      exit: 0
+      stdout: "{\"body\":\"Line one\\nHe said \\\"go\\\"\\n\",\"key\":\"abc123\\n\"}\n"
+
+  - id: without-the-last-line-end
+    claim: "rtrimstr removes the line end that a file usually has at its end."
+    fixtures:
+      trim.jq: "{key: ($key | rtrimstr(\"\\n\"))}\n"
+    run: "snip json -n -c --rawfile key key.txt -f trim.jq"
+    expect:
+      exit: 0
+      stdout: "{\"key\":\"abc123\"}\n"
+
+  - id: a-missing-file
+    claim: "A file that cannot be opened exits 2."
+    run: "snip json -n --rawfile body missing.txt ."
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Could not open missing.txt"
+
+  - id: windows-line-end
+    claim: "Removing a line feed and then a carriage return takes off a Windows line end too."
+    fixtures:
+      windows.txt: "abc123\r\n"
+      both-ends.jq: "{key: ($key | rtrimstr(\"\\n\") | rtrimstr(\"\\r\"))}\n"
+    run: "snip json -n -c --rawfile key windows.txt -f both-ends.jq"
+    expect:
+      exit: 0
+      stdout: "{\"key\":\"abc123\"}\n"
+
+  - id: as-the-input
+    claim: "With -R and -s the file is the input, as one string."
+    run: "snip json -c -R -s . note.txt"
+    expect:
+      exit: 0
+      stdout: "\"Line one\\nHe said \\\"go\\\"\\n\"\n"

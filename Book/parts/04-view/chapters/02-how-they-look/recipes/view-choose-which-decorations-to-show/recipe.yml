@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-choose-which-decorations-to-show
+title: Choosing What Is Drawn Around a File
+protocols: [view]
+tier: view
+snip-options: [--decorations, --style, -n, -p]
+exit-codes: [0, 1, 2]
+references: [bat, snip-readme]
+
+fixtures:
+  app.ini: "[app]\nport = 80\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The file name and the line numbers are drawn, and nothing else.
+    run: snip view --decorations always --style header,numbers app.ini
+    expect:
+      exit: 0
+      stdout: "     File: app.ini\n   1 [app]\n   2 port = 80\n"
+
+  - id: numbers-only
+    claim: The style numbers draws the line numbers and no name.
+    run: snip view --decorations always --style numbers app.ini
+    expect:
+      exit: 0
+      stdout: "   1 [app]\n   2 port = 80\n"
+
+  - id: the-short-option-for-numbers
+    claim: The option -n draws line numbers alone, in a pipe too.
+    run: snip view -n app.ini
+    expect:
+      exit: 0
+      stdout: "   1 [app]\n   2 port = 80\n"
+
+  - id: plain
+    claim: The option -p is the plain style and draws nothing.
+    run: snip view --decorations always -p app.ini
+    expect:
+      exit: 0
+      stdout: "[app]\nport = 80\n"
+
+  - id: a-list-that-starts-with-a-sign
+    claim: A list that starts with a minus sign is given with an equals sign, and takes its parts from the list before.
+    run: snip view --decorations always --style numbers,grid --style=-grid app.ini
+    expect:
+      exit: 0
+      stdout: "   1 [app]\n   2 port = 80\n"
+
+  - id: without-the-equals-sign-it-fails
+    claim: Without the equals sign, a list that starts with a minus sign is read as an option, and the exit code is 2.
+    run: snip view --decorations always --style -grid app.ini
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unexpected argument '-g' found"
+
+  - id: size-only
+    claim: The style header-filesize draws the size of the file in place of its name.
+    run: snip view --decorations always --style header-filesize app.ini
+    expect:
+      exit: 0
+      stdout: "Size: 16 B\n[app]\nport = 80\n"
+
+  - id: a-grid-adds-lines
+    claim: Adding grid draws lines above and below, and one beside the numbers.
+    run: snip view --decorations always --style numbers,grid --terminal-width 20 app.ini
+    expect:
+      exit: 0
+      stdout: "─────┬──────────────\n   1 │ [app]\n   2 │ port = 80\n─────┴──────────────\n"
+
+  - id: all-but-the-grid
+    claim: The style full,-grid draws the name, the size and the numbers without any lines.
+    run: snip view --decorations always --style=full,-grid app.ini
+    expect:
+      exit: 0
+      stdout: "     File: app.ini\n     Size: 16 B\n   1 [app]\n   2 port = 80\n"
+
+  - id: the-last-style-wins
+    claim: A second --style without signs replaces the first.
+    run: snip view --decorations always --style numbers --style header app.ini
+    expect:
+      exit: 0
+      stdout: "File: app.ini\n[app]\nport = 80\n"
+
+  - id: a-plus-adds-to-it
+    claim: A second --style with a plus sign adds to the first.
+    run: snip view --decorations always --style numbers --style=+header app.ini
+    expect:
+      exit: 0
+      stdout: "     File: app.ini\n   1 [app]\n   2 port = 80\n"
+
+  - id: never
+    claim: With --decorations never, the style is not drawn.
+    run: snip view --decorations never --style header,numbers app.ini
+    expect:
+      exit: 0
+      stdout: "[app]\nport = 80\n"
+
+  - id: decorations-are-needed
+    claim: In a pipe, a style alone draws nothing.
+    run: snip view --style header,numbers app.ini
+    expect:
+      exit: 0
+      stdout: "[app]\nport = 80\n"
+
+  - id: an-unknown-style-fails
+    claim: A style that does not exist exits 2.
+    run: snip view --decorations always --style numbers,lines app.ini
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "Unknown style 'lines'"
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view --decorations always --style header,numbers missing.ini
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.ini': "

@@ -4,7 +4,7 @@ schema: 3
 key: KEY
 title: TITLE AS A VERB PHRASE
 protocols: [COMMAND]       # the snip commands the recipe is about, e.g. [search]
-tier: composition          # files | contents | storage | data | composition; the part's name
+tier: combining            # the part's name without its number
 surface: mcp
 mcp-tools: [snip_search]   # every tool the programs call; each explained in the Discussion
 snip-options: []           # every option the programs pass to a command; each explained in the Discussion

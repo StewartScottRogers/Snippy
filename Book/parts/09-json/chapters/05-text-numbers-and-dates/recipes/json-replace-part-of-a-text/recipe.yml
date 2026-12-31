@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-replace-part-of-a-text
+title: Replacing Part of a Text in JSON
+protocols: [json]
+tier: json
+snip-options: [-c, -f]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  contacts.json: |
+    [
+      {"name": "ada lovelace", "phone": "555.010.4477", "email": "ada@old.example"},
+      {"name": "émile zola", "phone": "555.010.2231", "email": "emile@Old.Example"}
+    ]
+  gaps.json: |
+    [{"name": "bo", "phone": "555.010.9000"}, {"name": "cy"}]
+  dashes.jq: |
+    map(.phone |= gsub("[.]"; "-"))
+  first.jq: |
+    map(.phone |= sub("[.]"; "-"))
+  any.jq: |
+    map(.phone |= gsub("."; "-"))
+  plain.jq: |
+    map(.phone |= (split(".") | join("-")))
+  swap.jq: |
+    map(.name |= sub("^(?<first>[^ ]+) (?<last>[^ ]+)$"; "\(.last), \(.first)"))
+  capitals.jq: |
+    map(.name |= gsub("\\b(?<c>[a-z])"; .c | ascii_upcase))
+  domain.jq: |
+    map(.email |= sub("@old[.]example$"; "@new.example"))
+  domain-any-case.jq: |
+    map(.email |= sub("@old[.]example$"; "@new.example"; "i"))
+  present.jq: |
+    map((.phone | strings) |= gsub("[.]"; "-"))
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'Every dot in each phone number becomes a hyphen, and the other fields are left alone.'
+    run: 'snip json -c -f dashes.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"ada lovelace","phone":"555-010-4477","email":"ada@old.example"},{"name":"émile zola","phone":"555-010-2231","email":"emile@Old.Example"}]
+
+  - id: first-only
+    claim: 'With sub, only the first dot in each number is replaced.'
+    run: 'snip json -c -f first.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"ada lovelace","phone":"555-010.4477","email":"ada@old.example"},{"name":"émile zola","phone":"555-010.2231","email":"emile@Old.Example"}]
+
+  - id: dot-is-any
+    claim: 'A dot outside square brackets matches any character, so every character becomes a hyphen, and the exit code is 0.'
+    run: 'snip json -c -f any.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"ada lovelace","phone":"------------","email":"ada@old.example"},{"name":"émile zola","phone":"------------","email":"emile@Old.Example"}]
+
+  - id: plain-text
+    claim: 'split and join replace the text as it is, with no pattern.'
+    run: 'snip json -c -f plain.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"ada lovelace","phone":"555-010-4477","email":"ada@old.example"},{"name":"émile zola","phone":"555-010-2231","email":"emile@Old.Example"}]
+
+  - id: reorder
+    claim: 'Named groups let the replacement put the last name first.'
+    run: 'snip json -c -f swap.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"lovelace, ada","phone":"555.010.4477","email":"ada@old.example"},{"name":"zola, émile","phone":"555.010.2231","email":"emile@Old.Example"}]
+
+  - id: capitals
+    claim: 'The replacement can change what it matched; [a-z] and ascii_upcase know the letters a to z only, so é stays small.'
+    run: 'snip json -c -f capitals.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"Ada Lovelace","phone":"555.010.4477","email":"ada@old.example"},{"name":"émile Zola","phone":"555.010.2231","email":"emile@Old.Example"}]
+
+  - id: domain
+    claim: 'A pattern ending in $ changes the domain only at the end of the text, and is particular about capital letters.'
+    run: 'snip json -c -f domain.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"ada lovelace","phone":"555.010.4477","email":"ada@new.example"},{"name":"émile zola","phone":"555.010.2231","email":"emile@Old.Example"}]
+
+  - id: domain-any-case
+    claim: 'With the flag i, the domain written with capitals is changed too.'
+    run: 'snip json -c -f domain-any-case.jq contacts.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"ada lovelace","phone":"555.010.4477","email":"ada@new.example"},{"name":"émile zola","phone":"555.010.2231","email":"emile@new.example"}]
+
+  - id: missing
+    claim: 'A record without the field exits 5, and nothing is printed.'
+    run: 'snip json -c -f dashes.jq gaps.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: 'cannot be matched'
+
+  - id: only-present
+    claim: 'With strings, a record without the field is left alone.'
+    run: 'snip json -c -f present.jq gaps.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"name":"bo","phone":"555-010-9000"},{"name":"cy"}]

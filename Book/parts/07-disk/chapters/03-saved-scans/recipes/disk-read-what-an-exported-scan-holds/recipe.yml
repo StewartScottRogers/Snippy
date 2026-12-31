@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: disk-read-what-an-exported-scan-holds
+title: Reading What a Saved Scan Holds
+protocols: [disk, json]
+tier: disk
+snip-options: [-n, -p, -o, -s, --output-attrs, -r, -c, -f]
+exit-codes: [0, 1]
+references: [gdu, jq]
+
+fixtures:
+  shop/src/main.txt: |
+    0123456789012345678901234567890123456789012345678901234567890123456789012345678
+  shop/readme.txt: "read me\n"
+  shop/empty.log: ""
+  files.jq: |
+    def files(path):
+      if type == "array"
+      then .[0].name as $folder | .[1:][] | files(path + $folder + "/")
+      else {path: (path + .name), bytes: (.asize // 0)}
+      end;
+    .[3][1:][] | files("") | "\(.bytes) \(.path)"
+
+setup:
+  - snip disk -np -o scan.json shop
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each file of the scan is printed with its length and its path below the folder scanned; the empty file is 0.
+    run: snip json -r -f files.jq scan.json
+    expect:
+      exit: 0
+      stdout-matches: '(?m)\A(?=[\s\S]*^0 empty\.log$)(?=[\s\S]*^8 readme\.txt$)(?=[\s\S]*^80 src/main\.txt$)([^\n]+\n){3}\Z'
+
+  - id: the-first-three-parts
+    claim: The export is an array that starts with two format numbers and an object that names gdu as the program that made it.
+    run: snip json -c "[.[0], .[1], .[2].progname]" scan.json
+    expect:
+      exit: 0
+      stdout: "[1,2,\"gdu\"]\n"
+
+  - id: the-folder-comes-first
+    claim: The fourth part is the folder scanned, an array whose first member describes it, with its full path as the name.
+    run: snip json -r ".[3][0].name" scan.json
+    expect:
+      exit: 0
+      stdout-matches: '\A[^\n]*[\\/]shop\n\Z'
+
+  - id: folders-are-arrays
+    claim: A folder inside is an array too, and only its own name is written.
+    run: 'snip json -r ".[3][1:][] | arrays | .[0].name" scan.json'
+    expect:
+      exit: 0
+      stdout: "src\n"
+
+  - id: zero-is-left-out
+    claim: An empty file has no asize at all.
+    run: 'snip json -c ".[3][] | objects | select(.name == \"empty.log\") | has(\"asize\")" scan.json'
+    expect:
+      exit: 0
+      stdout: "false\n"
+
+  - id: straight-from-a-pipe
+    claim: With -o - the export goes down a pipe, and no file is needed.
+    run: snip disk -np -o - shop | snip json -r -f files.jq
+    expect:
+      exit: 0
+      stdout-matches: '(?m)^80 src/main\.txt$'
+
+  - id: a-total-has-no-files
+    claim: Saved with -s, the export holds the folder and its totals and no files, so the list is empty.
+    run: snip disk -nps -o - shop | snip json -r -f files.jq
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-total-attribute
+    claim: The folder's total length is in gdu_asize.
+    run: snip disk -nps -o - shop | snip json ".[3][0].gdu_asize"
+    expect:
+      exit: 0
+      stdout-matches: '\A88\n\Z'
+
+  - id: fewer-attributes
+    claim: With --output-attrs asize, lengths are written and space on disk is not.
+    run: snip disk -np --output-attrs asize -o - shop
+    expect:
+      exit: 0
+      stdout-matches: '\A(?![\s\S]*dsize)[\s\S]*"name":"readme\.txt","asize":8\}'
+
+  - id: an-unknown-attribute
+    claim: An attribute that is not known exits 1.
+    run: snip disk -np --output-attrs colour -o - shop
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "unknown JSON output attribute"

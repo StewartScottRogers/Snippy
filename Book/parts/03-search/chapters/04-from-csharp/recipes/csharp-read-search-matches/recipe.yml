@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csharp-read-search-matches
+title: Reading Search Matches as Objects in C#
+protocols: [search]
+tier: search
+surface: csharp
+api-types: [SnipClients, SnipClient, SnipResult]
+snip-options: ["--json", "--sort"]
+exit-codes: [0, 1, 2]
+references: [ripgrep]
+
+fixtures:
+  src/a.cs: "int x;\n// TODO: name it\n"
+  src/b.cs: "// TODO: test: twice\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each match is read with its file, its line number and its text."
+    program: matches.cs
+    args: ["TODO", "src"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "src/a.cs, line 2: // TODO: name it\nsrc/b.cs, line 1: // TODO: test: twice\n"
+
+  - id: no-match
+    claim: "With no match nothing is printed and the exit code is 1."
+    program: matches.cs
+    args: ["zzz", "src"]
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-bad-pattern
+    claim: "A pattern with a mistake gives exit code 2 and a message."
+    program: matches.cs
+    args: ["(", "src"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "unclosed group"
+
+  - id: the-messages
+    claim: "A file with a match begins and ends, each matching line has one message whatever it holds, a summary closes, and a file with no match has none."
+    program: types.cs
+    args: ["TODO", "two"]
+    fixtures:
+      "two/none.txt": "done\n"
+      "two/twice.txt": "TODO TODO\n"
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "begin\nmatch\nend\nsummary\n"
+
+  - id: not-utf-8
+    claim: "A line that is not valid UTF-8 arrives under bytes, as base64."
+    program: bytes.cs
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "bytes\n"
+
+  - id: not-utf-8-is-read
+    claim: "The program reads such a line, with a mark for the byte that has no character."
+    program: matches.cs
+    args: ["TODO", "latin"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Alatin/menu\\.txt, line 1: TODO caf(\\?|\ufffd)\\n\\Z"

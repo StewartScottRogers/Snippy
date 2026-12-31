@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: duplicates-follow-symbolic-links
+title: Deciding What Happens to Symbolic Links
+protocols: [duplicates]
+tier: duplicates
+snip-options: [-r, -L, -H, -P, -p, -e, -q]
+exit-codes: [0]
+references: [duff]
+
+fixtures:
+  data/film.bin: "one film\n"
+  site/copy.bin: "one film\n"
+
+# mklink makes the links on Windows, where it is part of cmd.exe, and ln on Linux and macOS. The junction needs no rights
+# on Windows; the links to files need Developer Mode or an administrator. "|| cd ." lets a second run pass.
+setup:
+  - mklink "site\film.bin" "..\data\film.bin" || ln -s ../data/film.bin site/film.bin || cd .
+  - mklink /J "site\assets" "data" || ln -sn ../data site/assets || cd .
+  - mklink "site\lost" "nothing" || ln -s nothing site/lost || cd .
+
+# The order of the files in a group follows the file system, so no pattern depends on it.
+
+cases:
+  - id: solution
+    role: solution
+    claim: Links are not followed, so only the two real files are reported and the link to one of them is not.
+    run: snip duplicates -r site data
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 \(9 bytes, digest [0-9a-f]{40}\)\n(site/copy\.bin\ndata/film\.bin|data/film\.bin\nsite/copy\.bin)\n\Z'
+
+  - id: following-links
+    claim: With -L the link is followed and counts as a third copy.
+    run: snip duplicates -r -L site data
+    expect:
+      exit: 0
+      stdout-matches: '\A3 files in cluster 1 (?=[\s\S]*\nsite/film\.bin\n)'
+      stderr-contains: "site/lost: "
+
+  - id: the-broken-link-quietly
+    claim: With -q as well, nothing is said about the link that leads nowhere.
+    run: snip duplicates -r -L -q site data 2> errors.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A3 files in cluster 1 '
+      files:
+        errors.txt: ""
+
+  - id: named-links-only
+    claim: With -H, a link to a file named on the command line is followed.
+    run: snip duplicates -H site/film.bin data/film.bin
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 '
+
+  - id: named-links-need-h
+    claim: Without -H or -L, the named link is passed over, so there is no pair.
+    run: snip duplicates site/film.bin data/film.bin
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: h-is-only-for-names-given
+    claim: With -H, a link found while searching a folder is not followed.
+    run: snip duplicates -r -H site data
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 (?![\s\S]*site/film)'
+
+  - id: the-last-one-wins
+    claim: Of -L and -P, the one given last applies.
+    run: snip duplicates -r -L -P site data
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 (?![\s\S]*site/film)'
+
+  - id: linked-folders-are-skipped
+    claim: With -L, a link to a folder is still not searched, so the film is not found through assets.
+    run: snip duplicates -r -L -q site
+    expect:
+      exit: 0
+      stdout-matches: '\A2 files in cluster 1 (?![\s\S]*assets)(?=[\s\S]*\nsite/film\.bin\n)'
+
+  - id: a-named-linked-folder
+    claim: A link to a folder named on the command line gives nothing, even with -H.
+    run: snip duplicates -r -H site/assets data
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: one-file-under-two-names
+    claim: With -p as well as -L, a link and the file it leads to count as one file.
+    run: snip duplicates -L -p site/film.bin data/film.bin
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: the-extra-copy-may-be-the-original
+    claim: With -e and -L and the link named first, the name listed as extra is the real file.
+    run: snip duplicates -L -e site/film.bin data/film.bin
+    expect:
+      exit: 0
+      stdout: "data/film.bin\n"

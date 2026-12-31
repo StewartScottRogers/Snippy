@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-change-values-at-any-depth
+title: Changing Values at Any Depth
+protocols: [json]
+tier: json
+snip-options: [-c, -f, -r]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  profile.json: |
+    {"Name": " Ada ", "Tags": [" admin ", "dev "], "Home": {"City": " Oslo", "Zip": "0150", "Fax": null}}
+  clash.json: |
+    {"id": 1, "ID": 2}
+  tree.json: |
+    {"name": "root", "children": [{"name": "docs", "children": [{"name": "old"}]}, {"name": "src"}]}
+  nested.json: |
+    {"b": [3, 1, 2], "c": [[9, 8], [2, 1]]}
+  trim.jq: |
+    walk(if type == "string" then trim else . end)
+  keys.jq: |
+    walk(if type == "object" then with_entries(.key |= ascii_downcase) else . end)
+  no-nulls.jq: |
+    walk(if type == "object" then with_entries(select(.value != null)) else . end)
+  numbers.jq: |
+    walk(if type == "string" then (trim | tonumber? // .) else . end)
+  sort.jq: |
+    walk(if type == "array" then sort else . end)
+  unguarded.jq: |
+    walk(trim)
+  names.jq: |
+    recurse(.children[]?) | .name
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'Every text is trimmed, at every depth and inside lists; numbers, nulls and keys are as before.'
+    run: 'snip json -c -f trim.jq profile.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"Name":"Ada","Tags":["admin","dev"],"Home":{"City":"Oslo","Zip":"0150","Fax":null}}
+
+  - id: keys
+    claim: 'Applied to objects, the change reaches the keys of every one of them.'
+    run: 'snip json -c -f keys.jq profile.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"name":" Ada ","tags":[" admin ","dev "],"home":{"city":" Oslo","zip":"0150","fax":null}}
+
+  - id: clash
+    claim: 'Two keys that become the same leave one, with the later value, and the exit code is 0.'
+    run: 'snip json -c -f keys.jq clash.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":2}
+
+  - id: drop-nulls
+    claim: 'Fields that are null are removed wherever they are.'
+    run: 'snip json -c -f no-nulls.jq profile.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"Name":" Ada ","Tags":[" admin ","dev "],"Home":{"City":" Oslo","Zip":"0150"}}
+
+  - id: to-numbers
+    claim: 'Text that reads as a number becomes one everywhere, a postal code included, which loses its first zero.'
+    run: 'snip json -c -f numbers.jq profile.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"Name":"Ada","Tags":["admin","dev"],"Home":{"City":"Oslo","Zip":150,"Fax":null}}
+
+  - id: inside-out
+    claim: 'Inner lists are changed before the lists that hold them, so every level comes out sorted.'
+    run: 'snip json -c -f sort.jq nested.json'
+    expect:
+      exit: 0
+      stdout: |
+        {"b":[1,2,3],"c":[[1,2],[8,9]]}
+
+  - id: unguarded
+    claim: 'Without the test of the type, the filter meets a value that is not a text and exits 5.'
+    run: 'snip json -c -f unguarded.jq nested.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: 'trim'
+
+  - id: recurse
+    claim: 'recurse visits a tree by the one field that holds the branches, the parent before its children.'
+    run: 'snip json -r -f names.jq tree.json'
+    expect:
+      exit: 0
+      stdout: |
+        root
+        docs
+        old
+        src

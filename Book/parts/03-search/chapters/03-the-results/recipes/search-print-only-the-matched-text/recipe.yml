@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-print-only-the-matched-text
+title: Printing Only the Part That Matched
+protocols: [search]
+tier: search
+snip-options: [-o, -n, --column, -I, -c, --count-matches, --sort]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  mail.log: "from ann@example.com to bob@example.org\nqueue empty\nfrom ann@example.com refused\n"
+  bounce.log: "cy@example.net unknown\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -o, each address is printed on a line of its own, repeats included, and the rest of each line is left out.
+    run: snip search -o "[\w.]+@[\w.]+" mail.log
+    expect:
+      exit: 0
+      stdout: "ann@example.com\nbob@example.org\nann@example.com\n"
+
+  - id: whole-lines-by-default
+    claim: Without -o, the whole line of each match is printed.
+    run: snip search "[\w.]+@[\w.]+" mail.log
+    expect:
+      exit: 0
+      stdout: "from ann@example.com to bob@example.org\nfrom ann@example.com refused\n"
+
+  - id: line-and-column
+    claim: With -n and --column, each match carries its line number and the position where it starts.
+    run: snip search -o -n --column "[\w.]+@[\w.]+" mail.log
+    expect:
+      exit: 0
+      stdout: "1:6:ann@example.com\n1:25:bob@example.org\n3:6:ann@example.com\n"
+
+  - id: several-files
+    claim: When several files are searched, each match is preceded by its file name.
+    run: snip search --sort path -o "[\w.]+@[\w.]+" bounce.log mail.log
+    expect:
+      exit: 0
+      stdout: "bounce.log:cy@example.net\nmail.log:ann@example.com\nmail.log:bob@example.org\nmail.log:ann@example.com\n"
+
+  - id: without-file-names
+    claim: With -I, the file names are left out.
+    run: snip search --sort path -o -I "[\w.]+@[\w.]+" bounce.log mail.log
+    expect:
+      exit: 0
+      stdout: "cy@example.net\nann@example.com\nbob@example.org\nann@example.com\n"
+
+  - id: lines-counted
+    claim: With -c, the matching lines are counted.
+    run: snip search -c "@" mail.log
+    expect:
+      exit: 0
+      stdout: "2\n"
+
+  - id: matches-counted
+    claim: With --count-matches, the matches are counted.
+    run: snip search --count-matches "@" mail.log
+    expect:
+      exit: 0
+      stdout: "3\n"
+
+  - id: nothing-found
+    claim: When nothing matches, nothing is printed and the exit code is 1.
+    run: snip search -o "[\w.]+@[\w.]+ldap" mail.log
+    expect:
+      exit: 1
+      stdout: ""

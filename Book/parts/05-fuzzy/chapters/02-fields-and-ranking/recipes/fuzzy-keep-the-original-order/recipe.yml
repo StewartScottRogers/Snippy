@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-keep-the-original-order
+title: Keeping Matches in Their Original Order
+protocols: [fuzzy]
+tier: fuzzy
+snip-options: [+s, --tac, --tail, --sync, -e]
+exit-codes: [0, 1]
+references: [fzf, snip-readme]
+
+fixtures:
+  events.txt: |
+    09:00 server start
+    09:05 disk start slow on server
+    09:10 restart of the server
+    09:15 stop
+    09:20 start
+
+cases:
+  - id: solution
+    role: solution
+    claim: The matching lines are printed in the order of the file.
+    run: snip view events.txt | snip fuzzy +s -f start
+    expect:
+      exit: 0
+      stdout: "09:00 server start\n09:05 disk start slow on server\n09:10 restart of the server\n09:20 start\n"
+
+  - id: without-the-option
+    claim: Without +s the best match comes first.
+    run: snip view events.txt | snip fuzzy -f start
+    expect:
+      exit: 0
+      stdout: "09:20 start\n09:00 server start\n09:05 disk start slow on server\n09:10 restart of the server\n"
+
+  - id: long-name
+    claim: The long name of the option is --no-sort.
+    run: snip view events.txt | snip fuzzy --no-sort -f start
+    expect:
+      exit: 0
+      stdout: "09:00 server start\n09:05 disk start slow on server\n09:10 restart of the server\n09:20 start\n"
+
+  - id: last-line-first
+    claim: With --tac as well, the order is reversed.
+    run: snip view events.txt | snip fuzzy +s --tac -f start
+    expect:
+      exit: 0
+      stdout: "09:20 start\n09:10 restart of the server\n09:05 disk start slow on server\n09:00 server start\n"
+
+  - id: tail-with-tac
+    claim: With --tac, --tail 3 takes effect too, and the last three lines come out newest first.
+    run: snip view events.txt | snip fuzzy +s --tac --tail 3 -f start
+    expect:
+      exit: 0
+      stdout: "09:20 start\n09:10 restart of the server\n"
+
+  - id: tail-alone-is-ignored
+    claim: With +s, --tail 3 on its own is ignored, and the whole list is searched.
+    run: snip view events.txt | snip fuzzy +s --tail 3 -f start
+    expect:
+      exit: 0
+      stdout: "09:00 server start\n09:05 disk start slow on server\n09:10 restart of the server\n09:20 start\n"
+
+  - id: the-end-of-the-list
+    claim: With --sync as well, only the last three lines of the list are searched.
+    run: snip view events.txt | snip fuzzy +s --sync --tail 3 -f start
+    expect:
+      exit: 0
+      stdout: "09:10 restart of the server\n09:20 start\n"
+
+  - id: with-exact-words
+    claim: With -e as well, a line that only holds the letters far apart, such as status report, is left out.
+    fixtures:
+      loose.txt: |
+        09:00 server start
+        09:12 status report
+        09:20 start
+    run: snip view loose.txt | snip fuzzy +s -e -f start
+    expect:
+      exit: 0
+      stdout: "09:00 server start\n09:20 start\n"
+
+  - id: without-exact-words
+    claim: Without -e, the poor match stands between the good ones.
+    fixtures:
+      loose.txt: |
+        09:00 server start
+        09:12 status report
+        09:20 start
+    run: snip view loose.txt | snip fuzzy +s -f start
+    expect:
+      exit: 0
+      stdout: "09:00 server start\n09:12 status report\n09:20 start\n"
+
+  - id: no-match
+    claim: When no line matches, nothing is printed and the exit code is 1.
+    run: snip view events.txt | snip fuzzy +s -f crash
+    expect:
+      exit: 1
+      stdout: ""

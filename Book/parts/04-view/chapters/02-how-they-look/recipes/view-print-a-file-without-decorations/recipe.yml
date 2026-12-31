@@ -1,0 +1,115 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: view-print-a-file-without-decorations
+title: Printing a File Exactly as It Is
+protocols: [view]
+tier: view
+snip-options: [-pp, -p, --color, --decorations, --paging, --pager]
+exit-codes: [0, 1]
+references: [bat, snip-readme]
+
+fixtures:
+  stock.txt: "item\tcount  \r\nbolt\t4\n\n\nnut\t9"
+  view.conf: "-n\n--decorations=always\n--color=always\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The text is printed with nothing added to it.
+    run: snip view -pp --color=never stock.txt
+    expect:
+      exit: 0
+      stdout: "item\tcount  \nbolt\t4\n\n\nnut\t9"
+
+  - id: every-character-is-kept
+    claim: Tabs, trailing spaces, a carriage return, blank lines and a missing last line feed all come through.
+    run: snip view -pp --color=never stock.txt | snip view -A
+    expect:
+      exit: 0
+      stdout: "item├──┤count··␍␊\nbolt├──┤4␊\n␊\n␊\nnut↹9"
+
+  - id: a-pipe-needs-no-options
+    claim: With no options and no settings, piped output is the file as it is.
+    run: snip view --no-config stock.txt | snip view --no-config -A
+    expect:
+      exit: 0
+      stdout: "item├──┤count··␍␊\nbolt├──┤4␊\n␊\n␊\nnut↹9"
+
+  - id: the-settings-add-things-on-windows
+    claim: A settings file can add line numbers and colour, even to piped output.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=view.conf&& snip view stock.txt
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+m +1\x1b\[0m'
+
+  - id: the-settings-add-things
+    claim: A settings file can add line numbers and colour, even to piped output.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=view.conf snip view stock.txt
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\[[0-9;]+m +1\x1b\[0m'
+
+  - id: pp-alone-keeps-the-colour-on-windows
+    claim: With a settings file that asks for colour, -pp alone leaves the colour in.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=view.conf&& snip view -pp stock.txt
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\['
+
+  - id: pp-alone-keeps-the-colour
+    claim: With a settings file that asks for colour, -pp alone leaves the colour in.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=view.conf snip view -pp stock.txt
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\['
+
+  - id: pp-and-color-never-undo-them-on-windows
+    claim: Typed on the command line, -pp and --color=never take the numbers and the colour away again.
+    platforms: [windows]
+    run: set BAT_CONFIG_PATH=view.conf&& snip view -pp --color=never stock.txt | snip view --no-config -A
+    expect:
+      exit: 0
+      stdout: "item├──┤count··␍␊\nbolt├──┤4␊\n␊\n␊\nnut↹9"
+
+  - id: pp-and-color-never-undo-them
+    claim: Typed on the command line, -pp and --color=never take the numbers and the colour away again.
+    platforms: [linux, macos]
+    run: BAT_CONFIG_PATH=view.conf snip view -pp --color=never stock.txt | snip view --no-config -A
+    expect:
+      exit: 0
+      stdout: "item├──┤count··␍␊\nbolt├──┤4␊\n␊\n␊\nnut↹9"
+
+  - id: colour-is-a-separate-choice
+    claim: With --color=always, -pp still colours the text.
+    run: snip view -pp --color=always stock.txt
+    expect:
+      exit: 0
+      stdout-matches: '\x1b\['
+
+  - id: p-still-pages
+    claim: With -p and paging asked for, snip view looks for the pager, and says so when there is none.
+    run: snip view -p --paging=always --pager no-such-pager stock.txt
+    expect:
+      exit: 0
+      stderr-contains: "Pager 'no-such-pager' not found"
+
+  - id: pp-turns-the-pager-off
+    claim: A -pp after --paging=always turns the pager off, so none is looked for.
+    run: snip view --paging=always --pager no-such-pager -pp --color=never stock.txt
+    expect:
+      exit: 0
+      stdout: "item\tcount  \nbolt\t4\n\n\nnut\t9"
+      stderr-matches: '\A\Z'
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip view -pp --color=never missing.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "'missing.txt': "

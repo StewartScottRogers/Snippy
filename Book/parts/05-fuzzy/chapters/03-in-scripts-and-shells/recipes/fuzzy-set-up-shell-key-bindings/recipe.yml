@@ -1,0 +1,86 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-set-up-shell-key-bindings
+title: Adding the Finder to Your Shell
+protocols: [fuzzy]
+tier: fuzzy
+snip-options: [--bash, --zsh, --fish, --nushell, -f]
+exit-codes: [0]
+references: [fzf, snip-readme]
+
+fixtures:
+  finder.sh: |
+    fzf() { snip fuzzy "$@"; }
+    eval "$(snip fuzzy --bash)"
+  names.txt: |
+    docs/guide.md
+    docs/notes.md
+
+# bash -i makes the shell interactive, which the key bindings ask for. Without a terminal bash says on standard error that it has no job control.
+
+cases:
+  - id: solution
+    role: solution
+    claim: In an interactive bash, the two lines of finder.sh define the functions behind Ctrl+T, Ctrl+R and Alt+C.
+    run: bash --norc -i -c ". ./finder.sh; type -t fzf-file-widget __fzf_history__ __fzf_cd__"
+    expect:
+      exit: 0
+      stdout: "function\nfunction\nfunction\n"
+
+  - id: the-keys
+    platforms: [linux, windows]
+    claim: With bash 4 or later, Ctrl+T, Ctrl+R and Alt+C are bound to those functions.
+    run: bash --norc -i -c ". ./finder.sh; bind -X; bind -s"
+    expect:
+      exit: 0
+      stdout-matches: '(?=[\s\S]*C-t[^\n]*fzf-file-widget)(?=[\s\S]*C-r[^\n]*__fzf_history__)(?=[\s\S]*\\ec[^\n]*__fzf_cd__)'
+
+  - id: the-function-answers
+    claim: The function behind Ctrl+T runs fzf, which here is snip fuzzy, shown with a filter in place of the screen.
+    run: bash --norc -i -c "export FZF_CTRL_T_OPTS=--filter=guide; . ./finder.sh; snip view names.txt | __fzf_select__"
+    expect:
+      exit: 0
+      stdout: "docs/guide.md "
+
+  - id: nothing-in-a-script
+    claim: In a shell that is not interactive, the file defines no key functions.
+    run: bash --norc -c ". ./finder.sh; type -t fzf-file-widget || snip view names.txt"
+    expect:
+      exit: 0
+      stdout: "docs/guide.md\ndocs/notes.md\n"
+
+  - id: the-script-calls-fzf
+    claim: The bash script names the program it runs fzf, not snip fuzzy.
+    run: snip fuzzy --bash
+    expect:
+      exit: 0
+      stdout-matches: '\A### key-bindings\.bash ###\n[\s\S]*\|\| echo "fzf"\n(?![\s\S]*snip fuzzy)'
+
+  - id: zsh
+    claim: With --zsh, the script for zsh is printed.
+    run: snip fuzzy --zsh
+    expect:
+      exit: 0
+      stdout-matches: '\A### key-bindings\.zsh ###\n'
+
+  - id: fish-wants-a-program
+    claim: The fish script stops unless a command named fzf is found, and a fish function does not count for that test.
+    run: snip fuzzy --fish
+    expect:
+      exit: 0
+      stdout-matches: 'else if not command -q fzf\n +echo "fzf was not found in path\." >&2'
+
+  - id: nushell
+    claim: With --nushell, the script for Nushell is printed.
+    run: snip fuzzy --nushell
+    expect:
+      exit: 0
+      stdout-matches: '\A### key-bindings\.nu ###\n'
+
+  - id: printing-beats-filtering
+    claim: With -f on the same line, the script is still what is printed.
+    run: snip fuzzy -f guide --bash
+    expect:
+      exit: 0
+      stdout-matches: '\A### key-bindings\.bash ###\n'

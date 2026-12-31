@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: fuzzy-show-only-some-fields
+title: Matching and Showing Only Some Fields
+protocols: [fuzzy]
+tier: fuzzy
+snip-options: [-d, --with-nth, -n, --accept-nth, -f]
+exit-codes: [0, 1]
+references: [fzf]
+
+fixtures:
+  staff.txt: |
+    u17,Ann Lee,Leeds
+    u23,Bo Mandel,Oslo
+    u31,Cleo Berg,Annecy
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the name and city are searched, and the line that matches is printed whole, identifier included.
+    run: snip view staff.txt | snip fuzzy -d "," --with-nth 2,3 -f mandel
+    expect:
+      exit: 0
+      stdout: "u23,Bo Mandel,Oslo\n"
+
+  - id: a-hidden-field-is-not-searched
+    claim: A field that is not shown is not searched, so an identifier finds nothing and the exit code is 1.
+    run: snip view staff.txt | snip fuzzy -d "," --with-nth 2,3 -f u23
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: every-field-without-it
+    claim: Without --with-nth, the identifier is found.
+    run: snip view staff.txt | snip fuzzy -d "," -f u23
+    expect:
+      exit: 0
+      stdout: "u23,Bo Mandel,Oslo\n"
+
+  - id: print-the-identifier
+    claim: With --accept-nth 1 as well, only the identifier is printed, although it is not shown.
+    run: snip view staff.txt | snip fuzzy -d "," --with-nth 2,3 --accept-nth 1 -f mandel
+    expect:
+      exit: 0
+      stdout: "u23\n"
+
+  - id: n-counts-what-is-shown
+    claim: With --with-nth 2,3, the field that -n 2 searches is the city, the second one shown.
+    run: snip view staff.txt | snip fuzzy -d "," --with-nth 2,3 -n 2 --accept-nth 1 -f ann
+    expect:
+      exit: 0
+      stdout: "u31\n"
+
+  - id: a-template
+    claim: A template in braces can put the shown fields in another order with other text between them, and the query is matched against that.
+    run: 'snip view staff.txt | snip fuzzy -d "," --with-nth "{3}: {2}" -f "oslo: bo"'
+    expect:
+      exit: 0
+      stdout: "u23,Bo Mandel,Oslo\n"
+
+  - id: the-template-needs-its-text
+    claim: Without the template, the same query finds nothing.
+    run: 'snip view staff.txt | snip fuzzy -d "," -f "oslo: bo"'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: one-match-with-no-screen
+    claim: With -1 and a single match, the whole line is printed without a screen.
+    run: snip view staff.txt | snip fuzzy -d "," --with-nth 2 -1 -q mandel
+    expect:
+      exit: 0
+      stdout: "u23,Bo Mandel,Oslo\n"

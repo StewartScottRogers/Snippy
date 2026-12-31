@@ -1,0 +1,143 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-show-when-files-were-created-or-opened
+title: Showing a Different Time for Each File
+protocols: [list]
+tier: list
+snip-options: [-l, -h, -u, --accessed, -U, --created, -m, -t, --time, --changed, -s, --time-style, --no-permissions, --no-user]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/budget.csv: "rent,900\n"
+  project/notes.txt: "call Ada\n"
+
+fixture-times:
+  project/budget.csv: "2025-03-05 09:07"
+  project/notes.txt: "2024-01-02 15:30"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -U and -u, each line has a column for the time the file was made and one for the time it was last read.
+    run: snip list -l -h -U -u --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Created +Date Accessed +Name\n +9 +(\d{4}-\d\d-\d\d \d\d:\d\d|-) +2025-03-05 09:07 +budget\.csv\n +9 +(\d{4}-\d\d-\d\d \d\d:\d\d|-) +2024-01-02 15:30 +notes\.txt\n\Z'
+
+  - id: accessed-alone
+    claim: With -u, the date shown is the time of last access and the modified time is not shown.
+    run: snip list -l -h -u --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Accessed +Name\n +9 2025-03-05 09:07 +budget\.csv\n +9 2024-01-02 15:30 +notes\.txt\n\Z'
+
+  - id: by-the-name-of-the-time
+    claim: -t accessed gives the same column as -u.
+    run: snip list -l -h -t accessed --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Accessed +Name\n +9 2025-03-05 09:07 +budget\.csv\n +9 2024-01-02 15:30 +notes\.txt\n\Z'
+
+  - id: created-alone
+    claim: With -t created, the one date column is titled Date Created.
+    run: snip list -l -h -t created --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Created +Name\n +9 +(\d{4}-\d\d-\d\d \d\d:\d\d|-) +budget\.csv\n +9 +(\d{4}-\d\d-\d\d \d\d:\d\d|-) +notes\.txt\n\Z'
+
+  - id: an-old-file-made-today
+    claim: On Windows, a file whose modified time was set to an earlier year does not show that time as its created time.
+    platforms: [windows]
+    run: snip list -l -U --time-style long-iso --no-permissions --no-user project/notes.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A9 +(?!2024-01-02)\d{4}-\d\d-\d\d \d\d:\d\d +project\\notes\.txt\n\Z'
+
+  - id: created-time-on-linux
+    claim: On Linux too, a file given an older modified time keeps the time it was made as its created time.
+    platforms: [linux]
+    run: snip list -l -U --time-style long-iso --no-permissions --no-user project/notes.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A9 +(?!2024-01-02)\d{4}-\d\d-\d\d \d\d:\d\d +project/notes\.txt\n\Z'
+
+  - id: created-moves-back-on-macos
+    claim: On macOS, a file given an older modified time shows that time as its created time too.
+    platforms: [macos]
+    run: snip list -l -U --time-style long-iso --no-permissions --no-user project/notes.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A9 +2024-01-02 15:30 +project/notes\.txt\n\Z'
+
+  - id: two-different-times
+    claim: On Linux and macOS, a file whose access time alone is changed shows two different dates with -m and -u.
+    platforms: [linux, macos]
+    fixtures:
+      other/memo.txt: "call Ada\n"
+    run: touch -m -t 202401021530 other/memo.txt && touch -a -t 202602051907 other/memo.txt && snip list -l -h -m -u --time-style long-iso --no-permissions --no-user other/memo.txt
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Modified +Date Accessed +Name\n +9 2024-01-02 15:30 +2026-02-05 19:07 +other/memo\.txt\n\Z'
+
+  - id: sorted-by-access
+    claim: With -s accessed, the file read longest ago comes first.
+    run: snip list -l -u -s accessed --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\A9 2024-01-02 15:30 notes\.txt\n9 2025-03-05 09:07 budget\.csv\n\Z'
+
+  - id: the-changed-time
+    claim: With --changed, the date column is titled Date Changed.
+    run: snip list -l -h --changed --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Changed +Name\n'
+
+  - id: changed-on-windows
+    claim: On Windows, the changed column shows the modified time.
+    platforms: [windows]
+    run: snip list -l --changed --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout: "9 2025-03-05 09:07 budget.csv\n9 2024-01-02 15:30 notes.txt\n"
+
+  - id: changed-is-not-modified
+    claim: On Linux and macOS, setting an old modified time does not set the changed time back.
+    platforms: [linux, macos]
+    run: snip list -l --changed --time-style long-iso --no-permissions --no-user project/notes.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A9 +(?!2024-01-02)\d{4}-\d\d-\d\d \d\d:\d\d +project/notes\.txt\n\Z'
+
+  - id: sorting-shows-no-column
+    claim: Sorting by access time does not add the column; the dates shown are still the modified ones.
+    run: snip list -l -h -s accessed --time-style long-iso --no-permissions --no-user project
+    expect:
+      exit: 0
+      stdout-matches: '\ASize +Date Modified +Name\n +9 2024-01-02 15:30 +notes\.txt\n +9 2025-03-05 09:07 +budget\.csv\n\Z'
+
+  - id: t-with-another-time-option
+    claim: -t together with -u is refused with exit 2.
+    run: snip list -l -t modified -u project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "cannot be used with"
+
+  - id: t-with-m
+    claim: -t together with -m is refused with exit 2.
+    run: snip list -l -t created -m project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "cannot be used with"
+
+  - id: an-unknown-time-fails
+    claim: A name for a time that does not exist, such as opened, gives exit 2.
+    run: snip list -l -t opened project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "invalid value 'opened' for '--time <FIELD>'"

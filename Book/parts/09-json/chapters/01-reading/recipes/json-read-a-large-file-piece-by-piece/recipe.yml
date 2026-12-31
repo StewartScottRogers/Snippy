@@ -1,0 +1,91 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-read-a-large-file-piece-by-piece
+title: Reading a Large JSON File Piece by Piece
+protocols: [json]
+tier: json
+snip-options: [-c, -n, --stream, -f]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  events.json: |
+    [
+      {"id": 1, "status": 200},
+      {"id": 2, "status": 503},
+      {"id": 3, "status": 500}
+    ]
+  wrapped.json: |
+    {"events": [{"id": 1, "status": 200}, {"id": 2, "status": 503}]}
+  small.json: |
+    {"a": [1], "b": null}
+  cut.json: |
+    [{"id": 1, "status": 503}, {"id": 2, "sta
+  errors.jq: |
+    fromstream(1 | truncate_stream(inputs))
+    | select(.status >= 500)
+  wrapped.jq: |
+    fromstream(2 | truncate_stream(inputs))
+  ids.jq: |
+    inputs | select(length == 2 and .[0][1] == "id") | .[1]
+  count.jq: |
+    reduce (inputs | select(length == 2 and .[0][1] == "id")) as $pair (0; . + 1)
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'The records with a status of 500 or more are printed, one on each line.'
+    run: 'cat events.json | snip json -c -n --stream -f errors.jq'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":2,"status":503}
+        {"id":3,"status":500}
+
+  - id: events
+    claim: '--stream alone shows what a filter receives: a path with each value, and a path alone where a list or object closes.'
+    run: 'cat small.json | snip json -c --stream .'
+    expect:
+      exit: 0
+      stdout: |
+        [["a",0],1]
+        [["a",0]]
+        [["b"],null]
+        [["b"]]
+
+  - id: one-field
+    claim: 'One field can be taken straight from the pairs, without rebuilding any record.'
+    run: 'cat events.json | snip json -n --stream -f ids.jq'
+    expect:
+      exit: 0
+      stdout: |
+        1
+        2
+        3
+
+  - id: count
+    claim: 'Counted with reduce, the records are never gathered.'
+    run: 'cat events.json | snip json -n --stream -f count.jq'
+    expect:
+      exit: 0
+      stdout: |
+        3
+
+  - id: wrapped
+    claim: 'A list inside an object is one level deeper, so 2 is stripped from each path.'
+    run: 'cat wrapped.json | snip json -c -n --stream -f wrapped.jq'
+    expect:
+      exit: 0
+      stdout: |
+        {"id":1,"status":200}
+        {"id":2,"status":503}
+
+  - id: cut-short
+    claim: 'A file cut short exits 5, after the records before the break were printed.'
+    run: 'cat cut.json | snip json -c -n --stream -f errors.jq'
+    expect:
+      exit: 5
+      stdout: |
+        {"id":1,"status":503}
+      stderr-contains: 'Unfinished'

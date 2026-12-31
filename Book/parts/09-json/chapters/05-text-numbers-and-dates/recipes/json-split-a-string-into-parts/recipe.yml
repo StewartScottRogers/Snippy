@@ -1,0 +1,140 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: json-split-a-string-into-parts
+title: Splitting a JSON String into Parts
+protocols: [json]
+tier: json
+snip-options: [-c, -f, -r]
+exit-codes: [0, 5]
+references: [jq, snip-readme]
+
+fixtures:
+  stock.json: |
+    [
+      {"code": "AX-204-red", "tags": "new, sale;web"},
+      {"code": "BQ-17-blue", "tags": ""}
+    ]
+  short.json: |
+    [{"code": "AX-204"}, {"code": "AX"}]
+  number.json: |
+    [{"code": 204}]
+  names.json: |
+    [{"name": "Ada  King Lovelace"}]
+  parts.jq: |
+    map(.code | split("-") | {series: .[0], number: (.[1] | tonumber), colour: .[2]})
+  ends.jq: |
+    map(.code | split("-") | {first: .[0], last: .[-1]})
+  tags.jq: |
+    map(.tags |= split("[,;] *"; null))
+  tags-plain.jq: |
+    map(.tags |= split(", "))
+  slash.jq: |
+    map(.code / "-")
+  lines.jq: |
+    .[].tags | splits("[,;] *")
+  one-space.jq: |
+    .[].name | split(" ")
+  spaces.jq: |
+    .[].name | [splits(" +")]
+  rejoin.jq: |
+    map(.code | split("-") | join("/"))
+  nocolour.json: |
+    [{"code": "AX-204"}]
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'Each code is cut at its hyphens into a series, a number and a colour.'
+    run: 'snip json -c -f parts.jq stock.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"series":"AX","number":204,"colour":"red"},{"series":"BQ","number":17,"colour":"blue"}]
+
+  - id: first-and-last
+    claim: 'The index -1 is the last piece, however many there are.'
+    run: 'snip json -c -f ends.jq short.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"first":"AX","last":"204"},{"first":"AX","last":"AX"}]
+
+  - id: too-few
+    claim: 'With tonumber, a code without a second piece exits 5, and nothing is printed.'
+    run: 'snip json -c -f parts.jq short.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: 'cannot be parsed as a number'
+
+  - id: several-separators
+    claim: 'split with a second argument takes a pattern, so commas and semicolons both cut; an empty text gives a list holding one empty text.'
+    run: 'snip json -c -f tags.jq stock.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"code":"AX-204-red","tags":["new","sale","web"]},{"code":"BQ-17-blue","tags":[""]}]
+
+  - id: fixed-separator
+    claim: 'With one argument the separator is taken as it is, so the semicolon does not cut, and an empty text gives an empty list.'
+    run: 'snip json -c -f tags-plain.jq stock.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"code":"AX-204-red","tags":["new","sale;web"]},{"code":"BQ-17-blue","tags":[]}]
+
+  - id: divide
+    claim: 'Dividing a text by a text splits it the same way.'
+    run: 'snip json -c -f slash.jq stock.json'
+    expect:
+      exit: 0
+      stdout: |
+        [["AX","204","red"],["BQ","17","blue"]]
+
+  - id: one-per-line
+    claim: 'splits gives each piece as a result of its own, and -r prints them bare; the empty text gives an empty line.'
+    run: 'snip json -r -f lines.jq stock.json'
+    expect:
+      exit: 0
+      stdout: "new\nsale\nweb\n\n"
+
+  - id: double-space
+    claim: 'Cut at one space, two spaces together leave an empty piece.'
+    run: 'snip json -c -f one-space.jq names.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["Ada","","King","Lovelace"]
+
+  - id: run-of-spaces
+    claim: 'Cut at one or more spaces, there is no empty piece.'
+    run: 'snip json -c -f spaces.jq names.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["Ada","King","Lovelace"]
+
+  - id: join-again
+    claim: 'join puts pieces together with a different separator.'
+    run: 'snip json -c -f rejoin.jq stock.json'
+    expect:
+      exit: 0
+      stdout: |
+        ["AX/204/red","BQ/17/blue"]
+
+  - id: not-a-text
+    claim: 'A value that is a number exits 5.'
+    run: 'snip json -c -f ends.jq number.json'
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: 'split input and separator must be strings'
+
+  - id: no-colour
+    claim: 'A missing last piece is null, and the exit code is 0.'
+    run: 'snip json -c -f parts.jq nocolour.json'
+    expect:
+      exit: 0
+      stdout: |
+        [{"series":"AX","number":204,"colour":null}]

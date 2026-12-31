@@ -11,7 +11,7 @@ You are writing and maintaining *Snippy*, a cookbook in which every recipe shows
 ## Where things are
 
 - `llms.txt` maps the book. `generated/index.json` (after a build) lists every recipe with its metadata; read it before reading any recipe.
-- A recipe is a folder under `parts/<tier>/chapters/<chapter>/recipes/<key>/` holding `recipe.yml` (the executable specification: the recipe), `recipe.adoc` (the prose, which includes generated blocks), `verified.yml` (written by verify, never by hand), and fixtures.
+- A recipe is a folder under `parts/<part>/chapters/<chapter>/recipes/<key>/` holding `recipe.yml` (the executable specification: the recipe), `recipe.adoc` (the prose, which includes generated blocks), `verified.yml` (written by verify, never by hand), and fixtures.
 - `templates/recipe-template/` is the starting point for a console recipe (`snip`); `templates/recipe-template-csharp/` for a recipe whose subject is `Surl.Api`, `Curl.Api` or `Libcurl`, run as a C# file-based app; `templates/recipe-template-mcp/` for one whose subject is `surl-mcp` or `curl-mcp`, as a C# program on the official MCP SDK (ADR-0008, item 7 as amended). `REVIEW.md` is the rubric. `references/bibliography.adoc` holds every off-site source by citation key. `editorial/log.md` is the author's decisions.
 
 ## To add a recipe
@@ -35,6 +35,12 @@ The book follows the packages a reader can download from nuget.org, not the repo
 Run `python3 build/verify.py` with the new binaries on each platform. Every `broken` recipe is a finding: decide whether the program regressed or the book was wrong, write it in the editorial log, and either file it against the program or fix the recipe. To file it, write the judgment in `Factory/Faults.yml` and run `python3 build/verify.py --program-tasks <Curl> <Surl> <key>`, which puts the task on that program's board and records it in `Factory/Program-Tasks.yml` (ADR-0011, ADR-0012). Rebuild so the book shows the new status. Never edit `verified.yml`.
 
 A recipe is `verified` only when every claim passed the first time on Linux, macOS and Windows; one that needed a retry, or that a platform has not run, is `partial` (ADR-0030). To see what is not verified, run `python3 build/verify_results.py` (it fetches the newest CI verify run made with the current pins) and then `python3 build/verified.py`: every recipe not passing on Linux, macOS and Windows, or not written or accepted yet, with its reasons and filters (`--help`). The website's Verification page shows the same list (ADR-0028).
+
+## Parts and new commands (ADR-0010)
+
+One part for each command, in the order of `references/protocols.yml`, then `90-combining` for recipes that use several commands or are about `snip` as a whole. A recipe that uses one command goes in that command's part, whatever its surface: chapters by task, then `from-csharp`, then `for-ai-agents`.
+
+A new command, when a pinned release has it: add its entry at the end of `references/protocols.yml`, add its part with the next number (`11-diff`), after the last command and before `90-combining`, and take it out of `references/candidate-protocols.yml`. Existing parts keep their numbers.
 
 ## Rules that do not bend
 

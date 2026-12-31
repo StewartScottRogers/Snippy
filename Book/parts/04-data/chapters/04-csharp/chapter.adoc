@@ -1,4 +1,0 @@
-// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
-== Data in C#
-
-Reading what the data commands return into .NET objects.

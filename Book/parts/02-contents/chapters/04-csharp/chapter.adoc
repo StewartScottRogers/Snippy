@@ -1,4 +1,0 @@
-// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
-== Searching From C#
-
-Searching and ranking text from .NET code.
