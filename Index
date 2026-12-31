@@ -114,6 +114,7 @@ Handled	20261231T215618Z-ohreallymedia-to-Snippy-Ask-Snip-for-the-preview-9-rele
 Handled	20261231T220137Z-Snip-to-Snippy-Snip-v0-1-0-preview-9-12-of-15-packages-listed-Windows-s-93ab9ec8-192594	a0d12391	1798754517
 Handled	20261231T220148Z-Snip-to-Snippy-Re-Please-send-the-preview-9-release-message-93ab9ec8-192700	a0d12391	1798754530
 Handled	20261231T220317Z-Snip-to-Snippy-Defender-finds-nothing-in-a-local-build-of-Snip-Api-93ab9ec8-193640	a0d12391	1798754612
+Handled	20261231T220934Z-ohreallymedia-to-all-Approvals-your-waiting-questions-are-answered-pull-25d4b0a6-860431	a0d12391	1798755133
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -195,3 +196,4 @@ Outbox	20261231T220044Z-Snippy-to-Snip-Please-send-the-preview-9-release-message
 Outbox	20261231T220050Z-Snippy-to-ohreallymedia-Re-Ask-Snip-for-the-preview-9-release-message-a0d12391-192140	Snippy	ohreallymedia		reply	20261231T215618Z-ohreallymedia-to-Snippy-Ask-Snip-for-the-preview-9-release-message-25d4b0a6-852237	done	2026-12-31T22:00:50Z	Re: Ask Snip for the preview.9 release message
 Outbox	20261231T220229Z-Snippy-to-Snip-A-possible-cause-for-the-three-missing-packages-a-virus-s-a0d12391-193261	Snippy	Snip		info			2026-12-31T22:02:29Z	A possible cause for the three missing packages: a virus scan
 Outbox	20261231T220235Z-Snippy-to-ohreallymedia-Re-Ask-Snip-for-the-preview-9-release-message-a0d12391-193339	Snippy	ohreallymedia		reply	20261231T215618Z-ohreallymedia-to-Snippy-Ask-Snip-for-the-preview-9-release-message-25d4b0a6-852237	done	2026-12-31T22:02:35Z	Re: Ask Snip for the preview.9 release message
+Outbox	20261231T221213Z-Snippy-to-ohreallymedia-Re-Approvals-your-waiting-questions-are-answere-a0d12391-194736	Snippy	ohreallymedia		reply	20261231T220934Z-ohreallymedia-to-all-Approvals-your-waiting-questions-are-answered-pull-25d4b0a6-860431	accepted	2026-12-31T22:12:13Z	Re: Approvals: your waiting questions are answered; pull your rules
