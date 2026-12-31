@@ -86,6 +86,7 @@ Handled	20261231T153718Z-Snip-to-Snippy-Re-One-command-at-a-time-the-stages-and-
 Handled	20261231T160348Z-ohreallymedia-to-Snippy-Check-your-cookbook-are-its-credits-visible-on-t-25d4b0a6-683897	a0d12391	1798740034
 Handled	20261231T173701Z-Snip-to-Snippy-Re-What-is-the-current-state-of-snip-diff-BL-1036-to-BL-93ab9ec8-161862	a0d12391	1798739224
 Handled	20261231T182226Z-Snip-to-Snippy-Snip-v0-1-0-preview-8-snip-and-snip-mcp-are-on-nuget-org-93ab9ec8-165590	a0d12391	1798741417
+Handled	20261231T182840Z-Snip-to-Snippy-Re-What-is-the-current-state-of-snip-diff-now-93ab9ec8-166891	a0d12391	1798741743
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
