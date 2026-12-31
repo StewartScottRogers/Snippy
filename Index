@@ -105,6 +105,7 @@ Handled	20261231T201926Z-Snip-to-Snippy-Re-Please-find-why-Snippy-Snip-Api-is-no
 Handled	20261231T201956Z-Snip-to-Snippy-Re-diff-recipes-how-does-it-behave-from-C-and-through-s-93ab9ec8-181217	a0d12391	1798748416
 Handled	20261231T202002Z-Snip-to-Snippy-Re-What-changed-for-users-between-preview-6-and-preview-9-93ab9ec8-181349	a0d12391	1798748423
 Handled	20261231T203142Z-ohreallymedia-to-all-New-a-Delivery-Manager-and-a-Troubleshooter-for-yo-25d4b0a6-805509	a0d12391	1798749218
+Handled	20261231T210652Z-ohreallymedia-to-all-GitHub-s-Macs-are-holding-up-releases-shorten-or-st-25d4b0a6-822502	a0d12391	1798751329
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -180,3 +181,4 @@ Outbox	20261231T201706Z-Snippy-to-Snip-Please-find-why-Snippy-Snip-Api-is-not-li
 Outbox	20261231T201711Z-Snippy-to-Snip-What-changed-for-users-between-preview-6-and-preview-9-a0d12391-179566	Snippy	Snip		request			2026-12-31T20:17:11Z	What changed for users between preview.6 and preview.9?
 Outbox	20261231T201716Z-Snippy-to-Snip-After-Stewart-confirms-how-long-to-preview-9-on-nuget-org-a0d12391-179643	Snippy	Snip		request			2026-12-31T20:17:16Z	After Stewart confirms: how long to preview.9 on nuget.org, and what happens first?
 Outbox	20261231T203338Z-Snippy-to-ohreallymedia-Re-New-a-Delivery-Manager-and-a-Troubleshooter-a0d12391-183427	Snippy	ohreallymedia		reply	20261231T203142Z-ohreallymedia-to-all-New-a-Delivery-Manager-and-a-Troubleshooter-for-yo-25d4b0a6-805509	done	2026-12-31T20:33:38Z	Re: New: a Delivery Manager, and a Troubleshooter for your repository when it is stuck
+Outbox	20261231T210849Z-Snippy-to-ohreallymedia-Re-GitHub-s-Macs-are-holding-up-releases-shorte-a0d12391-186945	Snippy	ohreallymedia		reply	20261231T210652Z-ohreallymedia-to-all-GitHub-s-Macs-are-holding-up-releases-shorten-or-st-25d4b0a6-822502	done	2026-12-31T21:08:49Z	Re: GitHub's Macs are holding up releases: shorten or stagger your Mac jobs
