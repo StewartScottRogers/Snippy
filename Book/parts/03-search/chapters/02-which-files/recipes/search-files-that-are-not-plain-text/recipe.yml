@@ -68,6 +68,15 @@ cases:
       exit: 0
       stdout: "2:ada\n"
 
+  - id: matching-files-go-through
+    claim: A file that matches --pre-glob does go through the program.
+    fixtures:
+      names/list.txt: "cy\nada\nbo\n"
+    run: snip search --pre sort --pre-glob "*.txt" -n "ada" names/list.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A1:ada\r?\n\Z'
+
   - id: program-turned-off
     claim: With --no-pre, an earlier --pre is not applied.
     fixtures:
