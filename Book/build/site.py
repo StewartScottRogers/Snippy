@@ -763,6 +763,12 @@ The same recipe is documentation, a test and an AI's source.
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against the released packages, and the book prints the result beside the claim.
 - **{stage['line'] if stage else 'In the works.'}** Recipes are written one command at a time, against the `Snippy.*` packages on nuget.org.
 
+## Credits
+
+Snippy is about Snip, and Snip follows the ideas and behaviour of these programs. Our thanks to the people who made them: [fd](https://github.com/sharkdp/fd), the fd developers; [eza](https://github.com/eza-community/eza), the eza community, after Benjamin Sago's exa; [ripgrep](https://github.com/BurntSushi/ripgrep), Andrew Gallant; [bat](https://github.com/sharkdp/bat), the bat developers; [fzf](https://github.com/junegunn/fzf), Junegunn Choi; [duff](https://github.com/elmindreda/duff), Camilla Löwy; [gdu](https://github.com/dundee/gdu), Daniel Milde; [csvkit](https://github.com/wireservice/csvkit), Christopher Groskopf and contributors; [jq](https://github.com/jqlang/jq), Stephen Dolan and contributors; [Miller](https://github.com/johnkerl/miller), John Kerl.
+
+None of them wrote or endorses this book.
+
 ## How it is made
 
 Snip, its NuGet packages, this book and its website are created, maintained and extended in dark factories: unattended production lines operated by Claude agents, with Stewart Rogers setting the direction.
