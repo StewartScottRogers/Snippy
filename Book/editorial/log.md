@@ -51,3 +51,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-31 | Purpose, one command at a time, publishing without batch acceptance, research when the pool is small (ADR-0012) | Accepted | "approved. Make sure to slip in a little research when the pool of new commands get small" |
 | 2026-12-31 | Total coverage of `snip search`: 7 new recipes, more cases in 9 (batch coverage-search) | Published (ADR-0012) | Independent review accepted after fixes; 348 verified on Linux, macOS and Windows, run 52992272788 |
 | 2026-12-31 | Credits on the front page for the makers of the ten programs Snip follows | Accepted | "approved, publish the credits" |
+| 2026-12-31 | Snip preview.8: snip and snip-mcp listed, Snippy.Snip.Api not (nor preview.7), though the push succeeded | Held at preview.6 | Probably a nuget.org validation failure; the package owner can see it. Told Snip |
