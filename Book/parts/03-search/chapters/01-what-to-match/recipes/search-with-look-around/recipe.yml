@@ -93,3 +93,12 @@ cases:
     expect:
       exit: 2
       stderr-contains: "exceeds size limit"
+
+  - id: no-cap-on-look-around
+    claim: With -P, --regex-size-limit does not apply.
+    run: snip search -P --regex-size-limit 1 "(?<=a)b" ab.txt
+    fixtures:
+      ab.txt: "ab\n"
+    expect:
+      exit: 0
+      stdout: "ab\n"

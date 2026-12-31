@@ -5,7 +5,7 @@ key: search-files-named-in-a-list
 title: Searching the Files Named in a List
 protocols: [search]
 tier: search
-snip-options: [--in, --in0]
+snip-options: [--in, --in0, -H]
 exit-codes: [0, 2]
 references: [ripgrep]
 
@@ -23,11 +23,13 @@ cases:
     run: snip search --in changed.txt "TODO"
     expect:
       exit: 0
-      stdout-matches: 'TODO first\n\Z'
+      stdout: "src/a.txt:TODO first\n"
 
   - id: with-names
-    claim: With -H added, each match says which file it is in.
-    run: snip search --in changed.txt -H "TODO"
+    claim: A list of one name gives lines without the file name, and -H puts it back.
+    fixtures:
+      one.txt: "src/a.txt\n"
+    run: snip search --in one.txt -H "TODO"
     expect:
       exit: 0
       stdout-matches: '\Asrc/a\.txt:TODO first\n\Z'
@@ -52,3 +54,30 @@ cases:
     expect:
       exit: 2
       stderr-contains: "missing.txt"
+
+  - id: one-name
+    claim: When the list holds one name, the file name is left off.
+    fixtures:
+      one.txt: "src/a.txt\n"
+    run: snip search --in one.txt "TODO"
+    expect:
+      exit: 0
+      stdout: "TODO first\n"
+
+  - id: an-ignored-file-in-the-list
+    claim: A file named in the list is searched even when an ignore file excludes it.
+    fixtures:
+      .ignore: "a.txt\n"
+    run: snip search --in changed.txt "TODO"
+    expect:
+      exit: 0
+      stdout: "src/a.txt:TODO first\n"
+
+  - id: an-empty-list
+    claim: A list with no names is an error, not a search of everything.
+    fixtures:
+      none.txt: ""
+    run: snip search --in none.txt "TODO"
+    expect:
+      exit: 2
+      stderr-contains: "at least one path"

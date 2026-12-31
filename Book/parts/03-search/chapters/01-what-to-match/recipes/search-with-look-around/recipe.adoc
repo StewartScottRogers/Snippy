@@ -27,7 +27,7 @@ A look-behind needs a length that is limited, so `\s+` is refused inside one. Wr
 
 The exit code is 2 for a pattern that is refused. If the surrounding text may as well be printed, leave `-P` out and search for all of it. To keep one part of each match, see <<search-replace-in-the-printed-results>>.
 
-`--regex-size-limit` caps how large a compiled pattern may grow, which matters when someone else supplies the pattern. Over the cap it is refused.
+Without `-P`, `--regex-size-limit` caps how large a compiled pattern may grow, and one over the cap is refused. It does not limit a `-P` pattern.
 
 include::.generated/claims.adoc[]
 

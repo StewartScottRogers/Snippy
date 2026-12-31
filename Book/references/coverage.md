@@ -6,7 +6,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 |---|---|---|---|
 | `find` | 39 | 45 | 2 |
 | `list` | 49 | 62 | 3 |
-| `search` | 88 | 88 | 22 |
+| `search` | 93 | 93 | 17 |
 | `view` | 36 | 36 | 7 |
 | `fuzzy` | 30 | 30 | 85 |
 | `duplicates` | 14 | 14 | 2 |

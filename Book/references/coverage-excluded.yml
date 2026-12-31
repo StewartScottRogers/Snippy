@@ -158,7 +158,6 @@ search:
   --auto-hybrid-regex: deprecated; --engine auto replaces it
   --no-pcre2-unicode: deprecated; --no-unicode replaces it
   --sort-files: deprecated; --sort path replaces it
-  --glob-not: not an option; the help's prose names it
   --generate: writes shell completions and a man page, not a reader's task
   --pcre2-version: prints a version
   --trace: a developer's tool, not a reader's task
@@ -167,11 +166,7 @@ search:
   --dfa-size-limit: changes speed only
   --line-buffered: changes when output is written, not what it says
   --block-buffered: changes when output is written, not what it says
-  --pre: needs a program of the reader's own, which differs from system to system
-  --pre-glob: narrows --pre, which needs a program of the reader's own
-  --no-pre: turns off --pre
   --search-zip: needs a compressed file, and a recipe's files are text
   --hostname-bin: names the computer in a link, which differs on every machine
   --one-file-system: needs two disks, which a test has no way to make
   --no-ignore-global: reads the machine's own Git settings
-  --no-ignore-exclude: reads a file inside a .git folder, which a recipe cannot carry

@@ -21,6 +21,8 @@ include::.generated/solution.adoc[]
 
 `--no-ignore-dot` drops `.ignore`, `--no-ignore-vcs` drops `.gitignore`, and `--no-ignore-parent` drops whatever comes from folders above the one you searched.
 
+A Git repository can also keep rules of its own in `.git/info/exclude`; `--no-ignore-exclude` drops those.
+
 To add rules for one search, put them in a file and name it with `--ignore-file`. `--no-ignore-files` turns that off again, which helps when the option comes from your settings.
 
 A `.gitignore` counts only inside a Git repository. In a downloaded copy of a project, `--no-require-git` makes it count all the same.

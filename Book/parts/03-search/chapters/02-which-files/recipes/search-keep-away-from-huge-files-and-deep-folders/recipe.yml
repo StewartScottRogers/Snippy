@@ -22,6 +22,7 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Asite[\\/]a[\\/]b[\\/]deep\.txt\nsite[\\/]page\.txt\n\Z'
+      stderr-matches: '\A\Z'
 
   - id: everything
     claim: Without the limit, all three files are found.
@@ -50,3 +51,10 @@ cases:
     expect:
       exit: 0
       stdout-matches: 'export\.txt'
+
+  - id: a-size-in-kilobytes
+    claim: A K after the number counts in kilobytes, so 1K lets all three files through.
+    run: snip search --sort path -l --max-filesize 1K "TODO" site
+    expect:
+      exit: 0
+      stdout-matches: 'deep\.txt\n[^\n]*export\.txt\n[^\n]*page\.txt\n\Z'

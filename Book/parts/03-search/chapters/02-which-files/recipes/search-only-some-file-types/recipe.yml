@@ -80,3 +80,10 @@ cases:
     expect:
       exit: 2
       stderr-contains: "md"
+
+  - id: a-type-emptied-and-refilled
+    claim: After --type-clear, --type-add gives the type your patterns in place of the usual ones.
+    run: snip search --type-clear md --type-add "md:*.js" -t md "timeout" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]app\.js:const timeout = 30;\n\Z'

@@ -20,7 +20,7 @@ cases:
     role: solution
     claim: "snip_search with --max-count 1 returns only the first matching line of each file."
     program: call.cs
-    args: ["snip_search", "-n", "--sort", "path", "--max-count", "1", "error four|error one", "logs"]
+    args: ["snip_search", "-n", "--sort", "path", "--max-count", "1", "error", "logs"]
     timeout: 180
     expect:
       exit: 0

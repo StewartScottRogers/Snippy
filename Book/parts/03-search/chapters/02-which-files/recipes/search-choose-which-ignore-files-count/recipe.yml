@@ -5,7 +5,7 @@ key: search-choose-which-ignore-files-count
 title: Choosing Which Ignore Files Count
 protocols: [search]
 tier: search
-snip-options: [--no-ignore-dot, --no-ignore-parent, --no-ignore-vcs, --no-require-git, --ignore-file, --ignore-file-case-insensitive, --no-ignore-files, --no-ignore-messages, --sort, -l]
+snip-options: [--no-ignore-dot, --no-ignore-parent, --no-ignore-vcs, --no-ignore-exclude, --no-require-git, --ignore-file, --ignore-file-case-insensitive, --no-ignore-files, --no-ignore-messages, --sort, -l]
 exit-codes: [0, 1]
 references: [ripgrep]
 
@@ -48,7 +48,10 @@ cases:
 
   - id: rules-from-above
     claim: A folder's .ignore applies to a search that starts below it.
-    run: snip search "upstream" shop/vendor/..
+    fixtures:
+      site/.ignore: "old.txt\n"
+      site/pages/old.txt: "TODO redirect\n"
+    run: snip search "TODO" site/pages
     expect:
       exit: 1
 
@@ -106,3 +109,46 @@ cases:
     expect:
       exit: 0
       stderr-matches: '\A\Z'
+
+  - id: gitignore-needs-a-repository
+    claim: Without --no-require-git, a .gitignore outside a Git repository is not obeyed.
+    fixtures:
+      plain/.gitignore: "out.txt\n"
+      plain/out.txt: "TODO built\n"
+      plain/in.txt: "TODO written\n"
+    run: snip search --sort path -l "TODO" plain
+    expect:
+      exit: 0
+      stdout-matches: '\Aplain[\\/]in\.txt\nplain[\\/]out\.txt\n\Z'
+
+  - id: case-counts-by-default
+    claim: Without --ignore-file-case-insensitive, a rule in capitals does not match a name in small letters.
+    fixtures:
+      docs/.ignore: "NOTES.TXT\n"
+      docs/notes.txt: "TODO notes\n"
+    run: snip search -l "TODO" docs
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs[\\/]notes\.txt\n\Z'
+
+  - id: rules-kept-by-the-repository
+    claim: A Git repository's own list in .git/info/exclude is obeyed.
+    fixtures:
+      repo/.git/info/exclude: "out.txt\n"
+      repo/out.txt: "TODO built\n"
+      repo/in.txt: "TODO written\n"
+    run: snip search --sort path -l "TODO" repo
+    expect:
+      exit: 0
+      stdout-matches: '\Arepo[\\/]in\.txt\n\Z'
+
+  - id: repository-list-off
+    claim: With --no-ignore-exclude, that list is not applied.
+    fixtures:
+      repo/.git/info/exclude: "out.txt\n"
+      repo/out.txt: "TODO built\n"
+      repo/in.txt: "TODO written\n"
+    run: snip search --sort path -l --no-ignore-exclude "TODO" repo
+    expect:
+      exit: 0
+      stdout-matches: '\Arepo[\\/]in\.txt\nrepo[\\/]out\.txt\n\Z'

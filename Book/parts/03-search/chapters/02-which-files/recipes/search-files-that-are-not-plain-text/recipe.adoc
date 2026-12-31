@@ -17,13 +17,15 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-A file with a zero byte in it is taken to be binary (<<ripgrep>>). Name such a file and `snip search` says that it matches without showing where. Search its folder and it is skipped in silence.
+A file with a zero byte in it is taken to be binary (<<ripgrep>>). Name such a file and `snip search` says that it matches without printing the line. Search its folder and a file like this one, with the zero byte near the start, is skipped in silence.
 
 `-a` turns that detection off. The line is printed as it is, control characters included, so send it to a file if your terminal objects.
 
-`--binary` sits between the two. A folder search reports binary files that match, and still prints no lines from them. A `-g` glob narrows which files are looked at, and `--sort path` fixes their order.
+`--binary` sits between the two. A folder search reports binary files that match, and still prints no lines from them.
 
 If the zero bytes separate records, as in some logs and dumps, use `--null-data`. Each record is then a line of its own, and the answer is only the records that match.
+
+When a file has to be changed before it can be searched, `--pre` names a program that is run on each file, and its output is searched. `sort` stands in here for a converter. `--pre-glob` limits it to some files, and `--no-pre` turns it off.
 
 include::.generated/claims.adoc[]
 

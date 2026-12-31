@@ -5,7 +5,7 @@ key: search-files-that-are-not-plain-text
 title: Searching Files That Are Not Plain Text
 protocols: [search]
 tier: search
-snip-options: [-a, --binary, --null-data, -g, --sort]
+snip-options: [-a, --binary, --null-data, --pre, --pre-glob, --no-pre]
 exit-codes: [0]
 references: [ripgrep]
 
@@ -27,7 +27,7 @@ cases:
     run: snip search "TODO rotate" dump/app.dat
     expect:
       exit: 0
-      stdout-matches: "binary file matches"
+      stdout-matches: '\Abinary file matches[^\n]*\n\Z'
 
   - id: skipped-in-a-folder
     claim: When a folder is searched, a binary file is left out without a message.
@@ -49,3 +49,30 @@ cases:
     expect:
       exit: 0
       stdout: "TODO=call\0"
+
+  - id: through-another-program-first
+    claim: With --pre, what is searched is the output of the program you name, run on each file, so line numbers are those of its output.
+    fixtures:
+      names/list.txt: "cy\nada\nbo\n"
+    run: snip search --pre sort -n "ada" names/list.txt
+    expect:
+      exit: 0
+      stdout-matches: '\A1:ada\r?\n\Z'
+
+  - id: only-some-files-go-through
+    claim: With --pre-glob, only the files that match go through the program.
+    fixtures:
+      names/list.txt: "cy\nada\nbo\n"
+    run: snip search --pre sort --pre-glob "*.csv" -n "ada" names/list.txt
+    expect:
+      exit: 0
+      stdout: "2:ada\n"
+
+  - id: program-turned-off
+    claim: With --no-pre, an earlier --pre is not applied.
+    fixtures:
+      names/list.txt: "cy\nada\nbo\n"
+    run: snip search --pre sort --no-pre -n "ada" names/list.txt
+    expect:
+      exit: 0
+      stdout: "2:ada\n"

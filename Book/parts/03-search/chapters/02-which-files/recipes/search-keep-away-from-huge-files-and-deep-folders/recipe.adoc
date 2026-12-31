@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`--max-filesize` leaves out any file larger than the number of bytes you give; `K`, `M` and `G` are accepted after the number (<<ripgrep>>). Nothing says that a file was left out.
+`--max-filesize` leaves out any file larger than the number of bytes you give; `K`, `M` and `G` after the number count in larger units (<<ripgrep>>). Nothing says that a file was left out.
 
 `-d`, or `--max-depth`, limits how far down the folders the search goes. `1` means the files in the folder you name and no others.
 

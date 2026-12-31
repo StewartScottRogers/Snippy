@@ -55,3 +55,10 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\x1b\]8;;vscode://file'
+
+  - id: no-link-without-colour
+    claim: Where colour is off, --hyperlink-format prints a plain path.
+    run: snip search --hyperlink-format "vscode" "TODO" notes
+    expect:
+      exit: 0
+      stdout-matches: '\Anotes[\\/]todo\.txt:TODO water the plants\n\Z'

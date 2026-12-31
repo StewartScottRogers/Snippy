@@ -23,7 +23,7 @@ By default, `snip search` colours its results only when they go to a terminal (<
 
 `-p` stands for colour, file names as headings and line numbers, which suits a pager.
 
-`--hyperlink-format` turns each printed path into a link. `vscode` opens the file in Visual Studio Code.
+`--hyperlink-format` turns each printed path into a link, where colour is on. `vscode` opens the file in Visual Studio Code.
 
 A program that reads the results will find the codes in its way. Leave colour off for it, or give it JSON as in <<search-read-results-as-json>>.
 

@@ -19,7 +19,7 @@ include::.generated/solution.adoc[]
 
 `--in` reads one path on each line and searches them as if you had typed them on the command line (<<ripgrep>>). Named files are searched even when an ignore file excludes them.
 
-Add `-H` when the answer must say which file each line is in.
+A list of one name gives lines without the file name; add `-H` when the answer must have it. An empty list is an error, not a search of everything.
 
 Use `--in0` when the names end with a zero byte, which is safe for any name, and give `-` to read them from a pipe.
 

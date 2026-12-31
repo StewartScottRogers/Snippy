@@ -114,3 +114,10 @@ cases:
     expect:
       exit: 2
       stderr-matches: '\A\Z'
+
+  - id: a-missing-file-reported
+    claim: Without it, a file that is not there is reported on standard error.
+    run: snip search ERROR missing.log
+    expect:
+      exit: 2
+      stderr-contains: "missing.log"
