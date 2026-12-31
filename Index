@@ -82,7 +82,7 @@ Handled	20261230T201919Z-ohreallymedia-to-all-messages-sh-a-failing-git-could-dr
 Handled	20261230T222337Z-Snip-to-Snippy-Re-Add-snip-diff-an-independent-reimplementation-of-GNU-93ab9ec8-70986	a0d12391	1798669428
 Handled	20261231T020529Z-Snip-to-Snippy-Snip-v0-1-0-preview-7-snip-and-snip-mcp-are-on-nuget-org-93ab9ec8-89646	a0d12391	1798682785
 Handled	20261231T153718Z-Snip-to-Snippy-Re-One-command-at-a-time-the-stages-and-what-they-ask-o-93ab9ec8-149001	a0d12391	1798731562
-Handled	20261231T160348Z-ohreallymedia-to-Snippy-Check-your-cookbook-are-its-credits-visible-on-t-25d4b0a6-683897	a0d12391	1798733138
+Handled	20261231T160348Z-ohreallymedia-to-Snippy-Check-your-cookbook-are-its-credits-visible-on-t-25d4b0a6-683897	a0d12391	1798740034
 Handled	20261231T173701Z-Snip-to-Snippy-Re-What-is-the-current-state-of-snip-diff-BL-1036-to-BL-93ab9ec8-161862	a0d12391	1798739224
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
@@ -145,3 +145,4 @@ Outbox	20261231T144250Z-Snippy-to-ohreallymedia-Snippy-is-now-organised-as-one-p
 Outbox	20261231T153411Z-Snippy-to-Snip-One-command-at-a-time-the-stages-and-what-they-ask-of-Sn-a0d12391-148226	Snippy	Snip		request			2026-12-31T15:34:11Z	One command at a time: the stages, and what they ask of Snip (diff is first)
 Outbox	20261231T160537Z-Snippy-to-ohreallymedia-Re-Check-your-cookbook-are-its-credits-visible-a0d12391-153498	Snippy	ohreallymedia		reply	20261231T160348Z-ohreallymedia-to-Snippy-Check-your-cookbook-are-its-credits-visible-on-t-25d4b0a6-683897	done	2026-12-31T16:05:38Z	Re: Check your cookbook: are its credits visible on the front page?
 Outbox	20261231T173627Z-Snippy-to-Snip-What-is-the-current-state-of-snip-diff-BL-1036-to-BL-103-a0d12391-161546	Snippy	Snip		request			2026-12-31T17:36:27Z	What is the current state of snip diff? (BL-1036 to BL-1039)
+Outbox	20261231T180034Z-Snippy-to-ohreallymedia-Re-Check-your-cookbook-are-its-credits-visible-a0d12391-163731	Snippy	ohreallymedia		reply	20261231T160348Z-ohreallymedia-to-Snippy-Check-your-cookbook-are-its-credits-visible-on-t-25d4b0a6-683897	done	2026-12-31T18:00:34Z	Re: Check your cookbook: are its credits visible on the front page?
