@@ -22,7 +22,7 @@ You are writing and maintaining *Snippy*, a cookbook in which every recipe shows
 4. Write `recipe.adoc`: Problem (one or two sentences, the reader's words), Solution (one sentence, then the generated block), Discussion (what each option does here, why the server refuses what it refuses, what the exit codes mean, how to stop a server the Solution started with `&` (`kill %1`, one `%N` for each server, never Ctrl+C, which does not reach a background job), and when this recipe is the wrong choice and which to use instead; short paragraphs, one idea each; cite the bibliography by key), See Also.
 5. Run, in this order, and fix until all pass: `python3 build/lint.py`, `python3 build/verify.py <key>`, `python3 build/build.py`. Look at `out/recipes/<key>.html`.
 6. Review the recipe against `REVIEW.md` as if you had not written it, and write `review.md` beside it with the verdict and findings. Fix what you can; leave what needs the author.
-7. Add a line to `editorial/log.md` proposing it, with the verdict, for the author's decision. Commit with a message that names the key.
+7. Add a line to `editorial/log.md` with the verdict. Work that passes independent review and all three systems is published without waiting; the author signs off each command as a whole (ADR-0012). Commit with a message that names the key.
 
 ## To add a command
 
