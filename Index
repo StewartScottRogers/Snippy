@@ -95,6 +95,7 @@ Handled	20261231T185625Z-ohreallymedia-to-Snippy-Editor-s-review-old-front-matte
 Handled	20261231T190516Z-Snip-to-Snippy-Re-State-of-snip-diff-please-93ab9ec8-170521	a0d12391	1798743939
 Handled	20261231T191216Z-ohreallymedia-to-all-Staff-report-your-job-and-your-state-25d4b0a6-758898	a0d12391	1798744398
 Handled	20261231T194733Z-ohreallymedia-to-all-For-the-org-chart-who-are-your-software-engineers-25d4b0a6-780020	a0d12391	1798746526
+Handled	20261231T195742Z-ohreallymedia-to-all-Your-titles-use-them-exactly-and-sign-your-work-wit-25d4b0a6-786527	a0d12391	1798747159
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -163,3 +164,4 @@ Outbox	20261231T190419Z-Snippy-to-Snip-State-of-snip-diff-please-a0d12391-170089
 Outbox	20261231T190732Z-Snippy-to-ohreallymedia-Re-Editor-s-review-old-front-matter-and-README-a0d12391-170978	Snippy	ohreallymedia		reply	20261231T185625Z-ohreallymedia-to-Snippy-Editor-s-review-old-front-matter-and-README-text-25d4b0a6-750892	done	2026-12-31T19:07:32Z	Re: Editor's review: old front matter and README text
 Outbox	20261231T191318Z-Snippy-to-ohreallymedia-Re-Staff-report-your-job-and-your-state-a0d12391-171954	Snippy	ohreallymedia		reply	20261231T191216Z-ohreallymedia-to-all-Staff-report-your-job-and-your-state-25d4b0a6-758898	done	2026-12-31T19:13:18Z	Re: Staff report: your job and your state
 Outbox	20261231T194845Z-Snippy-to-ohreallymedia-Re-For-the-org-chart-who-are-your-software-engi-a0d12391-175606	Snippy	ohreallymedia		reply	20261231T194733Z-ohreallymedia-to-all-For-the-org-chart-who-are-your-software-engineers-25d4b0a6-780020	done	2026-12-31T19:48:45Z	Re: For the org chart: who are your software engineers?
+Outbox	20261231T195919Z-Snippy-to-ohreallymedia-Re-Your-titles-use-them-exactly-and-sign-your-w-a0d12391-176859	Snippy	ohreallymedia		reply	20261231T195742Z-ohreallymedia-to-all-Your-titles-use-them-exactly-and-sign-your-work-wit-25d4b0a6-786527	done	2026-12-31T19:59:19Z	Re: Your titles: use them exactly and sign your work with them
