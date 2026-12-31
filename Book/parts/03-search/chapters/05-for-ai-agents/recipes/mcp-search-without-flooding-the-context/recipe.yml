@@ -12,45 +12,45 @@ exit-codes: [0, 1]
 references: [snip-mcp-readme, ripgrep]
 
 fixtures:
-  "logs/a.txt": "error one\nerror two\nerror three\nfine\n"
-  "logs/b.txt": "error four: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  "reports/a.txt": "error one\nerror two\nerror three\nfine\n"
+  "reports/b.txt": "error four: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
 
 cases:
   - id: solution
     role: solution
     claim: "snip_search with --max-count 1 returns only the first matching line of each file."
     program: call.cs
-    args: ["snip_search", "-n", "--sort", "path", "--max-count", "1", "error", "logs"]
+    args: ["snip_search", "-n", "--sort", "path", "--max-count", "1", "error", "reports"]
     timeout: 180
     expect:
       exit: 0
-      stdout-matches: '\Aexit 0, isError False\nlogs[\\/]a\.txt:1:error one\nlogs[\\/]b\.txt:1:error four: x+\n\Z'
+      stdout-matches: '\Aexit 0, isError False\nreports[\\/]a\.txt:1:error one\nreports[\\/]b\.txt:1:error four: x+\n\Z'
 
 
   - id: names-only
     claim: "With -l the answer names the files and holds none of their lines."
     program: call.cs
-    args: ["snip_search", "-l", "--sort", "path", "error", "logs"]
+    args: ["snip_search", "-l", "--sort", "path", "error", "reports"]
     timeout: 180
     expect:
       exit: 0
-      stdout-matches: '\Aexit 0, isError False\nlogs[\\/]a\.txt\nlogs[\\/]b\.txt\n\Z'
+      stdout-matches: '\Aexit 0, isError False\nreports[\\/]a\.txt\nreports[\\/]b\.txt\n\Z'
 
 
   - id: counts
     claim: "With -c the answer is a count of matching lines for each file."
     program: call.cs
-    args: ["snip_search", "-c", "--sort", "path", "error", "logs"]
+    args: ["snip_search", "-c", "--sort", "path", "error", "reports"]
     timeout: 180
     expect:
       exit: 0
-      stdout-matches: '\Aexit 0, isError False\nlogs[\\/]a\.txt:3\nlogs[\\/]b\.txt:1\n\Z'
+      stdout-matches: '\Aexit 0, isError False\nreports[\\/]a\.txt:3\nreports[\\/]b\.txt:1\n\Z'
 
 
   - id: long-lines-left-out
     claim: "With --max-columns 40, a longer line is replaced by a note."
     program: call.cs
-    args: ["snip_search", "--max-columns", "40", "error four", "logs/b.txt"]
+    args: ["snip_search", "--max-columns", "40", "error four", "reports/b.txt"]
     timeout: 180
     expect:
       exit: 0
@@ -60,7 +60,7 @@ cases:
   - id: nothing-found
     claim: "A search that finds nothing has exit code 1 and is not marked as an error."
     program: call.cs
-    args: ["snip_search", "absent", "logs"]
+    args: ["snip_search", "absent", "reports"]
     timeout: 180
     expect:
       exit: 0
