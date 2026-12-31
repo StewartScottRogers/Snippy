@@ -1,6 +1,6 @@
 # Review rubric
 
-The standard an AI reviewer applies to a recipe after `lint.py` passes and `verify.py` has run. Lint checks shape; this checks sense. The reviewer writes its findings as a short report beside the recipe (`review.md`), and the author's accept or send-back goes in `editorial/log.md`. A recipe is not `published` until it has passed all three: lint, verify, review.
+The standard an AI reviewer applies to a recipe after `lint.py` passes and `verify.py` has run. Lint checks shape; this checks sense. The reviewer writes its findings as a short report beside the recipe (`review.md`), and the verdict goes in `editorial/log.md`. A recipe is published when it has passed lint, review and verification on all three systems (ADR-0012).
 
 ## Fitness
 

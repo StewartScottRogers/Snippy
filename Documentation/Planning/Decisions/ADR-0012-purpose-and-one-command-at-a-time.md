@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-31, by the author ("approved. Make sure to slip in a little research when the pool of new commands get small"). Replaces item 6 of ADR-0011 where they differ.
+Accepted, 2026-12-31, by the author ("approved. Make sure to slip in a little research when the pool of new commands get small"). Replaces, where they differ, item 6 of ADR-0011 and the last paragraph of ADR-0008: the author no longer accepts batches.
 
 ## The purpose
 
@@ -23,12 +23,14 @@ No command starts until the one before it has passed every stage and the author 
 | 7. Audit the recipes | Snippy | An AI that wrote none of them has looked for faults and gaps, and the findings are fixed |
 | 8. Sign-off | The author | Shown the evidence and asked; only a yes marks it complete |
 
-A fault found in a later stage sends the command back to stage 2. A command waiting on a release or an answer still holds the line.
+A fault in the program, found in a later stage, sends the command back to stage 2; a fault in a recipe is fixed where it is. A command waiting on a release or an answer still holds the line.
+
+The line is for new commands. The ten earlier ones are not in it. What is worked on, first first: a published recipe that is broken; the command in the line; while the line waits on others, the order of work below.
 
 ## Rules
 
 1. The author decides two things for each command: start it, and call it complete. Changes to the purpose, and anything that cannot be undone, are also the author's.
-2. Work that passes independent review and all three systems is published without waiting for the author.
+2. Work that passes independent review and all three systems is published without waiting for the author. A recipe's `accepted` status, and its line in `Book/editorial/log.md`, now record that; neither means the author read it.
 3. "Complete" must stay true. A finished command that a new release breaks is reopened and goes ahead of new work.
 4. The next command is the one that answers the most jobs on the wanted list that have no answer. It is suggested, and waits for the author's yes.
 5. The pool: when fewer than 10 candidates remain in `Book/references/candidate-protocols.yml`, do a research round that brings it to at least 20, without waiting to be asked (ADR-0006 says what a candidate needs).
