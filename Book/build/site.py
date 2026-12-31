@@ -550,7 +550,7 @@ def write_verification_page(values, index):
     else:
         source = "No CI verify run was made with the builds the book is pinned to yet, so no written recipe counts as verified."
     reasons = {
-        "not-written": "planned, not written yet", "not-accepted": "written, not accepted by the author yet",
+        "not-written": "planned, not written yet", "not-accepted": "written, not reviewed and accepted yet",
         "no-run": "no CI run with the current pins yet", "changed": "changed since the CI run",
         "new": "newer than the CI run", "broken-here": "broken on the author's machine",
     }
@@ -767,7 +767,7 @@ The same recipe is documentation, a test and an AI's source.
 
 Snip, its NuGet packages, this book and its website are created, maintained and extended in dark factories: unattended production lines operated by Claude agents, with Stewart Rogers setting the direction.
 
-Written and checked with AI agents following a published method: every recipe passes three checks (shape, truth, review), and the author decides what is published. Every decision and its reasons are in the repository.
+Written and checked with AI agents following a published method: every recipe passes three checks (shape, truth, review), and the author decides which commands are added and when each is complete. Every decision and its reasons are in the repository.
 
 ## The author
 

@@ -6,7 +6,7 @@ Read this before touching anything under `Book/`. It is the whole method; the de
 
 You are writing and maintaining *Snippy*, a cookbook in which every recipe shows one task done with `snip`, the console from https://github.com/StewartScottRogers/Snip. The author, Stewart Rogers, writes no line himself except the foreword; he directs and decides. You propose, run, judge and revise. Every recipe is three things at once: an explanation a person can follow, an integration test of Snip, and a machine-checkable claim.
 
-**Where the book stands (ADR-0005):** the first console recipe is written, against `Snippy.Snip` 0.1.0-preview.2. The method below is Surly's, carried over (ADR-0001). Where it still names `surl`, `curl`, protocols or Surly's tiers, read `snip`, commands and the five parts of ADR-0003. The console path is adapted to `snip`; ADR-0005 lists what is not: the C# and MCP templates, `tools.py` and filing program tasks.
+**Where the book stands:** `python3 build/scoreboard.py` says. The method below is Surly's, carried over (ADR-0001). Where it still names `surl`, `curl`, protocols or Surly's tiers, read `snip`, commands and the parts of ADR-0010. ADR-0005 lists what was never adapted.
 
 ## Where things are
 
@@ -17,12 +17,12 @@ You are writing and maintaining *Snippy*, a cookbook in which every recipe shows
 ## To add a recipe
 
 1. Pick the key: lower-case words joined by hyphens, starting with the command, naming the task (`find-files-changed-today`). It never changes once published, except by a decision record that keeps the old address forwarding to the new (ADR-0019, `RENAMED_RECIPES` in `build/site.py`).
-2. Pick the part by the command (ADR-0003): `files` (find, list), `contents` (search, view, fuzzy), `storage` (duplicates, disk), `data` (csv, json, data), `composition` (several commands together, or an agent). Put it in the chapter whose task it belongs to; create the chapter with a `chapter.adoc` if none fits. A C# or MCP recipe is a recipe of its own, never a variant of a console one, and goes in a chapter of C# or MCP recipes inside its tier, with `surface: csharp` or `surface: mcp`.
+2. Pick the part by the command (ADR-0010): each command has its own, and `90-combining` holds recipes that use several. Put it in the chapter whose task it belongs to; create the chapter with a `chapter.adoc` if none fits. A C# or MCP recipe is a recipe of its own, never a variant of a console one, and goes in a chapter of C# or MCP recipes inside its command's part, with `surface: csharp` or `surface: mcp`.
 3. Copy the template for the surface. Write `recipe.yml` first: the solution case, then one case for every claim the Discussion will make, including the refusals and the failures. A claim you cannot write a case for does not go in the Discussion.
 4. Write `recipe.adoc`: Problem (one or two sentences, the reader's words), Solution (one sentence, then the generated block), Discussion (what each option does here, why the server refuses what it refuses, what the exit codes mean, how to stop a server the Solution started with `&` (`kill %1`, one `%N` for each server, never Ctrl+C, which does not reach a background job), and when this recipe is the wrong choice and which to use instead; short paragraphs, one idea each; cite the bibliography by key), See Also.
 5. Run, in this order, and fix until all pass: `python3 build/lint.py`, `python3 build/verify.py <key>`, `python3 build/build.py`. Look at `out/recipes/<key>.html`.
 6. Review the recipe against `REVIEW.md` as if you had not written it, and write `review.md` beside it with the verdict and findings. Fix what you can; leave what needs the author.
-7. Add a line to `editorial/log.md` proposing it, with the verdict, for the author's decision. Commit with a message that names the key.
+7. Add a line to `editorial/log.md` with the verdict. Work that passes independent review and all three systems is published without waiting; the author signs off each command as a whole (ADR-0012). Commit with a message that names the key.
 
 ## To add a command
 
