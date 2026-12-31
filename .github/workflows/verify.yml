@@ -8,6 +8,10 @@ on:
   workflow_dispatch:
   push:
     branches: ["verify-run/**"]
+# A newer commit on the branch replaces the run, so that macOS runners are not held for old work.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
