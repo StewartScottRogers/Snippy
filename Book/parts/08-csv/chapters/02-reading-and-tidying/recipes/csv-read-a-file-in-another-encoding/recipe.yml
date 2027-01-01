@@ -5,7 +5,7 @@ key: csv-read-a-file-in-another-encoding
 title: Reading a File in Another Encoding
 protocols: [csv]
 tier: csv
-snip-options: [-e, -t, -v, --add-bom, -c, -m, --length-mismatch]
+snip-options: ["-e", "-t", "-v", "--add-bom", "-c", "-m", "--length-mismatch", "-y", "--freq", "-f"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -95,6 +95,189 @@ cases:
   - id: mark-on-a-check
     claim: "csvclean takes --add-bom too."
     run: "snip csv csvclean --add-bom --length-mismatch names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: csvformat-utf-16-with-tabs
+    claim: "csvformat takes -e and -t, and reads the UTF-16 file separated by tabs."
+    run: "snip csv csvformat -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n"
+
+  - id: csvformat-see-the-error
+    claim: "csvformat takes -v, and the message names the byte it could not read."
+    run: "snip csv csvformat -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: csvformat-mark-for-excel
+    claim: "csvformat takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv csvformat --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: csvjoin-utf-16-with-tabs
+    claim: "csvjoin takes -e and -t, and reads the UTF-16 file separated by tabs."
+    run: "snip csv csvjoin -y 0 -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n"
+
+  - id: csvjoin-see-the-error
+    claim: "csvjoin takes -v, and the message names the byte it could not read."
+    run: "snip csv csvjoin -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: csvjoin-mark-for-excel
+    claim: "csvjoin takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv csvjoin --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: csvjson-utf-16-with-tabs
+    claim: "csvjson takes -e and -t, and reads the UTF-16 file separated by tabs."
+    run: "snip csv csvjson -y 0 -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "[{\"name\": \"Ada\", \"city\": \"Paris\"}, {\"name\": \"Bob\", \"city\": \"Rome\"}]"
+
+  - id: csvjson-see-the-error
+    claim: "csvjson takes -v, and the message names the byte it could not read."
+    run: "snip csv csvjson -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: csvjson-mark-for-excel
+    claim: "csvjson takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv csvjson --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeff[{\"name\": \"Ren\u00e9e\", \"city\": \"Paris\"}]"
+
+  - id: csvlook-utf-16-with-tabs
+    claim: "csvlook takes -e and -t, and reads the UTF-16 file separated by tabs."
+    run: "snip csv csvlook -y 0 -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "| name | city  |\n| ---- | ----- |\n| Ada  | Paris |\n| Bob  | Rome  |\n"
+
+  - id: csvlook-see-the-error
+    claim: "csvlook takes -v, and the message names the byte it could not read."
+    run: "snip csv csvlook -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: csvlook-mark-for-excel
+    claim: "csvlook takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv csvlook --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeff| name  | city  |\n| ----- | ----- |\n| Ren\u00e9e | Paris |\n"
+
+  - id: csvsort-utf-16-with-tabs
+    claim: "csvsort takes -e and -t, and reads the UTF-16 file separated by tabs."
+    run: "snip csv csvsort -y 0 -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n"
+
+  - id: csvsort-see-the-error
+    claim: "csvsort takes -v, and the message names the byte it could not read."
+    run: "snip csv csvsort -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: csvsort-mark-for-excel
+    claim: "csvsort takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv csvsort --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: csvstack-in-latin-1
+    claim: "csvstack takes -e: read as Latin-1, the accented letter of this UTF-8 file comes out as two others."
+    run: "snip csv csvstack -e latin-1 names.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\nRen\u00c3\u00a9e,Paris\n"
+
+  - id: csvstack-with-tabs
+    claim: "csvstack takes -t, and reads the file separated by tabs."
+    run: "snip csv csvstack -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n"
+
+  - id: csvstack-see-the-error
+    claim: "csvstack takes -v, and the message names the byte it could not read."
+    run: "snip csv csvstack -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: csvstack-mark-for-excel
+    claim: "csvstack takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv csvstack --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: csvstat-utf-16-with-tabs
+    claim: "csvstat takes -e and -t, and reads the UTF-16 file separated by tabs."
+    run: "snip csv csvstat --freq -c city -y 0 -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "{ \"Paris\": 1, \"Rome\": 1 }\n"
+
+  - id: csvstat-see-the-error
+    claim: "csvstat takes -v, and the message names the byte it could not read."
+    run: "snip csv csvstat -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: csvstat-mark-for-excel
+    claim: "csvstat takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv csvstat --freq -c city --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeff{ \"Paris\": 1 }\n"
+
+  - id: in2csv-utf-16-with-tabs
+    claim: "in2csv takes -e and -t, and reads the UTF-16 file separated by tabs."
+    run: "snip csv in2csv -f csv -y 0 -e utf-16 -t export.txt"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n"
+
+  - id: in2csv-see-the-error
+    claim: "in2csv takes -v, and the message names the byte it could not read."
+    run: "snip csv in2csv -f csv -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "UnicodeDecodeError: Unable to translate bytes [C3]"
+
+  - id: in2csv-mark-for-excel
+    claim: "in2csv takes --add-bom, and puts the byte-order mark first."
+    run: "snip csv in2csv -f csv --add-bom names.csv"
     expect:
       exit: 0
       stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"

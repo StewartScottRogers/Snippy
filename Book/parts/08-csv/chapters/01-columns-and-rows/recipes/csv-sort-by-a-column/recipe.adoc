@@ -33,6 +33,10 @@ The sorted rows are printed and the file is not changed. A column that is not in
 
 Do not use `csvsort` to sort numbers in a file whose other columns must come through untouched. `snip data --icsv --ocsv sort -nf count stock.csv` sorts the counts as numbers and rewrites nothing: see <<data-sort-by-several-fields>>.
 
+In that `snip data` command, `--icsv` reads CSV and `--ocsv` writes it.
+
+`-n`, or `--names`, lists the column names and their numbers, and sorts nothing. With `--zero` the numbers given to `-c` are counted from 0.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

@@ -18,3 +18,11 @@ All cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Each new option h
 1. Truth (5), fixed: the new claim said rows are counted from the heading, which no case shows. Narrowed.
 
 Snippy Lane Reviewer
+
+## Review of 2027-01-01: `-K` for six more tools
+
+Verdict: accept (no findings)
+
+Reviewed by an AI that did not write it, against REVIEW.md. 16 of 16 cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Linux and macOS have not been run.
+
+Snippy Lane Reviewer

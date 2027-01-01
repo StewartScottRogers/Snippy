@@ -3,4 +3,5 @@
 if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'orders.csv'), "order,customer,city,amount,paid`n1001,Ada,Paris,120.50,2026-01-05`n1002,`"Bob, Jr.`",Rome,9,2026-01-06`n1003,Cleo,New Paris,45,`n1004,Ada,Oslo,300,2026-01-09`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'gaps.csv'), "item,amount`npen,10`nink,N/A`ncup,`nhat,3`nmap,7`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'codes.csv'), "code,count`n020,4`n007,5`n")
 snip csv csvstat orders.csv

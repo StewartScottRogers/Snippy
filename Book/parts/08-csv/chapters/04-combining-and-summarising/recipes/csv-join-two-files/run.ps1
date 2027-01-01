@@ -8,4 +8,6 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'prices.csv'), "code,price,since,note`n020,1.50,1/2/2026,N/A`n7,12,2/3/2026,late`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'members.csv'), "id,name`n2,Ada`n,Bob`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'fees.csv'), "id,fee`n2,10`n,5`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'codes.csv'), "code,name`n007,ink`n020,pen`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'stock.csv'), "code,count`n7,3`n020,5`n")
 snip csv csvjoin -c id customers.csv orders.csv

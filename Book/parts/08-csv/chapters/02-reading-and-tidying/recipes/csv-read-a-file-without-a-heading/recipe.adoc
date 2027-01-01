@@ -33,6 +33,12 @@ Use `-H` only on files that need it. In a file that has a heading, it turns the 
 
 If there is a heading further down, below a title, see <<csv-skip-lines-above-the-heading>>.
 
+`csvformat`, `csvjoin`, `csvlook`, `csvstat` and `in2csv` take `-H` as well. Those that work out types rewrite `020` as 20 while they are at it.
+
+`-f csv` tells `in2csv` that the file it is given is CSV.
+
+`--type`, for `csvstat`, prints the kind of data in each column.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

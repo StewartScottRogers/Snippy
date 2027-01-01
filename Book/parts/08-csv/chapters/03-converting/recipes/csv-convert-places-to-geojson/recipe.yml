@@ -5,7 +5,7 @@ key: csv-convert-places-to-geojson
 title: Turning a List of Places into GeoJSON
 protocols: [csv]
 tier: csv
-snip-options: [--lat, --lon, -k, --crs, --no-bbox, --geometry, -c, -r]
+snip-options: ["--lat", "--lon", "-k", "--crs", "--no-bbox", "--geometry", "-c", "-r", "--type", "--zero"]
 exit-codes: [0, 1, 2]
 references: [csvkit, snip-readme]
 
@@ -22,6 +22,7 @@ fixtures:
   walks.csv: |
     name,latitude,longitude,shape
     River,51.5,-0.1,"{""type"": ""LineString"", ""coordinates"": [[-0.1, 51.5], [-0.2, 51.6]]}"
+  typed.csv: "name,lat,lon,kind\nHeathrow,51.47,-0.45,airport\n"
 
 cases:
   - id: solution
@@ -148,3 +149,24 @@ cases:
     expect:
       exit: 1
       stdout: ""
+
+  - id: a-type-column
+    claim: "--type names a column that is left out of the properties; each feature is still a Feature with a Point."
+    run: "snip csv csvjson --lat lat --lon lon --type kind typed.csv"
+    expect:
+      exit: 0
+      stdout: "{\"type\": \"FeatureCollection\", \"bbox\": [-0.45, 51.47, -0.45, 51.47], \"features\": [{\"type\": \"Feature\", \"properties\": {\"name\": \"Heathrow\"}, \"geometry\": {\"type\": \"Point\", \"coordinates\": [-0.45, 51.47]}}]}"
+
+  - id: numbers-from-zero
+    claim: "Column numbers given to --lat, --lon and --type are counted from 0 here, with no --zero."
+    run: "snip csv csvjson --lat 1 --lon 2 --type 3 typed.csv"
+    expect:
+      exit: 0
+      stdout: "{\"type\": \"FeatureCollection\", \"bbox\": [-0.45, 51.47, -0.45, 51.47], \"features\": [{\"type\": \"Feature\", \"properties\": {\"name\": \"Heathrow\"}, \"geometry\": {\"type\": \"Point\", \"coordinates\": [-0.45, 51.47]}}]}"
+
+  - id: zero-counts-from-one
+    claim: "With --zero, csvjson counts those numbers from 1, the reverse of what the option says."
+    run: "snip csv csvjson --zero --lat 2 --lon 3 --type 4 typed.csv"
+    expect:
+      exit: 0
+      stdout: "{\"type\": \"FeatureCollection\", \"bbox\": [-0.45, 51.47, -0.45, 51.47], \"features\": [{\"type\": \"Feature\", \"properties\": {\"name\": \"Heathrow\"}, \"geometry\": {\"type\": \"Point\", \"coordinates\": [-0.45, 51.47]}}]}"

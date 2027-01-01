@@ -5,7 +5,7 @@ key: csv-read-a-file-without-a-heading
 title: Reading a CSV File Without a Heading
 protocols: [csv]
 tier: csv
-snip-options: [-H, -c, -m, -E, -n, -I]
+snip-options: ["-H", "-c", "-m", "-E", "-n", "-I", "--type", "-f"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -96,3 +96,38 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "You cannot use --no-header-row with the -n or --names options."
+
+  - id: csvformat-no-heading
+    claim: "csvformat takes -H: the first line is data, and the columns are named by letters."
+    run: "snip csv csvformat -H parts.csv"
+    expect:
+      exit: 0
+      stdout: "a,b,c,d\n020,Ada,Paris,1.50\n007,\"Bob, Jr.\",Rome,9\n031,Cleo,Oslo,45\n"
+
+  - id: csvjoin-no-heading
+    claim: "csvjoin takes -H: the first line is data, and the columns are named by letters."
+    run: "snip csv csvjoin -H parts.csv"
+    expect:
+      exit: 0
+      stdout: "a,b,c,d\n20,Ada,Paris,1.50\n7,\"Bob, Jr.\",Rome,9\n31,Cleo,Oslo,45\n"
+
+  - id: csvlook-no-heading
+    claim: "csvlook takes -H: the first line is data, and the columns are named by letters."
+    run: "snip csv csvlook -H parts.csv"
+    expect:
+      exit: 0
+      stdout: "|  a | b        | c     |    d |\n| -- | -------- | ----- | ---- |\n| 20 | Ada      | Paris |  1.5 |\n|  7 | Bob, Jr. | Rome  |  9.0 |\n| 31 | Cleo     | Oslo  | 45.0 |\n"
+
+  - id: csvstat-no-heading
+    claim: "csvstat takes -H: the first line is data, and the columns are named by letters."
+    run: "snip csv csvstat --type -H parts.csv"
+    expect:
+      exit: 0
+      stdout: "  1. a: Number\n  2. b: Text\n  3. c: Text\n  4. d: Number\n"
+
+  - id: in2csv-no-heading
+    claim: "in2csv takes -H: the first line is data, and the columns are named by letters."
+    run: "snip csv in2csv -f csv -H parts.csv"
+    expect:
+      exit: 0
+      stdout: "a,b,c,d\n20,Ada,Paris,1.50\n7,\"Bob, Jr.\",Rome,9\n31,Cleo,Oslo,45\n"

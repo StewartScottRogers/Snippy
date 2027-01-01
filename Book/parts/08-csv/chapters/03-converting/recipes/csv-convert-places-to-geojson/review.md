@@ -13,3 +13,13 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-27. Verif
 4. Solution, fixed: the filter looked at the latitude only, so a row with a latitude and no longitude still stopped the conversion. It now names both columns, with such a row in the fixture.
 5. Truth, fixed: that `--geometry` still needs `--lat` and `--lon` had no case. Added.
 6. Settled on 2026-12-27: Snip measured csvkit 2.2.0, which fails the same way at 0, so this is not a fault in `snip`. The recipe no longer calls it one.
+
+## Review of 2027-01-01: `--type`, `--zero`
+
+Verdict: accept (no findings)
+
+Reviewed by an AI that did not write it, against REVIEW.md. 17 of 17 cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Linux and macOS have not been run.
+
+1. The reversed `--zero` is described as going against what the option says, not as intended.
+
+Snippy Lane Reviewer

@@ -5,7 +5,7 @@ key: csv-convert-to-json
 title: Converting CSV to JSON
 protocols: [csv]
 tier: csv
-snip-options: [-i, --stream, -k, --no-leading-zeroes, -I, --blanks]
+snip-options: ["-i", "--stream", "-k", "--no-leading-zeroes", "-I", "--blanks", "-f"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -105,3 +105,10 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "No such file or directory: 'missing.csv'"
+
+  - id: tidy-the-csv-keeping-zeros
+    claim: "in2csv takes --no-leading-zeroes too: rewriting the CSV, it leaves 020 as it is."
+    run: "snip csv in2csv -f csv --no-leading-zeroes parts.csv"
+    expect:
+      exit: 0
+      stdout: "code,price,added,note\n020,1.50,2026-01-02,\n007,12,2026-02-03,\n"

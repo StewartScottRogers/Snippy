@@ -23,4 +23,12 @@ name	city
 Ada	Paris, France
 Cleo	Oslo
 EOF
+cat > pipes.csv <<'EOF'
+name;city
+Ada;Paris
+EOF
+cat > hash.csv <<'EOF'
+name#city
+Ada#Paris
+EOF
 snip csv csvformat -d ";" sales.csv

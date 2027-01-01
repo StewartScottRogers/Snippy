@@ -35,6 +35,10 @@ A locale that is not known exits 1.
 
 When the only trouble is the semicolons, this is more than you need: see <<csv-change-the-delimiter>>.
 
+`csvlook`, `csvjoin` and `in2csv` take `-L` too. So does `csvformat`, where it matters with `-U 2`, which reads the numbers in order to leave them unquoted.
+
+`-f csv` tells `in2csv` that the file it is given is CSV.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

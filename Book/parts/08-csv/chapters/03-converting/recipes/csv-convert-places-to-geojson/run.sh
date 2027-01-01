@@ -18,4 +18,8 @@ cat > walks.csv <<'EOF'
 name,latitude,longitude,shape
 River,51.5,-0.1,"{""type"": ""LineString"", ""coordinates"": [[-0.1, 51.5], [-0.2, 51.6]]}"
 EOF
+cat > typed.csv <<'EOF'
+name,lat,lon,kind
+Heathrow,51.47,-0.45,airport
+EOF
 snip csv csvjson --lat latitude --lon longitude airports.csv

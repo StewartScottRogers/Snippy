@@ -31,6 +31,14 @@ When the named encoding cannot read the file, the command exits 1. Add `-v`, or 
 
 For a file separated by tabs that is already UTF-8, see <<csv-change-the-delimiter>>. To search text in other encodings, see <<search-files-in-another-encoding>>.
 
+`csvformat`, `csvjoin`, `csvjson`, `csvlook`, `csvsort`, `csvstack`, `csvstat` and `in2csv` take `-e`, `-v` and `--add-bom`, and all of them read tabs with `-t`.
+
+`-y 0` in these commands stops a tool guessing the delimiter, so that it is `-t` that finds the tabs. `csvstat` with `--freq` and `-c` prints the values it found in one column.
+
+A wrong encoding does not always stop a tool. When `csvstack` is told that the UTF-8 file of names is `latin-1`, one accented letter comes out as two characters, and the exit code is 0.
+
+`-f csv` tells `in2csv` that the file it is given is CSV.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

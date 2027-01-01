@@ -8,4 +8,9 @@ date;amount
 03.02.2026;1.234,50
 11.01.2026;9,5
 EOF
+cat > prices.csv <<'EOF'
+item;price
+pen;1,50
+ink;12,25
+EOF
 snip csv csvsort -L de_DE --date-format "%d.%m.%Y" -c amount ledger.csv

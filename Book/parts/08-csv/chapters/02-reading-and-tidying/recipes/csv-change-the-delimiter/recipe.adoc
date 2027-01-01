@@ -37,6 +37,18 @@ You may not need a new file at all. `csvcut` accepts `-d` too, so it can pick th
 
 If the columns are lined up with spaces and not separated by one character, see <<csv-convert-a-fixed-width-file>>.
 
+`csvjoin`, `csvjson`, `csvlook`, `csvsort`, `csvstat` and `in2csv` try to guess the delimiter from the file. `-y 0`, or `--snifflimit 0`, stops the guess, and a file of semicolons is then read as one column.
+
+Where the guess fails, name the character with `-d`. Those tools still try to guess, and may print a warning on standard error; the character you gave is the one used. `csvstack` takes `-d` too, and never guesses.
+
+All of them read tabs with `-t`.
+
+`-f csv` tells `in2csv` that the file it is given is CSV.
+
+With `csvstat`, `--type` prints the kind of data in each column, and `--len` the length of the longest value.
+
+`csvclean` needs a check to run: `--length-mismatch` reports rows with too few values. With `csvgrep`, `-m` is the text to look for.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

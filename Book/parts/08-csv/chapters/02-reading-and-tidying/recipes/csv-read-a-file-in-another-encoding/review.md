@@ -12,3 +12,11 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2027-01-01. 11 of
 3. Machine (12), fixed: the error cases no longer pin the exception's class name, and the `ascii` case now asserts that the message suggests `-v`.
 
 Snippy Lane Reviewer
+
+## Review of 2027-01-01: `-e`, `-v`, `--add-bom`, `-t` for more tools
+
+Verdict: accept (no findings)
+
+Reviewed by an AI that did not write it, against REVIEW.md. 36 of 36 cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Linux and macOS have not been run.
+
+Snippy Lane Reviewer

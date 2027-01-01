@@ -26,4 +26,9 @@ line_number,item
 7,pen
 9,cup
 EOF
+cat > towns.csv <<'EOF'
+town,n
+Leeds,4
+York,5
+EOF
 snip csv csvcut -l orders.csv

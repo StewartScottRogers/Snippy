@@ -5,7 +5,7 @@ key: csv-show-as-a-table
 title: Showing a CSV File as a Table
 protocols: [csv]
 tier: csv
-snip-options: [-I, --blanks, --max-precision, --max-rows, --max-columns, --max-column-width, -c]
+snip-options: ["-I", "--blanks", "--max-precision", "--max-rows", "--max-columns", "--max-column-width", "-c", "--no-leading-zeroes", "--no-number-ellipsis"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -108,3 +108,17 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "Row 1 has 3 values, but Table only has 2 columns."
+
+  - id: zeros-kept
+    claim: "With --no-leading-zeroes a code keeps its zero in the table."
+    run: "snip csv csvlook --no-leading-zeroes parts.csv"
+    expect:
+      exit: 0
+      stdout: "| code | item | weight |      added |\n| ---- | ---- | ------ | ---------- |\n| 020  | pen  | 3.142\u2026 | 2026-01-02 |\n| 007  | ink  | 2.000\u2026 | 2026-02-03 |\n"
+
+  - id: no-ellipsis
+    claim: "With --no-number-ellipsis a number that has more decimals is cut short with no mark."
+    run: "snip csv csvlook --max-precision 2 --no-number-ellipsis parts.csv"
+    expect:
+      exit: 0
+      stdout: "| code | item | weight |      added |\n| ---- | ---- | ------ | ---------- |\n|   20 | pen  |   3.14 | 2026-01-02 |\n|    7 | ink  |   2.00 | 2026-02-03 |\n"

@@ -37,6 +37,14 @@ Large numbers are printed with commas between the thousands. `-G` leaves them ou
 
 These are figures for the whole file. For a total for each customer, see <<data-total-a-field-for-each-group>>.
 
+`--median`, `--nulls`, `--non-nulls` and `--max-precision` each print one figure. `-n`, or `--names`, prints the column names alone.
+
+`--json` writes the summary as JSON (JavaScript Object Notation), and `-i 2` indents it. `--zero` counts the columns given to `-c` from 0.
+
+`--no-leading-zeroes` reports a column of codes such as `020` as text, not numbers.
+
+`--type` prints the kind of data in each column, and nothing else.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

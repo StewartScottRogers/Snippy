@@ -5,7 +5,7 @@ key: csv-skip-lines-above-the-heading
 title: Skipping Lines Above the Heading
 protocols: [csv]
 tier: csv
-snip-options: [-K, -n, -c, -i, -m]
+snip-options: ["-K", "-n", "-c", "-i", "-m", "--empty-columns", "-I", "--type"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -101,3 +101,45 @@ cases:
     expect:
       exit: 0
       stdout: "city,code,amount\nParis,020,120.50\nRome,007,9\nTotal,,129.50\n"
+
+  - id: csvformat-below-a-title
+    claim: "csvformat takes -K 3, and reads the heading from below the title."
+    run: "snip csv csvformat -K 3 report.csv"
+    expect:
+      exit: 0
+      stdout: "city,code,amount\nParis,020,120.50\nRome,007,9\nTotal,,129.50\n"
+
+  - id: csvjoin-below-a-title
+    claim: "csvjoin takes -K 3, and reads the heading from below the title."
+    run: "snip csv csvjoin -K 3 report.csv"
+    expect:
+      exit: 0
+      stdout: "city,code,amount\nParis,20,120.50\nRome,7,9\nTotal,,129.50\n"
+
+  - id: csvjson-below-a-title
+    claim: "csvjson takes -K 3, and reads the heading from below the title."
+    run: "snip csv csvjson -K 3 -I report.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"city\": \"Paris\", \"code\": \"020\", \"amount\": \"120.50\"}, {\"city\": \"Rome\", \"code\": \"007\", \"amount\": \"9\"}, {\"city\": \"Total\", \"code\": null, \"amount\": \"129.50\"}]"
+
+  - id: csvlook-below-a-title
+    claim: "csvlook takes -K 3, and reads the heading from below the title."
+    run: "snip csv csvlook -K 3 -I report.csv"
+    expect:
+      exit: 0
+      stdout: "| city  | code | amount |\n| ----- | ---- | ------ |\n| Paris | 020  | 120.50 |\n| Rome  | 007  | 9      |\n| Total |      | 129.50 |\n"
+
+  - id: csvsort-below-a-title
+    claim: "csvsort takes -K 3, and reads the heading from below the title."
+    run: "snip csv csvsort -c code -K 3 -I report.csv"
+    expect:
+      exit: 0
+      stdout: "city,code,amount\nRome,007,9\nParis,020,120.50\nTotal,,129.50\n"
+
+  - id: csvstat-below-a-title
+    claim: "csvstat takes -K 3, and reads the heading from below the title."
+    run: "snip csv csvstat --type -K 3 report.csv"
+    expect:
+      exit: 0
+      stdout: "  1. city: Text\n  2. code: Number\n  3. amount: Number\n"

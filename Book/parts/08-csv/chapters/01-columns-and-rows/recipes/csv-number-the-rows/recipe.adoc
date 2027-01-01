@@ -35,6 +35,12 @@ The number belongs to this copy of the file. Number a changed file again and the
 
 If the rows have a column that identifies them, such as an order number, refer to that. To give the column another name, see <<data-rename-and-reorder-fields>>.
 
+`csvformat`, `csvjoin`, `csvsort`, `csvstack` and `in2csv` take `-l` and name the column `line_number`. `csvlook` takes it too, and calls the column `line_numbers`.
+
+`csvjson` and `csvstat` accept `-l` and add nothing, since what they write is not rows of CSV.
+
+`-f csv` tells `in2csv` that the file it is given is CSV.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

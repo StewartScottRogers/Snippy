@@ -35,6 +35,10 @@ Lines are counted as a text editor counts them. A title in quotation marks that 
 
 If there are no column names at all, see <<csv-read-a-file-without-a-heading>>. For comments between the rows, see <<data-skip-comment-lines>>.
 
+`csvformat`, `csvjoin`, `csvjson`, `csvlook`, `csvsort` and `csvstat` take `-K` too. `-I`, where it is used here, keeps each value as written.
+
+`--type`, for `csvstat`, prints the kind of data in each column.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

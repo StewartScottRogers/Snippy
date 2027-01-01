@@ -41,4 +41,14 @@ id,fee
 2,10
 ,5
 EOF
+cat > codes.csv <<'EOF'
+code,name
+007,ink
+020,pen
+EOF
+cat > stock.csv <<'EOF'
+code,count
+7,3
+020,5
+EOF
 snip csv csvjoin -c id customers.csv orders.csv

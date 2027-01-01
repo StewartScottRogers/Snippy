@@ -33,4 +33,8 @@ cat > plain.csv <<'EOF'
 a,b
 "1",x
 EOF
+cat > club.csv <<'EOF'
+name, city
+'Smith, Jo', Leeds
+EOF
 snip csv csvcut -q "'" -S -c city quoted.csv

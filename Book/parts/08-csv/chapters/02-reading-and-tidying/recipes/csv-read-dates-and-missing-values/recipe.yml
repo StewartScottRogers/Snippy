@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-read-dates-and-missing-values
+title: Reading Your Own Dates and Missing Values
+protocols: [csv]
+tier: csv
+snip-options: [--date-format, --datetime-format, --null-value, -c, --min, --max, --nulls]
+exit-codes: [0]
+references: [csvkit, snip-readme]
+
+fixtures:
+  log.csv: |
+    when,day,qty,note
+    05/01/2026 14:30,05/01/2026,1.5,TBD
+    12/01/2026 09:00,12/01/2026,2.25,late
+
+cases:
+
+  - id: solution
+    role: solution
+    claim: "Day comes before month in both columns, and TBD is left empty."
+    run: "snip csv csvsort -c when --null-value TBD --date-format \"%d/%m/%Y\" --datetime-format \"%d/%m/%Y %H:%M\" log.csv"
+    expect:
+      exit: 0
+      stdout: "when,day,qty,note\n2026-01-05T14:30:00,2026-01-05,1.5,\n2026-01-12T09:00:00,2026-01-12,2.25,late\n"
+
+  - id: with-csvjson
+    claim: "csvjson takes the same three options, and reads day before month and TBD as missing."
+    run: "snip csv csvjson --null-value TBD --date-format \"%d/%m/%Y\" --datetime-format \"%d/%m/%Y %H:%M\" log.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"when\": \"2026-01-05T14:30:00\", \"day\": \"2026-01-05\", \"qty\": 1.5, \"note\": null}, {\"when\": \"2026-01-12T09:00:00\", \"day\": \"2026-01-12\", \"qty\": 2.25, \"note\": \"late\"}]"
+
+  - id: with-csvjoin
+    claim: "csvjoin takes the same three options, and reads day before month and TBD as missing."
+    run: "snip csv csvjoin --null-value TBD --date-format \"%d/%m/%Y\" --datetime-format \"%d/%m/%Y %H:%M\" log.csv"
+    expect:
+      exit: 0
+      stdout: "when,day,qty,note\n2026-01-05T14:30:00,2026-01-05,1.5,\n2026-01-12T09:00:00,2026-01-12,2.25,late\n"
+
+  - id: with-csvlook
+    claim: "csvlook takes the same three options, and reads day before month and TBD as missing."
+    run: "snip csv csvlook --null-value TBD --date-format \"%d/%m/%Y\" --datetime-format \"%d/%m/%Y %H:%M\" log.csv"
+    expect:
+      exit: 0
+      stdout: "|                when |        day |  qty | note |\n| ------------------- | ---------- | ---- | ---- |\n| 2026-01-05 14:30:00 | 2026-01-05 | 1.50 |      |\n| 2026-01-12 09:00:00 | 2026-01-12 | 2.25 | late |\n"
+
+  - id: with-in2csv
+    claim: "in2csv takes the same three options, and reads day before month and TBD as missing."
+    run: "snip csv in2csv -f csv --null-value TBD --date-format \"%d/%m/%Y\" --datetime-format \"%d/%m/%Y %H:%M\" log.csv"
+    expect:
+      exit: 0
+      stdout: "when,day,qty,note\n2026-01-05T14:30:00,2026-01-05,1.5,\n2026-01-12T09:00:00,2026-01-12,2.25,late\n"
+
+  - id: month-first-without-the-patterns
+    claim: "Without the patterns 05/01/2026 is read as May 1, and TBD stays a word."
+    run: "snip csv csvsort -c when log.csv"
+    expect:
+      exit: 0
+      stdout: "when,day,qty,note\n2026-05-01T14:30:00,2026-05-01,1.5,TBD\n2026-12-01T09:00:00,2026-12-01,2.25,late\n"
+
+  - id: the-date-time-pattern-alone
+    claim: "With --datetime-format alone, the quantity 1.5 is read as a date, and the exit code is 0."
+    run: "snip csv csvsort -c when --datetime-format \"%d/%m/%Y %H:%M\" log.csv"
+    expect:
+      exit: 0
+      stdout: "when,day,qty,note\n2026-01-05T14:30:00,2026-05-01,2001-01-05,TBD\n2026-01-12T09:00:00,2026-12-01,2001-02-25,late\n"
+
+  - id: the-option-takes-the-file-name
+    claim: "Put last, --null-value takes the file name as one more missing value, the command reads nothing, and the exit code is 0."
+    run: "snip csv csvsort --null-value TBD log.csv < {{null}}"
+    expect:
+      exit: 0
+      stdout: "\n"
+
+  - id: statistics-of-dates
+    claim: "csvstat takes --datetime-format beside --date-format: the earliest time is in January."
+    run: "snip csv csvstat --date-format \"%d/%m/%Y\" --datetime-format \"%d/%m/%Y %H:%M\" --min -c when log.csv"
+    expect:
+      exit: 0
+      stdout: "2026-01-05 14:30:00\n"
+
+  - id: statistics-of-a-date-column
+    claim: "csvstat reads a column of days with --date-format: the latest is January 12."
+    run: "snip csv csvstat --date-format \"%d/%m/%Y\" --max -c day log.csv"
+    expect:
+      exit: 0
+      stdout: "2026-01-12\n"
+
+  - id: statistics-of-gaps
+    claim: "csvstat takes --null-value, and counts TBD as a missing value."
+    run: "snip csv csvstat --null-value TBD --nulls -c note log.csv"
+    expect:
+      exit: 0
+      stdout: "True\n"
+
+  - id: in2csv-by-the-file-name
+    claim: "Without -f csv, in2csv knows a CSV file by its name."
+    run: "snip csv in2csv --null-value TBD --date-format \"%d/%m/%Y\" --datetime-format \"%d/%m/%Y %H:%M\" log.csv"
+    expect:
+      exit: 0
+      stdout: "when,day,qty,note\n2026-01-05T14:30:00,2026-01-05,1.5,\n2026-01-12T09:00:00,2026-01-12,2.25,late\n"

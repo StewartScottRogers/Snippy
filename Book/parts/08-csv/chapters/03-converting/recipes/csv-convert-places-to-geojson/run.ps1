@@ -4,4 +4,5 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'airports.csv'), "code,name,latitude,longitude`nLHR,Heathrow,51.47,-0.45`nSYD,Sydney,-33.95,151.18`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'gaps.csv'), "code,name,latitude,longitude`nLHR,Heathrow,51.47,-0.45`nXXX,Unknown,,`nYYY,Halfway,3.5,`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'walks.csv'), "name,latitude,longitude,shape`nRiver,51.5,-0.1,`"{`"`"type`"`": `"`"LineString`"`", `"`"coordinates`"`": [[-0.1, 51.5], [-0.2, 51.6]]}`"`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'typed.csv'), "name,lat,lon,kind`nHeathrow,51.47,-0.45,airport`n")
 snip csv csvjson --lat latitude --lon longitude airports.csv

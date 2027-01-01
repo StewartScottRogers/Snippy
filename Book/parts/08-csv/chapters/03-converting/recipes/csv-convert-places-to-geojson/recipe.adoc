@@ -37,6 +37,10 @@ The output has no newline at the end. Redirect it to a file, such as `places.geo
 
 If nothing needs to go on a map, <<csv-convert-to-json>> gives plain records.
 
+`--type` names a column to leave out of the properties. It does not change the kind of feature or shape written.
+
+A column can be given by number. `csvjson` counts these from 0, unlike the other tools. `--zero`, which should ask for counting from 0, makes it count from 1. Use names.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

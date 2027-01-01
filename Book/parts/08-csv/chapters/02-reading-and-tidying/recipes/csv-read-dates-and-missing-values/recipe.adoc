@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-read-dates-and-missing-values]]
+=== Reading Your Own Dates and Missing Values
+
+==== Problem
+
+A comma-separated values (CSV) file writes the day before the month, or marks a missing value with a word of its own, and `snip csv` reads it wrongly.
+
+==== Solution
+
+Say how dates and times are written, and which word means nothing:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--date-format` describes a date and `--datetime-format` a date with a time. In the pattern `%d` is the day, `%m` the month, `%Y` the year, `%H` the hour and `%M` the minute (<<csvkit>>). The output is written year first.
+
+Without the patterns `05/01/2026` is read as May 1. Nothing warns you.
+
+Give both patterns when a file has both kinds of column. With `--datetime-format` alone, the quantity `1.5` is read as a date, and the exit code is still 0.
+
+`--null-value` names a word that means a missing value. `csvsort` writes it as an empty value, and `-c` chooses the column to sort by.
+
+`--null-value` takes every word that follows it, the file name included. Put another option after it, as here.
+
+Put last, it leaves the command no file, so standard input is read instead. With nothing there, an empty line is printed and the exit code is 0.
+
+`csvjson`, `csvjoin`, `csvlook` and `in2csv` take the same three options. `in2csv` is given `-f csv` to say the file is CSV; a name ending in `.csv` says the same.
+
+`csvstat` takes them too. Here `--min` and `--max` give the earliest and latest value, and `--nulls` says whether a column has anything missing.
+
+For numbers with a decimal comma, see <<csv-read-numbers-written-with-a-decimal-comma>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-read-numbers-written-with-a-decimal-comma>>
+* <<csv-summarise-the-columns>>
+* <<snip-readme>> for the other `snip` commands.

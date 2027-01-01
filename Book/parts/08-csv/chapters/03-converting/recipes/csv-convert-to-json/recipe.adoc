@@ -35,6 +35,10 @@ Even with `-I`, `N/A` and empty values become `null`. Add `--blanks` to keep the
 
 If you only want to read the file yourself, use <<csv-show-as-a-table>>. For other formats, see <<data-convert-between-formats>>.
 
+`in2csv` takes `--no-leading-zeroes` as well, for when the file is to stay CSV.
+
+`-f csv` tells `in2csv` that the file it is given is CSV.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

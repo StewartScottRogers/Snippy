@@ -5,7 +5,7 @@ key: csv-summarise-the-columns
 title: Summarising the Columns of a CSV File
 protocols: [csv]
 tier: csv
-snip-options: [-c, --mean, --min, --max, -G, --csv, -I]
+snip-options: ["-c", "--mean", "--min", "--max", "-G", "--csv", "-I", "--no-leading-zeroes", "--type", "--names", "--median", "--nulls", "--non-nulls", "--max-precision", "--json", "-i", "--zero"]
 exit-codes: [0, 1, 2]
 references: [csvkit, snip-readme]
 
@@ -23,6 +23,7 @@ fixtures:
     cup,
     hat,3
     map,7
+  codes.csv: "code,count\n020,4\n007,5\n"
 
 cases:
   - id: solution
@@ -97,3 +98,59 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "Column 'total' is invalid"
+
+  - id: codes-are-text
+    claim: "With --no-leading-zeroes the codes are reported as text."
+    run: "snip csv csvstat --no-leading-zeroes --type -c code codes.csv"
+    expect:
+      exit: 0
+      stdout: "Text\n"
+
+  - id: column-names
+    claim: "With -n, or --names, only the column names and numbers are listed."
+    run: "snip csv csvstat --names orders.csv"
+    expect:
+      exit: 0
+      stdout: "  1: order\n  2: customer\n  3: city\n  4: amount\n  5: paid\n"
+
+  - id: the-median
+    claim: "--median gives the middle value."
+    run: "snip csv csvstat --median -c amount orders.csv"
+    expect:
+      exit: 0
+      stdout: "82.75\n"
+
+  - id: which-have-gaps
+    claim: "--nulls says for each column whether it has missing values."
+    run: "snip csv csvstat --nulls orders.csv"
+    expect:
+      exit: 0
+      stdout: "  1. order: False\n  2. customer: False\n  3. city: False\n  4. amount: False\n  5. paid: True\n"
+
+  - id: how-many-values
+    claim: "--non-nulls counts the values that are not missing."
+    run: "snip csv csvstat --non-nulls orders.csv"
+    expect:
+      exit: 0
+      stdout: "  1. order: 4\n  2. customer: 4\n  3. city: 4\n  4. amount: 4\n  5. paid: 3\n"
+
+  - id: decimal-places
+    claim: "--max-precision gives the most decimal places in each column."
+    run: "snip csv csvstat --max-precision orders.csv"
+    expect:
+      exit: 0
+      stdout: "  1. order: 0\n  2. customer: None\n  3. city: None\n  4. amount: 1\n  5. paid: None\n"
+
+  - id: as-indented-json
+    claim: "With --json the summary is JSON, and -i indents it."
+    run: "snip csv csvstat --json -i 2 -c amount orders.csv"
+    expect:
+      exit: 0
+      stdout: "[\n  {\n    \"column_id\": 4,\n    \"column_name\": \"amount\",\n    \"type\": \"Number\",\n    \"nulls\": false,\n    \"nonnulls\": 4,\n    \"unique\": 4,\n    \"min\": 9.0,\n    \"max\": 300.0,\n    \"sum\": 474.5,\n    \"mean\": 118.625,\n    \"median\": 82.75,\n    \"stdev\": 129.5359506083157,\n    \"maxprecision\": 1,\n    \"freq\": [\n      {\n        \"value\": 120.5,\n        \"count\": 1\n      },\n      {\n        \"value\": 9.0,\n        \"count\": 1\n      },\n      {\n        \"value\": 45.0,\n        \"count\": 1\n      },\n      {\n        \"value\": 300.0,\n        \"count\": 1\n      }\n    ]\n  }\n]"
+
+  - id: columns-from-zero
+    claim: "With --zero the column given to -c is counted from 0, so 3 is the amount."
+    run: "snip csv csvstat --zero --mean -c 3 orders.csv"
+    expect:
+      exit: 0
+      stdout: "118.625\n"

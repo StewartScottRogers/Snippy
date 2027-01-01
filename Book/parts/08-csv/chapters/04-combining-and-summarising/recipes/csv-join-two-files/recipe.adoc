@@ -37,6 +37,12 @@ A file that does not exist exits 1.
 
 To put one file under another instead of beside it, see <<csv-stack-files-with-the-same-columns>>.
 
+`--right` is the mirror of `--left`: every row of the second file is kept.
+
+`--no-leading-zeroes` keeps a code such as `020` as text, without turning off the other guesses. As text, `007` no longer meets `7`.
+
+`csvjoin` accepts `--zero` and ignores it: columns given to `-c` are always counted from 1.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

@@ -5,4 +5,6 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'short.tsv'), "name`tcity`nAda`tParis`nBob`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'sales.csv'), "name;city;amount`n`"Bob; Jr.`";Rome;10,50`nAda;Paris;020`n")
 [IO.File]::WriteAllText((Join-Path $PWD 'people.tsv'), "name`tcity`nAda`tParis, France`nCleo`tOslo`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'pipes.csv'), "name;city`nAda;Paris`n")
+[IO.File]::WriteAllText((Join-Path $PWD 'hash.csv'), "name#city`nAda#Paris`n")
 snip csv csvformat -d ";" sales.csv

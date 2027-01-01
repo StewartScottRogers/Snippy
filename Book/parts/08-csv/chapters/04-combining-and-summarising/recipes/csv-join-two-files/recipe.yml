@@ -5,7 +5,7 @@ key: csv-join-two-files
 title: Joining Two CSV Files on a Column
 protocols: [csv]
 tier: csv
-snip-options: [-c, --left, --outer, -I, --blanks]
+snip-options: ["-c", "--left", "--outer", "-I", "--blanks", "--right", "--no-leading-zeroes"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -41,6 +41,8 @@ fixtures:
     id,fee
     2,10
     ,5
+  codes.csv: "code,name\n007,ink\n020,pen\n"
+  stock.csv: "code,count\n7,3\n020,5\n"
 
 cases:
   - id: solution
@@ -115,3 +117,25 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "No such file or directory: 'missing.csv'"
+
+  - id: keep-the-second-file
+    claim: "With --right every order is kept, including the one with no known customer."
+    run: "snip csv csvjoin -c id --right customers.csv orders.csv"
+    expect:
+      exit: 0
+      stdout: "id,item,name\n1,pen,Ada\n1,ink,Ada\n3,cup,Cleo\n4,hat,\n"
+
+  - id: zeros-kept
+    claim: "With --no-leading-zeroes a code with a leading zero is text, so 020 meets 020 and 007 does not meet 7."
+    run: "snip csv csvjoin -c code --no-leading-zeroes codes.csv stock.csv"
+    expect:
+      exit: 0
+      stdout: "code,name,count\n020,pen,5\n"
+
+  - id: zero-is-ignored
+    claim: "csvjoin accepts --zero and ignores it: -c 0 is still refused."
+    run: "snip csv csvjoin --zero -c 0 codes.csv stock.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 0 is invalid. Columns are 1-based."

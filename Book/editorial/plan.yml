@@ -1805,6 +1805,16 @@ recipes:
   task: Your CSV (comma-separated values) file starts with data, and the first row must not be taken for column names.
   batch: csv-2
   status: accepted
+- key: csv-read-dates-and-missing-values
+  title: Reading Your Own Dates and Missing Values
+  part: 08-csv
+  chapter: 02-reading-and-tidying
+  surface: console
+  protocols:
+  - csv
+  task: A CSV file writes the day before the month, or marks a missing value with a word of its own.
+  batch: csv-full
+  status: accepted
 - key: csv-read-numbers-written-with-a-decimal-comma
   title: Reading Numbers Written with a Decimal Comma
   part: 08-csv

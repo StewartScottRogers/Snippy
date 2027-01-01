@@ -5,7 +5,7 @@ key: csv-change-the-delimiter
 title: Changing the Delimiter of a CSV File
 protocols: [csv]
 tier: csv
-snip-options: [-d, -T, -t, -D, -U, -c]
+snip-options: ["-d", "-T", "-t", "-D", "-U", "-c", "-m", "--length-mismatch", "-y", "--type", "-f", "--len"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -17,6 +17,8 @@ fixtures:
     "Bob; Jr.";Rome;10,50
     Ada;Paris;020
   people.tsv: "name\tcity\nAda\tParis, France\nCleo\tOslo\n"
+  pipes.csv: "name;city\nAda;Paris\n"
+  hash.csv: "name#city\nAda#Paris\n"
 
 cases:
   - id: solution
@@ -113,3 +115,144 @@ cases:
       exit: 1
       stdout: "name,city\nAda,Paris\nBob\n"
       stderr-contains: "2,\"Expected 2 columns, found 1 columns\",Bob"
+
+  - id: csvjoin-from-tabs
+    claim: "csvjoin takes -t, and reads the file separated by tabs."
+    run: "snip csv csvjoin -y 0 -t people.tsv"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,\"Paris, France\"\nCleo,Oslo\n"
+
+  - id: csvjoin-name-the-delimiter
+    claim: "csvjoin takes -d, which splits at a character that it does not guess."
+    run: "snip csv csvjoin -d \"#\" hash.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\n"
+
+  - id: csvjson-from-tabs
+    claim: "csvjson takes -t, and reads the file separated by tabs."
+    run: "snip csv csvjson -y 0 -t people.tsv"
+    expect:
+      exit: 0
+      stdout: "[{\"name\": \"Ada\", \"city\": \"Paris, France\"}, {\"name\": \"Cleo\", \"city\": \"Oslo\"}]"
+
+  - id: csvjson-name-the-delimiter
+    claim: "csvjson takes -d, which splits at a character that it does not guess."
+    run: "snip csv csvjson -d \"#\" hash.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"name\": \"Ada\", \"city\": \"Paris\"}]"
+
+  - id: csvlook-from-tabs
+    claim: "csvlook takes -t, and reads the file separated by tabs."
+    run: "snip csv csvlook -y 0 -t people.tsv"
+    expect:
+      exit: 0
+      stdout: "| name | city          |\n| ---- | ------------- |\n| Ada  | Paris, France |\n| Cleo | Oslo          |\n"
+
+  - id: csvlook-name-the-delimiter
+    claim: "csvlook takes -d, which splits at a character that it does not guess."
+    run: "snip csv csvlook -d \"#\" hash.csv"
+    expect:
+      exit: 0
+      stdout: "| name | city  |\n| ---- | ----- |\n| Ada  | Paris |\n"
+      stderr-contains: "Error sniffing CSV dialect"
+
+  - id: csvstack-from-tabs
+    claim: "csvstack takes -t, and reads the file separated by tabs."
+    run: "snip csv csvstack -t people.tsv"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,\"Paris, France\"\nCleo,Oslo\n"
+
+  - id: csvstack-name-the-delimiter
+    claim: "csvstack takes -d, which splits at a character that it does not guess."
+    run: "snip csv csvstack -d \"#\" hash.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\n"
+
+  - id: csvstat-from-tabs
+    claim: "csvstat takes -t, and reads the file separated by tabs."
+    run: "snip csv csvstat --type -y 0 -t people.tsv"
+    expect:
+      exit: 0
+      stdout: "  1. name: Text\n  2. city: Text\n"
+
+  - id: csvstat-name-the-delimiter
+    claim: "csvstat takes -d, which splits at a character that it does not guess."
+    run: "snip csv csvstat --type -d \"#\" hash.csv"
+    expect:
+      exit: 0
+      stdout: "  1. name: Text\n  2. city: Text\n"
+
+  - id: in2csv-from-tabs
+    claim: "in2csv takes -t, and reads the file separated by tabs."
+    run: "snip csv in2csv -f csv -y 0 -t people.tsv"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,\"Paris, France\"\nCleo,Oslo\n"
+
+  - id: in2csv-name-the-delimiter
+    claim: "in2csv takes -d, which splits at a character that it does not guess."
+    run: "snip csv in2csv -f csv -d \"#\" hash.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\n"
+
+  - id: csvjoin-no-guessing-the-delimiter
+    claim: "With -y 0 csvjoin does not guess the delimiter, and the semicolon stays inside the one column."
+    run: "snip csv csvjoin -y 0 pipes.csv"
+    expect:
+      exit: 0
+      stdout: "name;city\nAda;Paris\n"
+
+  - id: csvjson-no-guessing-the-delimiter
+    claim: "With -y 0 csvjson does not guess the delimiter, and the semicolon stays inside the one column."
+    run: "snip csv csvjson -y 0 pipes.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"name;city\": \"Ada;Paris\"}]"
+
+  - id: csvlook-no-guessing-the-delimiter
+    claim: "With -y 0 csvlook does not guess the delimiter, and the semicolon stays inside the one column."
+    run: "snip csv csvlook -y 0 pipes.csv"
+    expect:
+      exit: 0
+      stdout: "| name;city |\n| --------- |\n| Ada;Paris |\n"
+
+  - id: csvsort-no-guessing-the-delimiter
+    claim: "With -y 0 csvsort does not guess the delimiter, and the semicolon stays inside the one column."
+    run: "snip csv csvsort -y 0 pipes.csv"
+    expect:
+      exit: 0
+      stdout: "name;city\nAda;Paris\n"
+
+  - id: csvstat-no-guessing-the-delimiter
+    claim: "With -y 0 csvstat does not guess the delimiter, and the longest value of the one column is all nine characters of the line."
+    run: "snip csv csvstat --len -c 1 -y 0 pipes.csv"
+    expect:
+      exit: 0
+      stdout: "9\n"
+
+  - id: in2csv-no-guessing-the-delimiter
+    claim: "With -y 0 in2csv does not guess the delimiter, and the semicolon stays inside the one column."
+    run: "snip csv in2csv -f csv -y 0 pipes.csv"
+    expect:
+      exit: 0
+      stdout: "name;city\nAda;Paris\n"
+
+  - id: csvstack-never-guesses
+    claim: "csvstack does not guess the delimiter, so the semicolon stays inside the one column."
+    run: "snip csv csvstack pipes.csv"
+    expect:
+      exit: 0
+      stdout: "name;city\nAda;Paris\n"
+
+  - id: csvformat-never-guesses
+    claim: "csvformat does not guess the delimiter, so the semicolon stays inside the one column."
+    run: "snip csv csvformat pipes.csv"
+    expect:
+      exit: 0
+      stdout: "name;city\nAda;Paris\n"

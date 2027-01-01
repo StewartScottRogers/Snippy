@@ -25,6 +25,8 @@ include::.generated/solution.adoc[]
 
 An empty value is counted in `null_count` and left out of the mean, but it can take the place of the largest value: here the `max` of `quantity` is blank, shown as `-`. The mean of a field of words is blank too.
 
+`describe` answers a different question, what shape the data is. For each field it gives the types seen and how often, the counts, the smallest and largest values, and the values themselves when there are only a few. `--ojson` writes it as JSON (JavaScript Object Notation).
+
 include::.generated/claims.adoc[]
 
 ==== See Also

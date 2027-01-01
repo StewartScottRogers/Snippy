@@ -33,6 +33,10 @@ A row with more values than the heading exits 1, and no table is printed. <<csv-
 
 A table is for people. If another program is to read the data, pass on the CSV or see <<csv-convert-to-json>>.
 
+`--no-number-ellipsis` drops the mark that shows a number was cut at `--max-precision`. The figure then looks complete when it is not.
+
+`--no-leading-zeroes` keeps `020` as written and leaves the other guesses alone.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

@@ -84,3 +84,18 @@ One line per decision by the author, newest last. This is the record of human au
 | 2027-01-01 | Review: csv-skip-lines-above-the-heading | Accept | `csvclean -K` added; one claim narrowed. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: csv-read-a-file-in-another-encoding | Accept | New. Solution now names `utf-16`, not `utf-16-le`; added a case. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Snip compared the three csvclean behaviours and the dropped zero bytes with csvkit 2.2.0: all are csvkit's own, so Snip keeps them and the recipes stand (Snip BL-1053) | Keep | The join-with-check crash stays described as a fault |
+| 2027-01-01 | Review: csv-number-the-rows | Accept | `-l` for five more tools; `csvjson` and `csvstat` add nothing. Two cases added. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-sort-by-a-column | Accept | `--names`, `--zero`. One sentence reworded. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-change-the-delimiter | Accept | `-d`, `-t`, `-y` for more tools. Two cases added, one sentence reworded. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-read-a-file-in-another-encoding | Accept | `-e`, `-v`, `--add-bom`, `-t` for more tools. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-read-a-file-without-a-heading | Accept | `-H` for five more tools. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-read-numbers-written-with-a-decimal-comma | Accept | `-L` for four more tools. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-read-oddly-quoted-files | Accept | The input options for eight more tools. Two cases added. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-skip-lines-above-the-heading | Accept | `-K` for six more tools. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-convert-places-to-geojson | Accept | `--type`, `--zero`. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-convert-to-json | Accept | `--no-leading-zeroes` with `in2csv`. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-show-as-a-table | Accept | `--no-leading-zeroes`, `--no-number-ellipsis`. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-join-two-files | Accept | `--right`, `--no-leading-zeroes`, `--zero`. One case added. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-summarise-the-columns | Accept | The remaining `csvstat` options. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: data-summarise-every-field | Accept | The `describe` verb. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-read-dates-and-missing-values | Accept | New recipe. Two claims in the prose corrected, one case added. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |

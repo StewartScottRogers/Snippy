@@ -18,4 +18,9 @@ cup,
 hat,3
 map,7
 EOF
+cat > codes.csv <<'EOF'
+code,count
+020,4
+007,5
+EOF
 snip csv csvstat orders.csv

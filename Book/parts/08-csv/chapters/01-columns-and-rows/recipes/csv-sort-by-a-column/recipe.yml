@@ -5,7 +5,7 @@ key: csv-sort-by-a-column
 title: Sorting a CSV File by a Column
 protocols: [csv]
 tier: csv
-snip-options: [-c, -r, --no-leading-zeroes, -I, -i, --blanks]
+snip-options: ["-c", "-r", "--no-leading-zeroes", "-I", "-i", "--blanks", "--icsv", "--ocsv", "--names", "--zero"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -106,3 +106,17 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "Column 'total' is invalid"
+
+  - id: list-the-names
+    claim: "With -n, or --names, the column names are listed with their numbers, and nothing is sorted."
+    run: "snip csv csvsort --names orders.csv"
+    expect:
+      exit: 0
+      stdout: "  1: order\n  2: customer\n  3: city\n  4: amount\n  5: paid\n"
+
+  - id: columns-from-zero
+    claim: "With --zero the columns are counted from 0, so 3 is the amount."
+    run: "snip csv csvsort --zero -c 3 orders.csv"
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n1003,Cleo,New Paris,45,\n1001,Ada,Paris,120.50,2026-01-05\n1004,Ada,Oslo,300,2026-01-09\n"

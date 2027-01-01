@@ -20,3 +20,13 @@ Verdict: accept (no findings)
 All cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Each new option has a case that fails without it. Linux and macOS have not been run.
 
 Snippy Lane Reviewer
+
+## Review of 2027-01-01: the input options for eight more tools
+
+Verdict: accept (minor findings, fixed by the reviewer)
+
+Reviewed by an AI that did not write it, against REVIEW.md. 59 of 59 cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Linux and macOS have not been run.
+
+1. Truth (4), fixed: that the guess can settle the quote character by itself had no case. Two added.
+
+Snippy Lane Reviewer

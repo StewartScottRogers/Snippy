@@ -5,7 +5,7 @@ key: csv-read-oddly-quoted-files
 title: Reading a File With Unusual Quoting
 protocols: [csv]
 tier: csv
-snip-options: [-q, -S, -c, -n, -u, -p, -b, -z]
+snip-options: ["-q", "-S", "-c", "-n", "-u", "-p", "-b", "-z", "--query", "-m", "--length-mismatch", "-y", "--type", "--freq", "-f"]
 exit-codes: [0, 1]
 references: [csvkit]
 
@@ -17,6 +17,7 @@ fixtures:
   doubled.csv: "note,n\n\"say \"\"hi\"\"\",1\n"
   open.csv: "note,n\n\"open,1\nb,2\nc,3\n"
   plain.csv: "a,b\n\"1\",x\n"
+  club.csv: "name, city\n'Smith, Jo', Leeds\n"
 
 cases:
   - id: solution
@@ -199,3 +200,250 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "field longer than the maximum"
+
+  - id: csvformat-quote-and-space
+    claim: "csvformat takes -q and -S: the quoted name stays whole and the space after each comma is dropped."
+    run: "snip csv csvformat -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: csvformat-no-quoting
+    claim: "csvformat takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv csvformat -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: csvformat-not-doubled
+    claim: "csvformat takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv csvformat -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",1\n"
+
+  - id: csvformat-a-limit-on-length
+    claim: "csvformat takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv csvformat -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "FieldSizeLimitError: CSV contains a field longer than the maximum length of 3 characters"
+
+  - id: csvjoin-quote-and-space
+    claim: "csvjoin takes -q and -S: the quoted name stays whole and the space after each comma is dropped."
+    run: "snip csv csvjoin -y 0 -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: csvjoin-no-quoting
+    claim: "csvjoin takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv csvjoin -y 0 -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: csvjoin-not-doubled
+    claim: "csvjoin takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv csvjoin -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",True\n"
+
+  - id: csvjoin-a-limit-on-length
+    claim: "csvjoin takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv csvjoin -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "FieldSizeLimitError: CSV contains a field longer than the maximum length of 3 characters"
+
+  - id: csvjson-quote-and-space
+    claim: "csvjson takes -q and -S: the quoted name stays whole and the space after each comma is dropped."
+    run: "snip csv csvjson -y 0 -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"name\": \"Smith, Jo\", \"city\": \"Leeds\"}]"
+
+  - id: csvjson-no-quoting
+    claim: "csvjson takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv csvjson -y 0 -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"name\": \"\\\"Jo\\\" Smith, Jr\", \"city\": \"Leeds\"}]"
+
+  - id: csvjson-not-doubled
+    claim: "csvjson takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv csvjson -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"note\": \"say \\\"hi\\\"\\\"\\\"\", \"n\": true}]"
+
+  - id: csvjson-a-limit-on-length
+    claim: "csvjson takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv csvjson -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "FieldSizeLimitError: CSV contains a field longer than the maximum length of 3 characters"
+
+  - id: csvlook-quote-and-space
+    claim: "csvlook takes -q and -S: the quoted name stays whole and the space after each comma is dropped."
+    run: "snip csv csvlook -y 0 -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "| name      | city  |\n| --------- | ----- |\n| Smith, Jo | Leeds |\n"
+
+  - id: csvlook-no-quoting
+    claim: "csvlook takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv csvlook -y 0 -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "| name           | city  |\n| -------------- | ----- |\n| \"Jo\" Smith, Jr | Leeds |\n"
+
+  - id: csvlook-not-doubled
+    claim: "csvlook takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv csvlook -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "| note       |    n |\n| ---------- | ---- |\n| say \"hi\"\"\" | True |\n"
+
+  - id: csvlook-a-limit-on-length
+    claim: "csvlook takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv csvlook -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "FieldSizeLimitError: CSV contains a field longer than the maximum length of 3 characters"
+
+  - id: csvsort-quote-and-space
+    claim: "csvsort takes -q and -S: the quoted name stays whole and the space after each comma is dropped."
+    run: "snip csv csvsort -c 2 -y 0 -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: csvsort-no-quoting
+    claim: "csvsort takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv csvsort -c 2 -y 0 -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: csvsort-not-doubled
+    claim: "csvsort takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv csvsort -c 1 -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",True\n"
+
+  - id: csvsort-a-limit-on-length
+    claim: "csvsort takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv csvsort -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "FieldSizeLimitError: CSV contains a field longer than the maximum length of 3 characters"
+
+  - id: csvstack-quote-and-space
+    claim: "csvstack takes -q and -S: the quoted name stays whole and the space after each comma is dropped."
+    run: "snip csv csvstack -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: csvstack-no-quoting
+    claim: "csvstack takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv csvstack -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: csvstack-not-doubled
+    claim: "csvstack takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv csvstack -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",1\n"
+
+  - id: csvstack-a-limit-on-length
+    claim: "csvstack takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv csvstack -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Error: field larger than field limit (3)"
+
+  - id: csvstat-quote-and-space
+    claim: "csvstat takes -q and -S: it finds two columns, name and city."
+    run: "snip csv csvstat --type -y 0 -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "  1. name: Text\n  2. city: Text\n"
+
+  - id: csvstat-no-quoting
+    claim: "csvstat takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv csvstat --freq -c 1 -y 0 -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "{ \"\"Jo\" Smith, Jr\": 1 }\n"
+
+  - id: csvstat-not-doubled
+    claim: "csvstat takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv csvstat --freq -c 1 -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "{ \"say \"hi\"\"\"\": 1 }\n"
+
+  - id: csvstat-a-limit-on-length
+    claim: "csvstat takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv csvstat -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "FieldSizeLimitError: CSV contains a field longer than the maximum length of 3 characters"
+
+  - id: in2csv-quote-and-space
+    claim: "in2csv takes -q and -S: the quoted name stays whole and the space after each comma is dropped."
+    run: "snip csv in2csv -f csv -y 0 -q \"'\" -S club.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: in2csv-no-quoting
+    claim: "in2csv takes -u 3 and -p: a backslash protects the comma, and the quotation marks are part of the value."
+    run: "snip csv in2csv -f csv -y 0 -u 3 -p \"\\\\\" leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: in2csv-not-doubled
+    claim: "in2csv takes -b, and with it misreads the doubled quotation marks."
+    run: "snip csv in2csv -f csv -b doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",True\n"
+
+  - id: in2csv-a-limit-on-length
+    claim: "in2csv takes -z, and exits 1 at a value longer than the limit."
+    run: "snip csv in2csv -f csv -z 3 quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "FieldSizeLimitError: CSV contains a field longer than the maximum length of 3 characters"
+
+  - id: the-guess-finds-the-quote
+    claim: "With no -q, csvlook guesses the single quotation mark from the file."
+    run: "snip csv csvlook -S club.csv"
+    expect:
+      exit: 0
+      stdout: "| name      | city  |\n| --------- | ----- |\n| Smith, Jo | Leeds |\n"
+
+  - id: no-guess-no-quote
+    claim: "With -y 0 and no -q, the quoted name is split in two and the command exits 1."
+    run: "snip csv csvlook -y 0 -S club.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Row 0 has 3 values, but Table only has 2 columns."

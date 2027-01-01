@@ -5,7 +5,7 @@ key: csv-read-numbers-written-with-a-decimal-comma
 title: Reading Numbers Written with a Decimal Comma
 protocols: [csv]
 tier: csv
-snip-options: [-L, --date-format, -c, -I, --sum, -d]
+snip-options: ["-L", "--date-format", "-c", "-I", "--sum", "-d", "-U", "-f"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -14,6 +14,7 @@ fixtures:
     date;amount
     03.02.2026;1.234,50
     11.01.2026;9,5
+  prices.csv: "item;price\npen;1,50\nink;12,25\n"
 
 cases:
   - id: solution
@@ -90,3 +91,31 @@ cases:
     expect:
       exit: 0
       stdout: "amount\n1.5\n9.5\n"
+
+  - id: format-as-numbers
+    claim: "csvformat takes -L: with -U 2, which reads numbers, 1,50 is written 1.50 and is not quoted."
+    run: "snip csv csvformat -d \";\" -L de_DE -U 2 prices.csv"
+    expect:
+      exit: 0
+      stdout: "\"item\",\"price\"\n\"pen\",1.50\n\"ink\",12.25\n"
+
+  - id: table-of-numbers
+    claim: "csvlook takes -L, and shows the prices as the numbers they are."
+    run: "snip csv csvlook -d \";\" -L de_DE prices.csv"
+    expect:
+      exit: 0
+      stdout: "| item | price |\n| ---- | ----- |\n| pen  |  1.50 |\n| ink  | 12.25 |\n"
+
+  - id: join-by-locale
+    claim: "csvjoin takes -L, and writes the prices with decimal points."
+    run: "snip csv csvjoin -d \";\" -L de_DE prices.csv"
+    expect:
+      exit: 0
+      stdout: "item,price\npen,1.50\nink,12.25\n"
+
+  - id: convert-by-locale
+    claim: "in2csv takes -L, and writes the prices with decimal points."
+    run: "snip csv in2csv -f csv -d \";\" -L de_DE prices.csv"
+    expect:
+      exit: 0
+      stdout: "item,price\npen,1.50\nink,12.25\n"

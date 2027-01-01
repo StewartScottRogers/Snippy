@@ -5,7 +5,7 @@ key: csv-number-the-rows
 title: Numbering the Rows of a CSV File
 protocols: [csv]
 tier: csv
-snip-options: [-l, -c, -m, -I, --no-leading-zeroes, -H]
+snip-options: ["-l", "-c", "-m", "-I", "--no-leading-zeroes", "-H", "-f"]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -29,6 +29,7 @@ fixtures:
     line_number,item
     7,pen
     9,cup
+  towns.csv: "town,n\nLeeds,4\nYork,5\n"
 
 cases:
   - id: solution
@@ -116,3 +117,59 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "No such file or directory: 'missing.csv'"
+
+  - id: csvformat-numbers
+    claim: "csvformat takes -l, and numbers the rows in a column of its own."
+    run: "snip csv csvformat -l towns.csv"
+    expect:
+      exit: 0
+      stdout: "line_number,town,n\n1,Leeds,4\n2,York,5\n"
+
+  - id: csvjoin-numbers
+    claim: "csvjoin takes -l, and numbers the rows in a column of its own."
+    run: "snip csv csvjoin -l towns.csv"
+    expect:
+      exit: 0
+      stdout: "line_number,town,n\n1,Leeds,4\n2,York,5\n"
+
+  - id: csvlook-numbers
+    claim: "csvlook takes -l, and numbers the rows in a column of its own."
+    run: "snip csv csvlook -l towns.csv"
+    expect:
+      exit: 0
+      stdout: "| line_numbers | town  | n |\n| ------------ | ----- | - |\n|            1 | Leeds | 4 |\n|            2 | York  | 5 |\n"
+
+  - id: csvsort-numbers
+    claim: "csvsort takes -l, and numbers the rows in a column of its own."
+    run: "snip csv csvsort -l towns.csv"
+    expect:
+      exit: 0
+      stdout: "line_number,town,n\n1,Leeds,4\n2,York,5\n"
+
+  - id: csvstack-numbers
+    claim: "csvstack takes -l, and numbers the rows in a column of its own."
+    run: "snip csv csvstack -l towns.csv"
+    expect:
+      exit: 0
+      stdout: "line_number,town,n\n1,Leeds,4\n2,York,5\n"
+
+  - id: in2csv-numbers
+    claim: "in2csv takes -l, and numbers the rows in a column of its own."
+    run: "snip csv in2csv -f csv -l towns.csv"
+    expect:
+      exit: 0
+      stdout: "line_number,town,n\n1,Leeds,4\n2,York,5\n"
+
+  - id: csvjson-no-numbers
+    claim: "csvjson accepts -l and adds nothing to the JSON."
+    run: "snip csv csvjson -l towns.csv"
+    expect:
+      exit: 0
+      stdout: "[{\"town\": \"Leeds\", \"n\": 4.0}, {\"town\": \"York\", \"n\": 5.0}]"
+
+  - id: csvstat-no-numbers
+    claim: "csvstat accepts -l and adds nothing to the summary."
+    run: "snip csv csvstat -l --type towns.csv"
+    expect:
+      exit: 0
+      stdout: "  1. town: Text\n  2. n: Number\n"

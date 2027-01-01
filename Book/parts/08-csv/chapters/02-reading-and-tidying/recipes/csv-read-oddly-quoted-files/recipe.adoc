@@ -27,6 +27,12 @@ The output is written the ordinary way, so these options also convert the file. 
 
 `csvgrep`, `csvclean` and `csvsql` take these input options too. `csvclean` must also be given a check or a fix, such as `--length-mismatch`.
 
+`csvformat`, `csvjoin`, `csvjson`, `csvlook`, `csvsort`, `csvstack`, `csvstat` and `in2csv` take these input options too. `in2csv` is given `-f csv` to say what it reads.
+
+Most of them first try to guess how the file is written, and the guess can settle the quote character by itself. `-y 0` turns the guess off, and then `-q` and `-u` decide. `csvformat` and `csvstack` never guess.
+
+`--type` makes `csvstat` print the kind of each column, and `--freq` the values found in it. `--query` is the SQL (Structured Query Language) that `csvsql` runs, and `-m` the text `csvgrep` looks for.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

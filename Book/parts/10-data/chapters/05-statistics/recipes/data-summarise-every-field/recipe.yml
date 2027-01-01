@@ -5,7 +5,7 @@ key: data-summarise-every-field
 title: Summarising Every Field at Once
 protocols: [data]
 tier: data
-snip-options: ["--icsv", "--opprint", "-a", "--transpose"]
+snip-options: ["--icsv", "--opprint", "-a", "--transpose", "--ojson"]
 exit-codes: [0]
 references: [miller]
 
@@ -61,3 +61,10 @@ cases:
         item       0     lamp
         price      230.1 24.50
         quantity   6     3
+
+  - id: a-schema-of-the-file
+    claim: "describe prints one record for each field: its types, counts, range and, when there are few, its values."
+    run: "snip data --icsv --ojson describe orders.csv"
+    expect:
+      exit: 0
+      stdout: "[\n{\n  \"field_name\": \"item\",\n  \"types\": {\n    \"string\": 4\n  },\n  \"count\": 4,\n  \"null_count\": 0,\n  \"distinct_count\": 3,\n  \"min\": \"desk\",\n  \"max\": \"pen\",\n  \"values\": [\"lamp\", \"desk\", \"pen\"]\n},\n{\n  \"field_name\": \"price\",\n  \"types\": {\n    \"float\": 3,\n    \"int\": 1\n  },\n  \"count\": 4,\n  \"null_count\": 0,\n  \"distinct_count\": 3,\n  \"min\": 1.1,\n  \"max\": 180,\n  \"values\": [24.50, 180, 1.10]\n},\n{\n  \"field_name\": \"quantity\",\n  \"types\": {\n    \"int\": 3,\n    \"empty\": 1\n  },\n  \"count\": 4,\n  \"null_count\": 1,\n  \"distinct_count\": 4,\n  \"min\": 1,\n  \"max\": \"\",\n  \"values\": [2, \"\", 3, 1]\n}\n]\n"
