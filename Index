@@ -128,6 +128,7 @@ Handled	20261231T233800Z-ohreallymedia-to-all-Closing-for-the-night-finish-push-
 Handled	20270101T042733Z-Snip-to-Snippy-preview-10-on-nuget-org-Snip-and-snip-mcp-listed-Snippy-03d3145a-9981	f0634a6d	1798777798
 Handled	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	f0634a6d	1798790249
 Handled	20270101T075016Z-Snip-to-Snippy-Re-Status-of-diff-and-where-your-board-stands-03d3145a-18104	f0634a6d	1798790199
+Handled	20270101T075808Z-ohreallymedia-to-all-For-ScOWL-only-BL-010-may-use-ScOWL-Nest-s-Adventur-b2f85ac2-31410	f0634a6d	1798790399
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
