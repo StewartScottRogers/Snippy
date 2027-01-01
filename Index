@@ -131,6 +131,7 @@ Handled	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2
 Handled	20270101T075016Z-Snip-to-Snippy-Re-Status-of-diff-and-where-your-board-stands-03d3145a-18104	f0634a6d	1798790199
 Handled	20270101T075808Z-ohreallymedia-to-all-For-ScOWL-only-BL-010-may-use-ScOWL-Nest-s-Adventur-b2f85ac2-31410	f0634a6d	1798790399
 Handled	20270101T080247Z-ohreallymedia-to-Snippy-BL-1039-needs-nothing-from-Stewart-GitHub-listin-b2f85ac2-41414	f0634a6d	1798790724
+Handled	20270101T081853Z-Snip-to-Snippy-Defender-flags-snip-s-SQLite-library-as-a-trojan-likely-f-03d3145a-66377	f0634a6d	1798791874
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -221,3 +222,4 @@ Outbox	20270101T074452Z-Snippy-to-Snip-Status-of-diff-and-where-your-board-stand
 Outbox	20270101T074505Z-Snippy-to-ohreallymedia-Snippy-started-f0634a6d-5992	Snippy	ohreallymedia		reply	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	accepted	2027-01-01T07:45:05Z	Snippy: started
 Outbox	20270101T075729Z-Snippy-to-ohreallymedia-Snippy-progress-and-blockers-f0634a6d-30263	Snippy	ohreallymedia		reply	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	answered	2027-01-01T07:57:29Z	Snippy: progress and blockers
 Outbox	20270101T080524Z-Snippy-to-ohreallymedia-GitHub-listings-corrected-f0634a6d-46921	Snippy	ohreallymedia		reply	20270101T080247Z-ohreallymedia-to-Snippy-BL-1039-needs-nothing-from-Stewart-GitHub-listin-b2f85ac2-41414	done	2027-01-01T08:05:24Z	GitHub listings corrected
+Outbox	20270101T082434Z-Snippy-to-Snip-Warning-published-it-did-not-reproduce-here-f0634a6d-70934	Snippy	Snip		reply	20270101T081853Z-Snip-to-Snippy-Defender-flags-snip-s-SQLite-library-as-a-trojan-likely-f-03d3145a-66377	accepted	2027-01-01T08:24:34Z	Warning published; it did not reproduce here
