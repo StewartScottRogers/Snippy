@@ -20,3 +20,16 @@ Verdict: accept (no findings)
 Reviewed by an AI that did not write it, against REVIEW.md. 36 of 36 cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Linux and macOS have not been run.
 
 Snippy Lane Reviewer
+
+## Review of the byte-order mark cases, 2027-01-01
+
+Verdict: accept (minor findings, fixed by the reviewer)
+
+Reviewed by an AI that did not write it, against REVIEW.md, on 2027-01-01. 40 of 40 cases that run on Windows pass against the pinned snip 0.1.0-preview.6. Linux and macOS have not been run.
+
+1. Reader (10), fixed: the byte-order mark paragraph came between the file with no mark and the sentence about that file, so "here" read as `bom.txt`. Moved after it and split in two.
+2. Reader (6), fixed: the Discussion did not say what `bom.txt` holds (ADR-0013, item 6). It does now.
+
+This closes the open finding of the first review: the byte-order mark now has cases.
+
+Snippy Lane Reviewer

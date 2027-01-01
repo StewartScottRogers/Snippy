@@ -5,7 +5,7 @@ key: list-count-lines-of-code
 title: Counting Lines of Code in a Listing
 protocols: [list]
 tier: list
-snip-options: ["--code", "--loc", "-l"]
+snip-options: ["--code", "--loc", "-l", "-a", "-I"]
 exit-codes: [0]
 references: [eza]
 
@@ -58,3 +58,27 @@ cases:
     expect:
       exit: 0
       stdout-matches: "Python +1 +1 +1 +0 +0\\n"
+  - id: what-is-counted
+    claim: "In a repository, hidden files and ignored files are not counted; a dependency folder that Git does not ignore is."
+    fixtures:
+      mine/main.py: "x = 1\n"
+      mine/.cache/c.py: "x = 1\n"
+      mine/made.py: "x = 1\n"
+      mine/.gitignore: "made.py\n"
+      mine/node_modules/dep.js: "let a = 1;\n"
+    run: git init -q mine && snip list --code=lines mine
+    expect:
+      exit: 0
+      stdout-matches: "\\A(?=[\\s\\S]*\\n JavaScript +1 +1 +1 +0 +0\\n)(?=[\\s\\S]*\\n Python +1 +1 +1 +0 +0\\n)"
+  - id: a-and-i-change-nothing
+    claim: "-a does not count the hidden file, and -I does not leave the dependency folder out."
+    fixtures:
+      mine/main.py: "x = 1\n"
+      mine/.cache/c.py: "x = 1\n"
+      mine/made.py: "x = 1\n"
+      mine/.gitignore: "made.py\n"
+      mine/node_modules/dep.js: "let a = 1;\n"
+    run: git init -q mine && snip list --code=lines -a -I node_modules mine
+    expect:
+      exit: 0
+      stdout-matches: "\\A(?=[\\s\\S]*\\n JavaScript +1 +1 +1 +0 +0\\n)(?=[\\s\\S]*\\n Python +1 +1 +1 +0 +0\\n)"

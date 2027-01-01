@@ -5,7 +5,7 @@ key: list-every-folder-below
 title: Listing Every Folder Below
 protocols: [list]
 tier: list
-snip-options: [-R, "-1", -D, -f, -a]
+snip-options: [-R, "-1", -D, -f, -a, -L]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
@@ -62,3 +62,21 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "\"missing\": "
+  - id: level-counts-the-path
+    claim: "With -R, -L 2 opens nothing below project, as the folder named is itself counted as a level."
+    run: snip list -1 -R -L 2 project
+    expect:
+      exit: 0
+      stdout: "docs\nreadme.md\nsrc\n"
+  - id: one-level-below
+    claim: "With -L 3, the folders directly in project are opened, and web is not."
+    run: snip list -1 -R -L 3 project
+    expect:
+      exit: 0
+      stdout-matches: '\Adocs\nreadme\.md\nsrc\n\nproject[\\/]docs:\nguide\.md\n\nproject[\\/]src:\napp\.js\nweb\n\Z'
+  - id: a-longer-path
+    claim: "For project/src, a path of two parts, -L 3 opens nothing below it."
+    run: snip list -1 -R -L 3 project/src
+    expect:
+      exit: 0
+      stdout: "app.js\nweb\n"

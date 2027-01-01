@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-convert-an-excel-sheet]]
+=== Converting an Excel Sheet to CSV
+
+==== Problem
+
+The data is in one sheet of an Excel workbook, and you want it as CSV (comma-separated values).
+
+==== Solution
+
+Give `in2csv` the workbook, and name the sheet with `--sheet`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The first lines of the Solution make the files. A workbook is not text, so each is written from base64, a way of spelling any bytes in letters and digits. `shop.xlsx` holds two sheets: `Stock`, with two fruits and how many there are, and `Orders`, with two dated orders.
+
+`in2csv` knows an Excel file by its name and prints one sheet as CSV (<<csvkit>>). Send the result to a file with `>`. Excel stores a date as a count of days; the dates here come out as year, month and day.
+
+To see what a workbook holds, ask for the sheet names with `-n`, or `--names`. Without `--sheet` you get the first sheet and no word about the others.
+
+`--sheet` takes a name. A position such as `1` is looked for as a name, and a name that no sheet has exits 1.
+
+A workbook can come through a pipe or a `<` redirection. There is then no file name to go by, so say `-f xlsx`. Without it the command exits 2.
+
+`--write-sheets` writes sheets to files beside the workbook: `-` for all of them, or a name. The files are `shop_0.csv`, `shop_1.csv` and so on. Add `--use-sheet-names` to have `shop_Orders.csv`. The first sheet, or the one `--sheet` names, is still printed, so redirect it if you want only the files.
+
+Some programs write workbooks that state the wrong size for a sheet. `export.xlsx` holds the two fruits and their counts, but says it ends at cell `A2`, and `in2csv` believes it: one column and one row are lost, with exit code 0. When rows or columns are missing, try `--reset-dimensions`.
+
+`old.xls` is in the older Excel format that ends in `.xls`. It says its text is Western European, but the city in it was written in the Cyrillic character set `cp1251`, so the letters come out wrong. `--encoding-xls cp1251` reads them as written.
+
+Once the data is CSV, <<csv-keep-some-columns-of-a-file>> and the other CSV recipes apply. If you only want to look at it, pass the output to `csvlook`, as in <<csv-show-as-a-table>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-convert-to-json>> for the next step to JSON (JavaScript Object Notation).
+* <<csv-convert-a-fixed-width-file>>, which `in2csv` also reads.
+* <<snip-readme>> for the other `snip` commands.

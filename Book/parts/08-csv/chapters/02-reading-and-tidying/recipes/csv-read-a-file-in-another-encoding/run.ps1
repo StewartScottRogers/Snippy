@@ -4,4 +4,6 @@ if ($PSScriptRoot) { Set-Location $PSScriptRoot }
 [IO.File]::WriteAllText((Join-Path $PWD 'export.txt'), "n`0a`0m`0e`0`t`0c`0i`0t`0y`0`n`0A`0d`0a`0`t`0P`0a`0r`0i`0s`0`n`0B`0o`0b`0`t`0R`0o`0m`0e`0`n`0")
 [IO.File]::WriteAllText((Join-Path $PWD 'short.txt'), "n`0a`0m`0e`0`t`0c`0i`0t`0y`0`n`0A`0d`0a`0`t`0P`0a`0r`0i`0s`0`n`0B`0o`0b`0`n`0")
 [IO.File]::WriteAllText((Join-Path $PWD 'names.csv'), "name,city`nRenée,Paris`n")
+[IO.File]::WriteAllBytes((Join-Path $PWD 'bom.txt'), [Convert]::FromBase64String('
+//5uAGEAbQBlAAkAYwBpAHQAeQAKAEEAZABhAAkAUABhAHIAaQBzAAoA'))
 snip csv csvcut -e utf-16 -t export.txt

@@ -11,4 +11,5 @@ printf '%s\n' 'd' > project/notes/todo.md
 printf '%s\n' 'e' > project/v1.0.txt
 printf '%s\n' 'f' > project/v100.txt
 printf '%s\n' 'g' > project/notes/old-todo.md
+printf '%s\n' 'h' > project/notes/agenda-2026.md
 snip find report --and 2026 project

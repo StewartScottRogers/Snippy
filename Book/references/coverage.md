@@ -24,7 +24,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `csvsql` | 38 | 38 | 6 |
 | `csvstack` | 17 | 17 | 3 |
 | `csvstat` | 44 | 44 | 3 |
-| `in2csv` | 25 | 25 | 9 |
+| `in2csv` | 31 | 31 | 3 |
 | `sql2csv` | 8 | 8 | 2 |
 | `data (verbs)` | 74 | 74 | 0 |
 

@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-get-an-overview-of-a-folder]]
+=== Getting an Overview of a Folder from an Agent
+
+==== Problem
+
+You want your agent to see how a project is laid out before it reads any file, without spending its context on build output.
+
+==== Solution
+
+The program starts the host and calls `snip_list` for a tree of two levels without ignored files; the setup lines make a repository that ignores `cache`.
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). It finds it on your path, where `dotnet tool install --global Snippy.Snip.Mcp --version {snippy-snip-mcp-version}` puts it.
+
+`snip_list` takes the arguments of `snip list`. `-T` draws a tree, `-L` sets how many levels, and `--git-ignore` leaves out what Git ignores in the repository (<<eza>>).
+
+A small `-L` keeps the answer short. Ask again with a larger number, or name a folder further down.
+
+Hidden files are left out until you add `-a`. With `--git-ignore`, the `.git` folder stays out.
+
+To choose what to read by size, ask for a long listing, `-l`, with `-B` for bytes. `--no-permissions`, `--no-user` and `--no-time` drop the other columns.
+
+A missing folder gives exit code 2. Always name the folder: with none, the call returns nothing and exit code 0, which an agent could read as an empty folder.
+
+To find one file by its name, use <<mcp-find-files-by-name-or-age>> instead.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-a-folder-as-a-tree>> for the same tree on the console.
+* <<mcp-find-files-by-name-or-age>>
+* <<eza>>

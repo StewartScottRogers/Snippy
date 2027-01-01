@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
 # The recipe's executable specification. Edit this, never the generated files.
-schema: 3
+schema: 4
 key: csv-read-a-file-in-another-encoding
 title: Reading a File in Another Encoding
 protocols: [csv]
@@ -14,6 +14,11 @@ fixtures:
   export.txt: "n\u0000a\u0000m\u0000e\u0000\t\u0000c\u0000i\u0000t\u0000y\u0000\n\u0000A\u0000d\u0000a\u0000\t\u0000P\u0000a\u0000r\u0000i\u0000s\u0000\n\u0000B\u0000o\u0000b\u0000\t\u0000R\u0000o\u0000m\u0000e\u0000\n\u0000"
   short.txt: "n\u0000a\u0000m\u0000e\u0000\t\u0000c\u0000i\u0000t\u0000y\u0000\n\u0000A\u0000d\u0000a\u0000\t\u0000P\u0000a\u0000r\u0000i\u0000s\u0000\n\u0000B\u0000o\u0000b\u0000\n\u0000"
   names.csv: "name,city\nRen\u00e9e,Paris\n"
+
+# bom.txt is UTF-16 that starts with a byte-order mark, FF FE (ADR-0013).
+fixture-bytes:
+  bom.txt: |
+    //5uAGEAbQBlAAkAYwBpAHQAeQAKAEEAZABhAAkAUABhAHIAaQBzAAoA
 
 cases:
   - id: solution
@@ -281,3 +286,33 @@ cases:
     expect:
       exit: 0
       stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: a-byte-order-mark
+    claim: "-e utf-16 reads a file that starts with a byte-order mark, and leaves the mark out of the first column name."
+    run: snip csv csvcut -e utf-16 -t bom.txt
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\n"
+
+  - id: a-mark-kept
+    claim: "-e utf-16-le keeps that mark in front of the first column name."
+    run: snip csv csvcut -e utf-16-le -t bom.txt
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nAda,Paris\n"
+
+  - id: a-mark-kept-hides-the-name
+    claim: "With the mark kept, -c name does not find the first column, and the command exits 1."
+    run: snip csv csvcut -e utf-16-le -t -c name bom.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Column 'name' is invalid."
+
+  - id: a-mark-without-the-encoding
+    claim: "Without -e the file with the mark is not read, and the command exits 1."
+    run: snip csv csvcut -t bom.txt
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Your file is not \"utf-8-sig\" encoded."

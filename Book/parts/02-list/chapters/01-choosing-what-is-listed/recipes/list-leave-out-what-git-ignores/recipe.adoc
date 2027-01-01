@@ -21,6 +21,8 @@ include::.generated/solution.adoc[]
 
 `-1` prints one name to a line. The option works in a tree drawn with `-T`, and in a folder below the top of the repository.
 
+Only Git's rules count here. An `.ignore` file, which `snip find` obeys, is not read.
+
 A tracked file stays in the listing even if a pattern matches it, as `server.log` does after `git add -f`.
 
 So does an ignored file that you name yourself. An ignored folder that you name lists as empty, with exit 0: the files in it are still ignored.

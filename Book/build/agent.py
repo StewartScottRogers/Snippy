@@ -22,7 +22,7 @@ import yaml
 
 from recipes import BOOK, BOOK_PORT, PORT_NAMES, load_spec, without_asciidoc_marks
 
-RECORD_VERSION = "2.0"      # 2.0: options holds snip only, and fixtureTimes is new (ADR-0005)
+RECORD_VERSION = "2.1"      # 2.0: options holds snip only, and fixtureTimes is new (ADR-0005); 2.1: fixtureBytes (ADR-0013)
 SCHEMA_PATH = "schema/recipe.schema.json"
 SMALL_INDEX_PATH = "index-small.json"
 LOOPBACK = {"127.0.0.1", "localhost", "::1", "[::1]", "0.0.0.0", "[::]"}
@@ -35,7 +35,7 @@ CREDENTIAL_OPTIONS = set()
 RELAXING_OPTIONS = set()
 # snip options that run another command, which may write files.
 WRITING_OPTIONS = {"-x", "--exec", "-X", "--exec-batch"}
-LIFECYCLE = ("Run in a new, empty working folder: write the fixtures, give each file in fixtureTimes that "
+LIFECYCLE = ("Run in a new, empty working folder: write the fixtures and the decoded fixtureBytes, give each file in fixtureTimes that "
              "modification time (local time), run setup (each line must exit 0), start "
              "every server in the background and wait until it is ready, run seed (each line must exit 0), then "
              "run the cases in order, each within its timeout, and compare exit code, stdout, stderr and files "
@@ -88,7 +88,7 @@ def side_effects(spec, recipe_dir):
     redirected = bool(options & {"--resolve", "--connect-to", "-x", "--proxy", "--socks4", "--doh-url", "--dns-servers"})
     redirected = redirected or bool(re.search(r"\b(ConnectTo|Resolve|Proxy)\s*=|\"--(connect-to|resolve)\"", sources))
     listener = bool(spec.get("servers"))
-    writes = bool(spec.get("fixtures")) or any("files" in c["expect"] for c in spec["cases"]) or bool(
+    writes = bool(spec.get("fixtures") or spec.get("fixture-bytes")) or any("files" in c["expect"] for c in spec["cases"]) or bool(
         options & WRITING_OPTIONS)
     credentials = sorted(options & CREDENTIAL_OPTIONS)
     if re.search(r"(?i)\bpassword\b|NetworkCredential", sources) and not credentials:
@@ -178,6 +178,7 @@ def recipe_record(r, entry, spec, recipe_dir, related, effects, build):
         "placeholders": {n: f"a free TCP port (the book shows {int(BOOK_PORT) + i})" for i, n in enumerate(PORT_NAMES)}
         | {"null": "/dev/null, or NUL on Windows"},
         "fixtures": spec.get("fixtures") or {},
+        "fixtureBytes": {k: "".join(str(v).split()) for k, v in (spec.get("fixture-bytes") or {}).items()},
         "fixtureTimes": {k: str(v) for k, v in (spec.get("fixture-times") or {}).items()},
         "setup": spec.get("setup") or [],
         "servers": servers,
@@ -263,6 +264,7 @@ def schema(site):
             "lifecycle": s("How to run the recipe from this record, step by step.", type="string"),
             "placeholders": s("What each {{name}} in a command stands for.", type="object"),
             "fixtures": s("Files to write in the working folder before anything runs: relative path to content.", type="object"),
+            "fixtureBytes": s("Files that are not text, written with the fixtures: relative path to the file's bytes in base64.", type="object"),
             "fixtureTimes": s("Modification times to give those files, local time, YYYY-MM-DD HH:MM; a file not named here is as new as the run.", type="object"),
             "setup": s("Shell lines run before the servers start (certificates, keys); each must exit 0.", **strs),
             "servers": s("Long-running listeners, started in the background before the cases and stopped after.", type="array",

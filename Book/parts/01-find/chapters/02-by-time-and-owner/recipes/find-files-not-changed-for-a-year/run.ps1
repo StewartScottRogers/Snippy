@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Force -Path 'files', 'files/photos' | Out-Null
 [IO.File]::WriteAllText((Join-Path $PWD 'files/.ignore'), "*.bak`n")
 $f = Get-Item -Force -LiteralPath 'files/report-2024.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2024-03-10T12:00:00'
 $f = Get-Item -Force -LiteralPath 'files/budget-2025.csv'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2025-06-10T12:00:00'
-$f = Get-Item -Force -LiteralPath 'files/photos/list.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2020-01-10T12:00:00'
+$f = Get-Item -Force -LiteralPath 'files/photos/list.txt'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'1990-01-10T12:00:00'
 $f = Get-Item -Force -LiteralPath 'files/.settings'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2020-01-10T12:00:00'
 $f = Get-Item -Force -LiteralPath 'files/ledger.bak'; $f.LastWriteTime = $f.LastAccessTime = [datetime]'2020-01-10T12:00:00'
 snip find --changed-before 1y --type f . files

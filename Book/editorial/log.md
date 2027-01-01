@@ -130,3 +130,38 @@ One line per decision by the author, newest last. This is the record of human au
 | 2027-01-01 | Review: pipelines-search-recently-changed-files | Accept | Last night's logs: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: agents-tell-nothing-found-from-a-failure | Accept | `--show-errors`: the new case is for Linux and macOS only and has not been run anywhere. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | snip_list with no folder named returns nothing in preview.6; Snip fixed it in preview.7 (BL-1019) | At the next re-pin | Revisit mcp-get-an-overview-of-a-folder: its folder argument can go |
+| 2027-01-01 | Audit: find-files-not-changed-for-a-year | Accept | Fixed: a case that would break on 2027-06-10. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: find-files-by-part-of-the-name | Accept | Fixed: a wrong cross-reference. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: find-files-larger-than-a-size | Accept | Fixed: the range case proves the second limit. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: find-match-a-name-exactly-or-by-several-patterns | Accept | Fixed: cases for hidden and ignored names. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: find-files-changed-between-two-dates | Accept | Fixed: the two extensions are now proved. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: find-files-with-a-regular-expression | Accept | Added: `--full-path` sees the folders above. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: find-stop-early-or-answer-yes-or-no | Accept | Added a cross-reference. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: list-a-folder-as-a-tree | Accept | Fixed: `-L` also limits `-R`. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: list-every-folder-below | Accept | Added: how `-L` counts with `-R`. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: list-the-largest-files-first | Accept | Fixed: `--total-size` does add up folders. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: list-count-lines-of-code | Accept | Added: what is and is not counted. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: list-see-the-state-of-many-repositories | Accept | Fixed See Also. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: list-leave-out-what-git-ignores | Accept | Added: `.ignore` is not read. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: csharp-show-a-folder-as-a-tree | Accept | Acronym spelled out. Not built: Defender blocks a library of the pinned package. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: list-see-git-status | Written | New; needs an independent review. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Audit: mcp-get-an-overview-of-a-folder | Written | New; needs an independent review. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-files-not-changed-for-a-year | Accept | The Discussion now matches the `30y` case. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-files-by-part-of-the-name | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-files-larger-than-a-size | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-match-a-name-exactly-or-by-several-patterns | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-files-changed-between-two-dates | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-files-with-a-regular-expression | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-stop-early-or-answer-yes-or-no | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-a-folder-as-a-tree | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-every-folder-below | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-the-largest-files-first | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-count-lines-of-code | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-see-the-state-of-many-repositories | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-leave-out-what-git-ignores | Accept | Audit changes: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csharp-show-a-folder-as-a-tree | Accept | Read only, not built here. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-see-git-status | Accept | New: accepted. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: mcp-get-an-overview-of-a-folder | Accept | New: accepted. `snip_list` with no folder returns nothing and exit 0: for Snip. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-convert-an-excel-sheet | Accept | New: accepted. One case added (`--write-sheets` with `--sheet`). Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-read-a-file-in-another-encoding | Accept | Byte-order mark cases: accepted; prose reordered. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: schema 4, `fixture-bytes` (ADR-0013) | Accept | No lint, verify or review check is loosened. Fixed: `/x`, `C:x` and `..\x` are now refused as fixture-bytes paths. Snippy Lane Reviewer |

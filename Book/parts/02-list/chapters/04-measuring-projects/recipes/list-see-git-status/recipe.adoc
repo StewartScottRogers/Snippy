@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-see-git-status]]
+=== Seeing Which Files Git Says Have Changed
+
+==== Problem
+
+You want a listing of a folder that also shows which files you have changed since the last commit.
+
+==== Solution
+
+Add `--git` to the long listing; the setup lines first make a repository with a few changes in it:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` is the long listing, and `--git` adds a column of two characters to it (<<eza>>). The first is what is staged for the next commit, and the second what is not yet staged.
+
+`N` is new, `M` is modified, `I` is ignored and `-` is unchanged. After `git add`, an `M` moves from the second place to the first.
+
+A folder carries the state of what is inside it: `src` shows `-M` because `main.c` was edited. `-T` draws a tree, which shows the file itself.
+
+`--git-ignore` leaves out the ignored files. `--no-permissions`, `--no-user`, `--no-time` and `--no-filesize` drop the other columns.
+
+A deleted file has no line, since there is nothing left to list. To see deletions, or before you commit, use `git status`.
+
+Without `-l`, as with the one name to a line of `-1`, `--git` changes nothing. Outside a repository it adds no column. A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-see-the-state-of-many-repositories>> for one line for each repository.
+* <<list-leave-out-what-git-ignores>> for more about `--git-ignore`.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

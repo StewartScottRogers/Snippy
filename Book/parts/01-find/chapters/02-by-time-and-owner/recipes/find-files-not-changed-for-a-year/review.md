@@ -19,3 +19,13 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2027-01-01. Verif
 Two years: no findings. Wanted job 8 stays part (access-time).
 
 Snippy Lane Reviewer
+
+## Review of the audit changes, 2027-01-01
+
+Verdict: accept (minor finding, fixed by the reviewer)
+
+Reviewed by an AI that did not write it, against REVIEW.md, on 2027-01-01. 12 of 12 cases that run on Windows pass against the pinned snip 0.1.0-preview.6. Linux and macOS have not been run.
+
+Fixed by the reviewer, truth (4): the audit replaced the `2y` case with a `30y` one, but the Discussion still said what `2y` does. It now says `30y`.
+
+Snippy Lane Reviewer

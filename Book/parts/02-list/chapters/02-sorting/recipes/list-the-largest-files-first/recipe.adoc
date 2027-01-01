@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `-s size` sorts by size, smallest first (<<eza>>). `-r` reverses the order, which puts the largest at the top. Without `-r` the largest is at the bottom, which is handy at a terminal when the list is long.
 
-`-f` keeps only files. A folder shows a dash instead of a size, since `snip list` does not add up what is in it. Without `-f`, folders land among the files in a place that depends on the file system.
+`-f` keeps only files. A folder shows a dash instead of a size, since `snip list` does not add up what is in it unless you ask with `--total-size`, which works on Linux and macOS only: see <<list-add-up-the-size-of-folders>>. Without `-f`, folders land among the files in a place that depends on the file system.
 
 To see sizes and names alone, leave out the other columns with `--no-permissions`, `--no-user` and `--no-time`.
 

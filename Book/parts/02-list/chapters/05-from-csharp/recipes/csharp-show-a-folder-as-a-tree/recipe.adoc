@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 `-T` draws the folder as a tree and `-L` says how many levels deep to go (<<eza>>). The result is one string, ready to write wherever you like.
 
-The branches are not ASCII characters. An encoding that lacks them turns them into question marks, so the program sets the console to UTF-8, which has them all.
+The branches are not ASCII (American Standard Code for Information Interchange) characters. An encoding that lacks them turns them into question marks, so the program sets the console to UTF-8, which has them all.
 
 Files whose names begin with a dot are hidden and left out. Add `-a` to draw them (<<eza>>).
 

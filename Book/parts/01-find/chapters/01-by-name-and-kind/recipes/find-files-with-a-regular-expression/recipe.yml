@@ -127,3 +127,9 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Ashare[\\\\/]quarterly-results-for-the-board\\.txt\\n\\Z"
+  - id: folders-above-count-too
+    claim: "With --full-path, the folders above the one searched are part of what is matched, so notes matches every file in notes/finance."
+    run: "snip find --full-path \"notes\" notes/finance"
+    expect:
+      exit: 0
+      stdout-matches: "\\Anotes[\\\\/]finance[\\\\/]2026-01-31-close\\.csv\\nnotes[\\\\/]finance[\\\\/]budget-2026-03-20-final\\.csv\\n\\Z"

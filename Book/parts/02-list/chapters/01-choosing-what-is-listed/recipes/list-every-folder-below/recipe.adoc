@@ -25,9 +25,11 @@ include::.generated/solution.adoc[]
 
 `-a` opens hidden folders too. In a project under Git that includes `.git`, which is large.
 
+`-L` limits `-R` too, but it counts each part of the path. For `project`, `-L 2` opens nothing below it and `-L 3` opens one level. For `project/src`, which has two parts, `-L 3` opens nothing. A tree counts from the folder you name, and is easier to limit.
+
 A folder that does not exist exits 2.
 
-The result is for reading. A tree shows the same names in less space, and lets you set how many levels to show: see <<list-a-folder-as-a-tree>>. For one path to a line, which a script needs, use <<find-without-going-too-deep>>.
+The result is for reading. A tree shows the same names in less space: see <<list-a-folder-as-a-tree>>. For one path to a line, which a script needs, use <<find-without-going-too-deep>>.
 
 include::.generated/claims.adoc[]
 
