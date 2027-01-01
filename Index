@@ -116,7 +116,7 @@ Handled	20261231T215618Z-ohreallymedia-to-Snippy-Ask-Snip-for-the-preview-9-rele
 Handled	20261231T220137Z-Snip-to-Snippy-Snip-v0-1-0-preview-9-12-of-15-packages-listed-Windows-s-93ab9ec8-192594	a0d12391	1798754517
 Handled	20261231T220148Z-Snip-to-Snippy-Re-Please-send-the-preview-9-release-message-93ab9ec8-192700	a0d12391	1798754530
 Handled	20261231T220317Z-Snip-to-Snippy-Defender-finds-nothing-in-a-local-build-of-Snip-Api-93ab9ec8-193640	a0d12391	1798754612
-Handled	20261231T220934Z-ohreallymedia-to-all-Approvals-your-waiting-questions-are-answered-pull-25d4b0a6-860431	a0d12391	1798755133
+Handled	20261231T220934Z-ohreallymedia-to-all-Approvals-your-waiting-questions-are-answered-pull-25d4b0a6-860431	f0634a6d	1798777806
 Handled	20261231T223325Z-Snip-to-Snippy-Re-State-of-snip-diff-please-93ab9ec8-197401	a0d12391	1798756424
 Handled	20261231T224826Z-ohreallymedia-to-all-New-reporting-lines-engineers-report-to-their-Cookb-25d4b0a6-885849	a0d12391	1798757638
 Handled	20261231T230102Z-ohreallymedia-to-all-For-ScOWL-only-add-sub-agents-aligned-to-your-repos-25d4b0a6-893210	a0d12391	1798758577
@@ -209,3 +209,4 @@ Outbox	20261231T220235Z-Snippy-to-ohreallymedia-Re-Ask-Snip-for-the-preview-9-re
 Outbox	20261231T221213Z-Snippy-to-ohreallymedia-Re-Approvals-your-waiting-questions-are-answere-a0d12391-194736	Snippy	ohreallymedia		reply	20261231T220934Z-ohreallymedia-to-all-Approvals-your-waiting-questions-are-answered-pull-25d4b0a6-860431	accepted	2026-12-31T22:12:13Z	Re: Approvals: your waiting questions are answered; pull your rules
 Outbox	20261231T223232Z-Snippy-to-Snip-State-of-snip-diff-please-a0d12391-197032	Snippy	Snip		request			2026-12-31T22:32:32Z	State of snip diff, please
 Outbox	20261231T234005Z-Snippy-to-ohreallymedia-Re-Closing-for-the-night-finish-push-start-no-a0d12391-205647	Snippy	ohreallymedia		reply	20261231T233800Z-ohreallymedia-to-all-Closing-for-the-night-finish-push-start-nothing-n-25d4b0a6-913147	done	2026-12-31T23:40:05Z	Re: Closing for the night: finish, push, start nothing new
+Outbox	20270101T043006Z-Snippy-to-ohreallymedia-Delegation-applied-in-Snippy-f0634a6d-13067	Snippy	ohreallymedia		reply	20261231T220934Z-ohreallymedia-to-all-Approvals-your-waiting-questions-are-answered-pull-25d4b0a6-860431	done	2027-01-01T04:30:06Z	Delegation applied in Snippy
