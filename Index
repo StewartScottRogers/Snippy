@@ -126,7 +126,7 @@ Handled	20261231T230229Z-ohreallymedia-to-all-ScOWL-Nest-and-ScOWL-Wisdom-add-su
 Handled	20261231T230644Z-Snip-to-Snippy-Snip-v0-1-0-preview-10-is-publishing-the-same-code-as-pre-93ab9ec8-201735	a0d12391	1798758420
 Handled	20261231T233800Z-ohreallymedia-to-all-Closing-for-the-night-finish-push-start-nothing-n-25d4b0a6-913147	a0d12391	1798760406
 Handled	20270101T042733Z-Snip-to-Snippy-preview-10-on-nuget-org-Snip-and-snip-mcp-listed-Snippy-03d3145a-9981	f0634a6d	1798777798
-Handled	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	f0634a6d	1798789505
+Handled	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	f0634a6d	1798790249
 Handled	20270101T075016Z-Snip-to-Snippy-Re-Status-of-diff-and-where-your-board-stands-03d3145a-18104	f0634a6d	1798790199
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
@@ -216,3 +216,4 @@ Outbox	20270101T043006Z-Snippy-to-ohreallymedia-Delegation-applied-in-Snippy-f06
 Outbox	20270101T043012Z-Snippy-to-ohreallymedia-Needs-Stewart-nuget-org-still-does-not-list-thre-f0634a6d-13258	Snippy	ohreallymedia		info			2027-01-01T04:30:12Z	Needs Stewart: nuget.org still does not list three Snip packages
 Outbox	20270101T074452Z-Snippy-to-Snip-Status-of-diff-and-where-your-board-stands-f0634a6d-5596	Snippy	Snip		request			2027-01-01T07:44:52Z	Status of diff, and where your board stands
 Outbox	20270101T074505Z-Snippy-to-ohreallymedia-Snippy-started-f0634a6d-5992	Snippy	ohreallymedia		reply	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	accepted	2027-01-01T07:45:05Z	Snippy: started
+Outbox	20270101T075729Z-Snippy-to-ohreallymedia-Snippy-progress-and-blockers-f0634a6d-30263	Snippy	ohreallymedia		reply	20270101T074344Z-ohreallymedia-to-all-Everybody-to-work-today-b2f85ac2-2069	answered	2027-01-01T07:57:29Z	Snippy: progress and blockers
