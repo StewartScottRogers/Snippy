@@ -282,3 +282,4 @@ Outbox	20270101T155320Z-Snippy-to-ohreallymedia-For-Stewart-one-legal-line-for-S
 Outbox	20270101T155327Z-Snippy-to-Snip-Passed-up-f0634a6d-496401	Snippy	Snip		reply	20270101T155221Z-Snip-to-Snippy-Snip-chain-of-command-and-the-Defender-rule-are-in-its-ru-03d3145a-491865	accepted	2027-01-01T15:53:27Z	Passed up
 Outbox	20270101T161556Z-Snippy-to-Snip-Stewart-approved-the-notices-line-BL-1047-f0634a6d-519405	Snippy	Snip		info			2027-01-01T16:15:56Z	Stewart approved: the notices line (BL-1047)
 Outbox	20270101T183844Z-Snippy-to-Snip-State-of-diff-BL-1045-and-BL-1042-f0634a6d-6440	Snippy	Snip		request			2027-01-01T18:38:44Z	State of diff: BL-1045 and BL-1042
+Outbox	20270101T183851Z-Snippy-to-ohreallymedia-Snippy-restarted-after-the-disk-upgrade-job-skil-f0634a6d-6788	Snippy	ohreallymedia		info			2027-01-01T18:38:51Z	Snippy restarted after the disk upgrade: job-skill notes done, diff still blocked
