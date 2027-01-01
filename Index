@@ -151,6 +151,7 @@ Handled	20270101T135243Z-ohreallymedia-to-Snippy-BL-1045-Stewart-sent-the-file-t
 Handled	20270101T142332Z-ohreallymedia-to-Snippy-nuget-org-now-lists-Snippy-Snip-win-x64-preview-1-b2f85ac2-403536	f0634a6d	1798813459
 Handled	20270101T143929Z-Snip-to-Snippy-Copy-what-I-told-the-Chief-of-Staff-about-the-Defender-al-03d3145a-415674	f0634a6d	1798814418
 Handled	20270101T143936Z-Snip-to-Snippy-Re-BL-1042-win-x64-preview-10-is-now-listed-03d3145a-415887	f0634a6d	1798814427
+Handled	20270101T144015Z-ohreallymedia-to-all-Never-make-Defender-alerts-on-Stewart-s-computer-wit-b2f85ac2-417028	f0634a6d	1798814470
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -261,3 +262,4 @@ Outbox	20270101T135052Z-Snippy-to-ohreallymedia-Three-recipes-published-374-veri
 Outbox	20270101T135417Z-Snippy-to-Snip-BL-1045-Stewart-sent-the-file-to-Microsoft-f0634a6d-379644	Snippy	Snip		info			2027-01-01T13:54:17Z	BL-1045: Stewart sent the file to Microsoft
 Outbox	20270101T142407Z-Snippy-to-Snip-BL-1042-win-x64-preview-10-is-now-listed-f0634a6d-404361	Snippy	Snip		request			2027-01-01T14:24:07Z	BL-1042: win-x64 preview.10 is now listed
 Outbox	20270101T144035Z-Snippy-to-ohreallymedia-Snippy-two-of-the-Defender-alerts-were-the-book-f0634a6d-417668	Snippy	ohreallymedia		info			2027-01-01T14:40:35Z	Snippy: two of the Defender alerts were the book's; rule added
+Outbox	20270101T144110Z-Snippy-to-ohreallymedia-Rule-added-f0634a6d-419665	Snippy	ohreallymedia		reply	20270101T144015Z-ohreallymedia-to-all-Never-make-Defender-alerts-on-Stewart-s-computer-wit-b2f85ac2-417028	done	2027-01-01T14:41:10Z	Rule added
