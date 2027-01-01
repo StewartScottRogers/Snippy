@@ -129,3 +129,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2027-01-01 | Review: pipelines-measure-space-by-file-type | Accept | Count of each type: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: pipelines-search-recently-changed-files | Accept | Last night's logs: no findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: agents-tell-nothing-found-from-a-failure | Accept | `--show-errors`: the new case is for Linux and macOS only and has not been run anywhere. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | snip_list with no folder named returns nothing in preview.6; Snip fixed it in preview.7 (BL-1019) | At the next re-pin | Revisit mcp-get-an-overview-of-a-folder: its folder argument can go |
