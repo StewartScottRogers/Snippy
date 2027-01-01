@@ -1,0 +1,69 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-find-files-with-windows-line-endings
+title: Finding Files with Windows Line Endings
+protocols: [search]
+tier: search
+snip-options: [--sort, -l, --files-without-match, -U, -c, --hidden]
+exit-codes: [0, 1, 2]
+references: [ripgrep]
+
+fixtures:
+  project/build.sh: "#!/bin/sh\necho build\n"
+  project/deploy.sh: "#!/bin/sh\r\n\r\necho deploy\r\n"
+  project/notes.txt: "one\r\ntwo\n"
+  project/VERSION: "1.2"
+  project/.env: "mode=test\r\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The files that have at least one line ending in a carriage return are named, each once.
+    run: 'snip search --sort path -l "\r$" project'
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]deploy\.sh\nproject[\\/]notes\.txt\n\Z'
+
+  - id: the-others
+    claim: With --files-without-match the files with no such line are named, among them a file with no line ending at all.
+    run: 'snip search --sort path --files-without-match "\r$" project'
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]VERSION\nproject[\\/]build\.sh\n\Z'
+
+  - id: bare-line-feeds
+    claim: With -U, a pattern for a line feed with no carriage return before it names the files that have Unix endings, a mixed file among them; an empty line in a Windows file does not count.
+    run: 'snip search --sort path -l -U "(^|[^\r])\n" project'
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]build\.sh\nproject[\\/]notes\.txt\n\Z'
+
+  - id: how-many-lines
+    claim: With -c the first command counts the lines that end in a carriage return, and the second counts all the lines.
+    run: 'snip search -c "\r$" project/notes.txt && snip search -c "" project/notes.txt'
+    expect:
+      exit: 0
+      stdout: "1\n2\n"
+
+  - id: hidden-files
+    claim: A hidden file is named only with --hidden.
+    run: 'snip search --sort path -l --hidden "\r$" project'
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]\.env\nproject[\\/]deploy\.sh\nproject[\\/]notes\.txt\n\Z'
+
+  - id: none-found
+    claim: When no file has a carriage return at the end of a line, nothing is printed and the exit code is 1.
+    run: 'snip search -l "\r$" project/build.sh'
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: a-missing-folder
+    claim: A folder that does not exist gets a message on standard error and exit 2.
+    run: 'snip search -l "\r$" missing'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "missing"

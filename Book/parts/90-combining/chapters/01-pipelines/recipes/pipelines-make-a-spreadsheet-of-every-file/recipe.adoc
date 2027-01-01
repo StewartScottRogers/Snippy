@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-make-a-spreadsheet-of-every-file]]
+=== Making a Spreadsheet of Every File
+
+==== Problem
+
+You want an inventory of every file in a folder or on a drive, with path, size and date, that a spreadsheet can open.
+
+==== Solution
+
+Scan the folder with `snip disk` and turn the scan into comma-separated values (CSV) with `snip json`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-o -` makes `snip disk` (<<gdu>>) write its whole scan to standard output as JSON (JavaScript Object Notation). `-n` and `-p`, written as `-np`, keep its screen and progress out of the way.
+
+`snip json` (<<jq>>) runs the filter in `inventory.jq`, read with `-f`. The scan holds each folder as a list, so the filter walks the lists and builds each path. `@csv` quotes what needs quoting, and `-r` prints the lines as they are.
+
+The size is the length of the file in bytes. The date is when its contents last changed, in this computer's time zone. Hidden files are listed.
+
+Add `> inventory.csv` to keep the result. Write it outside the folder being scanned, or the inventory may list itself.
+
+Only files have lines, so an empty folder does not appear.
+
+A folder that does not exist gives a message and no table, and the exit code is still 0. A script must check that a table was written.
+
+For the sizes and dates of one folder on the screen, use <<list-exact-sizes-and-dates>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<pipelines-measure-space-by-file-type>> for totals from the same scan.
+* <<disk-save-a-scan-and-read-it-later>> for keeping the scan itself.

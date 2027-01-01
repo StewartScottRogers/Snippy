@@ -23,6 +23,10 @@ include::.generated/solution.adoc[]
 
 `--prune` is different: a folder that matches your pattern is listed, and nothing below it is.
 
+`--one-file-system` keeps the search on the disk, or other file system, where it starts. A network share or a second disk mounted inside the folder is listed, but not searched (<<fd>>).
+
+The test of this runs on Linux only, where `/dev/pts` is a file system mounted inside `/dev`. The book's tests find no such pair on Windows or macOS.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

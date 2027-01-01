@@ -25,6 +25,8 @@ A name falls apart when a shell reads it as part of a command line, because a sh
 
 A hyphen in front is another trap: `snip view -agenda.txt` is read as an option. When you name no folder, `snip find` puts `./` in front of each path it hands over, and the file is read.
 
+`--strip-cwd-prefix` decides about that `./` when you name no folder. `never` keeps it on every path, printed ones too. Without a value it is taken off, also from what `--print0` writes, though a name with a hyphen in front keeps it. Beside a folder the option is refused with exit 2.
+
 `--type f` and `--extension txt` choose the files, and the dot matches every name.
 
 A pipe is safe for spaces if the next program takes a whole line for one name, as `snip list` does. A program that splits at spaces, such as plain `xargs`, is not safe.

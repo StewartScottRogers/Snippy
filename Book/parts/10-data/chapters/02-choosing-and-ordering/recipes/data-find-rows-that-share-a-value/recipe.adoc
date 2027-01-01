@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[data-find-rows-that-share-a-value]]
+=== Finding Rows That Share a Value
+
+==== Problem
+
+A list holds the same email address more than once, and you want to see all the rows that have it.
+
+==== Solution
+
+Count the rows that share each address, then keep those with a count above one:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--csv` says that the file is comma-separated values (CSV). `count-similar` (<<miller>>) adds a `count` field to every record: the number of records with the same value in the field after `-g`. It also brings those records together.
+
+`then filter` keeps the records for which a condition is true, and `-f` reads the condition from a file. A file avoids quoting `$` differently for each shell.
+
+Empty values are equal to one another, so `shared.mlr` leaves out records with no address.
+
+Capitals make values different. `put` first makes a field `key` that holds the address in small letters, and the records are grouped by that. The address itself is printed as it was.
+
+If you want only the repeated addresses, not the rows, use `count-distinct` with the same filter.
+
+A misspelt field name gives no output and exit code 0, which looks the same as a list with no repeats. Check the heading first. A file that does not exist exits 1.
+
+Nothing is removed from the file. To keep one record of each, see <<data-remove-duplicate-records>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<data-count-distinct-values>> for every value and its count.
+* <<data-remove-stray-spaces>> when spaces keep equal values apart.

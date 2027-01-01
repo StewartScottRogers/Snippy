@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-count-repeated-lines-in-a-log]]
+=== Counting Each Address or Message in Logs
+
+==== Problem
+
+You want to know how many requests each address made to a web server, or how often each error message appears in a log, most frequent first.
+
+==== Solution
+
+Print the part of each line that you want counted with `snip search`, and count it with `snip data`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-o` makes `snip search` (<<ripgrep>>) print only what the pattern matched. `^\S+` is everything from the start of a line to the first space, which in a web server log is usually the address.
+
+`--inidx` tells `snip data` (<<miller>>) that the input has no heading: its fields are numbered, and `--ifs space` splits them at spaces. `count-distinct` counts each value of the field named after `-f`, here the first, `sort -nr count` puts the largest first, and `rename` gives the column a name.
+
+For messages, match from the word that starts them, as in `"ERROR .*"`, and split at tabs with `--ifs tab`, so that the spaces stay in the message. This assumes that the messages hold no tab. `--opprint` prints the Solution's table in aligned columns, and `--ocsv` writes comma-separated values (CSV).
+
+Searching a folder puts the file's name in front of each match. `--no-filename` takes it off, so that one message counts once for all the files.
+
+A number in a message, such as a user's, makes otherwise equal messages count apart. A second `snip search` with `--passthru`, which prints every line, and `-r N` writes `N` over each number.
+
+The pipeline exits 0 when nothing matched, and also when the log does not exist. Look for a message on standard error. Add `then head -n 10` for the ten most frequent.
+
+When the lines already have the value in a column, count it directly, as in <<data-count-distinct-values>>. For a count of matching lines in each file, use <<search-count-matches>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-print-only-the-matched-text>> for more about `-o`.
+* <<pipelines-count-the-errors-in-a-coloured-log>> when the log has colour codes.

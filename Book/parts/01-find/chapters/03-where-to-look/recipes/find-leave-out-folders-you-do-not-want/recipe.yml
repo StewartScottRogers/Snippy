@@ -5,7 +5,7 @@ key: find-leave-out-folders-you-do-not-want
 title: Leaving Out Folders You Do Not Want
 protocols: [find]
 tier: find
-snip-options: ["--exclude", "--ignore-contain", "--prune"]
+snip-options: ["--exclude", "--ignore-contain", "--prune", "--one-file-system"]
 exit-codes: [0]
 references: [fd]
 
@@ -46,3 +46,29 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aproject[\\\\/]src[\\\\/]\\n\\Z"
+
+  # Another file system has to be there already. Every Linux system has one at /dev/pts, inside /dev,
+  # with a ptmx of its own; Windows and macOS runners offer no such pair.
+  - id: every-file-system
+    claim: "On Linux, a search of /dev finds ptmx both in /dev and in /dev/pts, which is a file system of its own."
+    platforms: [linux]
+    run: "snip find --glob ptmx /dev"
+    expect:
+      exit: 0
+      stdout: "/dev/ptmx\n/dev/pts/ptmx\n"
+
+  - id: stay-on-one-file-system
+    claim: "With --one-file-system, the search does not go into /dev/pts."
+    platforms: [linux]
+    run: "snip find --one-file-system --glob ptmx /dev"
+    expect:
+      exit: 0
+      stdout: "/dev/ptmx\n"
+
+  - id: the-mounted-folder-is-still-listed
+    claim: "With --one-file-system, /dev/pts itself is still listed."
+    platforms: [linux]
+    run: "snip find --one-file-system --glob pts /dev"
+    expect:
+      exit: 0
+      stdout: "/dev/pts/\n"

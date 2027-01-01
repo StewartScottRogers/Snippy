@@ -5,7 +5,7 @@ key: find-files-with-a-glob
 title: Finding Files with a Glob Pattern
 protocols: [find]
 tier: find
-snip-options: [--glob, -g, --no-ignore, --full-path]
+snip-options: [--glob, -g, --regex, --no-ignore, --full-path]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -109,3 +109,17 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "error parsing glob 'q[1'"
+
+  - id: back-to-a-regular-expression
+    claim: With --regex after --glob, the pattern is a regular expression again.
+    run: snip find -g --regex "q[0-9]+\.txt$" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]reports[\\/]q1\.txt\nproject[\\/]reports[\\/]q10\.txt\nproject[\\/]reports[\\/]q2\.txt\n\Z'
+
+  - id: the-last-one-wins
+    claim: With --glob after --regex, the pattern is a glob.
+    run: snip find --regex -g "q?.txt" project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]reports[\\/]q1\.txt\nproject[\\/]reports[\\/]q2\.txt\n\Z'

@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-show-details-of-each-match]]
+=== Showing Size and Date of Each Match
+
+==== Problem
+
+The search found your files, and now you want to see how big each one is and when it last changed.
+
+==== Solution
+
+Add `--list-details` to the search:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--list-details`, or `-l`, prints each match as the long listing `ls -l` would (<<fd>>). The line holds the permissions, the owner, the size, the date of last change and the path.
+
+`snip find` does not write these lines itself. It runs the program `ls` with the paths it found, so the exact layout is that of the `ls` on your system.
+
+Linux and macOS have `ls`. Windows needs GNU (GNU's Not Unix) `ls`, such as the one in Git for Windows, on `PATH`. Without it the search stops with exit 1.
+
+A folder that matches gets a line of its own, and what is inside it is not listed.
+
+`--batch-size` sets how many matches one run of `ls` is given. Every match is still listed, but each run lines up its columns on its own.
+
+The option cannot be combined with `--absolute-path`, which is refused with exit 2.
+
+If you want only sizes and dates that meet a limit, filter the search: see <<find-files-not-changed-for-a-year>>. For a listing of one folder, `snip list -l` needs no `ls`.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-print-each-result-your-way>> for lines of your own making.
+* <<find-and-run-one-command-on-all-files>> for handing the results to another command.
+* <<fd>>, the utility whose options and results `snip find` follows.

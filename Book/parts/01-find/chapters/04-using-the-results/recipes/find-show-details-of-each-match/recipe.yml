@@ -1,0 +1,77 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-show-details-of-each-match
+title: Showing Size and Date of Each Match
+protocols: [find]
+tier: find
+snip-options: [--list-details, -l, --batch-size]
+exit-codes: [0, 1, 2]
+references: [fd]
+
+fixtures:
+  project/plan.txt: "the plan\n"
+  project/reports/q1.txt: "first quarter\n"
+
+fixture-times:
+  project/plan.txt: "2025-03-14 12:00"
+
+# --list-details runs ls. On Windows that is GNU ls, which Git for Windows brings.
+# snip prints each path with the platform's own separator, so each pattern takes \ or /.
+
+cases:
+  - id: solution
+    role: solution
+    claim: The match is printed with its permissions, size and date of last change in front, as ls -l writes them.
+    run: snip find --list-details plan project
+    expect:
+      exit: 0
+      stdout-matches: '\A-r[^\n]* 9B? [^\n]*2025 project[\\/]plan\.txt\n\Z'
+
+  - id: the-short-form
+    claim: "-l is the short form."
+    run: snip find -l plan project
+    expect:
+      exit: 0
+      stdout-matches: '\A-r[^\n]* 9B? [^\n]*2025 project[\\/]plan\.txt\n\Z'
+
+  - id: a-folder-is-one-line
+    claim: A folder that matches gets one line, marked d, and its contents are not listed.
+    run: snip find -l reports project
+    expect:
+      exit: 0
+      stdout-matches: '\Ad[^\n]* project[\\/]reports[\\/]?\n\Z'
+
+  - id: one-run-for-each-batch
+    claim: --batch-size limits how many results one run of ls is given, and every match is still listed.
+    run: snip find -l --batch-size 1 txt project
+    expect:
+      exit: 0
+      stdout-matches: '\A-r[^\n]* project[\\/]plan\.txt\n-r[^\n]* project[\\/]reports[\\/]q1\.txt\n\Z'
+
+  # GNU ls pads a column to the widest value of one run: 9 and 14 in one run give two spaces before the 9.
+  # The ls of macOS pads the size either way, so the difference shows with GNU ls only.
+  - id: each-run-lines-up-alone
+    claim: With --batch-size 1, each run of ls lines up its own results, so the 9 is not padded to match the 14.
+    platforms: [linux, windows]
+    run: snip find -l --batch-size 1 txt project
+    expect:
+      exit: 0
+      stdout-matches: '\A-r[^\n]*[^ \n] 9 [^\n]*project[\\/]plan\.txt\n-r'
+
+  - id: not-with-full-paths
+    claim: --list-details with --absolute-path exits 2.
+    run: snip find -l -a plan project
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "cannot be used with"
+
+  - id: windows-needs-ls
+    claim: On Windows with no GNU ls on PATH, snip says so and exits 1.
+    platforms: [windows]
+    run: for %i in (snip.exe) do @set "PATH=%~dp$PATH:i;%SystemRoot%\System32"&& snip find -l plan project
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "is not supported on Windows unless GNU 'ls' is installed"

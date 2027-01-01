@@ -55,3 +55,15 @@ One line per decision by the author, newest last. This is the record of human au
 | 2026-12-31 | Snip preview.9: nuget.org lists 12 of 15 packages, not the Windows snip packages or Snippy.Snip.Api | Held at preview.6 | The re-pin was tried on branch repin-preview.9 and its run cancelled: recipes must pass on Windows |
 | 2027-01-01 | The wanted list (editorial/wanted.yml): 150 jobs written blind, matched to recipes from key, title and problem alone: 35 answered, 74 in part, 41 not (ADR-0012, order of work 4) | Done | Lint checks the keys; the scoreboard counts. The matches are one AI's judgment; no recipe was run for them |
 | 2027-01-01 | Five recipes' CRLF fixtures were committed as LF, so every build left the tree changed and `messages.sh sync` stopped updating | Fixed | .gitattributes: recipe folders are -text, never converted |
+| 2027-01-01 | Review: pipelines-count-repeated-lines-in-a-log | Accept | One overstated sentence fixed. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: pipelines-make-a-spreadsheet-of-every-file | Accept | No findings. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: search-find-files-with-windows-line-endings | Accept | No findings. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: data-find-rows-that-share-a-value | Accept | No findings. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: view-the-last-lines-of-a-file | Accept | Added case and paragraph; fixed the claim that nothing marks left-out lines (a terminal marks them), with a new case. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-files-with-a-glob | Accept | `--regex` added. No findings. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-symbolic-links | Accept | `--show-errors` added; one claim trimmed. The `site` cases that need links to files fail on this computer. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-leave-out-folders-you-do-not-want | Accept | `--one-file-system` added; added a case. Its `/dev` cases are Linux only and not yet run. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-pass-names-with-spaces-safely | Accept | `--strip-cwd-prefix` added; added a case. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-print-each-result-your-way | Accept | `--hyperlink` added. No findings. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-show-details-of-each-match | Accept | New. Added a case that fails if `--batch-size` does nothing. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | A warning for Windows readers: Defender flags a library in Snippy.Snip.Api; the preview.6 snip tool scans clean on x64 (Snip BL-1045) | Published | Reported by Snip; remove when a release scans clean |

@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-make-a-spreadsheet-of-every-file
+title: Making a Spreadsheet of Every File
+protocols: [disk, json, csv]
+tier: combining
+snip-options: [-n, -p, -o, -r, -f]
+exit-codes: [0]
+references: [gdu, jq]
+
+fixtures:
+  drive/budget.xlsx: "12345678901234567890\n"
+  drive/photos/beach, 2024.jpg: "123456789\n"
+  drive/photos/.hidden: "abc\n"
+  drive/old/empty.txt: ""
+  inventory.jq: |
+    # One line for each file in the scan: its path, size and time of change.
+    def files($folder):
+      if type == "array"
+      then .[0].name as $name | .[1:][] | files($folder + $name + "/")
+      else { path: ($folder + .name),
+             bytes: (.asize // 0),
+             changed: (.mtime | strflocaltime("%Y-%m-%d %H:%M")) }
+      end;
+    ["path", "bytes", "changed"],
+    ([.[3][1:][] | files("")] | sort_by(.path)[] | [.path, .bytes, .changed])
+    | @csv
+
+fixture-times:
+  drive/budget.xlsx: "2025-01-15 09:30"
+  drive/photos/beach, 2024.jpg: "2024-07-02 16:05"
+  drive/photos/.hidden: "2024-07-02 16:10"
+  drive/old/empty.txt: "2023-11-20 08:00"
+
+cases:
+  - id: solution
+    role: solution
+    claim: Every file under the folder has one line with its path from that folder, its size in bytes and the local time it last changed, in order of path, hidden files included.
+    run: snip disk -np -o - drive | snip json -r -f inventory.jq
+    expect:
+      exit: 0
+      stdout: "\"path\",\"bytes\",\"changed\"\n\"budget.xlsx\",21,\"2025-01-15 09:30\"\n\"old/empty.txt\",0,\"2023-11-20 08:00\"\n\"photos/.hidden\",4,\"2024-07-02 16:10\"\n\"photos/beach, 2024.jpg\",10,\"2024-07-02 16:05\"\n"
+
+  - id: into-a-file
+    claim: Sent to a file with >, the lines are a CSV file that snip csv reads, and a comma in a name stays in its column.
+    run: snip disk -np -o - drive | snip json -r -f inventory.jq > inventory.csv && snip csv csvcut -c path inventory.csv
+    expect:
+      exit: 0
+      stdout: "path\nbudget.xlsx\nold/empty.txt\nphotos/.hidden\n\"photos/beach, 2024.jpg\"\n"
+
+  - id: empty-folders
+    claim: A folder with no files in it has no line.
+    run: cd drive && mkdir nothing && cd .. && snip disk -np -o - drive | snip json -r -f inventory.jq
+    expect:
+      exit: 0
+      stdout: "\"path\",\"bytes\",\"changed\"\n\"budget.xlsx\",21,\"2025-01-15 09:30\"\n\"old/empty.txt\",0,\"2023-11-20 08:00\"\n\"photos/.hidden\",4,\"2024-07-02 16:10\"\n\"photos/beach, 2024.jpg\",10,\"2024-07-02 16:05\"\n"
+
+  - id: a-missing-folder
+    claim: When the folder does not exist, there is a message on standard error, no table, and the exit code is 0.
+    run: snip disk -np -o - driev | snip json -r -f inventory.jq
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "driev"

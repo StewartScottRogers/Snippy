@@ -5,8 +5,8 @@ key: find-pass-names-with-spaces-safely
 title: Passing Names with Spaces Safely
 protocols: [find]
 tier: find
-snip-options: [--type, --extension, -X, -x, -j, --print0]
-exit-codes: [0, 1]
+snip-options: [--type, --extension, -X, -x, -j, --print0, --strip-cwd-prefix]
+exit-codes: [0, 1, 2]
 references: [fd]
 
 fixtures:
@@ -99,3 +99,39 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: 'Command not found: "no-such-program"'
+
+  - id: keep-the-dot
+    claim: With --strip-cwd-prefix=never and no folder named, printed paths start with ./ too.
+    run: snip find --strip-cwd-prefix=never --type f Ada
+    expect:
+      exit: 0
+      stdout-matches: '\A\.[\\/]letters[\\/]to Ada\.txt\n\Z'
+
+  - id: without-the-dot
+    claim: With --strip-cwd-prefix, the paths that --print0 writes lose their leading ./.
+    run: snip find --print0 --strip-cwd-prefix --type f Ada | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\Aletters[\\/]to·Ada\.txt␀\n?\Z'
+
+  - id: a-hyphen-keeps-its-dot
+    claim: A name that starts with a hyphen keeps its ./ even so.
+    run: snip find --strip-cwd-prefix "^-agenda" -X snip view
+    expect:
+      exit: 0
+      stdout: "Dear all\n"
+
+  - id: not-beside-a-folder
+    claim: --strip-cwd-prefix with a folder named exits 2.
+    run: snip find --strip-cwd-prefix . letters
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "cannot be used with"
+
+  - id: a-hyphen-keeps-its-dot-in-print0
+    claim: A name that starts with a hyphen keeps its ./ in what --print0 writes, too.
+    run: snip find --print0 --strip-cwd-prefix agenda | snip view -A
+    expect:
+      exit: 0
+      stdout-matches: '\A\.[\\/]-agenda\.txt␀\n?\Z'

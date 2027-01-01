@@ -4,7 +4,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 | Command | Covered | Wanted | Excluded |
 |---|---|---|---|
-| `find` | 39 | 45 | 2 |
+| `find` | 45 | 45 | 2 |
 | `list` | 49 | 62 | 3 |
 | `search` | 93 | 93 | 17 |
 | `view` | 36 | 36 | 7 |
@@ -29,10 +29,6 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `data (verbs)` | 73 | 74 | 0 |
 
 # Not covered yet
-
-## `find`
-
-`--hyperlink`, `--list-details`, `--one-file-system`, `--regex`, `--show-errors`, `--strip-cwd-prefix`
 
 ## `list`
 

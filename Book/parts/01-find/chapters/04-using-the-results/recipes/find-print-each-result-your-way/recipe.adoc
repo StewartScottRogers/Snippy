@@ -19,6 +19,10 @@ include::.generated/solution.adoc[]
 
 `{}` is the path, `{/}` the name, `{//}` the folder, `{.}` the path without its extension and `{/.}` the name without it.
 
+To open a result from the terminal, use `--hyperlink` in place of a template. Each path becomes a link to its `file://` address, which many terminals let you click (<<fd>>).
+
+Alone, `--hyperlink` links only coloured output, so a pipe or a file gets plain paths. `--hyperlink=always` writes the link sequences wherever the output goes.
+
 `--format` only prints. To run a command on each file, see <<find-and-run-a-command-on-each-file>>.
 
 include::.generated/claims.adoc[]

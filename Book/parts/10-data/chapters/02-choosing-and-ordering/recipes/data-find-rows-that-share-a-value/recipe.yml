@@ -1,0 +1,73 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: data-find-rows-that-share-a-value
+title: Finding Rows That Share a Value
+protocols: [data]
+tier: data
+snip-options: [--csv, -f, -g]
+exit-codes: [0, 1]
+references: [miller]
+
+fixtures:
+  customers.csv: |
+    id,name,email
+    1,Ada,ada@example.com
+    2,Bob,bob@example.com
+    3,Ada L,ADA@example.com
+    4,Cy,cy@example.com
+    5,Bobby,bob@example.com
+    6,Dee,
+    7,Eve,
+  shared.mlr: |
+    $count > 1 && $email != ""
+  any.mlr: |
+    $count > 1
+  key.mlr: |
+    $key = tolower($email)
+  shared-key.mlr: |
+    $count > 1 && $key != ""
+
+cases:
+  - id: solution
+    role: solution
+    claim: Only the records whose email address another record also has are printed, whole, each with the number of records that share it.
+    run: snip data --csv count-similar -g email then filter -f shared.mlr customers.csv
+    expect:
+      exit: 0
+      stdout: "id,name,email,count\n2,Bob,bob@example.com,2\n5,Bobby,bob@example.com,2\n"
+
+  - id: empty-values-count-as-one
+    claim: Without the test for an empty address, the records that have none are taken to share one.
+    run: snip data --csv count-similar -g email then filter -f any.mlr customers.csv
+    expect:
+      exit: 0
+      stdout: "id,name,email,count\n2,Bob,bob@example.com,2\n5,Bobby,bob@example.com,2\n6,Dee,,2\n7,Eve,,2\n"
+
+  - id: ignoring-capitals
+    claim: Grouped by a copy of the address in small letters, addresses that differ only in capitals are found too.
+    run: snip data --csv put -f key.mlr then count-similar -g key then filter -f shared-key.mlr customers.csv
+    expect:
+      exit: 0
+      stdout: "id,name,email,key,count\n1,Ada,ada@example.com,ada@example.com,2\n3,Ada L,ADA@example.com,ada@example.com,2\n2,Bob,bob@example.com,bob@example.com,2\n5,Bobby,bob@example.com,bob@example.com,2\n"
+
+  - id: only-the-values
+    claim: With count-distinct in place of count-similar, each repeated address is listed once with its count.
+    run: snip data --csv count-distinct -f email then filter -f shared.mlr customers.csv
+    expect:
+      exit: 0
+      stdout: "email,count\nbob@example.com,2\n"
+
+  - id: a-field-that-is-not-there
+    claim: A field name that is not in the file gives no output and exit code 0.
+    run: snip data --csv count-similar -g mail then filter -f any.mlr customers.csv
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file-fails
+    claim: A file that does not exist exits 1.
+    run: snip data --csv count-similar -g email then filter -f shared.mlr missing.csv
+    expect:
+      exit: 1
+      stdout: ""

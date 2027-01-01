@@ -25,9 +25,13 @@ If the file has fewer lines than you ask for, you get all of it.
 
 `-n` numbers the lines as they are numbered in the file, which tells you how long the file is.
 
-With several files, you get the last lines of each, one after the other, with nothing between them. To see which lines came from where, add the names as in <<view-several-files-with-their-names>>.
+With several files, you get the last lines of each, one after the other. In a pipe or a saved file, nothing comes between them. To see which lines came from where, add the names as in <<view-several-files-with-their-names>>.
 
-With no file, `snip view` reads standard input, so the last lines of another command's output work the same way. Repeat `--line-range` to add another part of the file, such as its first line.
+With no file, `snip view` reads standard input, so the last lines of another command's output work the same way.
+
+Repeat `--line-range` to add another part of the file. To see both ends of a long file, give `--line-range=:10 --line-range=-10:`. In a pipe or a saved file, nothing marks the place where lines were left out; `-n` shows it by the numbers.
+
+At a terminal, `snip view` draws a frame, and a line marked `8<` where lines were left out (<<bat>>). `--decorations=always` keeps both when the output goes elsewhere.
 
 The command prints what is in the file now, and ends. It does not wait for new lines. A file that does not exist exits 1.
 

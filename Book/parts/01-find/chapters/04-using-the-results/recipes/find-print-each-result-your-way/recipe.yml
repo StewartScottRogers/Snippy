@@ -5,7 +5,7 @@ key: find-print-each-result-your-way
 title: Printing Each Result Your Way
 protocols: [find]
 tier: find
-snip-options: ["--format"]
+snip-options: ["--format", "--hyperlink"]
 exit-codes: [0]
 references: [fd]
 
@@ -46,3 +46,17 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Acopy photos[\\\\/]a\\.jpg\\ncopy photos[\\\\/]b\\.jpg\\n\\Z"
+
+  - id: a-link-to-click
+    claim: "With --hyperlink=always, each path is wrapped in the terminal's link sequence, holding its file:// address."
+    run: "snip find --hyperlink=always jpg photos"
+    expect:
+      exit: 0
+      stdout-matches: "\\A\\x1b\\]8;;file://[^\\x1b\\n]*/photos/a\\.jpg\\x1b\\\\photos[\\\\/]a\\.jpg\\x1b\\]8;;\\x1b\\\\\\n\\x1b\\]8;;file://[^\\x1b\\n]*/photos/b\\.jpg\\x1b\\\\photos[\\\\/]b\\.jpg\\x1b\\]8;;\\x1b\\\\\\n\\Z"
+
+  - id: no-link-without-colour
+    claim: "A bare --hyperlink links only coloured output, so through a pipe the paths are plain."
+    run: "snip find --hyperlink jpg photos"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aphotos[\\\\/]a\\.jpg\\nphotos[\\\\/]b\\.jpg\\n\\Z"

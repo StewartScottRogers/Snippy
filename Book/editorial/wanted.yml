@@ -24,14 +24,14 @@ jobs:
 - {id: 17, who: person, answer: "yes", recipes: [search-find-text-in-a-folder, search-for-literal-text], job: "Find every place in the code where we still call the old payment function."}
 - {id: 18, who: person, answer: "yes", recipes: [search-find-text-in-a-folder, search-for-literal-text], job: "Which config files still point at the old database server name?"}
 - {id: 19, who: person, answer: "part", recipes: [search-show-lines-around-a-match, search-choose-files-with-a-glob], gap: recipe, job: "Search all the logs from last night for errors and show me a few lines around each one."}
-- {id: 20, who: person, answer: "part", recipes: [search-print-only-the-matched-text, data-count-distinct-values, pipelines-count-the-errors-in-a-coloured-log], gap: recipe, job: "How many times did each distinct error message appear in this log?"}
+- {id: 20, who: person, answer: "yes", recipes: [pipelines-count-repeated-lines-in-a-log], job: "How many times did each distinct error message appear in this log?"}
 - {id: 21, who: person, answer: "part", recipes: [search-find-text-in-a-folder], gap: time-range, job: "Show me only the log entries between 2:00 and 2:15 this morning."}
 - {id: 22, who: person, answer: "no", recipes: [], gap: follow, job: "Let me watch the log as new lines arrive, but only the ones mentioning timeouts."}
-- {id: 23, who: person, answer: "part", recipes: [view-the-last-lines-of-a-file, view-some-lines-of-a-file], gap: recipe, job: "Open this two gigabyte text file and show me just the first and last few lines."}
+- {id: 23, who: person, answer: "yes", recipes: [view-the-last-lines-of-a-file, view-some-lines-of-a-file], job: "Open this two gigabyte text file and show me just the first and last few lines."}
 - {id: 24, who: person, answer: "yes", recipes: [view-some-lines-of-a-file], job: "Show me lines 5000 to 5050 of this file."}
 - {id: 25, who: person, answer: "part", recipes: [view-highlight-a-file-as-a-language, view-choose-which-decorations-to-show], gap: recipe, job: "Read this source file with colours so the syntax is easy to follow."}
 - {id: 26, who: person, answer: "yes", recipes: [view-invisible-characters], job: "Why does this file look fine on screen but break the script, and does it have hidden characters in it?"}
-- {id: 27, who: person, answer: "part", recipes: [search-list-files-that-match, view-invisible-characters], gap: recipe, job: "Which of my files use Windows line endings and which use Unix ones?"}
+- {id: 27, who: person, answer: "yes", recipes: [search-find-files-with-windows-line-endings, view-invisible-characters], job: "Which of my files use Windows line endings and which use Unix ones?"}
 - {id: 28, who: person, answer: "part", recipes: [data-fix-latin-1-text, search-files-in-another-encoding], gap: encoding, job: "Convert all these text files from their old encoding to UTF-8."}
 - {id: 29, who: person, answer: "no", recipes: [], gap: encoding, job: "Find the files in this project that are not valid UTF-8."}
 - {id: 30, who: person, answer: "part", recipes: [search-replace-in-the-printed-results], gap: edit-in-place, job: "Replace the company's old name with the new one across every document template, but show me the changes before applying them."}
@@ -54,7 +54,7 @@ jobs:
 - {id: 47, who: person, answer: "yes", recipes: [csv-stack-files-with-the-same-columns, pipelines-combine-every-csv-in-a-folder], job: "Combine the twelve monthly CSV exports into one file with a single header row."}
 - {id: 48, who: person, answer: "part", recipes: [data-split-a-file-by-a-field], gap: split-by-size, job: "Split this enormous CSV into pieces small enough to open in a spreadsheet."}
 - {id: 49, who: person, answer: "yes", recipes: [csv-keep-some-columns-of-a-file], job: "Show me only the name, email and total columns from this export."}
-- {id: 50, who: person, answer: "part", recipes: [csv-count-the-values-in-a-column, data-count-distinct-values], gap: recipe, job: "Which rows in this customer list have the same email address more than once?"}
+- {id: 50, who: person, answer: "yes", recipes: [data-find-rows-that-share-a-value], job: "Which rows in this customer list have the same email address more than once?"}
 - {id: 51, who: person, answer: "yes", recipes: [data-total-a-field-for-each-group], job: "What is the total sales amount per region in this file?"}
 - {id: 52, who: person, answer: "yes", recipes: [csv-sort-by-a-column], job: "Sort this table by order date with the most recent first."}
 - {id: 53, who: person, answer: "part", recipes: [data-filter-records-by-a-condition, csv-keep-rows-that-match-a-value], gap: recipe, job: "Find the rows where the amount is over 10,000 and the status is still unpaid."}
@@ -79,7 +79,7 @@ jobs:
 - {id: 72, who: person, answer: "part", recipes: [disk-save-a-scan-and-read-it-later, disk-find-the-newest-large-files], gap: scan-compare, job: "How fast is this folder growing compared with last week?"}
 - {id: 73, who: person, answer: "part", recipes: [find-files-with-a-regular-expression], gap: recipe, job: "Find the file paths that are too long for Windows to handle."}
 - {id: 74, who: person, answer: "no", recipes: [], gap: case-collision, job: "Which file names differ only by upper and lower case and will collide on another system?"}
-- {id: 75, who: person, answer: "part", recipes: [list-exact-sizes-and-dates, list-full-paths, find-print-each-result-your-way], gap: recipe, job: "Make an inventory spreadsheet of every file on this drive with size, date and path."}
+- {id: 75, who: person, answer: "yes", recipes: [pipelines-make-a-spreadsheet-of-every-file], job: "Make an inventory spreadsheet of every file on this drive with size, date and path."}
 - {id: 76, who: person, answer: "no", recipes: [], gap: images, job: "Which images in this folder are smaller than the minimum dimensions the website needs?"}
 - {id: 77, who: person, answer: "no", recipes: [], gap: images, job: "Remove the location information from these photos before I share them."}
 - {id: 78, who: person, answer: "no", recipes: [], gap: media, job: "Total up the durations of all the recordings in this folder."}
@@ -89,7 +89,7 @@ jobs:
 - {id: 82, who: person, answer: "part", recipes: [search-find-text-in-a-folder], gap: git-history, job: "Find all the TODO comments and list who wrote each one and when."}
 - {id: 83, who: person, answer: "part", recipes: [search-list-files-that-match], gap: edit-in-place, job: "Add the licence header to every source file that is missing it."}
 - {id: 84, who: person, answer: "part", recipes: [search-list-files-that-match], gap: code-analysis, job: "Which source files are not referenced by anything else and could be deleted?"}
-- {id: 85, who: person, answer: "part", recipes: [search-print-only-the-matched-text, data-count-distinct-values, data-find-the-most-common-values], gap: recipe, job: "Show me the number of requests per IP address from the web server log, busiest first."}
+- {id: 85, who: person, answer: "yes", recipes: [pipelines-count-repeated-lines-in-a-log], job: "Show me the number of requests per IP address from the web server log, busiest first."}
 - {id: 86, who: person, answer: "no", recipes: [], gap: hex, job: "Print the hex bytes at the start of this file so I can work out what format it is."}
 - {id: 87, who: person, answer: "no", recipes: [], gap: wipe, job: "Securely wipe this file so it cannot be recovered."}
 - {id: 88, who: person, answer: "no", recipes: [], gap: encrypt, job: "Encrypt this folder before I put it on a USB stick."}

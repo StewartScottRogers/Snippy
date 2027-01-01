@@ -1,0 +1,86 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-count-repeated-lines-in-a-log
+title: Counting Each Address or Message in Logs
+protocols: [search, data]
+tier: combining
+snip-options: [-o, --no-filename, --passthru, -r, --inidx, --ifs, --opprint, --ocsv, -f]
+exit-codes: [0]
+references: [ripgrep, miller]
+
+fixtures:
+  access.log: |
+    192.0.2.7 - - "GET / HTTP/1.1" 200
+    192.0.2.9 - - "GET /cart HTTP/1.1" 500
+    192.0.2.7 - - "GET /cart HTTP/1.1" 200
+    192.0.2.7 - - "POST /cart HTTP/1.1" 200
+    192.0.2.4 - - "GET / HTTP/1.1" 200
+    192.0.2.9 - - "GET / HTTP/1.1" 200
+  logs/monday.log: |
+    08:00:01 ERROR disk full
+    08:00:02 INFO saved
+    08:10:44 ERROR user 12 timed out
+    08:12:09 ERROR disk full
+  logs/tuesday.log: |
+    09:30:00 ERROR disk full
+    09:41:13 ERROR user 7 timed out
+
+cases:
+  - id: solution
+    role: solution
+    claim: Each address at the start of a line is listed once with the number of its lines, the busiest first.
+    run: snip search -o "^\S+" access.log | snip data --inidx --ifs space --opprint count-distinct -f 1 then sort -nr count then rename "1,address"
+    expect:
+      exit: 0
+      stdout: "address   count\n192.0.2.7 3\n192.0.2.9 2\n192.0.2.4 1\n"
+
+  - id: only-the-busiest
+    claim: With head -n 1 at the end only the first line of the table is kept.
+    run: snip search -o "^\S+" access.log | snip data --inidx --ifs space --opprint count-distinct -f 1 then sort -nr count then head -n 1
+    expect:
+      exit: 0
+      stdout: "1         count\n192.0.2.7 3\n"
+
+  - id: messages
+    claim: With --no-filename and a tab as the separator, each whole message is counted across all the files of a folder.
+    run: snip search -o --no-filename "ERROR .*" logs | snip data --inidx --ifs tab --ocsv count-distinct -f 1 then sort -nr count then rename "1,message"
+    expect:
+      exit: 0
+      stdout-matches: '\Amessage,count\nERROR disk full,3\n(?=.*ERROR user 12 timed out,1\n)(?=.*ERROR user 7 timed out,1\n)([^\n]*\n){2}\Z'
+
+  - id: split-at-spaces
+    claim: Without --ifs tab, the message is split at its spaces and only its first word is counted.
+    run: snip search -o --no-filename "ERROR .*" logs | snip data --inidx --ifs space --ocsv count-distinct -f 1
+    expect:
+      exit: 0
+      stdout: "1,count\nERROR,5\n"
+
+  - id: with-file-names
+    claim: Without --no-filename, each line starts with its file's name, so the same message in two files is counted twice over.
+    run: snip search -o "ERROR disk full" logs | snip data --inidx --ifs tab --ocsv count-distinct -f 1 then sort -nr count
+    expect:
+      exit: 0
+      stdout-matches: '\A1,count\nlogs[\\/]monday\.log:ERROR disk full,2\nlogs[\\/]tuesday\.log:ERROR disk full,1\n\Z'
+
+  - id: numbers-that-vary
+    claim: With the numbers replaced by N first, messages that differ only in a number are counted together.
+    run: snip search -o --no-filename "ERROR .*" logs | snip search --passthru -r N "[0-9]+" | snip data --inidx --ifs tab --ocsv count-distinct -f 1 then sort -nr count
+    expect:
+      exit: 0
+      stdout: "1,count\nERROR disk full,3\nERROR user N timed out,2\n"
+
+  - id: nothing-found
+    claim: When no line matches, nothing is printed and the exit code is 0.
+    run: snip search -o "FATAL .*" logs/monday.log | snip data --inidx --ifs tab --ocsv count-distinct -f 1
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-missing-file
+    claim: When the log does not exist, there is a message on standard error, no table, and the exit code is still 0.
+    run: snip search -o "ERROR .*" missing.log | snip data --inidx --ifs tab --ocsv count-distinct -f 1
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "missing.log"

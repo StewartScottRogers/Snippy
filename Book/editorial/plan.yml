@@ -242,6 +242,16 @@ recipes:
   task: File names with spaces fall apart on their way to the next program, and you want them to arrive whole.
   batch: find-2
   status: accepted
+- key: find-show-details-of-each-match
+  title: Showing Size and Date of Each Match
+  part: 01-find
+  chapter: 04-using-the-results
+  surface: console
+  protocols:
+  - find
+  task: You want to see the size and date of each file a search finds.
+  batch: coverage-find
+  status: accepted
 - key: find-print-each-result-your-way
   title: Printing Each Result Your Way
   part: 01-find
@@ -3527,4 +3537,48 @@ recipes:
   - find
   task: You want an agent to search files through MCP.
   batch: csharp-mcp-pilots
+  status: accepted
+- key: search-find-files-with-windows-line-endings
+  title: Finding Files with Windows Line Endings
+  part: 03-search
+  chapter: 02-which-files
+  surface: console
+  protocols:
+  - search
+  task: Some files in a folder end their lines the Windows way and some the Unix way, and you want to know which are which.
+  batch: wanted
+  status: accepted
+- key: data-find-rows-that-share-a-value
+  title: Finding Rows That Share a Value
+  part: 10-data
+  chapter: 02-choosing-and-ordering
+  surface: console
+  protocols:
+  - data
+  task: A list holds the same email address more than once, and you want to see all the rows that have it.
+  batch: wanted
+  status: accepted
+- key: pipelines-count-repeated-lines-in-a-log
+  title: Counting Each Address or Message in Logs
+  part: 90-combining
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - search
+  - data
+  task: You want to know how many requests each address made to a web server, or how often each error message appears in a
+    log, most frequent first.
+  batch: wanted
+  status: accepted
+- key: pipelines-make-a-spreadsheet-of-every-file
+  title: Making a Spreadsheet of Every File
+  part: 90-combining
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - disk
+  - json
+  - csv
+  task: You want an inventory of every file in a folder or on a drive, with path, size and date, that a spreadsheet can open.
+  batch: wanted
   status: accepted

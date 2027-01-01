@@ -11,7 +11,7 @@ You want to know which entries under a folder are links and not files of their o
 
 ==== Solution
 
-Ask for links with `--type l`; the example first makes three, with `mklink` on Windows and `ln` elsewhere:
+Ask for links with `--type l`; the example first makes a few, with `mklink` on Windows and `ln` elsewhere:
 
 include::.generated/solution.adoc[]
 
@@ -34,6 +34,8 @@ Without `-L`, `--type f` leaves links out, those to files included. That matters
 A search does not go into a linked folder, so `page.txt` is found once here and not a second time through `current`. If you name the link as the folder to search, it is searched.
 
 `-L` follows every link, and `page.txt` is then found twice. A link that leads somewhere now counts as what it leads to, so `snip find -L --type l . site` lists only the broken one, `lost.txt`.
+
+A link can lead back to a folder that holds it, as `tree/sub/back` does. `-L` does not go round such a loop, and says nothing about it. `--show-errors` reports the loop on standard error. The exit code is 0 either way.
 
 A folder without links prints nothing and exits 0. Hidden links are left out, as in every search: see <<find-hidden-files>>.
 

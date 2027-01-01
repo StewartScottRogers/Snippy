@@ -1,0 +1,39 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-find-files-with-windows-line-endings]]
+=== Finding Files with Windows Line Endings
+
+==== Problem
+
+Some files in a folder end their lines the Windows way and some the Unix way, and you want to know which are which.
+
+==== Solution
+
+Search for a carriage return at the end of a line, and ask for file names only:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Windows ends a line with two characters, a carriage return and a line feed (CRLF). Unix, Linux and macOS use the line feed (LF) alone.
+
+`snip search` (<<ripgrep>>) splits a file at the line feeds, so on a Windows line the carriage return is still there, last. `\r$` finds it. `-l` names each file once, and `--sort path` keeps the names in a fixed order.
+
+`--files-without-match` names the other files. Read that list with care: it also holds files with no line ending at all, such as a one-line file that stops after its last character.
+
+A file can mix the two. `-U` lets a pattern see the line feeds, and `(^|[^\r])\n` is a line feed with no carriage return before it. A file named by this and by the Solution is mixed.
+
+For one file, `-c` counts the Windows lines, and `-c ""` counts all of them.
+
+Hidden files are skipped unless you add `--hidden`. <<search-ignored-and-hidden-files>> covers the files that Git ignores.
+
+The exit code is 0 when a file is named, 1 when none is, and 2 for an error such as a missing folder. No file is changed. To see the endings drawn in one file, use <<view-invisible-characters>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-list-files-that-match>> for more about `-l`.
+* <<search-across-lines>> for more about `-U`.

@@ -13,3 +13,17 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-24. Accep
 4. Checked by reading: a second run of `run.sh` passes, because each setup line ends in `|| cd .`.
 
 2026-12-27, preview.4: `-L` is now ported, with two cases, one of them for finding broken links; `snip disk` no longer marks a junction on Windows, so that claim is narrowed and `snip list -l` is named for it.
+
+## Review of 2027-01-01
+
+Verdict: accept
+
+Reviewed by an AI that did not write the change, against `REVIEW.md`; run on Windows against Snip 0.1.0-preview.6. Linux and macOS not run in this review.
+
+Added: `--show-errors`, a link loop in `tree`, two cases and a paragraph. `a-loop-is-reported` fails if `--show-errors` does nothing.
+
+1. Fixed, truth (4): the paragraph said `--show-errors` reports anything that could not be read, with no case for it. It now speaks of the loop only.
+
+Accept. The six cases that need links to files fail on this computer, which has no Developer Mode; they are not new. In Git Bash, `ln` refuses to copy `tree` into itself and `|| cd .` carries on.
+
+Snippy Lane Reviewer

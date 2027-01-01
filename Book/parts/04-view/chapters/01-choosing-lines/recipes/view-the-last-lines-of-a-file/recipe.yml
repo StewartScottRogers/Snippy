@@ -81,6 +81,20 @@ cases:
       exit: 0
       stdout: "09:00 server started\n09:30 server stopped\n"
 
+  - id: both-ends
+    claim: With one range for the start and one for the end, the first two and the last two lines are printed and the lines between are left out.
+    run: 'snip view --line-range=:2 --line-range=-2: server.txt'
+    expect:
+      exit: 0
+      stdout: "09:00 server started\n09:05 disk check started\n09:21 upload stored\n09:30 server stopped\n"
+
+  - id: left-out-lines-are-marked
+    claim: With decorations on, as at a terminal, a line marked 8< stands where lines were left out.
+    run: 'snip view --decorations=always --line-range=:2 --line-range=-2: server.txt'
+    expect:
+      exit: 0
+      stdout-matches: "8<"
+
   - id: a-missing-file-fails
     claim: A file that does not exist exits 1.
     run: 'snip view --line-range=-3: missing.txt'
