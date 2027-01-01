@@ -37,7 +37,7 @@ Everything the recipes run is downloadable from nuget.org; nothing needs buildin
 
 The first three are released as previews; the libraries are not released yet. With the .NET 10 SDK installed, this installs `snip` at the version the recipes are pinned to:
 
-WARNING: On Windows, Snip's developers report that Microsoft Defender flags a file inside `Snippy.Snip` and `Snippy.Snip.Api` as a trojan, `Trojan:MSIL/FormBook.CD!MTB`, and removes it. They think it is a false positive; that is not proven. Until it is settled, wait before installing either on Windows, and do not switch Defender off or add an exclusion. (1 January 2027.)
+WARNING: On Windows, Microsoft Defender flags a file inside the C# library `Snippy.Snip.Api` as a trojan, `Trojan:MSIL/FormBook.CD!MTB`. Snip's developers think it is a false positive; that is not proven. Until it is settled, wait before using the library on Windows, and do not switch Defender off or add an exclusion. The `snip` tool at the version below scanned clean on x64 (Arm64 not checked). (1 January 2027.)
 
 [source,shell,subs="attributes+"]
 ----
