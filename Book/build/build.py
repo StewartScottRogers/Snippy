@@ -290,6 +290,11 @@ def write_recipe_files(recipe, spec):
     else:
         status_note = ("\nNOTE: Draft: this build has no verify result for the recipe as it stands. "
                        "It is new, or changed since the last verify run against the pinned releases.\n")
+    if sol.get("platforms"):
+        # The recipe's other cases run elsewhere too, so say where this Solution itself was run.
+        names = {"windows": "Windows", "linux": "Linux", "macos": "macOS"}
+        status_note = (f"\n_This Solution is for {' and '.join(names[p] for p in sol['platforms'])} only._\n"
+                       + status_note)
     program = source_block(recipe, sol["program"]) + "\n" if "program" in sol else ""
     who = speaker(sol)
     quiet = not any(expected_lines(sol))
