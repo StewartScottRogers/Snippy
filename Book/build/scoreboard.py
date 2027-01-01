@@ -25,7 +25,12 @@ def main():
     pool = yaml.safe_load((BOOK / "references" / "candidate-protocols.yml").read_text(encoding="utf-8"))["candidates"]
     n = sum(1 for c in pool if c["status"] == "candidate")
     print(f"Candidate commands: {n}" + (" (under 10: do a research round)" if n < 10 else ""))
-    print("Wanted jobs answered: no wanted list yet" if not (BOOK / "editorial" / "wanted.yml").exists() else "Wanted jobs: see editorial/wanted.yml")
+    wanted = BOOK / "editorial" / "wanted.yml"
+    if not wanted.exists():
+        print("Wanted jobs answered: no wanted list yet")
+        return
+    answers = Counter(j["answer"] for j in yaml.safe_load(wanted.read_text(encoding="utf-8"))["jobs"])
+    print(f"Wanted jobs answered: {answers['yes']} of {sum(answers.values())} ({answers['part']} more in part)")
 
 
 if __name__ == "__main__":

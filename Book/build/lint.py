@@ -8,6 +8,7 @@ Exit:   0 clean; 1 with every finding printed as path: finding.
 """
 import json, re, sys
 from pathlib import Path
+import yaml
 from machine import PROTOCOL_LIST_MAX
 from recipes import (BOOK, recipes, programs, program_packages, program_projects, pinned_packages, solution_case,
                      mcp_tools_used)
@@ -137,6 +138,12 @@ def main():
     only = set(sys.argv[1:])      # lint only these recipes
     if only - keys:
         sys.exit(f"no recipe with the key: {', '.join(sorted(only - keys))}")
+    wanted = BOOK / "editorial" / "wanted.yml"
+    if not only and wanted.exists():
+        for job in yaml.safe_load(wanted.read_text(encoding="utf-8"))["jobs"]:
+            for key in job["recipes"]:
+                if key not in keys:
+                    findings.append(f"editorial/wanted.yml: job {job['id']} names {key}, which is no recipe")
     for _, _, recipe, spec in recipes(only or None):
         raw = (recipe / "recipe.yml").read_text(encoding="utf-8")
         for n, line in enumerate(raw.splitlines(), 1):
