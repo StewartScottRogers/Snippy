@@ -1,0 +1,66 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-delete-the-files-found]]
+=== Deleting What a Search Found
+
+==== Problem
+
+You want to delete the files or empty folders a search finds, after seeing which they are.
+
+==== Solution
+
+On Linux and macOS, run the search alone, read the list, then add `-X rm --`; on Windows, use the PowerShell line in the Discussion:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip find` deletes nothing itself. `-X` runs one command with everything found as its arguments, and here the command is `rm` (<<fd>>).
+
+The Solution prints the list and then deletes, in one line. With your own files, run the part before `&&` on its own first. A deleted file does not go to a bin.
+
+The delete is a second search. A file that appeared since you read the list is deleted too.
+
+`--extension old` picks the names, and `--type f` keeps to files: a folder whose name ends in `.old` is left out. The folder after the dot is the limit of the search: `outside.old`, which is not in `scratch`, stays.
+
+A space in a name does no harm, because no shell splits the arguments. Each path starts with the folder searched, and `--` ends the options, so `-first try.old` is not read as one.
+
+When nothing is found, the command does not run. It is not run bare, which matters for a command that would then act on the current folder.
+
+On Windows, do not use the `rm` that comes with Git. It can read brackets or braces in a name as a pattern: asked to remove `trap/r[1].old`, it removes `trap/r1.old`, which the search did not find, and reports success.
+
+That goes for the Solution block in Git Bash too. On Windows, use PowerShell instead.
+
+In PowerShell, on Windows, send the list to `Remove-Item`. `-LiteralPath` takes each name as it is written. The first statement reads names with accented letters correctly. Run the search on its own first:
+
+[source,powershell]
+----
+[Console]::OutputEncoding = [Text.Encoding]::UTF8; 
+snip find --type f --extension old . scratch | ForEach-Object { Remove-Item -LiteralPath $_ }
+----
+
+For files older than thirty days, add `--changed-before 30d`, and keep `--type f`: an old folder can hold new files. Add `--extension log` to keep to log files. It goes by the time a file was last changed, not the time it was made. Look first, then add the delete.
+
+For empty folders, search with `--type empty --type d` and remove with `rmdir`, which refuses a folder that holds anything. In PowerShell:
+
+[source,powershell]
+----
+[Console]::OutputEncoding = [Text.Encoding]::UTF8; 
+snip find --type empty --type d . spare | ForEach-Object { [IO.Directory]::Delete((Convert-Path -LiteralPath $_)) }
+----
+
+A folder that held only empty folders is not empty yet. Search and delete again until the list is empty.
+
+Hidden files and files that Git ignores are not searched, so they stay: see <<find-hidden-files>> and <<find-files-that-git-ignores>>.
+
+To run a command once for each file instead, use `-x`: see <<find-and-run-a-command-on-each-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-empty-files-and-folders>> for what counts as empty.
+* <<find-and-run-one-command-on-all-files>> for more on `-X`.
+* <<fd>>, the utility whose options and results `snip find` follows.

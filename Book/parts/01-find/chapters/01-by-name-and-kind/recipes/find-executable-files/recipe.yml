@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-executable-files
+title: Finding Executable Files
+protocols: [find]
+tier: find
+snip-options: [--type, --extension]
+exit-codes: [0]
+references: [fd]
+
+fixtures:
+  project/tools/deploy: "#!/bin/sh\necho deploy\n"
+  project/setup.cmd: "@echo setup\n"
+  project/OLD.CMD: "@echo old\n"
+  project/notes.txt: "notes\n"
+  project/LICENSE: "a licence\n"
+  project/run.sh: "#!/bin/sh\necho run\n"
+
+# chmod sets the permission Linux and macOS go by. Windows has no chmod of its own: "|| cd ." goes on.
+setup:
+  - chmod +x project/tools/deploy || cd .
+
+# What counts as executable differs, so the exact lists are per platform.
+cases:
+  - id: solution
+    role: solution
+    claim: The script that was given permission to run is listed; Windows lists other files too.
+    run: snip find --type x . project
+    expect:
+      exit: 0
+      stdout-matches: '\A(project[\\/]LICENSE\nproject[\\/]setup\.cmd\n)?project[\\/]tools[\\/]deploy\n\Z'
+
+  - id: the-permission-decides
+    platforms: [linux, macos]
+    claim: On Linux and macOS only the file with the execute permission is listed, whatever its name; run.sh has a script's first line but not the permission.
+    run: snip find --type x . project
+    expect:
+      exit: 0
+      stdout: "project/tools/deploy\n"
+
+  - id: the-name-decides
+    platforms: [windows]
+    claim: On Windows setup.cmd is listed for its extension, and so are deploy and LICENSE, which have none.
+    run: snip find --type x . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]LICENSE\nproject[\\/]setup\.cmd\nproject[\\/]tools[\\/]deploy\n\Z'
+
+  - id: capital-letters-are-missed
+    platforms: [windows]
+    claim: On Windows OLD.CMD is not listed, although Windows would run it; --extension cmd finds both.
+    run: snip find --extension cmd . project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]OLD\.CMD\nproject[\\/]setup\.cmd\n\Z'
+
+  - id: which-extensions
+    platforms: [windows]
+    claim: On Windows .exe, .bat and .com count as .cmd does, and .ps1 does not.
+    run: snip find --type x . kinds
+    fixtures:
+      kinds/a.exe: "a\n"
+      kinds/b.bat: "b\n"
+      kinds/c.com: "c\n"
+      kinds/d.ps1: "d\n"
+    expect:
+      exit: 0
+      stdout-matches: '\Akinds[\\/]a\.exe\nkinds[\\/]b\.bat\nkinds[\\/]c\.com\n\Z'
+
+  - id: narrowed-by-name
+    claim: A pattern narrows the list to executable files whose names match.
+    run: snip find --type x deploy project
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject[\\/]tools[\\/]deploy\n\Z'
+
+  - id: folders-are-not-listed
+    claim: A folder is not listed, although Linux and macOS give folders the execute permission.
+    run: snip find --type x tools project
+    expect:
+      exit: 0
+      stdout: ""

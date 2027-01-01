@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-executable-files]]
+=== Finding Executable Files
+
+==== Problem
+
+You want to list the files in a folder that can be run as programs.
+
+==== Solution
+
+Ask for the type `x`, short for executable:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--type x` lists files, not folders (<<fd>>). What makes a file executable differs from system to system, so the same folder gives two answers.
+
+Linux and macOS go by the execute permission, which `chmod +x` sets. The name does not matter, and a script without the permission, here `run.sh`, is left out.
+
+Windows has no such permission. There `setup.cmd` is listed for its extension, as `.exe`, `.bat` and `.com` files are, and a PowerShell `.ps1` script is not. A file with no extension is listed too, whatever it holds: `LICENSE` is not a program.
+
+On Windows the extension must be in small letters to count: `OLD.CMD` is left out. To find scripts by extension whatever the letters, use `--extension cmd`.
+
+Add a pattern to narrow the list by name. When nothing matches, nothing is printed and the exit code is 0.
+
+A listed file is not thereby safe to run. Look at what it is first.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-files-by-extension>> for choosing files by their extension.
+* <<find-show-details-of-each-match>> for seeing the permissions.
+* <<fd>>, the utility whose options and results `snip find` follows.

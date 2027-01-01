@@ -1,0 +1,57 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-rename-files-in-bulk]]
+=== Renaming Files in Bulk
+
+==== Problem
+
+You want to change the ending of many file names, such as every `.jpeg` to `.jpg`, across a folder and the folders in it.
+
+==== Solution
+
+On Linux and macOS, print the plan with `--format`, then run `mv` on each file with `-x`; on Windows, use the PowerShell line in the Discussion:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`snip find` renames nothing itself: `mv` does. `--extension jpeg` also finds `.JPEG`, and `--type f` keeps to files, so a folder named `album.jpeg` is left alone. `{}` is the path found and `{.}` is that path without its extension (<<fd>>).
+
+`--format` only prints. With your own files, run that part alone first and read it before you run the rename.
+
+`-x` runs the command once for each file, and `--threads 1` runs them one at a time, so two renames cannot race for one name. Each name reaches `mv` whole, spaces included, and starts with the folder searched, so `-night` is not read as an option.
+
+`-n` tells `mv` not to write over a file that already has the new name. The file is then left with its old name, so search again afterwards to see what is left. Whether `mv` reports it differs from system to system. It is the same when `a.jpeg` and `a.JPEG` both ask for `a.jpg`.
+
+`-n` does not help when a folder has the new name: `mv` moves the file into it. Check first, and rename only if this prints nothing:
+
+[source,shell]
+----
+snip find --type d --type l --extension jpg . photos
+----
+
+When nothing is found, no command runs, and the exit code is 0.
+
+On Windows, do not use the `mv` that comes with Git: like its `rm`, it can read brackets in a name as a pattern and act on another file. In Git Bash too, use PowerShell instead. See <<find-delete-the-files-found>>.
+
+In PowerShell, on Windows, send the list to `Rename-Item`, which refuses a name that is taken, by a file or a folder. The first statement reads names with accented letters correctly. It prints an error and goes on, and the exit code stays 0:
+
+[source,powershell]
+----
+[Console]::OutputEncoding = [Text.Encoding]::UTF8; 
+snip find --type f --extension jpeg . photos | ForEach-Object { Rename-Item -LiteralPath $_ -NewName ([IO.Path]::GetFileName([IO.Path]::ChangeExtension($_, 'jpg'))) }
+----
+
+Hidden files and files that Git ignores are not searched, so they keep their names: see <<find-hidden-files>> and <<find-files-that-git-ignores>>.
+
+The braces change a path or an extension, not the letters inside a name. To replace spaces in names, you need a renaming tool or a script of your own.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-print-each-result-your-way>> for the other braces.
+* <<find-and-run-a-command-on-each-file>> for more on `-x`.
+* <<fd>>, the utility whose options and results `snip find` follows.

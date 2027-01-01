@@ -364,6 +364,12 @@ def write_recipe_files(recipe, spec):
     ps_cmd = case_command(sol, ps_values)
     if "run" in sol and not servers and needs_shell(ps_cmd):
         ps_cmd = by_shell(cmd_line(ps_cmd), sol_cmd)
+    # A Solution that removes or renames files and is not for Windows must not run there: the rm and mv
+    # that come with Git can read a name as a pattern and act on a file the search did not find.
+    if "windows" not in sol.get("platforms", ["windows"]) and re.search(r" -[xX] (rm|mv|rmdir)\b", ps_cmd):
+        warning = "This Solution is for Linux and macOS. On Windows, use the PowerShell line in the recipe."
+        ps_cmd = (f"if ($env:OS -eq 'Windows_NT') {{ Write-Warning {ps_quoted(warning)} }} "
+                  f"else {{ sh -c {ps_quoted(sol_cmd)} }}")
     ps += seed_commands(spec, ps_values) if not servers else []
     if servers:
         ps.append("Start-Sleep 1")

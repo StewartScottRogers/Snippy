@@ -11,6 +11,16 @@ recipes:
   task: You want to list the empty files and folders a tool or a clean-up left behind.
   batch: find
   status: accepted
+- key: find-executable-files
+  title: Finding Executable Files
+  part: 01-find
+  chapter: 01-by-name-and-kind
+  surface: console
+  protocols:
+  - find
+  task: You want to list the files in a folder that can be run as programs.
+  batch: audit-find-list
+  status: accepted
 - key: find-files-by-extension
   title: Finding Files by Extension
   part: 01-find
@@ -261,6 +271,26 @@ recipes:
   - find
   task: You want each path wrapped in your own text.
   batch: find-search-list
+  status: accepted
+- key: find-delete-the-files-found
+  title: Deleting What a Search Found
+  part: 01-find
+  chapter: 04-using-the-results
+  surface: console
+  protocols:
+  - find
+  task: You want to delete the files or empty folders a search finds, after seeing which they are.
+  batch: audit-find-list
+  status: accepted
+- key: find-rename-files-in-bulk
+  title: Renaming Files in Bulk
+  part: 01-find
+  chapter: 04-using-the-results
+  surface: console
+  protocols:
+  - find
+  task: You want to change the ending of many file names across a folder and the folders in it.
+  batch: audit-find-list
   status: accepted
 - key: csharp-find-recently-changed-files
   title: Finding Recently Changed Files From C#

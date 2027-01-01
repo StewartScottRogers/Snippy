@@ -1,0 +1,188 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-rename-files-in-bulk
+title: Renaming Files in Bulk
+protocols: [find]
+tier: find
+snip-options: [--type, --extension, --format, --threads, -x]
+exit-codes: [0, 1]
+references: [fd]
+
+# Every file a case renames is one of these, made by the recipe in its own folder.
+fixtures:
+  photos/beach.jpeg: "1\n"
+  photos/summer day.jpeg: "2\n"
+  photos/trip/-night.JPEG: "3\n"
+  photos/notes.txt: "notes\n"
+  clash/b.jpeg: "newer\n"
+  clash/b.jpg: "older\n"
+  photos/album.jpeg/cover.png: "a folder named like a photo\n"
+
+# The Solution and the other mv cases are for Linux and macOS: on Windows, Git's mv reads some names as patterns.
+cases:
+  - id: look-first
+    claim: --format prints each old name and new name, and renames nothing.
+    run: snip find --type f --extension jpeg --format "{} becomes {.}.jpg" . photos
+    expect:
+      exit: 0
+      stdout-matches: '\Aphotos[\\/]beach\.jpeg becomes photos[\\/]beach\.jpg\nphotos[\\/]summer day\.jpeg becomes photos[\\/]summer day\.jpg\nphotos[\\/]trip[\\/]-night\.JPEG becomes photos[\\/]trip[\\/]-night\.jpg\n\Z'
+
+  - id: solution
+    role: solution
+    platforms: [linux, macos]
+    claim: The plan is printed, then each file is renamed, names with a space or a leading hyphen included.
+    run: snip find --type f --extension jpeg --format "{} becomes {.}.jpg" . photos && snip find --type f --extension jpeg . photos --threads 1 -x mv -n -- "{}" "{.}.jpg"
+    expect:
+      exit: 0
+      stdout: |
+        photos/beach.jpeg becomes photos/beach.jpg
+        photos/summer day.jpeg becomes photos/summer day.jpg
+        photos/trip/-night.JPEG becomes photos/trip/-night.jpg
+
+  - id: renamed
+    platforms: [linux, macos]
+    claim: Every .jpeg file is now .jpg, and the other file is untouched.
+    run: snip find --type f . photos
+    expect:
+      exit: 0
+      stdout: "photos/album.jpeg/cover.png\nphotos/beach.jpg\nphotos/notes.txt\nphotos/summer day.jpg\nphotos/trip/-night.jpg\n"
+
+  - id: powershell
+    platforms: [windows]
+    claim: In PowerShell, Rename-Item renames each file the search prints.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type f --extension jpeg . photos | ForEach-Object { Rename-Item -LiteralPath $_ -NewName ([IO.Path]::GetFileName([IO.Path]::ChangeExtension($_, 'jpg'))) }"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: powershell-renamed
+    platforms: [windows]
+    claim: Every .jpeg file is now .jpg, and the other file is untouched.
+    run: snip find --type f . photos
+    expect:
+      exit: 0
+      stdout-matches: '\Aphotos[\\/]album\.jpeg[\\/]cover\.png\nphotos[\\/]beach\.jpg\nphotos[\\/]notes\.txt\nphotos[\\/]summer day\.jpg\nphotos[\\/]trip[\\/]-night\.jpg\n\Z'
+
+  - id: no-match-runs-nothing
+    claim: When nothing is found the command does not run at all, so it cannot fall back to the current folder.
+    run: snip find --type f --extension tiff . photos -X snip list -1
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: no-match-renames-nothing
+    platforms: [linux, macos]
+    claim: With mv and no match, nothing is renamed and snip exits 0.
+    run: snip find --type f --extension tiff . . --threads 1 -x mv -n -- "{}" "{.}.tif"
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        photos/notes.txt: "notes\n"
+        clash/b.jpeg: "newer\n"
+
+  - id: a-taken-name-is-left-alone
+    platforms: [linux, macos]
+    claim: With -n, mv does not write over a file that has the new name; both files keep their contents.
+    run: snip find --type f --extension jpeg . clash --threads 1 -x mv -n -- "{}" "{.}.jpg" || cd .
+    expect:
+      exit: 0
+      files:
+        clash/b.jpeg: "newer\n"
+        clash/b.jpg: "older\n"
+
+  - id: powershell-refuses-a-taken-name
+    platforms: [windows]
+    claim: Rename-Item will not write over a file that has the new name; it reports an error, both files stay, and the exit code is still 0.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type f --extension jpeg . clash | ForEach-Object { Rename-Item -LiteralPath $_ -NewName ([IO.Path]::GetFileName([IO.Path]::ChangeExtension($_, 'jpg'))) }"
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "already exists"
+      files:
+        clash/b.jpeg: "newer\n"
+        clash/b.jpg: "older\n"
+
+  - id: two-names-for-one
+    platforms: [linux]
+    claim: Where two files would get the same new name, one is renamed and the other keeps its old name.
+    run: snip find --type f --extension jpeg . twins --threads 1 -x mv -n -- "{}" "{.}.jpg" || cd .
+    fixtures:
+      twins/c.jpeg: "small letters\n"
+      twins/c.JPEG: "capitals\n"
+    expect:
+      exit: 0
+
+  - id: both-twins-are-kept
+    platforms: [linux]
+    claim: Both files are still there.
+    run: snip find . twins
+    expect:
+      exit: 0
+      stdout-matches: '\Atwins/c\.(jpeg|JPEG)\ntwins/c\.jpg\n\Z'
+
+  - id: a-folder-with-the-new-name
+    platforms: [linux, macos]
+    claim: Where a folder has the new name, mv moves the file into that folder.
+    run: snip find --type f --extension jpeg . nest --threads 1 -x mv -n -- "{}" "{.}.jpg"
+    fixtures:
+      nest/d.jpeg: "a photo\n"
+      nest/d.jpg/other.txt: "other\n"
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        nest/d.jpg/d.jpeg: "a photo\n"
+
+  - id: look-for-folders-with-the-new-name
+    claim: This search finds a folder that already has a new-style name.
+    run: snip find --type d --type l --extension jpg . taken
+    fixtures:
+      taken/e.jpeg: "a photo\n"
+      taken/e.jpg/other.txt: "other\n"
+    expect:
+      exit: 0
+      stdout-matches: '\Ataken[\\/]e\.jpg[\\/]\n\Z'
+
+  - id: powershell-refuses-a-folder
+    platforms: [windows]
+    claim: Where a folder has the new name, Rename-Item reports an error and the file stays.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type f --extension jpeg . taken | ForEach-Object { Rename-Item -LiteralPath $_ -NewName ([IO.Path]::GetFileName([IO.Path]::ChangeExtension($_, 'jpg'))) }"
+    expect:
+      exit: 0
+      stdout: ""
+      stderr-contains: "already exists"
+      files:
+        taken/e.jpeg: "a photo\n"
+
+  - id: git-mv-on-windows-takes-the-wrong-file
+    platforms: [windows]
+    claim: On Windows, the mv that comes with Git reads brackets as a pattern and renames a file the search did not find.
+    run: snip find --type f -F "[" --path-separator / glob -x mv -n -- "{}" "{.}.jpg"
+    fixtures:
+      glob/r[1].jpeg: "found by the search\n"
+      glob/r1.jpeg: "not looked for\n"
+    expect:
+      exit: 0
+      files:
+        glob/r[1].jpeg: "found by the search\n"
+        glob/r[1].jpg: "not looked for\n"
+
+  - id: powershell-names-with-accents
+    platforms: [windows]
+    claim: With the output encoding set to UTF-8, a name with an accented letter reaches Rename-Item whole.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type f --extension jpeg . accents | ForEach-Object { Rename-Item -LiteralPath $_ -NewName ([IO.Path]::GetFileName([IO.Path]::ChangeExtension($_, 'jpg'))) }"
+    fixtures:
+      accents/café.jpeg: "1\n"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: accented-file-is-renamed
+    platforms: [windows]
+    claim: The file has its new name.
+    run: snip find --extension jpg . accents
+    expect:
+      exit: 0
+      stdout-matches: '\Aaccents[\\/]caf.+\.jpg\n\Z'

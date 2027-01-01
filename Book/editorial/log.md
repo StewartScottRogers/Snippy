@@ -165,3 +165,6 @@ One line per decision by the author, newest last. This is the record of human au
 | 2027-01-01 | Review: csv-convert-an-excel-sheet | Accept | New: accepted. One case added (`--write-sheets` with `--sheet`). Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: csv-read-a-file-in-another-encoding | Accept | Byte-order mark cases: accepted; prose reordered. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: schema 4, `fixture-bytes` (ADR-0013) | Accept | No lint, verify or review check is loosened. Fixed: `/x`, `C:x` and `..\x` are now refused as fixture-bytes paths. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-delete-the-files-found | Accept | Fixed: `--type f`, UTF-8 for PowerShell, braces, and `run.ps1` no longer runs `rm` on Windows (`build.py`). Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-rename-files-in-bulk | Accept | Fixed: `--type f`, `--threads 1`, folder with the new name disclosed, UTF-8 for PowerShell, no `mv` from `run.ps1` on Windows. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Review: find-executable-files | Accept | No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |

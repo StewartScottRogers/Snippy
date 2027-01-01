@@ -14,7 +14,7 @@ jobs:
 - {id: 7, who: person, answer: "yes", recipes: [find-files-larger-than-a-size], job: "Find all the photos I have that are larger than 10 MB."}
 - {id: 8, who: person, answer: "part", recipes: [find-files-not-changed-for-a-year], gap: access-time, job: "Which files have I not opened or changed in over two years, so I can archive them?"}
 - {id: 9, who: person, answer: "yes", recipes: [duplicates-find-identical-files-under-a-folder], job: "Do I have the same photo saved more than once in different folders?"}
-- {id: 10, who: person, answer: "part", recipes: [find-empty-files-and-folders, find-and-run-a-command-on-each-file], gap: delete, job: "Delete all the empty folders left behind after I reorganised my projects."}
+- {id: 10, who: person, answer: "yes", recipes: [find-delete-the-files-found, find-empty-files-and-folders], job: "Delete all the empty folders left behind after I reorganised my projects."}
 - {id: 11, who: person, answer: "yes", recipes: [find-empty-files-and-folders], job: "Show me which files are zero bytes, because something failed to write them."}
 - {id: 12, who: person, answer: "yes", recipes: [pipelines-add-up-build-output], job: "How much space would I get back if I removed all the build output from my old projects?"}
 - {id: 13, who: person, answer: "yes", recipes: [list-the-newest-files-first], job: "List everything in this folder with the newest files at the top."}
@@ -36,7 +36,7 @@ jobs:
 - {id: 29, who: person, answer: "no", recipes: [], gap: encoding, job: "Find the files in this project that are not valid UTF-8."}
 - {id: 30, who: person, answer: "part", recipes: [search-replace-in-the-printed-results], gap: edit-in-place, job: "Replace the company's old name with the new one across every document template, but show me the changes before applying them."}
 - {id: 31, who: person, answer: "no", recipes: [], gap: rename, job: "Rename all these camera files to include the date the picture was taken."}
-- {id: 32, who: person, answer: "part", recipes: [find-print-each-result-your-way], gap: rename, job: "Change every .jpeg extension to .jpg across the whole folder."}
+- {id: 32, who: person, answer: "yes", recipes: [find-rename-files-in-bulk], job: "Change every .jpeg extension to .jpg across the whole folder."}
 - {id: 33, who: person, answer: "part", recipes: [find-print-each-result-your-way], gap: rename, job: "Strip the spaces and odd symbols out of all these file names so the upload will accept them."}
 - {id: 34, who: person, answer: "no", recipes: [], gap: move-copy, job: "Sort the jumble in my Downloads folder into subfolders by month."}
 - {id: 35, who: person, answer: "no", recipes: [], gap: diff, job: "What is different between the two versions of this configuration file?"}
@@ -75,7 +75,7 @@ jobs:
 - {id: 68, who: person, answer: "part", recipes: [find-files-by-owner], gap: permissions, job: "Who owns these files and why can't the service account read them?"}
 - {id: 69, who: person, answer: "no", recipes: [], gap: processes, job: "Which program is holding this file open so I can't delete it?"}
 - {id: 70, who: person, answer: "part", recipes: [find-symbolic-links], gap: broken-links, job: "Where are the broken shortcuts and symbolic links on this server?"}
-- {id: 71, who: person, answer: "part", recipes: [find-files-not-changed-for-a-year, find-files-changed-between-two-dates], gap: delete, job: "Clear out log files older than thirty days, but tell me what will go first."}
+- {id: 71, who: person, answer: "yes", recipes: [find-delete-the-files-found, find-files-changed-between-two-dates], job: "Clear out log files older than thirty days, but tell me what will go first."}
 - {id: 72, who: person, answer: "part", recipes: [disk-save-a-scan-and-read-it-later, disk-find-the-newest-large-files], gap: scan-compare, job: "How fast is this folder growing compared with last week?"}
 - {id: 73, who: person, answer: "yes", recipes: [find-files-with-a-regular-expression], job: "Find the file paths that are too long for Windows to handle."}
 - {id: 74, who: person, answer: "no", recipes: [], gap: case-collision, job: "Which file names differ only by upper and lower case and will collide on another system?"}

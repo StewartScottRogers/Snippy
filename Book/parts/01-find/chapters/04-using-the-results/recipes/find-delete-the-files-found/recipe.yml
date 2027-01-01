@@ -1,0 +1,252 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: find-delete-the-files-found
+title: Deleting What a Search Found
+protocols: [find]
+tier: find
+snip-options: [--extension, -X, --type, --changed-before]
+exit-codes: [0, 1]
+references: [fd]
+
+# Every file a case deletes is one of these, made by the recipe in its own folder.
+fixtures:
+  scratch/report.old: "1\n"
+  scratch/my notes.old: "2\n"
+  scratch/sub/-first try.old: "3\n"
+  scratch/keep.txt: "keep\n"
+  outside.old: "not in the folder searched\n"
+  scratch/archive.old/keep.txt: "a folder named like an old file\n"
+  service/run-2020.txt: "an old log\n"
+  service/run-today.txt: "a new log\n"
+  spare/kept/note.txt: "in use\n"
+  trap/r[1].old: "found by the search\n"
+  trap/r1.old: "not looked for\n"
+fixture-times:
+  service/run-2020.txt: "2020-01-15 09:00"
+
+# mkdir fails on a folder that exists; "|| cd ." lets a second run go on, in cmd.exe and in sh.
+setup:
+  - mkdir "spare/incoming" || cd .
+  - mkdir "spare/old" || cd .
+  - mkdir "spare/old/2024" || cd .
+
+# The Solution and the other rm cases are for Linux and macOS: see the Windows cases on trap.
+cases:
+  - id: look-first
+    claim: The search alone lists what would be deleted, and deletes nothing.
+    run: snip find --type f --extension old . scratch
+    expect:
+      exit: 0
+      stdout-matches: '\Ascratch[\\/]my notes\.old\nscratch[\\/]report\.old\nscratch[\\/]sub[\\/]-first try\.old\n\Z'
+
+  - id: solution
+    role: solution
+    platforms: [linux, macos]
+    claim: The three files are listed, then removed, names with a space or a leading hyphen included.
+    run: snip find --type f --extension old . scratch && snip find --type f --extension old . scratch -X rm --
+    expect:
+      exit: 0
+      stdout: |
+        scratch/my notes.old
+        scratch/report.old
+        scratch/sub/-first try.old
+      files:
+        scratch/keep.txt: "keep\n"
+        outside.old: "not in the folder searched\n"
+
+  - id: only-those-are-gone
+    platforms: [linux, macos]
+    claim: Afterwards the folder holds everything the search did not find.
+    run: snip find . scratch
+    expect:
+      exit: 0
+      stdout: "scratch/archive.old/\nscratch/archive.old/keep.txt\nscratch/keep.txt\nscratch/sub/\n"
+
+  - id: powershell
+    platforms: [windows]
+    claim: In PowerShell, Remove-Item with -LiteralPath removes each file the search prints.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type f --extension old . scratch | ForEach-Object { Remove-Item -LiteralPath $_ }"
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        scratch/keep.txt: "keep\n"
+        outside.old: "not in the folder searched\n"
+
+  - id: powershell-only-those-are-gone
+    platforms: [windows]
+    claim: Afterwards the folder holds everything the search did not find.
+    run: snip find . scratch
+    expect:
+      exit: 0
+      stdout-matches: '\Ascratch[\\/]archive\.old[\\/]\nscratch[\\/]archive\.old[\\/]keep\.txt\nscratch[\\/]keep\.txt\nscratch[\\/]sub[\\/]\n\Z'
+
+  - id: no-match-runs-nothing
+    claim: When nothing is found the command after -X does not run at all, so it cannot fall back to the current folder.
+    run: snip find --extension bak . scratch -X snip list -1
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: no-match-deletes-nothing
+    platforms: [linux, macos]
+    claim: With rm and no match, nothing is removed and snip exits 0.
+    run: snip find --extension bak . . -X rm --
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        scratch/keep.txt: "keep\n"
+        outside.old: "not in the folder searched\n"
+
+  - id: brackets-in-a-name
+    platforms: [linux, macos]
+    claim: A name with brackets reaches rm as it is, so only the file found is removed.
+    run: snip find -F "[" trap -X rm --
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        trap/r1.old: "not looked for\n"
+
+  - id: git-rm-on-windows-takes-the-wrong-file
+    platforms: [windows]
+    claim: On Windows, the rm that comes with Git reads the same name as a pattern, exits 0 and keeps the file found.
+    run: snip find -F "[" --path-separator / trap -X rm --
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        trap/r[1].old: "found by the search\n"
+
+  - id: the-file-it-took
+    platforms: [windows]
+    claim: What it removed instead is r1.old, which the search did not find.
+    run: snip find --extension old . trap
+    expect:
+      exit: 0
+      stdout-matches: '\Atrap[\\/]r\[1\]\.old\n\Z'
+
+  - id: a-folder-is-left-out
+    claim: Without --type f the search also lists a folder whose name ends in .old, which --type f leaves out.
+    run: snip find --extension old . scratch
+    expect:
+      exit: 0
+      stdout-matches: '\Ascratch[\\/]archive\.old[\\/]\n\Z'
+
+  - id: git-rm-on-windows-expands-braces
+    platforms: [windows]
+    claim: The same rm reads braces as a list, removes a1.old and a2.old, which were not found, and keeps the file found.
+    run: snip find -F "{" --path-separator / braces -X rm --
+    fixtures:
+      "braces/a{1,2}.old": "found by the search\n"
+      braces/a1.old: "not looked for\n"
+      braces/a2.old: "not looked for\n"
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        "braces/a{1,2}.old": "found by the search\n"
+
+  - id: only-the-file-found-is-left
+    platforms: [windows]
+    claim: a1.old and a2.old are gone.
+    run: snip find . braces
+    expect:
+      exit: 0
+      stdout-matches: '\Abraces[\\/]a\{1,2\}\.old\n\Z'
+
+  - id: powershell-names-with-accents
+    platforms: [windows]
+    claim: With the output encoding set to UTF-8, a name with an accented letter reaches Remove-Item whole.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type f --extension old . accents | ForEach-Object { Remove-Item -LiteralPath $_ }"
+    fixtures:
+      accents/café.old: "1\n"
+      accents/keep.txt: "keep\n"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: accented-file-is-gone
+    platforms: [windows]
+    claim: Only the other file is left.
+    run: snip find . accents
+    expect:
+      exit: 0
+      stdout-matches: '\Aaccents[\\/]keep\.txt\n\Z'
+
+  - id: old-files-look-first
+    claim: --changed-before 30d lists the files last changed more than thirty days ago.
+    run: snip find --type f --changed-before 30d run service
+    expect:
+      exit: 0
+      stdout-matches: '\Aservice[\\/]run-2020\.txt\n\Z'
+
+  - id: old-files-delete
+    platforms: [linux, macos]
+    claim: The same search with -X removes the old file and leaves the new one.
+    run: snip find --type f --changed-before 30d run service -X rm --
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        service/run-today.txt: "a new log\n"
+
+  - id: old-files-delete-powershell
+    platforms: [windows]
+    claim: In PowerShell the same search removes the old file and leaves the new one.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type f --changed-before 30d run service | ForEach-Object { Remove-Item -LiteralPath $_ }"
+    expect:
+      exit: 0
+      stdout: ""
+      files:
+        service/run-today.txt: "a new log\n"
+
+  - id: old-files-gone
+    claim: Only the new file is left.
+    run: snip find run service
+    expect:
+      exit: 0
+      stdout-matches: '\Aservice[\\/]run-today\.txt\n\Z'
+
+  - id: empty-folders-look-first
+    claim: --type empty --type d lists the folders with nothing in them.
+    run: snip find --type empty --type d . spare
+    expect:
+      exit: 0
+      stdout-matches: '\Aspare[\\/]incoming[\\/]\nspare[\\/]old[\\/]2024[\\/]\n\Z'
+
+  - id: empty-folders-delete
+    platforms: [linux, macos]
+    claim: rmdir removes those folders.
+    run: snip find --type empty --type d . spare -X rmdir --
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: empty-folders-delete-powershell
+    platforms: [windows]
+    claim: In PowerShell, Directory.Delete removes those folders.
+    run: powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; snip find --type empty --type d . spare | ForEach-Object { [IO.Directory]::Delete((Convert-Path -LiteralPath $_)) }"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-parent-becomes-empty
+    claim: A folder that held only an empty folder is empty now, and the next search finds it.
+    run: snip find --type empty --type d . spare
+    expect:
+      exit: 0
+      stdout-matches: '\Aspare[\\/]old[\\/]\n\Z'
+
+  - id: rmdir-refuses-a-folder-in-use
+    platforms: [linux, macos]
+    claim: rmdir refuses a folder that holds a file, and snip exits 1.
+    run: snip find --type d kept spare -X rmdir --
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "not empty"
+      files:
+        spare/kept/note.txt: "in use\n"
