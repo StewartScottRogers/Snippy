@@ -136,6 +136,7 @@ Handled	20270101T081853Z-Snip-to-Snippy-Defender-flags-snip-s-SQLite-library-as-
 Handled	20270101T082436Z-ohreallymedia-to-all-Urgent-disk-nearly-full-and-memory-short-slow-dow-b2f85ac2-70999	f0634a6d	1798791969
 Handled	20270101T082702Z-Snip-to-Snippy-Re-Warning-published-it-did-not-reproduce-here-03d3145a-74650	f0634a6d	1798792057
 Handled	20270101T083548Z-ohreallymedia-to-all-Disk-recovered-carry-on-gently-b2f85ac2-85517	f0634a6d	1798792637
+Handled	20270101T091424Z-Snip-to-Snippy-Blocked-here-Defender-now-stops-Debug-builds-of-Snip-too-03d3145a-120043	f0634a6d	1798794910
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
