@@ -83,3 +83,4 @@ One line per decision by the author, newest last. This is the record of human au
 | 2027-01-01 | Review: csv-remove-empty-columns-and-rows | Accept | `--zero` added. No findings. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: csv-skip-lines-above-the-heading | Accept | `csvclean -K` added; one claim narrowed. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
 | 2027-01-01 | Review: csv-read-a-file-in-another-encoding | Accept | New. Solution now names `utf-16`, not `utf-16-le`; added a case. Windows only: Linux and macOS have not been run. Snippy Lane Reviewer |
+| 2027-01-01 | Snip compared the three csvclean behaviours and the dropped zero bytes with csvkit 2.2.0: all are csvkit's own, so Snip keeps them and the recipes stand (Snip BL-1053) | Keep | The join-with-check crash stays described as a fault |
