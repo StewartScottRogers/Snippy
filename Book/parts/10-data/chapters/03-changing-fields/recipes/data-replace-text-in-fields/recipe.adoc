@@ -25,6 +25,8 @@ There are three verbs. `gsub` changes every match and `sub` only the first. `ssu
 
 `-f` takes a list of fields, and `-a` means all of them.
 
+To mask account numbers before sending a file on, use `put` with a short program. `mask.mlr` holds `$account = "****" . substr($account, -4, -1)`, which keeps the last four characters. A number of four characters or fewer is shown whole. Names, addresses and other columns are untouched, so check them too.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-find-dependencies-at-different-versions
+title: Finding Dependencies Declared at Different Versions
+protocols: [find, view, json]
+tier: combining
+snip-options: ["-g", "-E", "-X", "-s", "-r", "-f"]
+exit-codes: [0]
+references: [fd, jq]
+
+fixtures:
+  code/api/package.json: "{\"dependencies\": {\"pad\": \"1.0.0\", \"log\": \"2.0.0\"}}\n"
+  code/web/package.json: "{\"dependencies\": {\"pad\": \"1.3.0\", \"log\": \"2.0.0\"}, \"devDependencies\": {\"test\": \"5.0.0\"}}\n"
+  code/cli/package.json: "{\"name\": \"cli\", \"devDependencies\": {\"test\": \"4.0.0\"}}\n"
+  code/web/node_modules/x/package.json: "{\"dependencies\": {\"log\": \"9.9.9\"}}\n"
+  versions.jq: "map((.dependencies // {}) + (.devDependencies // {}) | to_entries[])\n| group_by(.key)\n| map({name: .[0].key, versions: (map(.value) | unique)})\n| .[]\n| select(.versions | length > 1)\n| \"\\(.name): \\(.versions | join(\" \"))\"\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each package that has two or more versions is listed with them; log, which has one, is not."
+    run: "snip find -g package.json -E node_modules code -X snip view | snip json -s -r -f versions.jq"
+    expect:
+      exit: 0
+      stdout: "pad: 1.0.0 1.3.0\ntest: 4.0.0 5.0.0\n"
+
+  - id: installed-packages-confuse-it
+    claim: "Without -E, the installed packages are counted, and log appears to have two versions."
+    run: "snip find -g package.json code -X snip view | snip json -s -r -f versions.jq"
+    expect:
+      exit: 0
+      stdout: "log: 2.0.0 9.9.9\npad: 1.0.0 1.3.0\ntest: 4.0.0 5.0.0\n"
+
+  - id: all-agree
+    claim: "When the versions agree, nothing is printed and the exit code is 0."
+    run: "snip find -g package.json code/api -X snip view | snip json -s -r -f versions.jq"
+    expect:
+      exit: 0
+      stdout: ""

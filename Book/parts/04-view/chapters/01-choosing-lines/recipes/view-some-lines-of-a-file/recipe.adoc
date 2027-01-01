@@ -31,6 +31,8 @@ A range that is not made of numbers exits 1, and so does a file that does not ex
 
 For lines counted from the end, see <<view-the-last-lines-of-a-file>>. When you know what a line says and not where it is, see <<fuzzy-match-exact-words>>. The other commands are listed in <<snip-readme>>.
 
+To read one section of a long document, first list its headings with their numbers: `snip search -n "^#+ " guide.md`. Then give `-r` the number of your heading and the number before the next one.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

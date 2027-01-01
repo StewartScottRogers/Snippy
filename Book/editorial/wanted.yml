@@ -7,29 +7,29 @@
 jobs:
 - {id: 1, who: person, answer: "yes", recipes: [disk-see-what-fills-a-folder, disk-list-every-folder-to-a-depth], job: "Which folders are eating my disk space?"}
 - {id: 2, who: person, answer: "yes", recipes: [disk-list-the-largest-files], job: "What are the twenty biggest files anywhere under my home folder?"}
-- {id: 3, who: person, answer: "part", recipes: [find-files-changed-between-two-dates, find-files-by-extension], gap: recipe, job: "Where did I save that spreadsheet I was working on yesterday afternoon?"}
+- {id: 3, who: person, answer: "yes", recipes: [find-files-changed-between-two-dates, find-files-by-extension], job: "Where did I save that spreadsheet I was working on yesterday afternoon?"}
 - {id: 4, who: person, answer: "yes", recipes: [find-files-by-part-of-the-name], job: "I only remember part of the file name, so find every file with \"invoice\" somewhere in it."}
 - {id: 5, who: person, answer: "part", recipes: [search-list-files-that-match], gap: doc-text, job: "Which documents mention the Henderson contract anywhere inside them?"}
-- {id: 6, who: person, answer: "part", recipes: [find-files-changed-in-the-last-24-hours, mcp-find-files-by-name-or-age], gap: recipe, job: "Show me every file that changed in the last hour so I can see what that installer touched."}
-- {id: 7, who: person, answer: "part", recipes: [disk-list-the-largest-files, disk-measure-one-kind-of-file], gap: recipe, job: "Find all the photos I have that are larger than 10 MB."}
-- {id: 8, who: person, answer: "part", recipes: [find-files-not-changed-for-a-year], gap: recipe, job: "Which files have I not opened or changed in over two years, so I can archive them?"}
+- {id: 6, who: person, answer: "part", recipes: [find-files-changed-in-the-last-24-hours], gap: change-time, job: "Show me every file that changed in the last hour so I can see what that installer touched."}
+- {id: 7, who: person, answer: "yes", recipes: [find-files-larger-than-a-size], job: "Find all the photos I have that are larger than 10 MB."}
+- {id: 8, who: person, answer: "part", recipes: [find-files-not-changed-for-a-year], gap: access-time, job: "Which files have I not opened or changed in over two years, so I can archive them?"}
 - {id: 9, who: person, answer: "yes", recipes: [duplicates-find-identical-files-under-a-folder], job: "Do I have the same photo saved more than once in different folders?"}
 - {id: 10, who: person, answer: "part", recipes: [find-empty-files-and-folders, find-and-run-a-command-on-each-file], gap: delete, job: "Delete all the empty folders left behind after I reorganised my projects."}
 - {id: 11, who: person, answer: "yes", recipes: [find-empty-files-and-folders], job: "Show me which files are zero bytes, because something failed to write them."}
-- {id: 12, who: person, answer: "part", recipes: [disk-compare-several-folders, disk-leave-folders-out-of-the-count], gap: recipe, job: "How much space would I get back if I removed all the build output from my old projects?"}
+- {id: 12, who: person, answer: "yes", recipes: [pipelines-add-up-build-output], job: "How much space would I get back if I removed all the build output from my old projects?"}
 - {id: 13, who: person, answer: "yes", recipes: [list-the-newest-files-first], job: "List everything in this folder with the newest files at the top."}
-- {id: 14, who: person, answer: "part", recipes: [list-a-folder-as-a-tree, list-leave-out-what-git-ignores], gap: recipe, job: "Give me a tree picture of this project that I can paste into an email, without the dependency folders."}
-- {id: 15, who: person, answer: "part", recipes: [find-files-by-extension, list-files-by-type, pipelines-measure-space-by-file-type], gap: recipe, job: "How many files of each type are in this shared drive?"}
+- {id: 14, who: person, answer: "yes", recipes: [list-a-folder-as-a-tree], job: "Give me a tree picture of this project that I can paste into an email, without the dependency folders."}
+- {id: 15, who: person, answer: "yes", recipes: [pipelines-measure-space-by-file-type], job: "How many files of each type are in this shared drive?"}
 - {id: 16, who: person, answer: "yes", recipes: [list-count-lines-of-code], job: "Count the lines of code in this repository, broken down by language."}
 - {id: 17, who: person, answer: "yes", recipes: [search-find-text-in-a-folder, search-for-literal-text], job: "Find every place in the code where we still call the old payment function."}
 - {id: 18, who: person, answer: "yes", recipes: [search-find-text-in-a-folder, search-for-literal-text], job: "Which config files still point at the old database server name?"}
-- {id: 19, who: person, answer: "part", recipes: [search-show-lines-around-a-match, search-choose-files-with-a-glob], gap: recipe, job: "Search all the logs from last night for errors and show me a few lines around each one."}
+- {id: 19, who: person, answer: "yes", recipes: [pipelines-search-recently-changed-files], job: "Search all the logs from last night for errors and show me a few lines around each one."}
 - {id: 20, who: person, answer: "yes", recipes: [pipelines-count-repeated-lines-in-a-log], job: "How many times did each distinct error message appear in this log?"}
 - {id: 21, who: person, answer: "part", recipes: [search-find-text-in-a-folder], gap: time-range, job: "Show me only the log entries between 2:00 and 2:15 this morning."}
 - {id: 22, who: person, answer: "no", recipes: [], gap: follow, job: "Let me watch the log as new lines arrive, but only the ones mentioning timeouts."}
 - {id: 23, who: person, answer: "yes", recipes: [view-the-last-lines-of-a-file, view-some-lines-of-a-file], job: "Open this two gigabyte text file and show me just the first and last few lines."}
 - {id: 24, who: person, answer: "yes", recipes: [view-some-lines-of-a-file], job: "Show me lines 5000 to 5050 of this file."}
-- {id: 25, who: person, answer: "part", recipes: [view-highlight-a-file-as-a-language, view-choose-which-decorations-to-show], gap: recipe, job: "Read this source file with colours so the syntax is easy to follow."}
+- {id: 25, who: person, answer: "yes", recipes: [view-highlight-a-file-as-a-language], job: "Read this source file with colours so the syntax is easy to follow."}
 - {id: 26, who: person, answer: "yes", recipes: [view-invisible-characters], job: "Why does this file look fine on screen but break the script, and does it have hidden characters in it?"}
 - {id: 27, who: person, answer: "yes", recipes: [search-find-files-with-windows-line-endings, view-invisible-characters], job: "Which of my files use Windows line endings and which use Unix ones?"}
 - {id: 28, who: person, answer: "part", recipes: [data-fix-latin-1-text, search-files-in-another-encoding], gap: encoding, job: "Convert all these text files from their old encoding to UTF-8."}
@@ -57,27 +57,27 @@ jobs:
 - {id: 50, who: person, answer: "yes", recipes: [data-find-rows-that-share-a-value], job: "Which rows in this customer list have the same email address more than once?"}
 - {id: 51, who: person, answer: "yes", recipes: [data-total-a-field-for-each-group], job: "What is the total sales amount per region in this file?"}
 - {id: 52, who: person, answer: "yes", recipes: [csv-sort-by-a-column], job: "Sort this table by order date with the most recent first."}
-- {id: 53, who: person, answer: "part", recipes: [data-filter-records-by-a-condition, csv-keep-rows-that-match-a-value], gap: recipe, job: "Find the rows where the amount is over 10,000 and the status is still unpaid."}
+- {id: 53, who: person, answer: "yes", recipes: [data-filter-records-by-a-condition], job: "Find the rows where the amount is over 10,000 and the status is still unpaid."}
 - {id: 54, who: person, answer: "yes", recipes: [csv-join-two-files], job: "Match the orders file to the customers file on customer number and show both together."}
 - {id: 55, who: person, answer: "yes", recipes: [csv-find-rows-missing-from-another-file], job: "Which IDs are in the HR list but not in the payroll list?"}
 - {id: 56, who: person, answer: "yes", recipes: [csv-find-broken-rows], job: "Check this data file for rows that have the wrong number of columns."}
 - {id: 57, who: person, answer: "part", recipes: [data-remove-stray-spaces], gap: date-format, job: "Trim the stray spaces and make the date formats consistent in this spreadsheet export."}
 - {id: 58, who: person, answer: "yes", recipes: [data-summarise-every-field, csv-summarise-the-columns], job: "Give me the minimum, maximum, average and number of blanks for every column."}
 - {id: 59, who: person, answer: "yes", recipes: [csv-convert-to-json], job: "Turn this CSV into JSON for the web developer."}
-- {id: 60, who: person, answer: "part", recipes: [csv-convert-json-to-csv, json-flatten-nested-lists, json-write-a-table-from-records], gap: recipe, job: "Flatten this nested JSON response into a table I can open in a spreadsheet."}
+- {id: 60, who: person, answer: "yes", recipes: [csv-convert-json-to-csv], job: "Flatten this nested JSON response into a table I can open in a spreadsheet."}
 - {id: 61, who: person, answer: "yes", recipes: [json-pretty-print-a-file], job: "Pretty-print this one-line JSON file so I can read it."}
-- {id: 62, who: person, answer: "part", recipes: [json-get-a-nested-value, find-and-run-one-command-on-all-files], gap: recipe, job: "Pull the version number out of every package manifest in the repository."}
+- {id: 62, who: person, answer: "yes", recipes: [pipelines-ask-many-json-files-one-question], job: "Pull the version number out of every package manifest in the repository."}
 - {id: 63, who: person, answer: "no", recipes: [], gap: yaml, job: "Is this YAML configuration file actually valid, and if not, which line is wrong?"}
 - {id: 64, who: person, answer: "yes", recipes: [data-count-distinct-values, csv-count-the-values-in-a-column], job: "Show me the distinct values in the country column and how often each appears."}
 - {id: 65, who: person, answer: "yes", recipes: [search-print-only-the-matched-text], job: "Extract every email address that appears in this pile of text files."}
-- {id: 66, who: person, answer: "part", recipes: [search-for-several-patterns, search-ignored-and-hidden-files], gap: recipe, job: "Did anyone accidentally commit a password or access key somewhere in these files?"}
+- {id: 66, who: person, answer: "yes", recipes: [search-find-passwords-and-access-keys], job: "Did anyone accidentally commit a password or access key somewhere in these files?"}
 - {id: 67, who: person, answer: "no", recipes: [], gap: permissions, job: "Which files in this folder can be written by anyone on the machine?"}
 - {id: 68, who: person, answer: "part", recipes: [find-files-by-owner], gap: permissions, job: "Who owns these files and why can't the service account read them?"}
 - {id: 69, who: person, answer: "no", recipes: [], gap: processes, job: "Which program is holding this file open so I can't delete it?"}
 - {id: 70, who: person, answer: "part", recipes: [find-symbolic-links], gap: broken-links, job: "Where are the broken shortcuts and symbolic links on this server?"}
 - {id: 71, who: person, answer: "part", recipes: [find-files-not-changed-for-a-year, find-files-changed-between-two-dates], gap: delete, job: "Clear out log files older than thirty days, but tell me what will go first."}
 - {id: 72, who: person, answer: "part", recipes: [disk-save-a-scan-and-read-it-later, disk-find-the-newest-large-files], gap: scan-compare, job: "How fast is this folder growing compared with last week?"}
-- {id: 73, who: person, answer: "part", recipes: [find-files-with-a-regular-expression], gap: recipe, job: "Find the file paths that are too long for Windows to handle."}
+- {id: 73, who: person, answer: "yes", recipes: [find-files-with-a-regular-expression], job: "Find the file paths that are too long for Windows to handle."}
 - {id: 74, who: person, answer: "no", recipes: [], gap: case-collision, job: "Which file names differ only by upper and lower case and will collide on another system?"}
 - {id: 75, who: person, answer: "yes", recipes: [pipelines-make-a-spreadsheet-of-every-file], job: "Make an inventory spreadsheet of every file on this drive with size, date and path."}
 - {id: 76, who: person, answer: "no", recipes: [], gap: images, job: "Which images in this folder are smaller than the minimum dimensions the website needs?"}
@@ -85,7 +85,7 @@ jobs:
 - {id: 78, who: person, answer: "no", recipes: [], gap: media, job: "Total up the durations of all the recordings in this folder."}
 - {id: 79, who: person, answer: "no", recipes: [], gap: recovery, job: "Recover the text of a note I accidentally overwrote this morning."}
 - {id: 80, who: person, answer: "no", recipes: [], gap: word-count, job: "Count the words in each chapter of my manuscript."}
-- {id: 81, who: person, answer: "part", recipes: [search-print-only-the-matched-text, data-count-distinct-values], gap: recipe, job: "Which dependencies are declared in more than one project with different version numbers?"}
+- {id: 81, who: person, answer: "yes", recipes: [pipelines-find-dependencies-at-different-versions], job: "Which dependencies are declared in more than one project with different version numbers?"}
 - {id: 82, who: person, answer: "part", recipes: [search-find-text-in-a-folder], gap: git-history, job: "Find all the TODO comments and list who wrote each one and when."}
 - {id: 83, who: person, answer: "part", recipes: [search-list-files-that-match], gap: edit-in-place, job: "Add the licence header to every source file that is missing it."}
 - {id: 84, who: person, answer: "part", recipes: [search-list-files-that-match], gap: code-analysis, job: "Which source files are not referenced by anything else and could be deleted?"}
@@ -93,8 +93,8 @@ jobs:
 - {id: 86, who: person, answer: "no", recipes: [], gap: hex, job: "Print the hex bytes at the start of this file so I can work out what format it is."}
 - {id: 87, who: person, answer: "no", recipes: [], gap: wipe, job: "Securely wipe this file so it cannot be recovered."}
 - {id: 88, who: person, answer: "no", recipes: [], gap: encrypt, job: "Encrypt this folder before I put it on a USB stick."}
-- {id: 89, who: person, answer: "part", recipes: [data-replace-text-in-fields], gap: recipe, job: "Mask the account numbers in this data before I send it to the vendor."}
-- {id: 90, who: person, answer: "part", recipes: [data-make-repeatable-random-picks], gap: recipe, job: "Take a random sample of a thousand rows from this dataset."}
+- {id: 89, who: person, answer: "yes", recipes: [data-replace-text-in-fields], job: "Mask the account numbers in this data before I send it to the vendor."}
+- {id: 90, who: person, answer: "yes", recipes: [data-make-repeatable-random-picks], job: "Take a random sample of a thousand rows from this dataset."}
 - {id: 91, who: person, answer: "no", recipes: [], gap: doc-render, job: "Turn these Markdown notes into a single document I can print."}
 - {id: 92, who: person, answer: "no", recipes: [], gap: git-history, job: "List the ten files in this project that have been edited most often."}
 - {id: 93, who: person, answer: "no", recipes: [], gap: watch, job: "Warn me when a new file lands in the incoming folder."}
@@ -102,15 +102,15 @@ jobs:
 - {id: 95, who: person, answer: "yes", recipes: [json-put-the-keys-in-order], job: "Reorder the keys in these two JSON files so that a comparison only shows real differences."}
 - {id: 96, who: person, answer: "no", recipes: [], gap: doc-text, job: "Which spreadsheets contain formulas that link to files that no longer exist?"}
 - {id: 97, who: person, answer: "yes", recipes: [view-a-file-with-line-numbers], job: "Number every line of this script so I can talk a colleague through it."}
-- {id: 98, who: person, answer: "part", recipes: [csv-stack-files-with-the-same-columns, data-get-the-top-records-of-each-group], gap: recipe, job: "Merge these two contact lists and keep the most recently updated entry for each person."}
+- {id: 98, who: person, answer: "yes", recipes: [data-take-the-first-records-of-each-group], job: "Merge these two contact lists and keep the most recently updated entry for each person."}
 - {id: 99, who: person, answer: "no", recipes: [], gap: link-check, job: "Check that every image and page linked from these documents actually exists in the folder."}
 - {id: 100, who: person, answer: "yes", recipes: [list-hidden-files-too], job: "Show me everything hidden in this folder, including the files that normally don't appear."}
-- {id: 101, who: agent, answer: "part", recipes: [list-a-folder-as-a-tree, list-leave-out-what-git-ignores], gap: recipe, job: "I need a compact overview of this unfamiliar repository's layout that fits within my context budget."}
-- {id: 102, who: agent, answer: "part", recipes: [list-exact-sizes-and-dates, search-count-matches], gap: recipe, job: "Tell me how large this file is and how many lines it has before I decide whether to read it whole."}
+- {id: 101, who: agent, answer: "yes", recipes: [list-leave-out-what-git-ignores], job: "I need a compact overview of this unfamiliar repository's layout that fits within my context budget."}
+- {id: 102, who: agent, answer: "yes", recipes: [agents-check-the-size-of-a-file-before-reading], job: "Tell me how large this file is and how many lines it has before I decide whether to read it whole."}
 - {id: 103, who: agent, answer: "part", recipes: [search-find-text-in-a-folder, search-for-whole-words], gap: code-analysis, job: "Find where this function is defined, not merely where it is used."}
 - {id: 104, who: agent, answer: "yes", recipes: [search-read-results-as-json, search-write-results-for-a-program], job: "Return matching lines with their file paths and line numbers in a form I can parse reliably."}
 - {id: 105, who: agent, answer: "yes", recipes: [search-list-files-that-match], job: "List only the names of files containing this symbol, because the full matches would flood my context."}
-- {id: 106, who: agent, answer: "part", recipes: [search-show-lines-around-a-match, view-some-lines-of-a-file], gap: recipe, job: "Read one section of a long document starting from a particular heading."}
+- {id: 106, who: agent, answer: "yes", recipes: [view-some-lines-of-a-file], job: "Read one section of a long document starting from a particular heading."}
 - {id: 107, who: agent, answer: "yes", recipes: [search-find-text-in-a-folder, search-choose-which-ignore-files-count], job: "Search the code while skipping everything the project's ignore rules exclude."}
 - {id: 108, who: agent, answer: "yes", recipes: [search-ignored-and-hidden-files], job: "Search the ignored and generated files too, because I suspect the value I want is in one of them."}
 - {id: 109, who: agent, answer: "yes", recipes: [pipelines-pick-a-file-from-a-few-letters, fuzzy-rank-file-paths], job: "I have a misspelled or half-remembered file name and need the closest matching paths."}
@@ -118,40 +118,40 @@ jobs:
 - {id: 111, who: agent, answer: "no", recipes: [], gap: edit-in-place, job: "Replace one exact block of text in a file and fail loudly if it appears more than once."}
 - {id: 112, who: agent, answer: "part", recipes: [find-files-changed-in-the-last-24-hours, view-only-the-lines-you-changed], gap: snapshot, job: "Confirm that my edits changed only the files I intended to change."}
 - {id: 113, who: agent, answer: "part", recipes: [disk-save-a-scan-and-read-it-later], gap: snapshot, job: "Take a fingerprint of the working folder now so I can later tell what a command modified."}
-- {id: 114, who: agent, answer: "part", recipes: [search-find-text-in-a-folder, find-files-by-part-of-the-name], gap: recipe, job: "Find the project's build and test instructions among its documents and configuration."}
+- {id: 114, who: agent, answer: "yes", recipes: [search-choose-files-with-a-glob], job: "Find the project's build and test instructions among its documents and configuration."}
 - {id: 115, who: agent, answer: "part", recipes: [json-list-the-field-names], gap: json-shape, job: "Show me the shape of this large JSON file, its keys and types, without printing all the values."}
 - {id: 116, who: agent, answer: "yes", recipes: [json-get-a-nested-value, mcp-query-a-json-file], job: "Fetch the value at one specific nested path from this structured file."}
 - {id: 117, who: agent, answer: "no", recipes: [], gap: edit-in-place, job: "Update a single setting in a configuration file without disturbing its comments or formatting."}
-- {id: 118, who: agent, answer: "part", recipes: [csv-list-the-column-names, data-line-up-columns-to-read], gap: recipe, job: "Peek at the column names and first five records of this unknown data file."}
+- {id: 118, who: agent, answer: "yes", recipes: [data-line-up-columns-to-read], job: "Peek at the column names and first five records of this unknown data file."}
 - {id: 119, who: agent, answer: "no", recipes: [], gap: format-sniff, job: "Work out which delimiter, quoting and encoding this data file uses before I parse it."}
 - {id: 120, who: agent, answer: "part", recipes: [search-files-that-are-not-plain-text, view-a-file-that-is-not-text], gap: file-type, job: "Tell me whether this file is binary before I try to print it."}
-- {id: 121, who: agent, answer: "part", recipes: [search-show-lines-around-a-match, search-for-several-patterns], gap: recipe, job: "Cut this command's enormous output down to the lines that explain why it failed."}
+- {id: 121, who: agent, answer: "yes", recipes: [search-show-lines-around-a-match], job: "Cut this command's enormous output down to the lines that explain why it failed."}
 - {id: 122, who: agent, answer: "yes", recipes: [search-cope-with-very-long-lines, agents-keep-output-small], job: "Truncate very long lines in search results so a minified file doesn't swamp me."}
 - {id: 123, who: agent, answer: "part", recipes: [agents-keep-output-small], gap: paging, job: "Give me the next page of results from where I stopped last time."}
 - {id: 124, who: agent, answer: "part", recipes: [json-get-one-field-from-matching-records, search-print-only-the-matched-text], gap: test-report, job: "Pull each failing test's name and its source location out of this test report."}
-- {id: 125, who: agent, answer: "part", recipes: [search-list-files-that-match, search-for-literal-text], gap: recipe, job: "Gather every file that imports this module so I know what my change could break."}
+- {id: 125, who: agent, answer: "yes", recipes: [search-list-files-that-match], job: "Gather every file that imports this module so I know what my change could break."}
 - {id: 126, who: agent, answer: "no", recipes: [], gap: edit-in-place, job: "Rename an identifier everywhere it appears as a whole word, leaving longer names containing it alone."}
 - {id: 127, who: agent, answer: "part", recipes: [pipelines-check-every-json-file-in-a-folder, data-check-that-a-file-can-be-read], gap: syntax-check, job: "Check that every file I generated parses correctly before I report success."}
-- {id: 128, who: agent, answer: "part", recipes: [search-find-text-in-a-folder, search-for-several-patterns], gap: recipe, job: "Find any leftover merge conflict markers before I commit."}
+- {id: 128, who: agent, answer: "yes", recipes: [search-find-merge-conflict-markers], job: "Find any leftover merge conflict markers before I commit."}
 - {id: 129, who: agent, answer: "part", recipes: [find-files-changed-in-the-last-24-hours], gap: snapshot, job: "Identify temporary files I created during this task so I can remove exactly those."}
 - {id: 130, who: agent, answer: "no", recipes: [], gap: path-resolve, job: "Resolve this relative path and tell me whether it stays inside the folder I am allowed to touch."}
-- {id: 131, who: agent, answer: "part", recipes: [find-match-a-name-exactly-or-by-several-patterns], gap: recipe, job: "Check whether a file already exists with this name in any letter case before I create it."}
+- {id: 131, who: agent, answer: "yes", recipes: [find-match-a-name-exactly-or-by-several-patterns], job: "Check whether a file already exists with this name in any letter case before I create it."}
 - {id: 132, who: agent, answer: "no", recipes: [], gap: edit-in-place, job: "Insert new lines immediately after a particular line without rewriting the rest of the file."}
-- {id: 133, who: agent, answer: "part", recipes: [list-the-newest-files-first, find-files-changed-in-the-last-24-hours], gap: recipe, job: "Find the most recently modified test files, since they probably reflect current conventions."}
+- {id: 133, who: agent, answer: "yes", recipes: [list-names-from-another-command], job: "Find the most recently modified test files, since they probably reflect current conventions."}
 - {id: 134, who: agent, answer: "part", recipes: [view-several-files-with-their-names, view-some-lines-of-a-file], gap: code-analysis, job: "Collect several functions from different files into one view so I can compare their style."}
 - {id: 135, who: agent, answer: "no", recipes: [], gap: token-count, job: "Estimate how many tokens these files will cost me before I load them."}
-- {id: 136, who: agent, answer: "part", recipes: [search-across-lines], gap: recipe, job: "Find functions that span several lines and match a particular signature pattern."}
+- {id: 136, who: agent, answer: "yes", recipes: [search-across-lines], job: "Find functions that span several lines and match a particular signature pattern."}
 - {id: 137, who: agent, answer: "part", recipes: [duplicates-compare-two-files], gap: hash, job: "Verify that a file has not changed since I last read it before I overwrite it."}
 - {id: 138, who: agent, answer: "no", recipes: [], gap: atomic-write, job: "Write the file so that a crash partway through cannot leave it half finished."}
-- {id: 139, who: agent, answer: "part", recipes: [find-and-run-one-command-on-all-files, data-read-many-files-named-in-a-list], gap: recipe, job: "Run the same query over hundreds of data files and return one combined answer."}
+- {id: 139, who: agent, answer: "yes", recipes: [pipelines-ask-many-json-files-one-question, data-read-many-files-named-in-a-list], job: "Run the same query over hundreds of data files and return one combined answer."}
 - {id: 140, who: agent, answer: "yes", recipes: [data-total-a-field-for-each-group, mcp-summarise-a-csv-by-group, mcp-query-a-csv-with-sql], job: "Compute an aggregate from a dataset far too large to read into my context."}
 - {id: 141, who: agent, answer: "part", recipes: [data-filter-records-by-a-condition, json-check-that-a-file-is-valid], gap: schema, job: "Validate these records against the expected schema and list just the offending ones."}
-- {id: 142, who: agent, answer: "part", recipes: [search-print-only-the-matched-text], gap: recipe, job: "Compare the API names mentioned in the documentation with those actually present in the code."}
-- {id: 143, who: agent, answer: "part", recipes: [search-find-text-in-a-folder], gap: recipe, job: "Find the entry point of this program so I know where to start reading."}
-- {id: 144, who: agent, answer: "part", recipes: [search-list-files-that-match], gap: recipe, job: "Tell me which files are generated so I don't edit them by hand."}
-- {id: 145, who: agent, answer: "part", recipes: [find-files-by-extension, search-print-only-the-matched-text], gap: recipe, job: "List the markdown files and the title of each so I can choose the relevant one."}
+- {id: 142, who: agent, answer: "yes", recipes: [pipelines-find-names-in-the-docs-that-the-code-lacks], job: "Compare the API names mentioned in the documentation with those actually present in the code."}
+- {id: 143, who: agent, answer: "yes", recipes: [search-for-several-patterns], job: "Find the entry point of this program so I know where to start reading."}
+- {id: 144, who: agent, answer: "yes", recipes: [search-list-files-that-match], job: "Tell me which files are generated so I don't edit them by hand."}
+- {id: 145, who: agent, answer: "yes", recipes: [search-list-files-that-match], job: "List the markdown files and the title of each so I can choose the relevant one."}
 - {id: 146, who: agent, answer: "part", recipes: [search-replace-in-the-printed-results], gap: redact, job: "Redact any secrets from this file's contents before they reach my transcript."}
 - {id: 147, who: agent, answer: "no", recipes: [], gap: edit-in-place, job: "Preserve the original line endings and byte order mark when I modify this file."}
 - {id: 148, who: agent, answer: "part", recipes: [search-for-literal-text, search-show-lines-around-a-match], gap: log-correlate, job: "Find the timestamp where two log files from different services first show the same request going wrong."}
-- {id: 149, who: agent, answer: "part", recipes: [agents-tell-nothing-found-from-a-failure], gap: recipe, job: "Report which search paths could not be read because of permissions, so I don't mistake silence for absence."}
+- {id: 149, who: agent, answer: "yes", recipes: [agents-tell-nothing-found-from-a-failure], job: "Report which search paths could not be read because of permissions, so I don't mistake silence for absence."}
 - {id: 150, who: agent, answer: "no", recipes: [], gap: patch, job: "Apply a patch file and tell me exactly which parts failed to apply."}

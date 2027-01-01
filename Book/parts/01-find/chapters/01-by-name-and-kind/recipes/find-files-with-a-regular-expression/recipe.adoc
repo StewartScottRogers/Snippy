@@ -37,6 +37,8 @@ Finding nothing exits 0. A pattern that `snip` cannot read exits 1, and the mess
 
 The date in a name is only text. For the date a file was last changed, use <<find-files-changed-between-two-dates>>. If `*` and `?` can express the name, <<find-files-with-a-glob>> is shorter.
 
+To find paths too long for another system, measure the printed lines: `snip find -H -I . share | snip search ".{30,}"` keeps those of 30 characters or more, hidden and ignored files included. Windows programs often stop at 260 characters for the whole path, so subtract the length of the folder that the files will be copied into.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

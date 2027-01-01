@@ -35,6 +35,8 @@ This layout is for people. A program that splits it at the spaces would break `B
 
 A file that does not exist exits 1.
 
+To look at an unknown file before reading it all, put `head -n 5` before anything else: the heading names the columns, and five records follow.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

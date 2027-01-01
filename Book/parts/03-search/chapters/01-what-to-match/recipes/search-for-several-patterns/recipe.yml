@@ -5,7 +5,7 @@ key: search-for-several-patterns
 title: Searching for Several Texts at Once
 protocols: [search]
 tier: search
-snip-options: [-e, -f, -F, -n]
+snip-options: [-e, -f, -F, -n, "--sort"]
 exit-codes: [0, 1, 2]
 references: [ripgrep]
 
@@ -104,3 +104,14 @@ cases:
     expect:
       exit: 0
       stdout: "WARN disk slow\n"
+
+  - id: likely-entry-points
+    claim: "A file of patterns for the usual ways a program starts finds the likely entry points."
+    fixtures:
+      starts.txt: "static (async )?(void|int|Task) Main\\b\n^func main\\(\n__name__ == .__main__.\n"
+      app/main.go: "package main\n\nfunc main() {}\n"
+      app/tool.py: "def run():\n    pass\n\nif __name__ == \"__main__\":\n    run()\n"
+    run: "snip search --sort path -n -f starts.txt app"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aapp[\\\\/]main\\.go:3:func main\\(\\) \\{\\}\\napp[\\\\/]tool\\.py:4:if __name__ == \\\"__main__\\\":\\n\\Z"

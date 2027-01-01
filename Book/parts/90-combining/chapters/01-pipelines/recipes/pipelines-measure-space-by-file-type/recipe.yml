@@ -98,3 +98,10 @@ cases:
     expect:
       exit: 0
       stdout-matches: '"name":"first\.html","asize":35,"dsize":35,'
+
+  - id: the-most-numerous-first
+    claim: "Sorted by the count, the types with the most files come first."
+    run: "snip disk -np -o - project | snip json -c -f types.jq | snip data --ijsonl --opprint stats1 -a count -f bytes -g type then sort -nr bytes_count -f type"
+    expect:
+      exit: 0
+      stdout: "type bytes_count\nhtml 3\ncsv  2\nmd   2\nnone 2\n"

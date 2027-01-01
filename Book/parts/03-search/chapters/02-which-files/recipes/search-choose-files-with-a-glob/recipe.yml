@@ -5,7 +5,7 @@ key: search-choose-files-with-a-glob
 title: Choosing Which Files Are Searched by Name
 protocols: [search]
 tier: search
-snip-options: [-g, --iglob, --sort, --glob-case-insensitive, -G]
+snip-options: [-g, --iglob, --sort, --glob-case-insensitive, -G, "-n", "-i", "-w", "-e"]
 exit-codes: [0, 1]
 references: [ripgrep]
 
@@ -101,3 +101,14 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\Aproject[\\/]NOTES\.TXT\n\Z'
+
+  - id: build-and-test-instructions
+    claim: "Globs for documents and configuration, and two words, find where a project says how to build and test it."
+    fixtures:
+      shop/README.md: "# Shop\n\nBuild with make.\n"
+      shop/package.json: "{\"scripts\": {\"test\": \"jest\"}}\n"
+      shop/app.js: "test()\n"
+    run: "snip search --sort path -n -i -w -e build -e test -g \"*.md\" -g \"*.json\" shop"
+    expect:
+      exit: 0
+      stdout-matches: "\\Ashop[\\\\/]README\\.md:3:Build with make\\.\\nshop[\\\\/]package\\.json:1:\\{\\\"scripts\\\": \\{\\\"test\\\": \\\"jest\\\"\\}\\}\\n\\Z"

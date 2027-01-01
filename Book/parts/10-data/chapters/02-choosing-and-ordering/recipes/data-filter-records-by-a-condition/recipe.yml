@@ -103,3 +103,13 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "cannot load DSL expression from file \"missing.mlr\""
+
+  - id: amount-over-and-still-unpaid
+    claim: "Two tests joined with && keep the rows that are over 10,000 and still unpaid."
+    fixtures:
+      bills.csv: "bill,amount,status\n1,12000,paid\n2,25000,unpaid\n3,800,unpaid\n"
+      unpaid.mlr: "$amount > 10000 && $status == \"unpaid\"\n"
+    run: "snip data --csv filter -f unpaid.mlr bills.csv"
+    expect:
+      exit: 0
+      stdout: "bill,amount,status\n2,25000,unpaid\n"

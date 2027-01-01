@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-find-passwords-and-access-keys]]
+=== Finding Passwords and Access Keys Left in Files
+
+==== Problem
+
+You want to know whether anyone left a password or an access key in the files of a project.
+
+==== Solution
+
+Search for the shapes that secrets take, hidden files included:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-f` reads a pattern from each line of `secrets.txt` (<<ripgrep>>): an Amazon Web Services (AWS) access key, the first line of a private key, and a name such as `password` followed by `=` or `:` and a value.
+
+`--hidden` is the important option, since `.env` files are where passwords usually sit. `-g "!.git"` leaves Git's own folder out. `-i` ignores capitals, `-n` numbers the lines and `--sort path` keeps them in order.
+
+`--no-ignore` adds the files that ignore files name. Those are not committed as a rule, but they are still on the disk.
+
+The output shows the secret itself. Use `-l` for names only when the screen or a log is shared.
+
+Patterns find the usual shapes, not every secret, and only in the files as they are now. A secret removed in a later commit is still in the history, and must be changed.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-ignored-and-hidden-files>>
+* <<search-for-several-patterns>>
+* <<ripgrep>>

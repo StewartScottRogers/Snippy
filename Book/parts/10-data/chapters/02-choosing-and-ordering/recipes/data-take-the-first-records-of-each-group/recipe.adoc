@@ -33,6 +33,8 @@ An empty customer is a group too, and so is `ada` beside `Ada`. The sign of it i
 
 A misspelt field after `-g` prints nothing and exits 0. A word after `-n`, or a file that does not exist, exits 1.
 
+To merge two contact lists, name both files, sort with `-r updated` so that the latest comes first, and keep one record for each `email`. Dates written year first sort correctly as text. Addresses that differ only in capitals count as two people.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

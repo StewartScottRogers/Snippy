@@ -138,3 +138,12 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\x1b\[3;38;[0-9;]+mslanted'
+
+  - id: the-name-gives-the-colours
+    claim: "A file whose extension names its language is coloured without -l."
+    fixtures:
+      app.py: "def build():\n    return 1\n"
+    run: "snip view --color=always app.py"
+    expect:
+      exit: 0
+      stdout-matches: "\\x1b\\[[0-9;]+mdef\\x1b\\[0m"

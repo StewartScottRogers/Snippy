@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[find-files-larger-than-a-size]]
+=== Finding Files Larger Than a Size
+
+==== Problem
+
+You want every file of some kind that is larger than a size you choose, such as the large photos.
+
+==== Solution
+
+Ask `find` for the extensions and for a least size:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-S +1k` keeps files of 1,000 bytes or more (<<fd>>). For photographs over 10 megabytes write `-S +10mi`, which counts in units of 1,024, or `+10m` for units of 1,000.
+
+`-e` keeps one extension and may be repeated. Capitals do not matter, so `hill.JPEG` is found. Add `-e png` or `-e heic` for other kinds of photograph.
+
+A minus sign, as in `-S -1k`, keeps files of that size or less. Give both to set a range.
+
+The unit cannot be left out: `+10` is refused with exit code 2. The size is the length of the file, not the space it takes on the disk.
+
+Hidden and ignored files are left out until you add `-H` and `-I`. To have the largest files first with their sizes, use <<disk-list-the-largest-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-list-the-largest-files>>
+* <<find-files-by-extension>>
+* <<fd>>

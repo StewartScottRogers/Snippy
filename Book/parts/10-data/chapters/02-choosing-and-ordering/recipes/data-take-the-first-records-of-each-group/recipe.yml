@@ -166,3 +166,13 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "mlr: open missing.csv: "
+
+  - id: the-latest-entry-for-each-person
+    claim: "Two lists sorted by the date updated, newest first, and then cut to one record for each address, keep the latest entry for each person."
+    fixtures:
+      home.csv: "email,name,updated\nada@example.com,Ada,2026-01-05\nbob@example.com,Bob,2026-03-01\n"
+      work.csv: "email,name,updated\nada@example.com,Ada Lovelace,2026-07-09\n"
+    run: "snip data --csv sort -r updated then head -n 1 -g email home.csv work.csv"
+    expect:
+      exit: 0
+      stdout: "email,name,updated\nada@example.com,Ada Lovelace,2026-07-09\nbob@example.com,Bob,2026-03-01\n"

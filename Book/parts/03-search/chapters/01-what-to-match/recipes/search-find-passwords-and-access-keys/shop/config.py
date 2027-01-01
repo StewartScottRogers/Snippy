@@ -1,0 +1,2 @@
+aws = 'AKIAIOSFODNN7EXAMPLE'
+timeout = 30

@@ -37,6 +37,8 @@ For a whole kind of file, a type name is shorter than a glob: see <<search-only-
 
 To have every `-g` ignore capitals, add `--glob-case-insensitive`.
 
+To find how a project is built and tested, search its documents and settings for those two words: `-e build -e test`, with `-w` for whole words, `-i` for any capitals, `-n` for line numbers and a `-g` for each kind of file.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

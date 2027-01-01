@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[search-find-merge-conflict-markers]]
+=== Finding Leftover Merge Conflict Markers
+
+==== Problem
+
+You want to find merge conflict markers that were left in your files before you commit them.
+
+==== Solution
+
+Keep the four marker patterns in a file and search for them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Git writes `<<<<<<<` and `>>>>>>>` around the two versions, with `=======` between them, and `|||||||` before the common ancestor in one of its styles. `-f` reads a pattern from each line of `markers.txt` (<<ripgrep>>).
+
+`^` is the start of the line, so a marker quoted in a sentence is not matched. `=======` must be the whole line, which spares the longer underline of a Markdown heading.
+
+`-n` gives the line number and `--sort path` a steady order. In a script, `-q` prints nothing: exit code 0 means a marker was found, 1 that none was.
+
+A file with Windows line endings ends each line with a carriage return, which hides the bare `=======`. Add `--crlf`.
+
+Hidden files need `--hidden`; `-g "!.git"` then keeps Git's own folder out. A file that teaches about conflicts will be listed too.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-for-several-patterns>>
+* <<search-test-for-a-match-in-a-script>>
+* <<ripgrep>>

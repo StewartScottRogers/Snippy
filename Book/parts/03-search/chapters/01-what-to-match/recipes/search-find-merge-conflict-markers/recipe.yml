@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-find-merge-conflict-markers
+title: Finding Leftover Merge Conflict Markers
+protocols: [search]
+tier: search
+snip-options: ["-n", "--sort", "--hidden", "-g", "-q", "-f"]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  markers.txt: "^<<<<<<<( |$)\n^\\|\\|\\|\\|\\|\\|\\|( |$)\n^=======$\n^>>>>>>>( |$)\n"
+  app/config.ini: "<<<<<<< HEAD\nport = 80\n=======\nport = 8080\n>>>>>>> feature\n"
+  app/readme.md: "Title\n==========\n\na <<<<<<< in a sentence\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each marker line is listed with its file and number; a longer row of equals signs and a marker inside a sentence are not."
+    run: "snip search --sort path -n -f markers.txt app"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aapp[\\\\/]config\\.ini:1:<<<<<<< HEAD\\napp[\\\\/]config\\.ini:3:=======\\napp[\\\\/]config\\.ini:5:>>>>>>> feature\\n\\Z"
+
+  - id: for-a-script
+    claim: "With -q nothing is printed and the exit code is 0 when a marker is there."
+    run: "snip search -q -f markers.txt app"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: a-clean-folder
+    claim: "The exit code is 1 when there is none."
+    fixtures:
+      clean/a.txt: "fine\n"
+    run: "snip search -q -f markers.txt clean"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: windows-line-ends
+    claim: "With Windows line endings, a bare separator is missed unless --crlf is given."
+    fixtures:
+      win/a.txt: "<<<<<<< HEAD\r\n=======\r\n>>>>>>> topic\r\n"
+    run: "snip search -c -f markers.txt win/a.txt"
+    expect:
+      exit: 0
+      stdout: "2\n"
+
+  - id: with-crlf
+    claim: "With --crlf all three markers are counted."
+    fixtures:
+      win/a.txt: "<<<<<<< HEAD\r\n=======\r\n>>>>>>> topic\r\n"
+    run: "snip search -c --crlf -f markers.txt win/a.txt"
+    expect:
+      exit: 0
+      stdout: "3\n"
+
+  - id: hidden-files
+    claim: "A file whose name starts with a dot is searched only with --hidden."
+    fixtures:
+      dots/.env: "<<<<<<< HEAD\n"
+    run: "snip search --sort path --hidden -g \"!.git\" -l -f markers.txt dots"
+    expect:
+      exit: 0
+      stdout-matches: "\\Adots[\\\\/]\\.env\\n\\Z"

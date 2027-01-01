@@ -35,6 +35,8 @@ If you swap the two dates, no file can match. There is no warning: the output is
 
 The test is the modification time stored with the file. For what changed in a Git repository in a period, `git log` is the better source. For a period that ends now, see <<find-files-changed-in-the-last-24-hours>>.
 
+To find a spreadsheet saved one afternoon, give two times on the same day and an `-e` for each kind of file, such as `xlsx` and `csv`.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

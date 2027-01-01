@@ -91,3 +91,10 @@ cases:
     expect:
       exit: 0
       stdout-matches: '\A10 2026-01-20 08:00 data[\\/]costs\.csv\n19 2025-11-02 17:05 data[\\/]south[\\/]sales-old\.csv\n27 2026-03-14 09:30 data[\\/]north[\\/]sales\.csv\n\Z'
+
+  - id: newest-first-by-the-start-of-the-name
+    claim: "Files found by the start of their names are listed from the newest to the oldest; for tests the pattern would be ^test_."
+    run: "snip find --type f \"^sales\" data | snip list -1 -s age"
+    expect:
+      exit: 0
+      stdout-matches: "\\Adata[\\\\/]north[\\\\/]sales\\.csv\\ndata[\\\\/]south[\\\\/]sales-old\\.csv\\n\\Z"

@@ -5,7 +5,7 @@ key: search-show-lines-around-a-match
 title: Showing the Lines Around Each Match
 protocols: [search]
 tier: search
-snip-options: [-A, -B, -C, -n, --context-separator, --no-context-separator, --field-context-separator]
+snip-options: [-A, -B, -C, -n, --context-separator, --no-context-separator, --field-context-separator, "-i"]
 exit-codes: [0, 1]
 references: [ripgrep, snip-readme]
 
@@ -100,3 +100,10 @@ cases:
     expect:
       exit: 0
       stdout-matches: '2 \| compile core\n3:FAILED: core\.cs\n4 \| missing semicolon\n'
+
+  - id: cut-output-to-the-failure
+    claim: "Piped output is cut to the lines that mention an error or a failure, with one line on each side."
+    run: "snip view build.log | snip search -i -C 1 \"error|failed\""
+    expect:
+      exit: 0
+      stdout: "compile core\nFAILED: core.cs\nmissing semicolon\n--\npack\nFAILED: package\ndisk full\n"

@@ -31,6 +31,8 @@ The lines of the file are regular expressions, so `v1.0` also finds `v100`. Add 
 
 These options mean "either". For lines that hold both words, search the output of the first search again. For lines that hold none of them, add `-v`, as in <<search-lines-that-do-not-match>>.
 
+To find where a program starts, keep patterns for the usual forms in a file, and add `--sort path` for a steady order: `Main` in C#, `func main(` in Go, `__name__ == "__main__"` in Python. A C# program with top-level statements has no such line.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

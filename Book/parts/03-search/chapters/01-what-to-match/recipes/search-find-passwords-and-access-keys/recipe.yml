@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: search-find-passwords-and-access-keys
+title: Finding Passwords and Access Keys Left in Files
+protocols: [search]
+tier: search
+snip-options: ["-n", "-i", "--sort", "--hidden", "-g", "-f", "-l"]
+exit-codes: [0, 1]
+references: [ripgrep]
+
+fixtures:
+  secrets.txt: "AKIA[0-9A-Z]{16}\n-----BEGIN [A-Z ]*PRIVATE KEY-----\n(password|passwd|secret|api_?key|token)\\w*\\W{0,3}[:=]\\W{0,3}\\S{6,}\n"
+  shop/config.py: "aws = 'AKIAIOSFODNN7EXAMPLE'\ntimeout = 30\n"
+  shop/.env: "DB_PASSWORD=example-only-1\n"
+  shop/readme.md: "Set your password in the settings.\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The key and the password assignment are listed with file and line; the sentence that only mentions a password is not."
+    run: "snip search --sort path -n -i --hidden -g \"!.git\" -f secrets.txt shop"
+    expect:
+      exit: 0
+      stdout-matches: "\\Ashop[\\\\/]\\.env:1:DB_PASSWORD=example-only-1\\nshop[\\\\/]config\\.py:1:aws = 'AKIAIOSFODNN7EXAMPLE'\\n\\Z"
+
+  - id: hidden-files-are-skipped
+    claim: "Without --hidden, the password in .env is missed."
+    run: "snip search -i -f secrets.txt shop"
+    expect:
+      exit: 0
+      stdout-matches: "\\Ashop[\\\\/]config\\.py:aws = 'AKIAIOSFODNN7EXAMPLE'\\n\\Z"
+
+  - id: ignored-files-are-skipped
+    claim: "A file that .ignore names is passed over until --no-ignore is given."
+    fixtures:
+      kept/.ignore: "local.ini\n"
+      kept/local.ini: "token = example-only-2\n"
+    run: "snip search -i -l --no-ignore -f secrets.txt kept"
+    expect:
+      exit: 0
+      stdout-matches: "\\Akept[\\\\/]local\\.ini\\n\\Z"
+
+  - id: names-only
+    claim: "With -l, only the names are printed, and the secrets stay off the screen."
+    run: "snip search --sort path -l -i --hidden -g \"!.git\" -f secrets.txt shop"
+    expect:
+      exit: 0
+      stdout-matches: "\\Ashop[\\\\/]\\.env\\nshop[\\\\/]config\\.py\\n\\Z"
+
+  - id: nothing-found
+    claim: "When no line matches, the exit code is 1."
+    fixtures:
+      clean/a.txt: "fine\n"
+    run: "snip search -i -f secrets.txt clean"
+    expect:
+      exit: 1
+      stdout: ""

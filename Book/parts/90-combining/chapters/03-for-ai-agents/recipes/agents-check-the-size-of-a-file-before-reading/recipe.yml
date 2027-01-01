@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: agents-check-the-size-of-a-file-before-reading
+title: Checking the Size of a File Before Reading It
+protocols: [list, search, view]
+tier: combining
+snip-options: ["-l", "-B", "--no-permissions", "--no-user", "--no-time", "-c", "--include-zero", "-r"]
+exit-codes: [0, 1, 2]
+references: [eza, ripgrep, bat]
+
+fixtures:
+  events.txt: "one\ntwo\nthree\n"
+  bundle.js: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The first line gives the length in bytes and the second the number of lines."
+    run: "snip list -l -B --no-permissions --no-user --no-time events.txt && snip search -c \"\" events.txt"
+    expect:
+      exit: 0
+      stdout: "14 events.txt\n3\n"
+
+  - id: one-long-line
+    claim: "A file can be large and have only one line."
+    run: "snip list -l -B --no-permissions --no-user --no-time bundle.js && snip search -c \"\" bundle.js"
+    expect:
+      exit: 0
+      stdout: "301 bundle.js\n1\n"
+
+  - id: an-empty-file
+    claim: "An empty file prints no count and exits 1."
+    fixtures:
+      empty.txt: ""
+    run: "snip search -c \"\" empty.txt"
+    expect:
+      exit: 1
+      stdout: ""
+
+  - id: zero-for-an-empty-file
+    claim: "With --include-zero it prints 0, and the exit code is still 1."
+    fixtures:
+      empty.txt: ""
+    run: "snip search -c --include-zero \"\" empty.txt"
+    expect:
+      exit: 1
+      stdout: "0\n"
+
+  - id: then-read-the-start
+    claim: "A range reads only the first lines."
+    run: "snip view -r :2 events.txt"
+    expect:
+      exit: 0
+      stdout: "one\ntwo\n"
+
+  - id: a-missing-file
+    claim: "A file that does not exist exits 2."
+    run: "snip list -l -B --no-permissions --no-user --no-time missing.log"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "missing.log"

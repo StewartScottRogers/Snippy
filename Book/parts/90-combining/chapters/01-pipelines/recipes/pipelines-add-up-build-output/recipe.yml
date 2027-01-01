@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-add-up-build-output
+title: Adding Up the Space Taken by Build Output
+protocols: [find, disk]
+tier: combining
+snip-options: ["-H", "-I", "--prune", "-t", "-X", "-n", "-p", "-a", "-s"]
+exit-codes: [0]
+references: [fd, gdu]
+
+fixtures:
+  projects/shop/bin/shop.dll: "0123456789"
+  projects/shop/obj/shop.o: "01234"
+  projects/web/node_modules/pad/index.js: "0123456789"
+  projects/web/node_modules/pad/bin/run: "0123"
+  projects/shop/main.cs: "// kept\n"
+  projects/.gitignore: "bin/\nobj/\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "Each build folder is listed with its size, largest first, and a folder inside one already listed is not listed again."
+    run: "snip find -H -I --prune -t d \"^(bin|obj|node_modules)$\" projects -X snip disk -npa"
+    expect:
+      exit: 0
+      stdout-matches: "\\A +[\\d.]+ (?:B|KiB) [^\\n]*[\\\\/]web[\\\\/]node_modules\\n +[\\d.]+ (?:B|KiB) [^\\n]*[\\\\/]shop[\\\\/]bin\\n +[\\d.]+ (?:B|KiB) [^\\n]*[\\\\/]shop[\\\\/]obj\\n\\Z"
+
+  - id: the-total
+    claim: "With -s, one line gives the sum of them all."
+    run: "snip find -H -I --prune -t d \"^(bin|obj|node_modules)$\" projects -X snip disk -npas"
+    expect:
+      exit: 0
+      stdout-matches: "\\A +[\\d.]+ (?:B|KiB) \\(multiple\\)\\n\\Z"
+
+  - id: ignored-folders-need-the-flag
+    claim: "Without -I, the folders that .gitignore names are passed over when the search is told to obey it."
+    run: "snip find --no-require-git -t d \"^(bin|obj)$\" projects"
+    expect:
+      exit: 0
+      stdout: ""
+
+  - id: only-one-folder
+    claim: "When one folder is found, its name is on the line with its size."
+    run: "snip find -H -I --prune -t d \"^obj$\" projects -X snip disk -npas"
+    expect:
+      exit: 0
+      stdout-matches: "\\A +[\\d.]+ (?:B|KiB) obj\\n\\Z"
+
+  - id: nothing-found
+    claim: "When no folder has the name, nothing is measured and the exit code is 0."
+    run: "snip find -H -I --prune -t d \"^target$\" projects -X snip disk -npas"
+    expect:
+      exit: 0
+      stdout: ""

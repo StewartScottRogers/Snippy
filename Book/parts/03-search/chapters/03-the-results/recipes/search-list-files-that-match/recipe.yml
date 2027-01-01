@@ -5,7 +5,7 @@ key: search-list-files-that-match
 title: Listing the Files That Have a Match, or Have None
 protocols: [search]
 tier: search
-snip-options: [-l, --files-without-match, --sort]
+snip-options: [-l, --files-without-match, --sort, "-w", "-i", "-m", "-g"]
 exit-codes: [0, 1]
 references: [ripgrep, snip-readme]
 
@@ -72,3 +72,35 @@ cases:
     expect:
       exit: 1
       stdout: ""
+
+  - id: files-that-import-a-module
+    claim: "A pattern for the import line lists the files that import the module and not one that only mentions it."
+    fixtures:
+      shop/a.py: "import billing\n"
+      shop/b.py: "from billing import charge\n"
+      shop/c.py: "# billing is elsewhere\n"
+    run: "snip search --sort path -l -w \"import billing|from billing import\" shop"
+    expect:
+      exit: 0
+      stdout-matches: "\\Ashop[\\\\/]a\\.py\\nshop[\\\\/]b\\.py\\n\\Z"
+
+  - id: files-that-say-they-are-generated
+    claim: "A search without regard to capitals lists the files that say they are generated."
+    fixtures:
+      made/model.cs: "// Auto-generated. Do not edit.\n"
+      made/hand.cs: "// written by hand\n"
+    run: "snip search -l -i \"auto-generated|do not edit\" made"
+    expect:
+      exit: 0
+      stdout-matches: "\\Amade[\\\\/]model\\.cs\\n\\Z"
+
+  - id: the-titles-of-the-markdown-files
+    claim: "With -m 1 and a glob, each Markdown file is listed once with its first heading."
+    fixtures:
+      notes/a.md: "# Install\n\n# Later\n"
+      notes/b.md: "intro\n# Release\n"
+      notes/c.txt: "# Not Markdown\n"
+    run: "snip search --sort path -m 1 -g \"*.md\" \"^# \" notes"
+    expect:
+      exit: 0
+      stdout-matches: "\\Anotes[\\\\/]a\\.md:# Install\\nnotes[\\\\/]b\\.md:# Release\\n\\Z"

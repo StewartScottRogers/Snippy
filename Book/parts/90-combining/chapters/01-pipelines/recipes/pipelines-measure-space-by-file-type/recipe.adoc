@@ -33,6 +33,8 @@ If the folder does not exist, there is a message and no table, and the exit code
 
 For the largest files whatever their type, <<disk-list-the-largest-files>> is one command.
 
+To ask how many files there are of each type, as on a shared drive, keep `count` alone and sort on `bytes_count`. `-f type` settles equal counts by name.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

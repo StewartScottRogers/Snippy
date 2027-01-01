@@ -35,6 +35,8 @@ A condition file that does not exist exits 1.
 
 To keep the rows where a column equals a value, no file is needed: <<csv-keep-rows-that-match-a-value>>.
 
+A number and a word can be tested together. The file `unpaid.mlr` holds `$amount > 10000 && $status == "unpaid"`: the number has no comma in it, and the word is in double quotes.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

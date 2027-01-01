@@ -5,7 +5,7 @@ key: find-files-changed-between-two-dates
 title: Finding Files Changed Between Two Dates
 protocols: [find]
 tier: find
-snip-options: [--changed-within, --changed-before, --type, --extension, --no-ignore]
+snip-options: [--changed-within, --changed-before, --type, --extension, --no-ignore, "-e"]
 exit-codes: [0, 1]
 references: [fd]
 
@@ -106,3 +106,10 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "'2026-02-30' is not a valid date or duration"
+
+  - id: one-afternoon-of-one-kind
+    claim: "Two times on one day, with two extensions, list the files of those kinds saved that afternoon."
+    run: "snip find --changed-within \"2026-03-05 11:00\" --changed-before \"2026-03-05 18:00\" -e xlsx -e txt . reports"
+    expect:
+      exit: 0
+      stdout-matches: "\\Areports[\\\\/]march-start\\.txt\\n\\Z"

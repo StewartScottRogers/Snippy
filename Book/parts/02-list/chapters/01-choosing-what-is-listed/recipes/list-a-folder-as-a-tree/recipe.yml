@@ -84,3 +84,15 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "\"missing\": "
+
+  - id: without-the-dependencies
+    claim: "With a pattern list after -I, each dependency folder is left out of the tree."
+    fixtures:
+      app/main.js: "run()\n"
+      app/readme.md: "read me\n"
+      app/node_modules/left-pad/index.js: "pad\n"
+      app/vendor/lib.js: "lib\n"
+    run: "snip list -T -I \"node_modules|vendor\" app"
+    expect:
+      exit: 0
+      stdout: "app\n├── main.js\n└── readme.md\n"

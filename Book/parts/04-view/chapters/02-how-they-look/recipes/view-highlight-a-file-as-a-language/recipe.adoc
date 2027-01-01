@@ -33,6 +33,8 @@ The colours come from a theme. `--theme-dark` and `--theme-light` name one for e
 
 To find the names you can give, see <<view-list-the-known-languages>>. An unknown language exits 1. The other commands are listed in <<snip-readme>>.
 
+To read an ordinary source file in colour, no language is needed: the extension of `app.py` is enough. `--color=always` is needed only when the output is piped or saved.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

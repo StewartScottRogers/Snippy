@@ -117,3 +117,13 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "unclosed character class"
+
+  - id: paths-over-a-length
+    claim: "The paths from find, searched for 30 characters or more, are the long ones."
+    fixtures:
+      share/quarterly-results-for-the-board.txt: "x\n"
+      share/a.txt: "y\n"
+    run: "snip find -H -I . share | snip search \".{30,}\""
+    expect:
+      exit: 0
+      stdout-matches: "\\Ashare[\\\\/]quarterly-results-for-the-board\\.txt\\n\\Z"

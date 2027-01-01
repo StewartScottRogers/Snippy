@@ -29,6 +29,8 @@ A file from Windows usually ends each line with CRLF, a carriage return and a li
 
 The exit code is 0 for a match, 1 for none and 2 for an error. With `-U` each file is read into memory whole, and a file of more than about one gigabyte is refused <<snip-readme>>. For text on one line, leave `-U` out.
 
+The same shape finds functions by what they take: `def \w+\([^)]*timeout[^)]*\)` is any function with `timeout` among its parameters. A bracket inside the parameter list ends the match early.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

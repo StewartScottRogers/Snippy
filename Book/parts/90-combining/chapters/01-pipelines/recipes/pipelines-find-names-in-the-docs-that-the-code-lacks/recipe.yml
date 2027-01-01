@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-find-names-in-the-docs-that-the-code-lacks
+title: Finding Names in the Docs That the Code Lacks
+protocols: [search, data]
+tier: combining
+snip-options: ["-o", "--no-filename", "-v", "-x", "-F", "-f"]
+exit-codes: [0, 1]
+references: [ripgrep, miller]
+
+fixtures:
+  docs/guide.md: "Call get_user, then get_order.\nget_order takes a number.\n"
+  code/api.py: "def get_user():\n    pass\n\ndef get_price():\n    pass\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The name in the documentation that the code does not have is listed, once for each mention."
+    run: "snip search -o --no-filename \"get_\\w+\" code > in-code.txt && snip search -o --no-filename \"get_\\w+\" docs | snip search -v -x -F -f in-code.txt"
+    expect:
+      exit: 0
+      stdout: "get_order\nget_order\n"
+
+  - id: each-name-once
+    claim: "Counted, each missing name has one line with the number of mentions."
+    run: "snip search -o --no-filename \"get_\\w+\" code > in-code.txt && snip search -o --no-filename \"get_\\w+\" docs | snip search -v -x -F -f in-code.txt | snip data --inidx --ifs space --opprint count-distinct -f 1"
+    expect:
+      exit: 0
+      stdout: "1         count\nget_order 2\n"
+
+  - id: the-other-way-round
+    claim: "With the two folders exchanged, the names that the documentation never mentions are listed."
+    run: "snip search -o --no-filename \"get_\\w+\" docs > in-docs.txt && snip search -o --no-filename \"get_\\w+\" code | snip search -v -x -F -f in-docs.txt"
+    expect:
+      exit: 0
+      stdout: "get_price\n"
+
+  - id: nothing-missing
+    claim: "When every name is found, nothing is printed and the exit code is 1."
+    run: "snip search -o --no-filename \"get_user\" code > in-code.txt && snip search -o --no-filename \"get_user\" docs | snip search -v -x -F -f in-code.txt"
+    expect:
+      exit: 1
+      stdout: ""

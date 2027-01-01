@@ -5,7 +5,7 @@ key: agents-tell-nothing-found-from-a-failure
 title: Telling Nothing Found from a Failure
 protocols: [find, fuzzy, json]
 tier: combining
-snip-options: [-e, -f]
+snip-options: [-e, -f, "--show-errors"]
 exit-codes: [0, 1, 2, 4, 5]
 references: [snip-readme]
 
@@ -122,3 +122,14 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "unexpected argument '--extention' found"
+
+  - id: a-folder-that-cannot-be-read
+    claim: "With --show-errors, a folder that may not be read is named on standard error."
+    platforms: [linux, macos]
+    fixtures:
+      sealed/closed/secret.txt: "x\n"
+      sealed/open.txt: "y\n"
+    run: "chmod 000 sealed/closed && { snip find --show-errors . sealed; chmod 755 sealed/closed; }"
+    expect:
+      exit: 0
+      stderr-contains: "sealed/closed"

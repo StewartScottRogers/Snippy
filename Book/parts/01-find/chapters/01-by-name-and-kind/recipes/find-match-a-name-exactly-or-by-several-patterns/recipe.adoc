@@ -23,6 +23,8 @@ Letter case follows the pattern: all small letters match either case, and a capi
 
 A dot in a regular expression is any character. `--fixed-strings` takes the pattern as plain text, and `--exact` asks for it to be the whole name.
 
+Before creating a file, ask whether the name is taken in any case: `-q -H -I --ignore-case --exact`. `-H` and `-I` include hidden and ignored files, and `-q` prints nothing: it exits 0 when the name exists and 1 when it is free.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

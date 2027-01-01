@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-find-names-in-the-docs-that-the-code-lacks]]
+=== Finding Names in the Docs That the Code Lacks
+
+==== Problem
+
+The documentation mentions names from your code, and you want the ones the code no longer has.
+
+==== Solution
+
+Write down the names in the code, then list those in the documentation that are not among them:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-o` prints the matched name alone, and `--no-filename` leaves out the file (<<ripgrep>>). The pattern says what a name looks like; change `get_\w+` to suit your own.
+
+The second search reads the names from the documentation through the pipe. `-f` takes the names in the code as patterns, `-F` as plain text, `-x` as the whole line, and `-v` keeps what matches none.
+
+`snip data` with `count-distinct` gives each name once (<<miller>>).
+
+Exit code 1 means that nothing is missing. The file `in-code.txt` is written where you run the command, so keep it out of the folders you search.
+
+This compares text, not meaning: a name that only appears in a comment in the code counts as present.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-print-only-the-matched-text>>
+* <<data-count-distinct-values>>
+* <<ripgrep>>

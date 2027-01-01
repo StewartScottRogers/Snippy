@@ -20,3 +20,13 @@ Reviewed by an AI that did not write it, against `REVIEW.md`, on 2026-12-24. The
 
 1. The four findings above stand, and none needs a change.
 2. Reader: the commands of `run.sh` and `run.ps1` were run in one folder, `run.sh` twice, and each run printed the expected list.
+
+## Review of the extension, 2027-01-01
+
+Verdict: accept
+
+Reviewed by an AI that did not write it, against REVIEW.md, on 2027-01-01. Verified on Windows against the pinned packages: 11 of 11 cases that run there pass. Linux and macOS have not been run.
+
+Fixed: added that an installer can give a file an older time. Wanted job 6 set back to part (change-time).
+
+Snippy Lane Reviewer

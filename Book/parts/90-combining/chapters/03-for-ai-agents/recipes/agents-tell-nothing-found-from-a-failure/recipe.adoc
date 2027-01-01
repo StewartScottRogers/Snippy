@@ -40,6 +40,8 @@ As the person who sets the agent up, make sure that it receives three things fro
 
 The codes for the other commands are in `snip --ai-help` with the name of the command (<<snip-readme>>).
 
+A search passes over a folder it may not read, and says nothing. Add `--show-errors` to `snip find` to have each one named on standard error.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

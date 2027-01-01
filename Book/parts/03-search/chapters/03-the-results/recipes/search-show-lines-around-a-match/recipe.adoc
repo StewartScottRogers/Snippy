@@ -31,6 +31,8 @@ To see a whole file, use <<view-print-a-file-without-decorations>>; for one stre
 
 `--field-context-separator` changes the hyphen that follows the number of a context line. The colon on a match stays.
 
+To cut a long output to what explains a failure, pipe it in and ask for the words that mark trouble, here `"error|failed"` with `-i`. In a script, put the command that produces the output where `snip view build.log` stands, with `2>&1` after it so that error messages go down the pipe too.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

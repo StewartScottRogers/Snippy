@@ -56,3 +56,13 @@ cases:
         name,phone,note
         ADA,555.010.4477,v1.0 v1.0
         bob,555.010.2231,v1.0
+
+  - id: mask-all-but-four-digits
+    claim: "A put that keeps the last four characters replaces the rest of each account number with asterisks; a number of four characters or fewer is shown whole."
+    fixtures:
+      accounts.csv: "customer,account\nAda,12345678\nBob,87654321\nCy,42\n"
+      mask.mlr: "$account = \"****\" . substr($account, -4, -1)\n"
+    run: "snip data --csv put -f mask.mlr accounts.csv"
+    expect:
+      exit: 0
+      stdout: "customer,account\nAda,****5678\nBob,****4321\nCy,****42\n"

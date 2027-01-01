@@ -5,8 +5,8 @@ key: find-match-a-name-exactly-or-by-several-patterns
 title: Matching a Name Exactly, or by Several Patterns
 protocols: [find]
 tier: find
-snip-options: ["--and", "--case-sensitive", "--ignore-case", "--fixed-strings", "--exact"]
-exit-codes: [0]
+snip-options: ["--and", "--case-sensitive", "--ignore-case", "--fixed-strings", "--exact", "-q", "-H", "-I"]
+exit-codes: [0, 1]
 references: [fd]
 
 fixtures:
@@ -75,3 +75,16 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aproject[\\\\/]Report\\.txt\\n\\Z"
+
+  - id: does-the-name-exist-in-any-case
+    claim: "With -q, --exact and --ignore-case, the exit code is 0 when a file has the name in any letter case, ignored and hidden ones included."
+    run: "snip find -q -H -I --ignore-case --exact TODO.MD project"
+    expect:
+      exit: 0
+
+  - id: the-name-is-free
+    claim: "The exit code is 1 when no file has the name."
+    run: "snip find -q -H -I --ignore-case --exact plan.md project"
+    expect:
+      exit: 1
+      stdout: ""

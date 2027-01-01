@@ -25,6 +25,8 @@ Use `-X`, not a pipe. A search that reads a pipe searches the text coming throug
 
 If nothing qualifies, `search` does not run, and the exit code is 0 rather than the 1 that a search with no match gives.
 
+For the errors in last night's logs, ask for `-e log`, add `-i` so that capitals do not matter, and add `-C` with the number of lines wanted on each side.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

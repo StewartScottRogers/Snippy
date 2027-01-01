@@ -33,6 +33,8 @@ Do not add a folder to `snip list` out of habit. It then lists that folder and i
 
 In Windows PowerShell 5.1 the pipe adds a character to each name, and no file is found. PowerShell 7.4 and later do not, nor does cmd.exe. `-X`, which makes `snip find` start `snip list` itself, avoids the pipe altogether.
 
+To read the newest tests first, find them by name and let `list -s age` put them in order. `"^test_"` is a name that begins with `test_`.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

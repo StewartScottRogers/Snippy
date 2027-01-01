@@ -5,7 +5,7 @@ key: find-files-changed-in-the-last-24-hours
 title: Finding Files Changed in the Last 24 Hours
 protocols: [find]
 tier: find
-snip-options: [--changed-within, --type, --changed-before, --hidden, --no-ignore]
+snip-options: [--changed-within, --type, --changed-before, --hidden, --no-ignore, "-H", "-I"]
 exit-codes: [0, 1]
 references: [fd, snip-readme]
 
@@ -94,3 +94,10 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: 'Search path "missing" is not a directory'
+
+  - id: the-last-hour
+    claim: "With 1h in place of 24h, and -H with -I, hidden and ignored files changed in the last hour are listed too."
+    run: "snip find --changed-within 1h --type f -H -I . project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject[\\\\/]\\.ignore\\nproject[\\\\/]notes\\.bak\\nproject[\\\\/]notes\\.txt\\n\\Z"

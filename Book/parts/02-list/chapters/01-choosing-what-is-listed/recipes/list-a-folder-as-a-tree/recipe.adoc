@@ -35,6 +35,8 @@ A folder that does not exist gives exit 2.
 
 A tree is for reading. For a list another program can use, one path to a line, see <<find-without-going-too-deep>>.
 
+For a picture to paste into a message, name the dependency folders after `-I`, with `|` between them and quotation marks around the list. In a pipe or a saved file the tree has no colour codes.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

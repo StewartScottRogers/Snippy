@@ -31,6 +31,8 @@ Outside a repository there is nothing for Git to ignore, and a `.gitignore` ther
 
 A folder that does not exist exits 2.
 
+For a short overview of an unfamiliar repository, as an agent might want, add `-L 2` to the tree. The ignored build output and logs take no room.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

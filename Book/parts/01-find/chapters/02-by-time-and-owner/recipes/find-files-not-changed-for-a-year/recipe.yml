@@ -106,3 +106,10 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: 'Search path "missing" is not a directory'
+
+  - id: two-years
+    claim: "With 2y, only files last modified more than two years ago are listed."
+    run: "snip find --changed-before 2y --type f . files"
+    expect:
+      exit: 0
+      stdout-matches: "\\Afiles[\\\\/]photos[\\\\/]list\\.txt\\nfiles[\\\\/]report-2024\\.txt\\n\\Z"

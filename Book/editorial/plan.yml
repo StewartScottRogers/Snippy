@@ -3652,3 +3652,91 @@ recipes:
   task: You want an inventory of every file in a folder or on a drive, with path, size and date, that a spreadsheet can open.
   batch: wanted
   status: accepted
+- key: find-files-larger-than-a-size
+  title: Finding Files Larger Than a Size
+  part: 01-find
+  chapter: 01-by-name-and-kind
+  surface: console
+  protocols:
+  - find
+  task: You want every file of some kind that is larger than a size you choose, such as the large photos.
+  batch: wanted-2
+  status: accepted
+- key: pipelines-add-up-build-output
+  title: Adding Up the Space Taken by Build Output
+  part: 90-combining
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - find
+  - disk
+  task: You want to know how much space you would get back by removing the build output from your projects.
+  batch: wanted-2
+  status: accepted
+- key: pipelines-ask-many-json-files-one-question
+  title: Asking One Question of Many JSON Files
+  part: 90-combining
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - find
+  - view
+  - json
+  task: You want one answer from many JSON files, such as the version in every package manifest or a total over hundreds of data files.
+  batch: wanted-2
+  status: accepted
+- key: pipelines-find-dependencies-at-different-versions
+  title: Finding Dependencies Declared at Different Versions
+  part: 90-combining
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - find
+  - view
+  - json
+  task: Several projects depend on the same packages, and you want those declared with different version numbers.
+  batch: wanted-2
+  status: accepted
+- key: agents-check-the-size-of-a-file-before-reading
+  title: Checking the Size of a File Before Reading It
+  part: 90-combining
+  chapter: 03-for-ai-agents
+  surface: console
+  protocols:
+  - list
+  - search
+  - view
+  task: Before you read a file, you want to know its size and how many lines it has.
+  batch: wanted-2
+  status: accepted
+- key: search-find-merge-conflict-markers
+  title: Finding Leftover Merge Conflict Markers
+  part: 03-search
+  chapter: 01-what-to-match
+  surface: console
+  protocols:
+  - search
+  task: You want to find merge conflict markers that were left in your files before you commit them.
+  batch: wanted-2
+  status: accepted
+- key: search-find-passwords-and-access-keys
+  title: Finding Passwords and Access Keys Left in Files
+  part: 03-search
+  chapter: 01-what-to-match
+  surface: console
+  protocols:
+  - search
+  task: You want to know whether anyone left a password or an access key in the files of a project.
+  batch: wanted-2
+  status: accepted
+- key: pipelines-find-names-in-the-docs-that-the-code-lacks
+  title: Finding Names in the Docs That the Code Lacks
+  part: 90-combining
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - search
+  - data
+  task: The documentation mentions names from your code, and you want the ones the code no longer has.
+  batch: wanted-2
+  status: accepted

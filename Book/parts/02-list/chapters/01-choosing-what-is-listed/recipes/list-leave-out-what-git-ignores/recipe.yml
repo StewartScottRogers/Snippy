@@ -5,7 +5,7 @@ key: list-leave-out-what-git-ignores
 title: Listing Without the Files Git Ignores
 protocols: [list]
 tier: list
-snip-options: ['-1', --git-ignore, -a, -T]
+snip-options: ['-1', --git-ignore, -a, -T, "-L"]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
@@ -71,6 +71,13 @@ cases:
     expect:
       exit: 0
       stdout: ".gitignore\nreadme.md\nsrc\n"
+
+  - id: a-two-level-overview
+    claim: "A tree of two levels without ignored files gives a short overview of a repository."
+    run: "snip list -T -L 2 --git-ignore project"
+    expect:
+      exit: 0
+      stdout-matches: "\\Aproject\\n├── readme\\.md\\n└── src\\n    └── main\\.c\\n\\Z"
 
   - id: a-tracked-file-stays
     claim: A file that Git tracks is listed even though a pattern matches it.

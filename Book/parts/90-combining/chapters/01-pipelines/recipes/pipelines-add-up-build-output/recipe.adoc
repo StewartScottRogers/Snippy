@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-add-up-build-output]]
+=== Adding Up the Space Taken by Build Output
+
+==== Problem
+
+You want to know how much space you would get back by removing the build output from your projects.
+
+==== Solution
+
+Find the build folders by name and have `disk` measure them together:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The pattern names the folders that tools create: `bin` and `obj` for .NET, `node_modules` for JavaScript (<<fd>>). Change the list to suit your projects, and add `target` for Rust or Java.
+
+Build output is usually named in `.gitignore`, so `-I` is needed, and `-H` for hidden folders. `-t d` keeps folders only. `--prune` stops at a folder that matches, so one inside another is not counted twice.
+
+`-X` hands all the folders to `disk`, where `-n` prints and ends, `-p` hides progress and `-a` counts file lengths (<<gdu>>). Add `-s` for the total alone.
+
+With very many folders, `-X` runs the command more than once, and each run prints its own total. Add them up.
+
+This measures and removes nothing. Look at the list first: a folder called `bin` may hold scripts that someone wrote by hand.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<disk-compare-several-folders>>
+* <<disk-leave-folders-out-of-the-count>>
+* <<fd>>

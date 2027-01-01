@@ -111,3 +111,12 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "mlr: open missing.csv: "
+
+  - id: the-first-five-records
+    claim: "With head -n 5 before the layout, the column names and the first five records are shown."
+    fixtures:
+      readings.csv: "n,value\n1,a\n2,b\n3,c\n4,d\n5,e\n6,f\n7,g\n"
+    run: "snip data --c2p head -n 5 readings.csv"
+    expect:
+      exit: 0
+      stdout: "n value\n1 a\n2 b\n3 c\n4 d\n5 e\n"

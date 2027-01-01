@@ -115,3 +115,11 @@ cases:
       exit: 0
       stdout: "2:    name,\n3:    greeting):\n"
 
+  - id: a-signature-over-several-lines
+    claim: "A pattern for def, a name and a parameter list that holds timeout finds the signature over all its lines."
+    fixtures:
+      pay.py: "def charge(customer,\n           amount,\n           timeout=30):\n    pass\n\ndef refund(customer):\n    pass\n"
+    run: "snip search -n -U \"def \\w+\\([^)]*timeout[^)]*\\)\" pay.py"
+    expect:
+      exit: 0
+      stdout: "1:def charge(customer,\n2:           amount,\n3:           timeout=30):\n"

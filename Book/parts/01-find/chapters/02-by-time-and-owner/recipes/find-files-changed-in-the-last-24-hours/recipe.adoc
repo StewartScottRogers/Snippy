@@ -35,6 +35,10 @@ Paths are printed with the platform{apos}s own separator: `project/notes.txt` on
 
 This is the wrong tool for asking what changed since a commit. A checkout sets modification times of its own, so ask Git instead, with `git status` or `git diff`.
 
+To see what an installer or a script has touched, shorten the window to `1h`. Add `-H` for hidden files and `-I`, the short form of `--no-ignore`, for ignored ones.
+
+The test is the modification time. An installer can give a file an older time than the moment it wrote it, and such a file is not listed.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

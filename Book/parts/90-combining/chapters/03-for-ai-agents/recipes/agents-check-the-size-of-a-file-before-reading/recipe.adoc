@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[agents-check-the-size-of-a-file-before-reading]]
+=== Checking the Size of a File Before Reading It
+
+==== Problem
+
+Before you read a file, you want to know its size and how many lines it has.
+
+==== Solution
+
+Ask `list` for the size and `search` for the count of lines:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l` with `-B` prints the exact length in bytes (<<eza>>). `--no-permissions`, `--no-user` and `--no-time` leave only the size and the name.
+
+`-c` counts matching lines, and the empty pattern matches every line (<<ripgrep>>). A last line without a line ending is counted too.
+
+Look at both numbers. `bundle.js` has one line and 301 bytes, so reading its first line would read all of it.
+
+An empty file gives exit code 1, as any search without a match does. `--include-zero` prints the `0`.
+
+When the file is long, read a part of it with the `-r` range of `view` (<<bat>>): see <<view-some-lines-of-a-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<view-some-lines-of-a-file>>
+* <<search-cope-with-very-long-lines>>
+* <<eza>>

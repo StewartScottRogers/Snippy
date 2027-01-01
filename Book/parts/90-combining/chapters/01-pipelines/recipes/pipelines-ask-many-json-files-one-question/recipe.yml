@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-ask-many-json-files-one-question
+title: Asking One Question of Many JSON Files
+protocols: [find, view, json]
+tier: combining
+snip-options: ["-g", "-e", "-X", "-E", "-s", "-r", "-f"]
+exit-codes: [0, 5]
+references: [fd, jq]
+
+fixtures:
+  repo/api/package.json: "{\"name\": \"api\", \"version\": \"2.1.0\"}\n"
+  repo/web/package.json: "{\"name\": \"web\", \"version\": \"1.4.2\"}\n"
+  repo/web/node_modules/pad/package.json: "{\"name\": \"pad\", \"version\": \"0.0.1\"}\n"
+  sales/jan.json: "{\"total\": 30}\n"
+  sales/feb.json: "{\"total\": 12}"
+  version.jq: "\"\\(.name) \\(.version)\"\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "The name and version of each manifest are printed, without those of installed packages."
+    run: "snip find -g package.json -E node_modules repo -X snip json -r -f version.jq"
+    expect:
+      exit: 0
+      stdout-matches: "\\A(?:api 2\\.1\\.0\\nweb 1\\.4\\.2\\n|web 1\\.4\\.2\\napi 2\\.1\\.0\\n)\\Z"
+
+  - id: one-total
+    claim: "Read together with -s, the files give one total."
+    run: "snip find -e json . sales -X snip view | snip json -s \"map(.total) | add\""
+    expect:
+      exit: 0
+      stdout: "42\n"
+
+  - id: count-the-files
+    claim: "The same pipe counts the records read."
+    run: "snip find -e json . sales -X snip view | snip json -s length"
+    expect:
+      exit: 0
+      stdout: "2\n"
+
+  - id: which-file
+    claim: "input_filename names the file that each answer came from."
+    run: "snip find -g package.json -E node_modules repo -X snip json -c \"[input_filename, .version]\""
+    expect:
+      exit: 0
+      stdout-matches: "\\A(?:\\[\"repo(?:/|\\\\\\\\)api(?:/|\\\\\\\\)package\\.json\",\"2\\.1\\.0\"\\]\\n\\[\"repo(?:/|\\\\\\\\)web(?:/|\\\\\\\\)package\\.json\",\"1\\.4\\.2\"\\]\\n|\\[\"repo(?:/|\\\\\\\\)web(?:/|\\\\\\\\)package\\.json\",\"1\\.4\\.2\"\\]\\n\\[\"repo(?:/|\\\\\\\\)api(?:/|\\\\\\\\)package\\.json\",\"2\\.1\\.0\"\\]\\n)\\Z"
+
+  - id: installed-packages-too
+    claim: "Without -E, the manifest of an installed package is read as well."
+    run: "snip find -g package.json repo -X snip json -r -f version.jq"
+    expect:
+      exit: 0
+      stdout-matches: "\\A(?=[\\s\\S]*api 2\\.1\\.0\\n)(?=[\\s\\S]*pad 0\\.0\\.1\\n)(?=[\\s\\S]*web 1\\.4\\.2\\n)(?:(?:api|pad|web) [\\d.]+\\n){3}\\Z"
+
+  - id: a-broken-file
+    claim: "A file that is not valid JSON stops the total with exit code 5."
+    fixtures:
+      bad/one.json: "{\n"
+    run: "snip find -e json . bad -X snip view | snip json -s \"map(.total) | add\""
+    expect:
+      exit: 5
+      stdout: ""
+      stderr-contains: "parse error"

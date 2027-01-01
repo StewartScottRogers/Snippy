@@ -5,7 +5,7 @@ key: pipelines-search-recently-changed-files
 title: Searching Only Recently Changed Files
 protocols: [find, search]
 tier: combining
-snip-options: ["-e", "--changed-within", "--changed-before", "-X", "-H", "-n"]
+snip-options: ["-e", "--changed-within", "--changed-before", "-X", "-H", "-n", "-i", "-C"]
 exit-codes: [0, 1]
 references: [fd, ripgrep]
 
@@ -60,3 +60,12 @@ cases:
     expect:
       exit: 0
       stdout: ""
+
+  - id: errors-with-their-context
+    claim: "With -i and -C 1, each error in a log changed in the last day is printed with a line on each side, and an older log is not searched."
+    fixtures:
+      logs/new.log: "start\nERROR disk full\nstop\n"
+    run: "snip find -e log --changed-within 1d . logs -X snip search -H -n -i -C 1 error"
+    expect:
+      exit: 0
+      stdout-matches: "\\Alogs[\\\\/]new\\.log-1-start\\nlogs[\\\\/]new\\.log:2:ERROR disk full\\nlogs[\\\\/]new\\.log-3-stop\\n\\Z"

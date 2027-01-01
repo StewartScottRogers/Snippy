@@ -137,3 +137,21 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "'missing.txt': "
+
+  - id: find-the-headings
+    claim: "A search for lines that begin with # gives the line number of each heading."
+    fixtures:
+      guide.md: "# Install\n\nRun it.\n\n# Use\n\nOpen it.\n"
+    run: "snip search -n \"^#+ \" guide.md"
+    expect:
+      exit: 0
+      stdout: "1:# Install\n5:# Use\n"
+
+  - id: read-one-section
+    claim: "The lines from one heading to the line before the next are that section."
+    fixtures:
+      guide.md: "# Install\n\nRun it.\n\n# Use\n\nOpen it.\n"
+    run: "snip view -r 1:4 guide.md"
+    expect:
+      exit: 0
+      stdout: "# Install\n\nRun it.\n\n"

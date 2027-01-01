@@ -29,6 +29,12 @@ A file that the search skips, such as a hidden one, is in neither list. See <<se
 
 To list files by name, size or age, with nothing read, use <<find-files-by-part-of-the-name>> and its neighbours. The options are those of <<ripgrep>>, listed for `snip` in <<snip-readme>>.
 
+To see what a change to a module could break, search for its import lines and list the files: `"import billing|from billing import"`. `-w` keeps to whole words. It finds direct imports only, in the forms you name.
+
+Many generators write a note at the top of what they write. `-i "auto-generated|do not edit"` lists the files that carry one; a generated file without a note is not found.
+
+To choose which document to read, `-m 1 "^# "` with `-g "*.md"` prints each Markdown file with its first top-level heading.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

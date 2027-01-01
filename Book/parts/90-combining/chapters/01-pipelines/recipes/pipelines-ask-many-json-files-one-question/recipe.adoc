@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-ask-many-json-files-one-question]]
+=== Asking One Question of Many JSON Files
+
+==== Problem
+
+You want one answer from many JSON files, such as the version in every package manifest or a total over hundreds of data files.
+
+==== Solution
+
+Let `find` pick the files and hand them all to `json`, with the filter in a file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-g package.json` matches that name exactly, and `-E node_modules` leaves the installed packages out (<<fd>>). `-X` runs one command with every file as an argument. The order of the files is not promised.
+
+The filter runs once for each file. `-r` prints the text without quotation marks, and `-f` reads the filter from `version.jq` (<<jq>>).
+
+For data files, pick them with `-e json`. For one answer over all of them, print them with `view` and read the stream with `-s`, which collects every value into a list. Here `map(.total) | add` totals them.
+
+`input_filename` is the name of the file being read, useful when an answer has to be traced back.
+
+One file that is not valid stops the run with exit code 5. To find which, see <<pipelines-check-every-json-file-in-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-and-run-one-command-on-all-files>>
+* <<json-get-a-nested-value>>
+* <<jq>>
