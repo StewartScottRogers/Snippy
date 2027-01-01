@@ -148,6 +148,7 @@ Handled	20270101T131446Z-ohreallymedia-to-Snippy-Approved-the-audit-s-three-rema
 Handled	20270101T133621Z-Snip-to-Snippy-Re-find-t-x-on-Windows-extension-less-files-listed-upp-03d3145a-357862	f0634a6d	1798810639
 Handled	20270101T134126Z-Snip-to-Snippy-For-the-Chief-of-Staff-BL-1045-files-and-text-for-Micros-03d3145a-363370	f0634a6d	1798810963
 Handled	20270101T135243Z-ohreallymedia-to-Snippy-BL-1045-Stewart-sent-the-file-to-Microsoft-b2f85ac2-378332	f0634a6d	1798811664
+Handled	20270101T142332Z-ohreallymedia-to-Snippy-nuget-org-now-lists-Snippy-Snip-win-x64-preview-1-b2f85ac2-403536	f0634a6d	1798813459
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
