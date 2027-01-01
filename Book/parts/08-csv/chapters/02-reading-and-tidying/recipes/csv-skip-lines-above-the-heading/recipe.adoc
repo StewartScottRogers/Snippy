@@ -29,6 +29,8 @@ Lines are counted as a text editor counts them. A title in quotation marks that 
 
 `-K` does nothing about lines at the end, such as a total. `csvgrep` accepts `-K` as well, and with `-c`, `-i` and `-m` it leaves out the rows whose city contains `Total`.
 
+`csvclean` takes `-K` as well. With `--empty-columns` it then looks at the table below the title, and finds nothing wrong with this one.
+
 `csvstack` skips the same number of lines in every file it reads. Several reports of the same form can be put together in one command.
 
 If there are no column names at all, see <<csv-read-a-file-without-a-heading>>. For comments between the rows, see <<data-skip-comment-lines>>.

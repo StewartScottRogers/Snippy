@@ -10,12 +10,12 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `view` | 36 | 36 | 7 |
 | `fuzzy` | 30 | 30 | 85 |
 | `duplicates` | 14 | 14 | 2 |
-| `disk` | 37 | 39 | 22 |
+| `disk` | 37 | 37 | 24 |
 | `json` | 26 | 26 | 4 |
-| `csvclean` | 6 | 25 | 2 |
-| `csvcut` | 14 | 19 | 2 |
+| `csvclean` | 24 | 24 | 3 |
+| `csvcut` | 19 | 19 | 2 |
 | `csvformat` | 12 | 25 | 2 |
-| `csvgrep` | 9 | 22 | 2 |
+| `csvgrep` | 22 | 22 | 2 |
 | `csvjoin` | 5 | 27 | 2 |
 | `csvjson` | 14 | 32 | 2 |
 | `csvlook` | 6 | 28 | 2 |
@@ -30,25 +30,9 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 
 # Not covered yet
 
-## `disk`
-
-`--exclusive-size`, `--no-unicode`
-
-## `csvclean`
-
-`--add-bom`, `--delimiter`, `--enable-all-checks`, `--encoding`, `--escapechar`, `--fillvalue`, `--join-short-rows`, `--linenumbers`, `--maxfieldsize`, `--no-doublequote`, `--no-header-row`, `--quotechar`, `--quoting`, `--separator`, `--skip-lines`, `--skipinitialspace`, `--tabs`, `--verbose`, `--zero`
-
-## `csvcut`
-
-`--add-bom`, `--encoding`, `--tabs`, `--verbose`, `--zero`
-
 ## `csvformat`
 
 `--encoding`, `--escapechar`, `--linenumbers`, `--locale`, `--maxfieldsize`, `--no-doublequote`, `--no-header-row`, `--quotechar`, `--quoting`, `--skip-lines`, `--skipinitialspace`, `--verbose`, `--zero`
-
-## `csvgrep`
-
-`--add-bom`, `--delimiter`, `--encoding`, `--escapechar`, `--maxfieldsize`, `--names`, `--no-doublequote`, `--quotechar`, `--quoting`, `--skipinitialspace`, `--tabs`, `--verbose`, `--zero`
 
 ## `csvjoin`
 

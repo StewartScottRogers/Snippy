@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: csv-read-a-file-in-another-encoding
+title: Reading a File in Another Encoding
+protocols: [csv]
+tier: csv
+snip-options: [-e, -t, -v, --add-bom, -c, -m, --length-mismatch]
+exit-codes: [0, 1]
+references: [csvkit, snip-readme]
+
+# export.txt and short.txt are UTF-16 with no byte-order mark, written here with their zero bytes.
+fixtures:
+  export.txt: "n\u0000a\u0000m\u0000e\u0000\t\u0000c\u0000i\u0000t\u0000y\u0000\n\u0000A\u0000d\u0000a\u0000\t\u0000P\u0000a\u0000r\u0000i\u0000s\u0000\n\u0000B\u0000o\u0000b\u0000\t\u0000R\u0000o\u0000m\u0000e\u0000\n\u0000"
+  short.txt: "n\u0000a\u0000m\u0000e\u0000\t\u0000c\u0000i\u0000t\u0000y\u0000\n\u0000A\u0000d\u0000a\u0000\t\u0000P\u0000a\u0000r\u0000i\u0000s\u0000\n\u0000B\u0000o\u0000b\u0000\n\u0000"
+  names.csv: "name,city\nRen\u00e9e,Paris\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With -e utf-16 and -t, a UTF-16 file separated by tabs is read, and written as UTF-8 separated by commas."
+    run: snip csv csvcut -e utf-16 -t export.txt
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n"
+
+  - id: naming-the-byte-order
+    claim: "-e utf-16-le, which names the byte order as well, reads this file too."
+    run: snip csv csvcut -e utf-16-le -t export.txt
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n"
+
+  - id: without-the-encoding
+    claim: "Without -e this file of plain letters is still read, but a row of nothing follows the last one, and the exit code is 0."
+    run: snip csv csvcut -t export.txt
+    expect:
+      exit: 0
+      stdout: "name,city\nAda,Paris\nBob,Rome\n,\n"
+
+  - id: check-it
+    claim: "csvclean takes -e and -t too."
+    run: "snip csv csvclean -e utf-16-le -t --length-mismatch short.txt"
+    expect:
+      exit: 1
+      stdout: "name,city\nAda,Paris\nBob\n"
+      stderr-contains: "2,\"Expected 2 columns, found 1 columns\",Bob"
+
+  - id: a-wrong-encoding
+    claim: "A file that holds a letter the encoding does not have exits 1, and the message suggests -v."
+    run: "snip csv csvcut -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Your file is not \"ascii\" encoded. Please specify the correct encoding with the --encoding flag. Use the -v flag"
+
+  - id: see-the-error
+    claim: "With -v, or --verbose, the message names the byte that could not be read."
+    run: "snip csv csvcut -v -e ascii names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Unable to translate bytes [C3]"
+
+  - id: see-the-error-in-a-search
+    claim: "csvgrep takes -v too."
+    run: "snip csv csvgrep -v -e ascii -c city -m Paris names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Unable to translate bytes [C3]"
+
+  - id: see-the-error-in-a-check
+    claim: "csvclean takes -v too."
+    run: "snip csv csvclean -v -e ascii --length-mismatch names.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "Unable to translate bytes [C3]"
+
+  - id: mark-for-excel
+    claim: "--add-bom puts a byte-order mark at the start of the output."
+    run: "snip csv csvcut --add-bom names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: mark-on-a-search
+    claim: "csvgrep takes --add-bom too."
+    run: "snip csv csvgrep --add-bom -c city -m Paris names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"
+
+  - id: mark-on-a-check
+    claim: "csvclean takes --add-bom too."
+    run: "snip csv csvclean --add-bom --length-mismatch names.csv"
+    expect:
+      exit: 0
+      stdout: "\ufeffname,city\nRen\u00e9e,Paris\n"

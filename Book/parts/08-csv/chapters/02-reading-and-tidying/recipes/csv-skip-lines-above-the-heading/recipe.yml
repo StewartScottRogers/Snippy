@@ -94,3 +94,10 @@ cases:
     expect:
       exit: 0
       stdout: "city,code,amount\nParis,020,120.50\nRome,007,9\nTotal,,129.50\nOslo,031,300\n"
+
+  - id: check-below-a-title
+    claim: "csvclean takes -K too, and reads the heading from below the title."
+    run: "snip csv csvclean -K 3 --empty-columns report.csv"
+    expect:
+      exit: 0
+      stdout: "city,code,amount\nParis,020,120.50\nRome,007,9\nTotal,,129.50\n"

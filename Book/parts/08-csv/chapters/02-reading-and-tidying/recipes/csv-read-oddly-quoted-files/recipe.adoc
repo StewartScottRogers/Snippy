@@ -25,7 +25,7 @@ For backslashes before commas or quotes, give `-p` with the backslash. If the fi
 
 The output is written the ordinary way, so these options also convert the file. `-z` limits the length of a value, which catches a quotation mark that was never closed before it swallows the rest of a large file.
 
-`csvsql` takes these input options too.
+`csvgrep`, `csvclean` and `csvsql` take these input options too. `csvclean` must also be given a check or a fix, such as `--length-mismatch`.
 
 include::.generated/claims.adoc[]
 

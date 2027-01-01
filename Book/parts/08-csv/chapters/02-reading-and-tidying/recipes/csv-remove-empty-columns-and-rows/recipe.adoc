@@ -25,6 +25,8 @@ A space is a value, and so is `N/A`. Rows holding them stay.
 
 Neither option finds empty columns for you. `csvclean` does, with `--empty-columns`: it reports them on standard error, with the `csvcut -C` option that would leave them out. It removes nothing, prints the file as it was and exits 1.
 
+Both tools count columns from 1. With `--zero` they count from 0, so give it to both or to neither: the number `csvclean` suggests is only right for `csvcut` when the two agree.
+
 Use both options. `-x` alone keeps the empty column, and `-C` alone leaves the empty rows as lines of commas.
 
 Nothing is written back to the file, so redirect the output to a new one.

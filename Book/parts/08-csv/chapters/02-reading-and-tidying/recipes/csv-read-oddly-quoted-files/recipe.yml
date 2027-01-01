@@ -5,7 +5,7 @@ key: csv-read-oddly-quoted-files
 title: Reading a File With Unusual Quoting
 protocols: [csv]
 tier: csv
-snip-options: ["-q", "-S", "-c", "-n", "-u", "-p", "-b", "-z"]
+snip-options: [-q, -S, -c, -n, -u, -p, -b, -z]
 exit-codes: [0, 1]
 references: [csvkit]
 
@@ -137,6 +137,64 @@ cases:
   - id: sql-limit
     claim: "csvsql takes -z as csvcut does."
     run: "snip csv csvsql -z 3 --query \"select 1\" quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "field longer than the maximum"
+
+  - id: grep-quote-and-space
+    claim: "csvgrep takes -q and -S as csvcut does."
+    run: "snip csv csvgrep -q \"'\" -S -c city -m Leeds quoted.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: grep-no-quoting
+    claim: "csvgrep takes -u 3 and -p as csvcut does, and keeps the quotation mark at the start of a value."
+    run: "snip csv csvgrep -u 3 -p \"\\\\\" -c city -m Leeds leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: grep-not-doubled
+    claim: "csvgrep takes -b as csvcut does."
+    run: "snip csv csvgrep -b -c note -m hi doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",1\n"
+
+  - id: grep-limit
+    claim: "csvgrep takes -z as csvcut does."
+    run: "snip csv csvgrep -z 3 -c city -m Leeds quoted.csv"
+    expect:
+      exit: 1
+      stdout: ""
+      stderr-contains: "field longer than the maximum"
+
+  - id: clean-quote-and-space
+    claim: "csvclean takes -q and -S as csvcut does, and writes the file in the ordinary form."
+    run: "snip csv csvclean -q \"'\" -S --length-mismatch quoted.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"Smith, Jo\",Leeds\n"
+
+  - id: clean-no-quoting
+    claim: "csvclean takes -u 3 and -p as csvcut does."
+    run: "snip csv csvclean -u 3 -p \"\\\\\" --length-mismatch leading.csv"
+    expect:
+      exit: 0
+      stdout: "name,city\n\"\"\"Jo\"\" Smith, Jr\",Leeds\n"
+
+  - id: clean-not-doubled
+    claim: "csvclean takes -b as csvcut does."
+    run: "snip csv csvclean -b --length-mismatch doubled.csv"
+    expect:
+      exit: 0
+      stdout: "note,n\n\"say \"\"hi\"\"\"\"\"\"\",1\n"
+
+  - id: clean-limit
+    claim: "csvclean takes -z as csvcut does."
+    run: "snip csv csvclean -z 3 --length-mismatch quoted.csv"
     expect:
       exit: 1
       stdout: ""

@@ -10,6 +10,8 @@ exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
 fixtures:
+  short.csv: "name;city\nAda;Paris\nBob\n"
+  short.tsv: "name\tcity\nAda\tParis\nBob\n"
   sales.csv: |
     name;city;amount
     "Bob; Jr.";Rome;10,50
@@ -74,3 +76,40 @@ cases:
     expect:
       exit: 0
       stdout: "name,amount\nBob; Jr.,\"10,50\"\nAda,020\n"
+
+  - id: cut-from-tabs
+    claim: "csvcut takes -t, and reads a file separated by tabs."
+    run: "snip csv csvcut -t -c city people.tsv"
+    expect:
+      exit: 0
+      stdout: "city\n\"Paris, France\"\nOslo\n"
+
+  - id: grep-with-semicolons
+    claim: "csvgrep takes -d, and finds a value in a file separated by semicolons."
+    run: "snip csv csvgrep -d \";\" -c city -m Paris sales.csv"
+    expect:
+      exit: 0
+      stdout: "name,city,amount\nAda,Paris,020\n"
+
+  - id: grep-with-tabs
+    claim: "csvgrep takes -t as csvcut does."
+    run: "snip csv csvgrep -t -c city -m Oslo people.tsv"
+    expect:
+      exit: 0
+      stdout: "name,city\nCleo,Oslo\n"
+
+  - id: check-with-semicolons
+    claim: "csvclean takes -d, and checks the row lengths of a file separated by semicolons."
+    run: "snip csv csvclean -d \";\" --length-mismatch short.csv"
+    expect:
+      exit: 1
+      stdout: "name,city\nAda,Paris\nBob\n"
+      stderr-contains: "2,\"Expected 2 columns, found 1 columns\",Bob"
+
+  - id: check-with-tabs
+    claim: "csvclean takes -t, and checks the row lengths of a file separated by tabs."
+    run: "snip csv csvclean -t --length-mismatch short.tsv"
+    expect:
+      exit: 1
+      stdout: "name,city\nAda,Paris\nBob\n"
+      stderr-contains: "2,\"Expected 2 columns, found 1 columns\",Bob"

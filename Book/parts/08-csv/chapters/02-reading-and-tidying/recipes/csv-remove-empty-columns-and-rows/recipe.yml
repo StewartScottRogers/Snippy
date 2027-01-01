@@ -5,7 +5,7 @@ key: csv-remove-empty-columns-and-rows
 title: Removing Empty Columns and Rows
 protocols: [csv]
 tier: csv
-snip-options: [-C, -x, -c, --empty-columns]
+snip-options: [-C, -x, -c, --empty-columns, --zero]
 exit-codes: [0, 1]
 references: [csvkit, snip-readme]
 
@@ -75,3 +75,18 @@ cases:
     expect:
       exit: 0
       stdout: "item,stock\n , \nN/A,\n"
+
+  - id: numbers-from-zero
+    claim: "With --zero, csvclean names the empty column 2, counting from 0."
+    run: "snip csv csvclean --zero --empty-columns export.csv"
+    expect:
+      exit: 1
+      stdout: "item,stock,,note\npen,40,,\n,,,\nink,9,,late\n,,,\n"
+      stderr-contains: "Try: csvcut -C 2"
+
+  - id: cut-from-zero
+    claim: "csvcut takes that number when it is given --zero as well."
+    run: "snip csv csvcut --zero -C 2 -x export.csv"
+    expect:
+      exit: 0
+      stdout: "item,stock,note\npen,40,\nink,9,late\n"

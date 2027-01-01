@@ -5,7 +5,7 @@ key: csv-keep-rows-that-match-a-value
 title: Keeping Rows That Match a Value
 protocols: [csv]
 tier: csv
-snip-options: [-c, -m, -f, -i, -a]
+snip-options: [-c, -m, -f, -i, -a, -n, --zero]
 exit-codes: [0, 1, 2]
 references: [csvkit, snip-readme]
 
@@ -99,3 +99,24 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "You must specify at least one column to search using the -c option."
+
+  - id: list-the-columns
+    claim: "csvgrep lists the columns with -n, or --names, as csvcut does, and searches nothing."
+    run: "snip csv csvgrep -n orders.csv"
+    expect:
+      exit: 0
+      stdout: "  1: order\n  2: customer\n  3: city\n  4: amount\n  5: paid\n"
+
+  - id: list-from-zero
+    claim: "With --zero, csvgrep -n numbers the columns from 0."
+    run: "snip csv csvgrep --zero -n orders.csv"
+    expect:
+      exit: 0
+      stdout: "  0: order\n  1: customer\n  2: city\n  3: amount\n  4: paid\n"
+
+  - id: column-from-zero
+    claim: "With --zero the number given to -c is counted from 0, so 2 is the city."
+    run: "snip csv csvgrep --zero -c 2 -m Rome orders.csv"
+    expect:
+      exit: 0
+      stdout: "order,customer,city,amount,paid\n1002,\"Bob, Jr.\",Rome,9,2026-01-06\n"

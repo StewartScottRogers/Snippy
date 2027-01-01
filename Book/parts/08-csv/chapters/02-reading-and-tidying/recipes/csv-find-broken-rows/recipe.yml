@@ -5,11 +5,13 @@ key: csv-find-broken-rows
 title: Finding Broken Rows in a CSV File
 protocols: [csv]
 tier: csv
-snip-options: [--length-mismatch, --omit-error-rows, --fill-short-rows]
+snip-options: [--length-mismatch, --omit-error-rows, --fill-short-rows, -a, -l, --fillvalue, --join-short-rows, --separator]
 exit-codes: [0, 1, 2]
 references: [csvkit, snip-readme]
 
 fixtures:
+  wrapped.csv: "id,note,n\n1,call\nback,2\n3,ok,4\n"
+  gap.csv: "name,,amount\nAda,,10\nBob\n"
   people.csv: |
     name,city,amount
     Ada,Paris,10
@@ -107,3 +109,69 @@ cases:
       exit: 1
       stdout: ""
       stderr-contains: "No such file or directory: 'missing.csv'"
+
+  - id: every-check
+    claim: "-a, or --enable-all-checks, reports the rows of the wrong length and also the columns that are empty."
+    run: "snip csv csvclean -a gap.csv"
+    expect:
+      exit: 1
+      stdout: "name,,amount\nAda,,10\nBob\n"
+      stderr-contains: "found 1 columns\",Bob\n1,Empty columns named"
+
+  - id: numbered-output
+    claim: "-l puts the row number before each row of the data."
+    run: "snip csv csvclean -l --length-mismatch short.csv"
+    expect:
+      exit: 1
+      stdout: "line_number,name,city,amount\n1,Ada,Paris,10\n2,Bob,Rome\n"
+      stderr-contains: "Expected 3 columns, found 2 columns"
+
+  - id: fill-with-a-mark
+    claim: "--fillvalue writes the value given in each missing place."
+    run: "snip csv csvclean --fill-short-rows --fillvalue - short.csv"
+    expect:
+      exit: 0
+      stdout: "name,city,amount\nAda,Paris,10\nBob,Rome,-\n"
+
+  - id: join-a-split-row
+    claim: "--join-short-rows puts the two halves of a row broken by a line break together, and with --omit-error-rows the halves are left out."
+    run: "snip csv csvclean --join-short-rows --omit-error-rows wrapped.csv"
+    expect:
+      exit: 0
+      stdout: "id,note,n\n1,\"call\nback\",2\n3,ok,4\n"
+
+  - id: join-with-a-space
+    claim: "--separator sets what is put between the halves in place of the line break."
+    run: "snip csv csvclean --join-short-rows --separator \" \" --omit-error-rows wrapped.csv"
+    expect:
+      exit: 0
+      stdout: "id,note,n\n1,call back,2\n3,ok,4\n"
+
+  - id: join-keeps-the-first-half
+    claim: "Without --omit-error-rows the first half is printed as well as the joined row, and the exit code is 0."
+    run: "snip csv csvclean --join-short-rows wrapped.csv"
+    expect:
+      exit: 0
+      stdout: "id,note,n\n1,call\n1,\"call\nback\",2\n3,ok,4\n"
+
+  - id: join-and-check-stops
+    claim: "A fault in this version: with --length-mismatch as well, the command fails on this file partway through, and the exit code is 1."
+    run: "snip csv csvclean --join-short-rows --length-mismatch wrapped.csv"
+    expect:
+      exit: 1
+      stdout: "id,note,n\n1,call\n"
+
+  - id: join-and-every-check-stops
+    claim: "The same fault: with -a the command fails on this file too."
+    run: "snip csv csvclean --join-short-rows -a wrapped.csv"
+    expect:
+      exit: 1
+      stdout: "id,note,n\n1,call\n"
+
+  - id: join-or-fill
+    claim: "--join-short-rows and --fill-short-rows together exit 2."
+    run: "snip csv csvclean --join-short-rows --fill-short-rows wrapped.csv"
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "mutually exclusive"

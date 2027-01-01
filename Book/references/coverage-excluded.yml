@@ -17,6 +17,8 @@ list:
   --stdin: reading piped names is the default, so no case could show what it changes
   --hyperlink: acts on a terminal only
 disk:
+  --no-unicode: changes only the interactive screen and the progress spinner at a terminal; the printed listing is the same
+  --exclusive-size: differs only for files that share blocks (APFS clones, Btrfs or XFS reflinks), which no recipe makes yet; ignored on Windows
   --max-cores: changes nothing a reader sees in the listing
   --sequential: changes nothing a reader sees in the listing
   --show-annexed-size: changes nothing a reader sees in the listing
@@ -170,3 +172,5 @@ search:
   --hostname-bin: names the computer in a link, which differs on every machine
   --one-file-system: needs two disks, which a test has no way to make
   --no-ignore-global: reads the machine's own Git settings
+csvclean:
+  --no-header-row: "changes nothing in this version: csvclean takes the first line for the heading with it or without it"

@@ -31,6 +31,16 @@ To go on without the broken rows, add `--omit-error-rows` and send standard outp
 
 `--fill-short-rows` completes short rows with empty values. It assumes the last values are the missing ones, so look at the rows first. It says nothing about rows that are too long, unless you add `--length-mismatch` as well.
 
+`-a`, short for `--enable-all-checks`, adds the check for empty columns to the check of row lengths. `-l` numbers the rows of the data, which helps to find the row a report names.
+
+`--fill-short-rows` leaves the new places empty. To mark them, give the mark to `--fillvalue`.
+
+A row broken in two by a stray line break is a different fault from a missing value. `--join-short-rows` joins the halves with a line break inside the value, or with the string given to `--separator`.
+
+Add `--omit-error-rows` when you join. Without it the first half stays in the output beside the joined row. Do not add `--length-mismatch` or `-a` to a join. Snip 0.1.0-preview.6 has a fault there: on this file the command fails partway, with an internal error and exit code 1.
+
+`--join-short-rows` and `--fill-short-rows` cannot be used together.
+
 `csvclean` does nothing unless you name a check or a fix, and exits 2.
 
 You may have come here from another tool. `csvlook` exits 1 at the row that is too long. It calls it row 2, because it counts from 0, and does not mention the short row above it.

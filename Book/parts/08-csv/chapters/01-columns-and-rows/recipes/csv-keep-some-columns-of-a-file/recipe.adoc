@@ -27,6 +27,8 @@ The columns come out in the order you name them, so `-c` also rearranges a file.
 
 When you do not know the names, `-n` lists them with their numbers. The numbers work in `-c` as well, counting from 1, and `2-4` stands for a range.
 
+If the numbers you have were counted from 0, as a program often counts, add `--zero` rather than add one to each.
+
 `-C` turns the choice around, and keeps everything except the columns it names.
 
 Prefer names to numbers in a script. If someone adds a column to the file, a number may point at different data without any error, while a name still finds its column.

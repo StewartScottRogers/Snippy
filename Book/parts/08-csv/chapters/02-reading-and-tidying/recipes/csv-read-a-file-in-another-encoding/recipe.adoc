@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[csv-read-a-file-in-another-encoding]]
+=== Reading a File in Another Encoding
+
+==== Problem
+
+A file of rows and columns from another program is not in UTF-8 (the usual eight-bit Unicode encoding), for example a UTF-16 export separated by tabs.
+
+==== Solution
+
+Name the encoding with `-e`, and say that the file uses tabs with `-t`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The tools of `snip csv` read UTF-8 unless `-e`, or `--encoding`, names something else (<<csvkit>>). They write UTF-8, and commas, so this command also converts the file.
+
+The file here is UTF-16 with its low byte first, and has no byte-order mark, the few bytes some programs put first to name the encoding. `utf-16` reads it, and so does `utf-16-le`, which names the byte order too.
+
+Without `-e` nothing complains here, because every letter is a plain one, but a row of nothing is added at the end. Do not count on it: name the encoding.
+
+When the named encoding cannot read the file, the command exits 1. Add `-v`, or `--verbose`, to see which byte stopped it.
+
+`--add-bom` puts a byte-order mark in front of the output. Use it for a program, such as a spreadsheet, that needs the mark to recognise UTF-8.
+
+`csvgrep` and `csvclean` take `-e`, `-t`, `-v` and `--add-bom` too. `csvgrep` still needs `-c` for the column and `-m` for the text, and `csvclean` a check such as `--length-mismatch`.
+
+For a file separated by tabs that is already UTF-8, see <<csv-change-the-delimiter>>. To search text in other encodings, see <<search-files-in-another-encoding>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<csv-change-the-delimiter>>
+* <<csv-read-oddly-quoted-files>>
+* <<snip-readme>> for the other `snip` commands.

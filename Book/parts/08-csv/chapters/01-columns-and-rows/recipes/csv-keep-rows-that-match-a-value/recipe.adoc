@@ -27,6 +27,8 @@ When the whole value must match, put it in a file and give the file to `-f`. Eac
 
 You can name several columns, separated by commas. Every one of them must then match, which is seldom what you want for one value. Add `-a` to accept a match in any of them.
 
+`-c` also takes a column number. `-n` lists the names with their numbers, counted from 1, or from 0 with `--zero`.
+
 Capital letters count: `rome` finds nothing. Finding nothing is not an error. The heading is printed alone and the exit code is 0, so a script cannot tell from the exit code whether a row was found.
 
 A column that is not in the file exits 1, and leaving out `-c` exits 2.

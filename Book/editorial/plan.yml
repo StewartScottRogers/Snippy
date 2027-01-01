@@ -1785,6 +1785,16 @@ recipes:
   task: A CSV (comma-separated values) file will not load, and you suspect rows with too many or too few values.
   batch: csv
   status: accepted
+- key: csv-read-a-file-in-another-encoding
+  title: Reading a File in Another Encoding
+  part: 08-csv
+  chapter: 02-reading-and-tidying
+  surface: console
+  protocols:
+  - csv
+  task: A file of rows and columns from another program is not in UTF-8, for example a UTF-16 export separated by tabs.
+  batch: csv-full
+  status: accepted
 - key: csv-read-a-file-without-a-heading
   title: Reading a CSV File Without a Heading
   part: 08-csv

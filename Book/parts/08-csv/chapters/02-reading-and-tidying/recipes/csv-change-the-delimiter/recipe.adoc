@@ -33,6 +33,8 @@ The separator is a single character. Give `-d` two and the command exits 1.
 
 You may not need a new file at all. `csvcut` accepts `-d` too, so it can pick the columns named by `-c` from the file as it is, and writes commas.
 
+`csvcut`, `csvgrep` and `csvclean` all read with `-d` or `-t`. What they write is separated by commas.
+
 If the columns are lined up with spaces and not separated by one character, see <<csv-convert-a-fixed-width-file>>.
 
 include::.generated/claims.adoc[]

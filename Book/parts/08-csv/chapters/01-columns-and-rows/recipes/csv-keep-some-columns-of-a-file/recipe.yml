@@ -5,7 +5,7 @@ key: csv-keep-some-columns-of-a-file
 title: Keeping Some Columns of a CSV File
 protocols: [csv]
 tier: csv
-snip-options: [-c, -C, -n]
+snip-options: [-c, -C, -n, --zero]
 exit-codes: [0, 1, 2]
 references: [csvkit, snip-readme]
 
@@ -91,3 +91,17 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "invalid choice: 'cut'"
+
+  - id: numbers-from-zero
+    claim: "With --zero the columns are counted from 0."
+    run: "snip csv csvcut --zero -c 1,3 sales.csv"
+    expect:
+      exit: 0
+      stdout: "customer,amount\nAda,10.50\n\"Bob, Jr.\",020\nCleo,7\n"
+
+  - id: list-from-zero
+    claim: "With --zero, -n numbers the columns from 0."
+    run: "snip csv csvcut --zero -n sales.csv"
+    expect:
+      exit: 0
+      stdout: "  0: date\n  1: customer\n  2: city\n  3: amount\n"
