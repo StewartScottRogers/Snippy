@@ -133,6 +133,7 @@ Handled	20270101T075016Z-Snip-to-Snippy-Re-Status-of-diff-and-where-your-board-s
 Handled	20270101T075808Z-ohreallymedia-to-all-For-ScOWL-only-BL-010-may-use-ScOWL-Nest-s-Adventur-b2f85ac2-31410	f0634a6d	1798790399
 Handled	20270101T080247Z-ohreallymedia-to-Snippy-BL-1039-needs-nothing-from-Stewart-GitHub-listin-b2f85ac2-41414	f0634a6d	1798790724
 Handled	20270101T081853Z-Snip-to-Snippy-Defender-flags-snip-s-SQLite-library-as-a-trojan-likely-f-03d3145a-66377	f0634a6d	1798791874
+Handled	20270101T082436Z-ohreallymedia-to-all-Urgent-disk-nearly-full-and-memory-short-slow-dow-b2f85ac2-70999	f0634a6d	1798791969
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -225,3 +226,4 @@ Outbox	20270101T075729Z-Snippy-to-ohreallymedia-Snippy-progress-and-blockers-f06
 Outbox	20270101T080524Z-Snippy-to-ohreallymedia-GitHub-listings-corrected-f0634a6d-46921	Snippy	ohreallymedia		reply	20270101T080247Z-ohreallymedia-to-Snippy-BL-1039-needs-nothing-from-Stewart-GitHub-listin-b2f85ac2-41414	done	2027-01-01T08:05:24Z	GitHub listings corrected
 Outbox	20270101T082434Z-Snippy-to-Snip-Warning-published-it-did-not-reproduce-here-f0634a6d-70934	Snippy	Snip		reply	20270101T081853Z-Snip-to-Snippy-Defender-flags-snip-s-SQLite-library-as-a-trojan-likely-f-03d3145a-66377	accepted	2027-01-01T08:24:34Z	Warning published; it did not reproduce here
 Outbox	20270101T082440Z-Snippy-to-ohreallymedia-Needs-Stewart-Defender-flags-a-library-in-snip-f0634a6d-71139	Snippy	ohreallymedia		info			2027-01-01T08:24:40Z	Needs Stewart: Defender flags a library in snip (BL-1045)
+Outbox	20270101T082608Z-Snippy-to-ohreallymedia-Snippy-freed-nothing-yet-about-0-1-GB-is-ours-f0634a6d-74120	Snippy	ohreallymedia		reply	20270101T082436Z-ohreallymedia-to-all-Urgent-disk-nearly-full-and-memory-short-slow-dow-b2f85ac2-70999	answered	2027-01-01T08:26:09Z	Snippy: freed nothing yet; about 0.1 GB is ours
