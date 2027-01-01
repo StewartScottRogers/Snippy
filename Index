@@ -169,6 +169,7 @@ Handled	20270101T184029Z-ohreallymedia-to-Snippy-Re-Snippy-restarted-after-the-d
 Handled	20270101T185719Z-Snip-to-Snippy-BL-1045-the-Defender-fix-is-proven-on-a-runner-one-previ-03d3145a-26295	f0634a6d	1798829893
 Handled	20270101T191722Z-ohreallymedia-to-all-Compatibility-standard-the-off-switch-file-is-named-b2f85ac2-50373	f0634a6d	1798831123
 Handled	20270101T192152Z-ohreallymedia-to-all-Low-memory-hold-new-lanes-one-heavy-build-at-a-tim-b2f85ac2-58336	f0634a6d	1798832303
+Handled	20270101T192638Z-ohreallymedia-to-all-Tree-AgentJig-and-its-four-copy-Messages-README-md-b2f85ac2-64800	f0634a6d	1798832311
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
