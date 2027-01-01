@@ -123,7 +123,7 @@ RESERVED = {"con", "prn", "aux", "nul", *(f"{p}{n}" for p in ("com", "lpt") for 
 
 def reserved_name_findings(recipe, spec):
     """A file or fixture of a recipe whose name Windows cannot hold."""
-    paths = [p.relative_to(recipe).as_posix() for p in recipe.rglob("*")] + list(spec.get("fixtures") or {})
+    paths = [p.relative_to(recipe).as_posix() for p in recipe.rglob("*")] + list(spec.get("fixtures") or {}) + list(spec.get("fixture-bytes") or {})
     bad = sorted({p for p in paths for part in p.split("/") if part.split(".")[0].rstrip().lower() in RESERVED})
     return [f"{recipe.relative_to(BOOK).as_posix()}: '{p}' is a device name on Windows; choose another" for p in bad]
 

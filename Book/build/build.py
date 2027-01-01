@@ -21,11 +21,12 @@ Usage:  python3 build/build.py [--only KEY ...]
         still written.
 Needs:  python3 with PyYAML; asciidoctor on PATH (npm install -g asciidoctor)
 """
-import json, re, shlex, shutil, subprocess, sys
+import base64, json, re, shlex, shutil, subprocess, sys
+import textwrap
 from pathlib import Path
 import yaml
 from recipes import (BOOK, without_asciidoc_marks, PS_DIR, recipes, book_values, server_commands, solution_servers, setup_commands, seed_commands, solution_case, case_command,
-                     programs, versions_text, mcp_hosts, fixture_times, protocols_and_features)
+                     programs, versions_text, mcp_hosts, fixture_bytes, fixture_times, protocols_and_features)
 
 GEN, OUT = BOOK / "generated", BOOK / "out"
 
@@ -106,14 +107,20 @@ def speaker(case):
 
 
 def fixture_files(spec):
-    """Every file a recipe's run needs, in order: the recipe's fixtures, then the solution case's own."""
+    """Every file a recipe's run needs, in order: the recipe's fixtures (text, then bytes), then the
+    solution case's own. A file declared under fixture-bytes has bytes for its content."""
     files = dict(spec.get("fixtures") or {})
+    files.update(fixture_bytes(spec))
     files.update(solution_case(spec).get("fixtures") or {})
     return files
 
 
 def sh_quote(text):
     return "'" + text.replace("'", "'\\''") + "'"
+
+
+def base64_lines(data):
+    return textwrap.wrap(base64.b64encode(data).decode("ascii"), 76)
 
 
 def fixture_lines_sh(files, shown=()):
@@ -134,6 +141,10 @@ def fixture_lines_sh(files, shown=()):
         target = shlex.quote(path)
         if path in shown:
             lines.append(f"# save {path}, shown in this recipe, here")
+        elif isinstance(content, bytes):
+            # --decode is the spelling both GNU and macOS base64 take. No line is "EOF": each is a
+            # multiple of four characters long.
+            lines += [f"base64 --decode > {target} <<'EOF'"] + base64_lines(content) + ["EOF"]
         elif content == "":
             lines.append(f": > {target}")
         elif content.endswith("\r\n") and not set("\r\n") & set(content.replace("\r\n", "")):
@@ -197,7 +208,13 @@ def fixture_lines_ps(files):
     for path, content in files.items():
         if path.endswith("/.keep") or path == ".keep":
             continue
-        lines.append(f"[IO.File]::WriteAllText((Join-Path $PWD '{path.replace(chr(39), chr(39) * 2)}'), {ps_string(content)})")
+        target = f"(Join-Path $PWD '{path.replace(chr(39), chr(39) * 2)}')"
+        if isinstance(content, bytes):
+            # One string over several lines: FromBase64String passes over the line ends.
+            text = "\n".join(base64_lines(content))
+            lines.append(f"[IO.File]::WriteAllBytes({target}, [Convert]::FromBase64String('\n{text}'))")
+        else:
+            lines.append(f"[IO.File]::WriteAllText({target}, {ps_string(content)})")
     return lines
 
 
@@ -229,6 +246,10 @@ def write_recipe_files(recipe, spec):
         f = recipe / rel_path
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(content, encoding="utf-8", newline="")   # exactly as written: no CRLF on Windows
+    for rel_path, data in fixture_bytes(spec).items():
+        f = recipe / rel_path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
     values = book_values(spec)
     sol = solution_case(spec)
     servers = solution_servers(spec, values)   # only those the solution talks to

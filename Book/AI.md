@@ -58,4 +58,4 @@ A new command, when a pinned release has it: add its entry at the end of `refere
 
 ## The schema
 
-`recipe.yml` is `schema: 1` to `3`, defined by `build/recipes.py` and Surly's ADR-0005; Snippy's ADR-0005 adds `fixture-times:` in schema 3, for a file with an old modification time. If a recipe needs something the schema cannot say (a compiled program as the client, an interactive session, a server-log assertion), do not improvise in the prose: add it to the schema with a decision record and a schema version, in `build/recipes.py` first so lint, verify and build stay in step.
+`recipe.yml` is `schema: 1` to `4`, defined by `build/recipes.py` and Surly's ADR-0005; Snippy's ADR-0005 adds `fixture-times:` in schema 3, for a file with an old modification time, and ADR-0013 adds `fixture-bytes:` in schema 4, for a small binary file such as a workbook. If a recipe needs something the schema cannot say (a compiled program as the client, an interactive session, a server-log assertion), do not improvise in the prose: add it to the schema with a decision record and a schema version, in `build/recipes.py` first so lint, verify and build stay in step.

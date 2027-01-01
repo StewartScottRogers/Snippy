@@ -1,0 +1,86 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: mcp-get-an-overview-of-a-folder
+title: Getting an Overview of a Folder from an Agent
+protocols: [list]
+tier: list
+surface: mcp
+mcp-tools: [snip_list]
+snip-options: [-T, -L, --git-ignore, -a, -l, -B, --no-permissions, --no-user, --no-time]
+exit-codes: [0, 2]
+references: [snip-mcp-readme, eza]
+fixtures:
+  project/readme.md: "read me\n"
+  project/.env: "mode=test\n"
+  project/src/app.cs: "// app\n"
+  project/src/web/page.html: "<p>Hello</p>\n"
+  project/cache/page.txt: "cached\n"
+setup:
+  - git init -q project
+  - echo cache/>> "project/.git/info/exclude"
+cases:
+  - id: solution
+    role: solution
+    claim: "snip_list draws two levels of the project, without the ignored folder and the hidden file."
+    program: list.cs
+    args: ["-T", "-L", "2", "--git-ignore", "project"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "project\n\u251c\u2500\u2500 readme.md\n\u2514\u2500\u2500 src\n    \u251c\u2500\u2500 app.cs\n    \u2514\u2500\u2500 web\n"
+
+  - id: without-git-ignore
+    claim: "Without --git-ignore, the folder that Git ignores is in the tree."
+    program: list.cs
+    args: ["-T", "-L", "2", "project"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "project\n\u251c\u2500\u2500 cache\n\u2502   \u2514\u2500\u2500 page.txt\n\u251c\u2500\u2500 readme.md\n\u2514\u2500\u2500 src\n    \u251c\u2500\u2500 app.cs\n    \u2514\u2500\u2500 web\n"
+
+  - id: one-level-deeper
+    claim: "With -L 3, the tree goes one level further."
+    program: list.cs
+    args: ["-T", "-L", "3", "--git-ignore", "project"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "project\n\u251c\u2500\u2500 readme.md\n\u2514\u2500\u2500 src\n    \u251c\u2500\u2500 app.cs\n    \u2514\u2500\u2500 web\n        \u2514\u2500\u2500 page.html\n"
+
+  - id: hidden-too
+    claim: "With -a, the hidden file is in the tree, and the .git folder is not."
+    program: list.cs
+    args: ["-T", "-L", "1", "-a", "--git-ignore", "project"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "project\n\u251c\u2500\u2500 .env\n\u251c\u2500\u2500 readme.md\n\u2514\u2500\u2500 src\n"
+
+  - id: with-sizes
+    claim: "A long listing with -B gives the size of each file in bytes, and a dash for a folder."
+    program: list.cs
+    args: ["-l", "-B", "--git-ignore", "--no-permissions", "--no-user", "--no-time", "project"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: "8 readme.md\n- src\n"
+
+  - id: a-missing-folder
+    claim: "A folder that is not there gives exit code 2 and a message."
+    program: list.cs
+    args: ["-T", "missing"]
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "missing"
+
+  - id: no-folder
+    claim: "With no folder named, the call succeeds and returns nothing."
+    program: list.cs
+    args: ["-T"]
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ""

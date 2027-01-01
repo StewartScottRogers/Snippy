@@ -33,7 +33,7 @@ Then run build.py so the book shows the new status.
 import collections, datetime, os, platform, random, re, shlex, shutil, socket, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 import yaml
-from recipes import (PORT_NAMES, fixture_times, recipes, substitute, book_values, dir_url_path, posix_values, windows_values, programs,
+from recipes import (PORT_NAMES, fixture_bytes, fixture_times, recipes, substitute, book_values, dir_url_path, posix_values, windows_values, programs,
                      program_packages, mcp_hosts, MCP_HOSTS)
 from mcp import Host, McpError
 
@@ -155,7 +155,10 @@ def write_fixtures(root, fixtures):
     for rel, content in (fixtures or {}).items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content, encoding="utf-8", newline="")   # exactly as written: no CRLF on Windows
+        if isinstance(content, bytes):          # fixture-bytes (ADR-0013)
+            p.write_bytes(content)
+        else:
+            p.write_text(content, encoding="utf-8", newline="")   # exactly as written: no CRLF on Windows
 
 
 def set_fixture_times(root, times):
@@ -378,6 +381,7 @@ def verify_recipe(recipe, spec, bins):
     ports = {name: free_port() for name in PORT_NAMES}
     values = windows_values(ports, root) if WINDOWS else posix_values(ports, root)
     write_fixtures(root, spec.get("fixtures"))
+    write_fixtures(root, fixture_bytes(spec))
     set_fixture_times(root, fixture_times(spec))
     servers = spec.get("servers") or {}
     procs, results, failures, built, observed = {}, {}, [], {}, {}

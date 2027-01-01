@@ -31,7 +31,7 @@ The pattern is a regular expression, so some characters have a meaning of their 
 
 The pattern comes first and the folder second. The other way round, `snip` looks for a folder called `invoice` and exits 1. A pattern it cannot read also exits 1. Finding nothing exits 0.
 
-To search what is in a file, this is the wrong command: see <<fuzzy-find-a-line-from-a-few-letters>>. When you remember only a few scattered letters of the name, see <<fuzzy-rank-file-paths>>.
+To search what is in a file, this is the wrong command: see <<search-find-text-in-a-folder>>. When you remember only a few scattered letters of the name, see <<fuzzy-rank-file-paths>>.
 
 include::.generated/claims.adoc[]
 

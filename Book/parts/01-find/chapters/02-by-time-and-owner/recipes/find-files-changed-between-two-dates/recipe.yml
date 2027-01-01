@@ -107,9 +107,9 @@ cases:
       stdout: ""
       stderr-contains: "'2026-02-30' is not a valid date or duration"
 
-  - id: one-afternoon-of-one-kind
-    claim: "Two times on one day, with two extensions, list the files of those kinds saved that afternoon."
-    run: "snip find --changed-within \"2026-03-05 11:00\" --changed-before \"2026-03-05 18:00\" -e xlsx -e txt . reports"
+  - id: times-of-day-and-two-kinds
+    claim: "With a time of day at both ends and two extensions, only files of those kinds are listed; the backup saved in between is left out, although --no-ignore lets it be seen."
+    run: "snip find --changed-within \"2026-03-05 11:00\" --changed-before \"2026-03-25 18:00\" --no-ignore -e csv -e txt . reports"
     expect:
       exit: 0
-      stdout-matches: "\\Areports[\\\\/]march-start\\.txt\\n\\Z"
+      stdout-matches: "\\Areports[\\\\/]march-end\\.csv\\nreports[\\\\/]march-start\\.txt\\n\\Z"

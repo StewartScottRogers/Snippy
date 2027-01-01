@@ -23,7 +23,7 @@ include::.generated/solution.adoc[]
 
 Without `-L` the tree goes all the way down, which can be a long way.
 
-In a plain listing, without `-T`, `-L` changes nothing, and `snip` does not warn you.
+In a plain listing, with neither `-T` nor `-R`, `-L` changes nothing, and `snip` does not warn you. With `-R` it counts in another way: see <<list-every-folder-below>>.
 
 `-D` shows only the folders, which is often enough to see how a project is laid out.
 

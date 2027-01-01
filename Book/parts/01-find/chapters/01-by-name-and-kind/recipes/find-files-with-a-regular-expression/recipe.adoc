@@ -33,6 +33,8 @@ The pattern describes a shape and knows no calendar. A part number such as `1234
 
 Only the name is tested, not the folders above it, and a pattern with a `/` in it is refused with exit 1. `--full-path`, or `-p`, tests the whole path: `finance.budget` finds the budget in `finance`, the dot standing for whatever separates them.
 
+The whole path starts at the root, so the folders above the one you search count too. `--full-path "notes"` matches every file in `notes/finance`.
+
 Finding nothing exits 0. A pattern that `snip` cannot read exits 1, and the message points at the place. The form `(?=...)`, which looks ahead and is known from other programs, is one it refuses.
 
 The date in a name is only text. For the date a file was last changed, use <<find-files-changed-between-two-dates>>. If `*` and `?` can express the name, <<find-files-with-a-glob>> is shorter.

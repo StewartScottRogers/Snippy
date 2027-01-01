@@ -37,6 +37,8 @@ The website's small index for agents, `index-small.json` (ADR-0032), is written 
 
 `fixture-times:` (schema 3, ADR-0005) gives a file under `fixtures:` a modification time, local time, `"YYYY-MM-DD HH:MM"`; any other fixture is as new as the run. The book and `run.sh` show it as `touch -t`.
 
+`fixture-bytes:` (schema 4, ADR-0013) declares a file that is not text, such as an Excel workbook or a UTF-16 file: a map from path to the file's bytes in base64, at most 4096 bytes a file, never for one case alone. The book and `run.sh` make it with `base64 --decode`, `run.ps1` with `[IO.File]::WriteAllBytes`, and `verify.py` writes the same bytes. `python3 build/make_workbook.py` makes the Excel workbooks and prints them as `recipe.yml` holds them; `--out DIR` also writes them, to try `snip` on. Since a reader cannot read base64, the Discussion says what each such file holds, with cases that prove it.
+
 `platforms:` on a case (`[windows]`, `[linux, macos]`) says where its claim holds; elsewhere verify reports the case as skipped, not failed, and the claims table says "(Windows only)". Use it only for behaviour that belongs to the platform (WinLDAP, SSPI logins), with the reason in the claim.
 
 `restart:` on a case (schema 2) names one or more servers under `servers:`; verify stops each and starts it again, same command and same ports, before that case runs, so what a server keeps across a restart is a claim with a case. The claims table says "after restarting `main`".

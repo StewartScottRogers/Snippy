@@ -23,6 +23,10 @@ The file here is UTF-16 with its low byte first, and has no byte-order mark, the
 
 Without `-e` nothing complains here, because every letter is a plain one, but a row of nothing is added at the end. Do not count on it: name the encoding.
 
+Many UTF-16 exports do start with the mark. `bom.txt`, written from base64 (bytes spelled in letters and digits), is one: a heading, `name` and `city`, and one line for Ada in Paris.
+
+`utf-16` reads it and drops the mark. `utf-16-le` keeps it, unseen, in front of the first column name, where it stops `-c name` from matching. Without `-e` this file is not read at all.
+
 When the named encoding cannot read the file, the command exits 1. Add `-v`, or `--verbose`, to see which byte stopped it.
 
 `--add-bom` puts a byte-order mark in front of the output. Use it for a program, such as a spreadsheet, that needs the mark to recognise UTF-8.

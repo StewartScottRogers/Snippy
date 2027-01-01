@@ -35,7 +35,7 @@ Finding nothing exits 0, and a folder that does not exist exits 1.
 
 `snip find` lists the files, not their sizes. To see how much space old files take, use <<disk-find-space-taken-by-old-files>>.
 
-For an archive of what is older still, change the number: `--changed-before 2y` is two years.
+For an archive of what is older still, change the number: `--changed-before 30y` asks for thirty years.
 
 include::.generated/claims.adoc[]
 

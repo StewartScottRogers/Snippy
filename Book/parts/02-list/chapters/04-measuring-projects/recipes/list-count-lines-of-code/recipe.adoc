@@ -19,11 +19,15 @@ include::.generated/solution.adoc[]
 
 `--code` replaces the listing with a table by language: lines of code and their share. It counts the folders below too. Comment lines are not counted as code. `--code=lines` or `--code=percent` shows one of the two.
 
+Hidden files are not counted, nor, in a Git repository, what Git ignores. Everything else is, so a `node_modules` or `vendor` folder that Git does not ignore swells the figures.
+
+`-a` and `-I` do not change what is counted. To count your own code alone, name its folder.
+
 `--loc` keeps the listing and adds the columns to each file, with `-l`.
 
 include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<list-hidden-files-too>> for names that begin with a dot.
+* <<list-leave-out-what-git-ignores>> for what Git ignores.
 * <<eza>>, the utility whose options and results `snip list` follows.

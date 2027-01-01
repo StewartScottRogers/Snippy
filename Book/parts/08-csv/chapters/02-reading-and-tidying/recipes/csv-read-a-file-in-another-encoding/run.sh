@@ -9,4 +9,7 @@ cat > names.csv <<'EOF'
 name,city
 Renée,Paris
 EOF
+base64 --decode > bom.txt <<'EOF'
+//5uAGEAbQBlAAkAYwBpAHQAeQAKAEEAZABhAAkAUABhAHIAaQBzAAoA
+EOF
 snip csv csvcut -e utf-16 -t export.txt

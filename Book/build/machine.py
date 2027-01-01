@@ -308,12 +308,16 @@ def recipe_markdown(r, body, ctx):
     fixtures = dict(spec.get("fixtures") or {})
     for c in spec["cases"]:
         fixtures.update(c.get("fixtures") or {})
-    if fixtures:
+    byte_files = spec.get("fixture-bytes") or {}
+    if fixtures or byte_files:
         lines = []
         for path, content in fixtures.items():
             short = literal(content)
             lines.append(f"- {path}: {short}" if short else
                          f"- {path}:\n" + "\n".join("  " + l for l in fenced(str(content).rstrip(chr(10)), "").split("\n")))
+        for path, text in byte_files.items():
+            lines.append(f"- {path}, binary; decode this base64 into it:\n"
+                         + "\n".join("  " + l for l in fenced(str(text).rstrip(chr(10)), "").split("\n")))
         out += ["## Fixtures", "\n".join(lines)]
     for field, heading in (("setup", "## Setup"), ("seed", "## Seed (after the servers start)")):
         if spec.get(field):

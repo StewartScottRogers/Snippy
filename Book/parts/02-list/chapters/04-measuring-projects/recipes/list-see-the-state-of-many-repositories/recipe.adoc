@@ -27,5 +27,5 @@ include::.generated/claims.adoc[]
 
 ==== See Also
 
-* <<list-hidden-files-too>> for names that begin with a dot.
+* <<list-see-git-status>> for the state of each file in one repository.
 * <<eza>>, the utility whose options and results `snip list` follows.

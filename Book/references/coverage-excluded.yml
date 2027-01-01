@@ -188,9 +188,3 @@ csvstat:
   --linenumbers: "changes nothing: the summary is the same with it or without it"
 in2csv:
   --zero: in2csv takes no column numbers, so there is nothing to count from zero
-  --names: needs an Excel workbook, a binary file, and a recipe can only write text files; waits on a change to the schema
-  --sheet: needs an Excel workbook, a binary file, and a recipe can only write text files; waits on a change to the schema
-  --write-sheets: needs an Excel workbook, a binary file, and a recipe can only write text files; waits on a change to the schema
-  --use-sheet-names: needs an Excel workbook, a binary file, and a recipe can only write text files; waits on a change to the schema
-  --reset-dimensions: needs an Excel workbook, a binary file, and a recipe can only write text files; waits on a change to the schema
-  --encoding-xls: needs an Excel workbook, a binary file, and a recipe can only write text files; waits on a change to the schema

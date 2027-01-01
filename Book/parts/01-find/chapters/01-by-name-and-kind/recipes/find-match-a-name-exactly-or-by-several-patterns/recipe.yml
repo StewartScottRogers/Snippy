@@ -17,6 +17,7 @@ fixtures:
   project/v1.0.txt: "e\n"
   project/v100.txt: "f\n"
   project/notes/old-todo.md: "g\n"
+  project/notes/agenda-2026.md: "h\n"
 
 cases:
   - id: solution
@@ -87,4 +88,30 @@ cases:
     run: "snip find -q -H -I --ignore-case --exact plan.md project"
     expect:
       exit: 1
+      stdout: ""
+  - id: an-ignored-name-looks-free
+    claim: "Without -I, a name that only an ignored file has is reported as free."
+    fixtures:
+      other/.ignore: "plan.md\n"
+      other/plan.md: "i\n"
+    run: "snip find -q --exact plan.md other"
+    expect:
+      exit: 1
+      stdout: ""
+  - id: an-ignored-name-with-i
+    claim: "With -I, the ignored file counts."
+    fixtures:
+      other/.ignore: "plan.md\n"
+      other/plan.md: "i\n"
+    run: "snip find -q -I --exact plan.md other"
+    expect:
+      exit: 0
+      stdout: ""
+  - id: a-hidden-name-with-h
+    claim: "With -H, a hidden file counts."
+    fixtures:
+      other/.env: "j\n"
+    run: "snip find -q -H --exact .env other"
+    expect:
+      exit: 0
       stdout: ""

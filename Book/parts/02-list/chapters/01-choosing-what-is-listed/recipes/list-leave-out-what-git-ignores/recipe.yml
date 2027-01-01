@@ -104,3 +104,13 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "\"missing\": "
+  - id: dot-ignore-is-not-read
+    claim: "A file named in an .ignore file is listed all the same."
+    fixtures:
+      other/.ignore: "scratch.txt\n"
+      other/scratch.txt: "s\n"
+      other/keep.txt: "k\n"
+    run: git init -q other && snip list -1 --git-ignore other
+    expect:
+      exit: 0
+      stdout: "keep.txt\nscratch.txt\n"

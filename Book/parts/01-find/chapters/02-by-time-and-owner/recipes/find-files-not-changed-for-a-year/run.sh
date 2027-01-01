@@ -13,7 +13,7 @@ printf '%s\n' 'an old ledger' > files/ledger.bak
 printf '%s\n' '*.bak' > files/.ignore
 touch -t 202403101200 files/report-2024.txt
 touch -t 202506101200 files/budget-2025.csv
-touch -t 202001101200 files/photos/list.txt
+touch -t 199001101200 files/photos/list.txt
 touch -t 202001101200 files/.settings
 touch -t 202001101200 files/ledger.bak
 snip find --changed-before 1y --type f . files

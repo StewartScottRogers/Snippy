@@ -8,9 +8,10 @@ three cannot disagree.
 Schema 1 cases are shell lines (run:). Schema 2 (ADR-0008) adds program:, a C#
 file-based app beside recipe.yml run with `dotnet run`. An mcp recipe's cases are
 programs too, on the official MCP SDK (ADR-0008 item 7, amended 2026-11-19).
-Schema 3 (Snippy ADR-0005) adds fixture-times:, a modification time for a fixture file."""
-import datetime, json, re, sys
-from pathlib import Path
+Schema 3 (Snippy ADR-0005) adds fixture-times:, a modification time for a fixture file.
+Schema 4 (Snippy ADR-0013) adds fixture-bytes:, a file declared by its bytes in base64."""
+import base64, binascii, datetime, json, re, sys
+from pathlib import Path, PureWindowsPath
 import yaml
 
 BOOK = Path(__file__).resolve().parent.parent
@@ -27,7 +28,8 @@ REQUIRED = ["schema", "key", "title", "protocols", "tier", "cases"]
 # A part folder names its tier (01-find -> find), so a new command's part needs no change here (ADR-0010).
 TIERS = [p.name.split("-", 1)[-1] for p in sorted((Path(__file__).resolve().parent.parent / "parts").iterdir())
          if (p / "part.adoc").exists()]
-SCHEMAS = [1, 2, 3]
+SCHEMAS = [1, 2, 3, 4]
+BYTES_MAX = 4096                        # of one fixture-bytes file: the reader sees all of it as base64
 SURFACES = ["console", "csharp", "mcp"]
 CASE_KINDS = ["run", "program", "mcp"]
 PACKAGE_LINE = re.compile(r"^#:package\s+([A-Za-z0-9_.-]+)(?:@(\S+))?\s*$", re.M)
@@ -99,12 +101,13 @@ def load_spec(recipe_dir):
             sys.exit(f"{where}: {field} must be a list of command lines")
         if lines and spec["schema"] < 2:
             sys.exit(f"{where}: {field} needs schema: 2")
+    check_fixture_bytes(spec, where)
     times = spec.get("fixture-times") or {}
     if times and spec["schema"] < 3:
         sys.exit(f"{where}: fixture-times needs schema: 3")
     for path, when in times.items():
-        if path not in (spec.get("fixtures") or {}):
-            sys.exit(f"{where}: fixture-times names {path}, which is not under fixtures")
+        if path not in (spec.get("fixtures") or {}) and path not in (spec.get("fixture-bytes") or {}):
+            sys.exit(f"{where}: fixture-times names {path}, which is not under fixtures or fixture-bytes")
         try:
             datetime.datetime.strptime(str(when), TIME_FORMAT)
         except ValueError:
@@ -122,6 +125,41 @@ def load_spec(recipe_dir):
             c["restart"] = names
     spec["verified"] = load_verified(recipe_dir)
     return spec
+
+
+def check_fixture_bytes(spec, where):
+    """fixture-bytes: {path: base64}, schema 4, for the recipe as a whole (no case has its own)."""
+    if any("fixture-bytes" in c for c in spec["cases"]):
+        sys.exit(f"{where}: fixture-bytes belongs to the recipe, not to a case")
+    declared = spec.get("fixture-bytes")
+    if declared is None:
+        return
+    if spec["schema"] < 4:
+        sys.exit(f"{where}: fixture-bytes needs schema: 4")
+    if not isinstance(declared, dict) or not declared:
+        sys.exit(f"{where}: fixture-bytes is a map of path to base64 text")
+    text_paths = set(spec.get("fixtures") or {})
+    for c in spec["cases"]:
+        text_paths |= set(c.get("fixtures") or {})
+    for path, text in declared.items():
+        # Read as Windows reads it, on every system: it takes both slashes, and "/x" and "C:x" leave the
+        # folder there although neither counts as absolute.
+        if not isinstance(path, str) or PureWindowsPath(path).anchor or ".." in PureWindowsPath(path).parts:
+            sys.exit(f"{where}: fixture-bytes: {path!r} must be a path inside the recipe folder")
+        if path in text_paths:
+            sys.exit(f"{where}: {path} is under both fixtures and fixture-bytes")
+        try:
+            data = base64.b64decode("".join(str(text).split()), validate=True)
+        except (binascii.Error, ValueError):
+            sys.exit(f"{where}: fixture-bytes: {path} is not base64")
+        if not 0 < len(data) <= BYTES_MAX:
+            sys.exit(f"{where}: fixture-bytes: {path} is {len(data)} bytes; a recipe holds 1 to {BYTES_MAX}")
+
+
+def fixture_bytes(spec):
+    """{path: bytes} for the files declared under fixture-bytes."""
+    return {path: base64.b64decode("".join(str(text).split()))
+            for path, text in (spec.get("fixture-bytes") or {}).items()}
 
 
 TIME_FORMAT = "%Y-%m-%d %H:%M"

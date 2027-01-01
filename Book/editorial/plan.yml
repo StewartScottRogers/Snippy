@@ -602,6 +602,16 @@ recipes:
   task: You keep several git projects in one folder and want to know which have changes.
   batch: find-search-list
   status: accepted
+- key: list-see-git-status
+  title: Seeing Which Files Git Says Have Changed
+  part: 02-list
+  chapter: 04-measuring-projects
+  surface: console
+  protocols:
+  - list
+  task: You want a listing that shows which files have changed since the last commit.
+  batch: audit-find-list
+  status: accepted
 - key: csharp-show-a-folder-as-a-tree
   title: Getting a Folder Tree as Text in C#
   part: 02-list
@@ -611,6 +621,16 @@ recipes:
   - list
   task: You want a folder tree as a string in .NET.
   batch: csharp-2
+  status: accepted
+- key: mcp-get-an-overview-of-a-folder
+  title: Getting an Overview of a Folder from an Agent
+  part: 02-list
+  chapter: 06-for-ai-agents
+  surface: mcp
+  protocols:
+  - list
+  task: You want your agent to see how a project is laid out before it reads any file.
+  batch: audit-find-list
   status: accepted
 - key: search-across-lines
   title: Matching Text That Runs Over Several Lines
@@ -1894,6 +1914,16 @@ recipes:
   - csv
   task: A program wants JSON (JavaScript Object Notation) and you have a CSV (comma-separated values) file.
   batch: csv
+  status: accepted
+- key: csv-convert-an-excel-sheet
+  title: Converting an Excel Sheet to CSV
+  part: 08-csv
+  chapter: 03-converting
+  surface: console
+  protocols:
+  - csv
+  task: The data is in one sheet of an Excel workbook, and you want it as CSV (comma-separated values).
+  batch: csv-full
   status: accepted
 - key: csv-quote-every-value-for-another-program
   title: Quoting a CSV File for Another Program

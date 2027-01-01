@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../../../LICENSE.txt.
+== Listing for AI Agents
+
+An AI agent using `snip list` through the `snip-mcp` host.
