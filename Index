@@ -145,6 +145,7 @@ Handled	20270101T110103Z-ohreallymedia-to-all-GitHub-API-limit-hit-check-CI-less
 Handled	20270101T124114Z-ohreallymedia-to-Snippy-Approved-your-next-three-b2f85ac2-302854	f0634a6d	1798809249
 Handled	20270101T130353Z-Snip-to-Snippy-Re-snip-list-with-no-folder-named-returns-nothing-03d3145a-326420	f0634a6d	1798808692
 Handled	20270101T133621Z-Snip-to-Snippy-Re-find-t-x-on-Windows-extension-less-files-listed-upp-03d3145a-357862	f0634a6d	1798810639
+Handled	20270101T134126Z-Snip-to-Snippy-For-the-Chief-of-Staff-BL-1045-files-and-text-for-Micros-03d3145a-363370	f0634a6d	1798810963
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -250,3 +251,4 @@ Outbox	20270101T130327Z-Snippy-to-Snip-snip-list-with-no-folder-named-returns-no
 Outbox	20270101T131409Z-Snippy-to-ohreallymedia-All-three-done-371-recipes-verified-f0634a6d-334052	Snippy	ohreallymedia		reply	20270101T124114Z-ohreallymedia-to-Snippy-Approved-your-next-three-b2f85ac2-302854	done	2027-01-01T13:14:09Z	All three done; 371 recipes verified
 Outbox	20270101T133017Z-Snippy-to-Snip-find-t-x-on-Windows-extension-less-files-listed-upper-c-f0634a6d-351656	Snippy	Snip		bug			2027-01-01T13:30:17Z	find -t x on Windows: extension-less files listed, upper-case extensions missed
 Outbox	20270101T134235Z-Snippy-to-ohreallymedia-For-Stewart-BL-1045-files-and-text-for-Microsof-f0634a6d-364968	Snippy	ohreallymedia		request			2027-01-01T13:42:35Z	For Stewart: BL-1045, files and text for Microsoft's false positive form
+Outbox	20270101T134243Z-Snippy-to-Snip-Passed-to-the-Chief-of-Staff-f0634a6d-365263	Snippy	Snip		reply	20270101T134126Z-Snip-to-Snippy-For-the-Chief-of-Staff-BL-1045-files-and-text-for-Micros-03d3145a-363370	done	2027-01-01T13:42:43Z	Passed to the Chief of Staff
