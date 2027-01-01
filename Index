@@ -233,3 +233,4 @@ Outbox	20270101T082608Z-Snippy-to-ohreallymedia-Snippy-freed-nothing-yet-about-0
 Outbox	20270101T082750Z-Snippy-to-ohreallymedia-Correction-Defender-flags-Snippy-Snip-Api-not-t-f0634a6d-75474	Snippy	ohreallymedia		info			2027-01-01T08:27:51Z	Correction: Defender flags Snippy.Snip.Api, not the preview.6 tool
 Outbox	20270101T092648Z-Snippy-to-ohreallymedia-Snippy-353-recipes-verified-on-all-three-systems-f0634a6d-130315	Snippy	ohreallymedia		info			2027-01-01T09:26:48Z	Snippy: 353 recipes verified on all three systems, publishing
 Outbox	20270101T103324Z-Snippy-to-ohreallymedia-Snippy-list-done-358-recipes-verified-f0634a6d-191867	Snippy	ohreallymedia		info			2027-01-01T10:33:24Z	Snippy: list done, 358 recipes verified
+Outbox	20270101T104510Z-Snippy-to-Snip-Three-csvclean-faults-in-0-1-0-preview-6-f0634a6d-203113	Snippy	Snip		bug			2027-01-01T10:45:10Z	Three csvclean faults in 0.1.0-preview.6
