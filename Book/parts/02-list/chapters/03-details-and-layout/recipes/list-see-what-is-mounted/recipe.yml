@@ -1,0 +1,85 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-see-what-is-mounted
+title: Seeing What Is Mounted on a Folder
+protocols: [list]
+tier: list
+snip-options: [-l, -M, --mounts, -d, "-1"]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+cases:
+  - id: solution
+    role: solution
+    claim: "On Linux and macOS, -M writes the source and the type of the file system mounted on a folder after its name."
+    platforms: [linux, macos]
+    run: 'snip list -l -M -d --no-permissions --no-user --no-time --no-filesize /dev'
+    expect:
+      exit: 0
+      stdout-matches: '\A/dev \[[^\]\n]+ \([^)\n]+\)\]\n\Z'
+
+  - id: without-it
+    claim: "On Linux and macOS, without -M only the name is listed."
+    platforms: [linux, macos]
+    run: 'snip list -l -d --no-permissions --no-user --no-time --no-filesize /dev'
+    expect:
+      exit: 0
+      stdout: "/dev\n"
+
+  - id: the-type
+    claim: "On Linux, the long name --mounts shows that /proc holds a file system of the type proc."
+    platforms: [linux]
+    run: 'snip list -l --mounts -d --no-permissions --no-user --no-time --no-filesize /proc'
+    expect:
+      exit: 0
+      stdout-matches: '\A/proc \[proc \(proc\)\]\n\Z'
+
+  - id: needs-long-or-tree
+    claim: "On Linux and macOS, in a plain listing -M changes nothing."
+    platforms: [linux, macos]
+    run: 'snip list -1 -M -d /dev'
+    expect:
+      exit: 0
+      stdout: "/dev\n"
+
+  - id: an-ordinary-folder
+    claim: "A folder with nothing mounted on it gets no note."
+    fixtures:
+      project/notes.txt: "hi\n"
+    run: 'snip list -l -M -d --no-permissions --no-user --no-time --no-filesize project'
+    expect:
+      exit: 0
+      stdout: "project\n"
+
+  - id: among-those-listed
+    claim: "On Linux and macOS, without -d, the note follows each mounted folder among those listed, here dev in the root folder."
+    platforms: [linux, macos]
+    run: 'snip list -l -M --no-permissions --no-user --no-time --no-filesize /'
+    expect:
+      exit: 0
+      stdout-matches: '(?:\A|\n)dev \[[^\]\n]+ \([^)\n]+\)\]\n'
+
+  - id: in-a-tree
+    claim: "On Linux and macOS, -M writes the note in a tree as well."
+    platforms: [linux, macos]
+    run: 'snip list -T -L 1 -M /'
+    expect:
+      exit: 0
+      stdout-matches: '── dev \[[^\]\n]+ \([^)\n]+\)\]\n'
+
+  - id: no-note-on-a-windows-drive
+    claim: "On Windows, -M adds no note, even to a drive."
+    platforms: [windows]
+    run: 'snip list -l -M -d --no-permissions --no-user --no-time --no-filesize C:/'
+    expect:
+      exit: 0
+      stdout-matches: '\A[^\[\n]+\n\Z'
+
+  - id: a-missing-folder-fails
+    claim: "A folder that does not exist gets a message on standard error and exit 2."
+    run: 'snip list -l -M missing'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

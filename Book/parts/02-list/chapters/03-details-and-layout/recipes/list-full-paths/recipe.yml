@@ -5,7 +5,7 @@ key: list-full-paths
 title: Listing Full Paths
 protocols: [list]
 tier: list
-snip-options: ["-1", --absolute, --no-quotes, -T]
+snip-options: ["-1", --absolute, --no-quotes, -T, --short-nix]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
@@ -76,3 +76,28 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "\"missing\": "
+
+  - id: short-store-names
+    claim: "With --short-nix, the 32-character hash in a Nix store name is cut to eight characters and an ellipsis."
+    fixtures:
+      store/0123456789abcdfghijklmnpqrsvwxyz-hello-1.0/readme.txt: "hello\n"
+    run: 'snip list -1 --short-nix store'
+    expect:
+      exit: 0
+      stdout: "01234567…-hello-1.0\n"
+
+  - id: short-store-names-in-a-path
+    claim: "On Linux and macOS, --short-nix cuts the hash in a whole path too."
+    platforms: [linux, macos]
+    run: 'snip list -1 --no-quotes --absolute=on --short-nix store'
+    expect:
+      exit: 0
+      stdout-matches: '\A(?:[A-Z]:|/)[^\n]*[\\/]store[\\/]01234567…-hello-1\.0\n\Z'
+
+  - id: a-windows-path-keeps-the-hash
+    claim: "On Windows, --short-nix leaves the hash in a whole path as it is."
+    platforms: [windows]
+    run: 'snip list -1 --no-quotes --absolute=on --short-nix store'
+    expect:
+      exit: 0
+      stdout-matches: '[\\/]store[\\/]0123456789abcdfghijklmnpqrsvwxyz-hello-1\.0\n\Z'

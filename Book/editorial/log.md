@@ -67,3 +67,11 @@ One line per decision by the author, newest last. This is the record of human au
 | 2027-01-01 | Review: find-print-each-result-your-way | Accept | `--hyperlink` added. No findings. Windows only so far. Snippy Lane Reviewer |
 | 2027-01-01 | Review: find-show-details-of-each-match | Accept | New. Added a case that fails if `--batch-size` does nothing. Windows only so far. Snippy Lane Reviewer |
 | 2027-01-01 | A warning for Windows readers: Defender flags a library in Snippy.Snip.Api; the preview.6 snip tool scans clean on x64 (Snip BL-1045) | Published | Reported by Snip; remove when a release scans clean |
+| 2027-01-01 | Review: list-handle-symbolic-links | Accept | New. Two prose faults fixed. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-see-who-owns-files | Accept | New. Added a case, cut a claim. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-see-extended-attributes | Accept | New. Windows case made able to fail; one claim cut. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-see-what-is-mounted | Accept | New. Added three cases. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-shade-sizes-and-dates | Accept | New. No findings. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-choose-how-sizes-are-shown | Accept | `--blocksize` added. No findings. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-choose-the-columns-of-the-long-view | Accept | `--context` added; added a case for the long name. Windows only so far. Snippy Lane Reviewer |
+| 2027-01-01 | Review: list-full-paths | Accept | `--short-nix` added. No findings. Windows only so far. Snippy Lane Reviewer |

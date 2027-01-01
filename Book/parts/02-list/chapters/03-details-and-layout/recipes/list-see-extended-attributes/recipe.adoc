@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-see-extended-attributes]]
+=== Seeing Extended Attributes of Files
+
+==== Problem
+
+A file carries extended attributes, such as a comment or a download mark, and you want to see them.
+
+==== Solution
+
+On Linux and macOS, add `-@` to the long listing. The setup line puts an attribute named `user.comment` on the file:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+An extended attribute is a name and a value stored with a file, apart from its contents. `-@`, or `--extended`, draws each one as a branch under its file (<<eza>>).
+
+The setup line uses `xattr`, and where that is missing it asks Python, the programming language, to do the same; the shell then reports `xattr` as not found.
+
+Without `-@`, the permissions column still ends in `@` for a file that has attributes. 
+`-@` works with `-l` and with a tree, `-T`. In a plain listing, such as the one name to a line of `-1`, it changes nothing.
+
+On Windows, `snip list` shows no extended attributes, nor the mark Windows puts on a downloaded file. This recipe is of no use there.
+
+A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-choose-the-columns-of-the-long-view>> for the other columns.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

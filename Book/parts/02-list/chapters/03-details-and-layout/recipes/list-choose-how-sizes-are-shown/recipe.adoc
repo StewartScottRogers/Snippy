@@ -33,6 +33,8 @@ Without `-l` there is no size column, and these options change nothing. A folder
 
 For the size of everything inside a folder, see <<disk-get-the-total-size-of-a-folder>>.
 
+On Linux and macOS, `-S`, or `--blocksize`, adds the space each file takes on the disk. A disk gives out space in blocks, often of 4,096 bytes, so a small file takes more than its size. Windows has no such column.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

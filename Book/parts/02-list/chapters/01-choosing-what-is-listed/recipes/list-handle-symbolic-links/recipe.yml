@@ -1,0 +1,111 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-handle-symbolic-links
+title: Leaving Out or Following Symbolic Links
+protocols: [list]
+tier: list
+snip-options: ["-1", --no-symlinks, --show-symlinks, -X, --dereference, --follow-symlinks, -D, -f, -T, -R, -l]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+fixtures:
+  project/notes.txt: "notes\n"
+  project/releases/v2/app.txt: "app\n"
+
+# mklink makes the link on Windows, where it is part of cmd.exe, and ln on Linux and macOS. "|| cd ." lets a second run pass.
+setup:
+  - mklink /J "project/current" "project/releases/v2" || ln -sn releases/v2 project/current || cd .
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With --no-symlinks, the link current is left out of the listing."
+    run: 'snip list -1 --no-symlinks project'
+    expect:
+      exit: 0
+      stdout: "notes.txt\nreleases\n"
+
+  - id: links-are-listed
+    claim: "Without it, a link is listed, followed by an arrow and what it leads to."
+    run: 'snip list -1 project'
+    expect:
+      exit: 0
+      stdout-matches: '\Acurrent -> [^\n]*v2\nnotes\.txt\nreleases\n\Z'
+
+  - id: only-folders
+    claim: "With -D, a link to a folder is not counted as a folder."
+    run: 'snip list -1 -D project'
+    expect:
+      exit: 0
+      stdout: "releases\n"
+
+  - id: links-to-folders-too
+    claim: "With --show-symlinks, -D keeps the links that lead to folders as well."
+    run: 'snip list -1 -D --show-symlinks project'
+    expect:
+      exit: 0
+      stdout-matches: '\Acurrent -> [^\n]*v2\nreleases\n\Z'
+
+  - id: target-not-shown
+    claim: "With -X, the link is listed without the arrow and what it leads to."
+    run: 'snip list -1 -X project'
+    expect:
+      exit: 0
+      stdout: "current\nnotes.txt\nreleases\n"
+
+  - id: the-long-name
+    claim: "The long name of -X is --dereference."
+    run: 'snip list -1 --dereference project'
+    expect:
+      exit: 0
+      stdout: "current\nnotes.txt\nreleases\n"
+
+  - id: tree-stops-at-a-link
+    claim: "A tree does not go into a link to a folder."
+    run: 'snip list -T project'
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject\n├── current -> [^\n]*v2\n├── notes\.txt\n└── releases\n    └── v2\n        └── app\.txt\n\Z'
+
+  - id: tree-follows
+    claim: "With --follow-symlinks, the tree goes into the linked folder."
+    run: 'snip list -T --follow-symlinks project'
+    expect:
+      exit: 0
+      stdout-matches: '\Aproject\n├── current -> [^\n]*v2\n│   └── app\.txt\n├── notes\.txt\n└── releases\n    └── v2\n        └── app\.txt\n\Z'
+
+  - id: recurse-follows
+    claim: "With --follow-symlinks, -R lists the linked folder under its own heading."
+    run: 'snip list -1 -R --follow-symlinks project'
+    expect:
+      exit: 0
+      stdout-matches: '\n\nproject[\\/]current:\napp\.txt\n'
+
+  - id: linked-files-too
+    claim: "On Linux and macOS, with -f a link to a file is dropped unless --show-symlinks is given."
+    platforms: [linux, macos]
+    fixtures:
+      downloads/report.txt: "Sales rose in March.\n"
+    run: 'ln -s report.txt downloads/latest.txt && snip list -1 -f downloads && snip list -1 -f --show-symlinks downloads'
+    expect:
+      exit: 0
+      stdout: "report.txt\nlatest.txt -> report.txt\nreport.txt\n"
+
+  - id: size-of-the-target
+    claim: "On Linux and macOS, a link has a dash for its size, and with -X it has the size of the file it leads to."
+    platforms: [linux, macos]
+    fixtures:
+      sizes/data.txt: "0123456789012345678\n"
+    run: 'ln -s data.txt sizes/shortcut && snip list -l --no-permissions --no-user --no-time sizes && snip list -l -X --no-permissions --no-user --no-time sizes'
+    expect:
+      exit: 0
+      stdout-matches: '\A20 data\.txt\n - shortcut -> data\.txt\n20 data\.txt\n20 shortcut\n\Z'
+
+  - id: a-missing-folder-fails
+    claim: "A folder that does not exist gets a message on standard error and exit 2."
+    run: 'snip list -1 --no-symlinks missing'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

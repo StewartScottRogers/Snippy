@@ -31,6 +31,8 @@ Hidden files are left out: see <<list-hidden-files-too>>. A folder that does not
 
 The listing covers one folder and keeps the order and columns of `snip list`. For every file in the folders below, with one path to a line, use <<find-full-paths-for-another-program>>.
 
+Nix, a package manager, names each folder in its store with a 32-character hash, which makes for long paths. `--short-nix` cuts the hash to eight characters and `…`. A shortened path is for reading: it no longer names the folder. On Windows, where Nix does not run, a whole path keeps its hash.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

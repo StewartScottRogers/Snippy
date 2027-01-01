@@ -5,7 +5,7 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | Command | Covered | Wanted | Excluded |
 |---|---|---|---|
 | `find` | 45 | 45 | 2 |
-| `list` | 49 | 62 | 3 |
+| `list` | 62 | 62 | 3 |
 | `search` | 93 | 93 | 17 |
 | `view` | 36 | 36 | 7 |
 | `fuzzy` | 30 | 30 | 85 |
@@ -29,10 +29,6 @@ Written by `build/coverage.py` from snip 0.1.0-preview.6; do not edit. An option
 | `data (verbs)` | 73 | 74 | 0 |
 
 # Not covered yet
-
-## `list`
-
-`--blocksize`, `--color-scale`, `--color-scale-mode`, `--context`, `--dereference`, `--extended`, `--follow-symlinks`, `--mounts`, `--no-symlinks`, `--numeric`, `--short-nix`, `--show-symlinks`, `--smart-group`
 
 ## `disk`
 

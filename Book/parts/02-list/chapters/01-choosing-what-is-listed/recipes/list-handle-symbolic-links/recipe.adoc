@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-handle-symbolic-links]]
+=== Leaving Out or Following Symbolic Links
+
+==== Problem
+
+A folder holds symbolic links, and you want them left out of the listing, or followed.
+
+==== Solution
+
+Leave them out with `--no-symlinks`. The line with `mklink` makes a link named `current` that leads to a folder:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A symbolic link is an entry that leads to another file or folder. The listing shows it with an arrow and its target (<<eza>>). On Windows the example makes a junction, a kind of folder link that needs no special rights. On Linux and macOS the shell reports `mklink` as not found, and `ln` makes the link.
+
+`--no-symlinks` drops every link. The folder it leads to is still listed if it is here in its own right.
+
+`-D` keeps folders and drops links to folders. Add `--show-symlinks` to keep those links too. It does the same for links to files with `-f`.
+
+`-X`, or `--dereference`, treats a link as what it leads to: the arrow and target go. On Linux and macOS the long listing then gives the size of the target file instead of a dash.
+
+A tree, `-T`, and a recursive listing, `-R`, stop at a link. `--follow-symlinks` goes in, so a folder reached two ways is listed twice.
+
+`-1` prints one name to a line, and `-l` is the long listing with sizes.
+
+A folder that does not exist exits 2. To search for the links themselves, see <<find-symbolic-links>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<find-symbolic-links>> for finding links in every folder below.
+* <<list-mark-folders-and-links>> for marks on folders and links.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

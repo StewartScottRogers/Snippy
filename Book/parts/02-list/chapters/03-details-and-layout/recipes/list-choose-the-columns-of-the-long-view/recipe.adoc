@@ -29,6 +29,8 @@ On Linux and macOS, `-i` adds the inode, `-o` the permissions as an octal number
 
 `-h` titles whatever columns you end up with. Without `-l` there are no columns, and these options change nothing. A folder that does not exist exits 2.
 
+On Linux and macOS, `-Z`, or `--context`, adds a security context column. `snip list` reads no security contexts and prints `?` in it, so it tells you nothing about a system that uses them. Windows has no such column.
+
 include::.generated/claims.adoc[]
 
 ==== See Also

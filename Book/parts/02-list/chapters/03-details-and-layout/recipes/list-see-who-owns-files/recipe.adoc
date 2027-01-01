@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-see-who-owns-files]]
+=== Seeing Who Owns a File
+
+==== Problem
+
+You want to know which user and group own a file, by name or by number.
+
+==== Solution
+
+On Linux and macOS, add `-g` to the long listing for the group, and `-n` for numbers in place of names:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The long listing, `-l`, has a `User` column. `-g` adds the group beside it (<<eza>>). `--no-permissions`, `--no-time` and `--no-filesize` drop the other columns.
+
+`-n`, or `--numeric`, writes the numbers the system stores in place of the names. `/etc/passwd` belongs to number 0, the administrator, and group 0.
+
+`--smart-group` shortens a group that has the same name as the owner to `:`, so the groups that differ stand out. It needs `-g`.
+
+Windows has neither column, and `snip list` adds nothing there for these options. This recipe is the wrong one on Windows.
+
+A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-choose-the-columns-of-the-long-view>> for the other columns.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -1,0 +1,41 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-shade-sizes-and-dates]]
+=== Shading Sizes and Dates by Rank
+
+==== Problem
+
+You want the large files, or the old ones, to stand out in a long listing by their colour.
+
+==== Solution
+
+Add `--color-scale=size` to a long listing in colour:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--color-scale` shades the sizes, the dates or both by where each stands between the least and the most in this listing (<<eza>>). `size` is for sizes and `age` for dates.
+
+`-l` is the long listing. `--no-permissions` and `--no-user` leave the size, the date and the name.
+
+Write the value with `=`. Alone at the end of the line it means both; before a folder's name it takes the name as its value and exits 2.
+
+`--color-scale-mode=fixed` uses set colours in place of shades, for a terminal that shows few colours. The usual mode is `gradient`.
+
+The shades appear only where colour is on. `--color=always` asks for it here; on a terminal it is on already.
+
+Colour ranks files by eye. To put them in order, see <<list-the-largest-files-first>> and <<list-the-newest-files-first>>.
+
+A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-turn-colours-and-icons-on-or-off>> for colour itself.
+* <<list-the-largest-files-first>> for ordering by size.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

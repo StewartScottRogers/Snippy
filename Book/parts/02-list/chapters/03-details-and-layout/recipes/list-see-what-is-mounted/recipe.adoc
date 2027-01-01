@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[list-see-what-is-mounted]]
+=== Seeing What Is Mounted on a Folder
+
+==== Problem
+
+You want to know whether a file system, such as a disk or a network share, is mounted on a folder.
+
+==== Solution
+
+On Linux and macOS, add `-M` to the long listing. `-d` lists the folder itself and not what it holds:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-M`, or `--mounts`, adds square brackets after a folder that has a file system mounted on it: the source, then the type in round brackets (<<eza>>).
+
+`/dev` holds the device files on Linux and macOS, and is a file system of its own. Its source and type differ between systems.
+
+An ordinary folder gets no note. Without `-d`, the note goes on each mounted folder among those listed.
+
+`-M` needs `-l` or a tree, `-T`; with `-1` it changes nothing. On Windows `snip list` has no such column, and this recipe is of no use there.
+
+A folder that does not exist exits 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<list-choose-the-columns-of-the-long-view>> for the other columns.
+* <<eza>>, the utility whose options and results `snip list` follows.
+* <<snip-readme>> for the other `snip` commands.

@@ -322,6 +322,16 @@ recipes:
   task: You want a plain list of the names in a folder, one to a line, for a script or a note.
   batch: list
   status: accepted
+- key: list-handle-symbolic-links
+  title: Leaving Out or Following Symbolic Links
+  part: 02-list
+  chapter: 01-choosing-what-is-listed
+  surface: console
+  protocols:
+  - list
+  task: A folder holds symbolic links, and you want them left out of the listing, or followed.
+  batch: list-3
+  status: accepted
 - key: list-hidden-files-too
   title: Listing Hidden Files Too
   part: 02-list
@@ -501,6 +511,46 @@ recipes:
   - list
   task: You want to tell folders from files by looking at the names alone.
   batch: list-2
+  status: accepted
+- key: list-see-extended-attributes
+  title: Seeing Extended Attributes of Files
+  part: 02-list
+  chapter: 03-details-and-layout
+  surface: console
+  protocols:
+  - list
+  task: A file carries extended attributes, such as a comment or a download mark, and you want to see them.
+  batch: list-3
+  status: accepted
+- key: list-see-what-is-mounted
+  title: Seeing What Is Mounted on a Folder
+  part: 02-list
+  chapter: 03-details-and-layout
+  surface: console
+  protocols:
+  - list
+  task: You want to know whether a file system, such as a disk or a network share, is mounted on a folder.
+  batch: list-3
+  status: accepted
+- key: list-see-who-owns-files
+  title: Seeing Who Owns a File
+  part: 02-list
+  chapter: 03-details-and-layout
+  surface: console
+  protocols:
+  - list
+  task: You want to know which user and group own a file, by name or by number.
+  batch: list-3
+  status: accepted
+- key: list-shade-sizes-and-dates
+  title: Shading Sizes and Dates by Rank
+  part: 02-list
+  chapter: 03-details-and-layout
+  surface: console
+  protocols:
+  - list
+  task: You want the large files, or the old ones, to stand out in a long listing by their colour.
+  batch: list-3
   status: accepted
 - key: list-show-when-files-were-created-or-opened
   title: Showing a Different Time for Each File

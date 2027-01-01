@@ -5,7 +5,7 @@ key: list-choose-how-sizes-are-shown
 title: Choosing How File Sizes Are Shown
 protocols: [list]
 tier: list
-snip-options: [-l, -f, -b, --binary, -B, --bytes, --no-filesize, --no-permissions, --no-user, --no-time]
+snip-options: [-l, -f, -b, --binary, -B, --bytes, --no-filesize, --no-permissions, --no-user, --no-time, -S, --blocksize]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
@@ -88,3 +88,27 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "\"missing\": "
+
+  - id: space-on-disk
+    claim: "On Linux and macOS, -S adds the space each file takes up on the disk, here 4.1k for files of 2.0k and 1.0k."
+    platforms: [linux, macos]
+    run: 'snip list -l -f -S --no-permissions --no-user --no-time project'
+    expect:
+      exit: 0
+      stdout: "2.0k 4.1k large.log\n1.0k 4.1k small.log\n"
+
+  - id: space-on-disk-binary
+    claim: "On Linux and macOS, -b applies to the space on the disk as well."
+    platforms: [linux, macos]
+    run: 'snip list -l -f -b --blocksize --no-permissions --no-user --no-time project'
+    expect:
+      exit: 0
+      stdout-matches: '\A2\.0Ki 4\.0Ki large\.log\n *1,?000 4\.0Ki small\.log\n\Z'
+
+  - id: no-blocksize-on-windows
+    claim: "On Windows, -S adds no column."
+    platforms: [windows]
+    run: 'snip list -l -f -S --no-permissions --no-user --no-time project'
+    expect:
+      exit: 0
+      stdout: "2.0k large.log\n1.0k small.log\n"

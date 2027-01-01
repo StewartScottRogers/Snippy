@@ -1,0 +1,78 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: list-see-who-owns-files
+title: Seeing Who Owns a File
+protocols: [list]
+tier: list
+snip-options: [-l, -g, -n, --numeric, --smart-group, --no-permissions, --no-time, --no-filesize]
+exit-codes: [0, 2]
+references: [eza, snip-readme]
+
+cases:
+  - id: solution
+    role: solution
+    claim: "On Linux and macOS, -g adds the group and -n writes the owner and the group as numbers."
+    platforms: [linux, macos]
+    run: 'snip list -l -g -n --no-permissions --no-time --no-filesize /etc/passwd'
+    expect:
+      exit: 0
+      stdout: "0 0 /etc/passwd\n"
+
+  - id: by-name
+    claim: "On Linux and macOS, without -n the owner and the group are written by name."
+    platforms: [linux, macos]
+    run: 'snip list -l -g --no-permissions --no-time --no-filesize /etc/passwd'
+    expect:
+      exit: 0
+      stdout-matches: '\Aroot (?:root|wheel) /etc/passwd\n\Z'
+
+  - id: numeric-long-name
+    claim: "On Linux and macOS, the long name of -n is --numeric, and it changes the owner column without -g too."
+    platforms: [linux, macos]
+    run: 'snip list -l --numeric --no-permissions --no-time --no-filesize /etc/passwd'
+    expect:
+      exit: 0
+      stdout: "0 /etc/passwd\n"
+
+  - id: smart-group-same-name
+    claim: "On Linux, with --smart-group, a group with the same name as the owner is written as a colon."
+    platforms: [linux]
+    run: 'snip list -l -g --smart-group --no-permissions --no-time --no-filesize /etc/passwd'
+    expect:
+      exit: 0
+      stdout: "root : /etc/passwd\n"
+
+  - id: smart-group-other-name
+    claim: "On macOS, where the group wheel differs from the owner root, --smart-group writes the name."
+    platforms: [macos]
+    run: 'snip list -l -g --smart-group --no-permissions --no-time --no-filesize /etc/passwd'
+    expect:
+      exit: 0
+      stdout: "root wheel /etc/passwd\n"
+
+  - id: smart-group-without-g
+    claim: "On Linux and macOS, without -g, --smart-group adds no group column."
+    platforms: [linux, macos]
+    run: 'snip list -l --smart-group --no-permissions --no-time --no-filesize /etc/passwd'
+    expect:
+      exit: 0
+      stdout: "root /etc/passwd\n"
+
+  - id: no-owners-on-windows
+    claim: "On Windows, -g, -n and --smart-group add no column."
+    platforms: [windows]
+    fixtures:
+      project/notes.txt: "hi\n"
+    run: 'snip list -l -g -n --smart-group --no-permissions --no-time project'
+    expect:
+      exit: 0
+      stdout: "3 notes.txt\n"
+
+  - id: a-missing-folder-fails
+    claim: "A folder that does not exist gets a message on standard error and exit 2."
+    run: 'snip list -l -g -n missing'
+    expect:
+      exit: 2
+      stdout: ""
+      stderr-contains: "\"missing\": "

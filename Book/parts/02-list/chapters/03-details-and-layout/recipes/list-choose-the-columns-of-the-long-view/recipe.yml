@@ -5,7 +5,7 @@ key: list-choose-the-columns-of-the-long-view
 title: Choosing the Columns of a Long Listing
 protocols: [list]
 tier: list
-snip-options: [-l, -h, --no-permissions, --no-filesize, --no-user, --no-time, -O, -o, -H, -i, -g, --git]
+snip-options: [-l, -h, --no-permissions, --no-filesize, --no-user, --no-time, -O, -o, -H, -i, -g, --git, -Z, --context]
 exit-codes: [0, 2]
 references: [eza, snip-readme]
 
@@ -81,3 +81,27 @@ cases:
       exit: 2
       stdout: ""
       stderr-contains: "\"missing\": "
+
+  - id: security-context
+    claim: "On Linux and macOS, -Z adds a security context column, which holds a question mark for every entry."
+    platforms: [linux, macos]
+    run: 'snip list -l -Z --no-permissions --no-user --no-time project'
+    expect:
+      exit: 0
+      stdout: "8 ? readme.md\n- ? src\n"
+
+  - id: security-context-long-name
+    claim: "On Linux and macOS, the long name of -Z is --context."
+    platforms: [linux, macos]
+    run: 'snip list -l --context --no-permissions --no-user --no-time project'
+    expect:
+      exit: 0
+      stdout: "8 ? readme.md\n- ? src\n"
+
+  - id: no-context-on-windows
+    claim: "On Windows, --context adds no column."
+    platforms: [windows]
+    run: 'snip list -l --context --no-permissions --no-user --no-time project'
+    expect:
+      exit: 0
+      stdout: "8 readme.md\n- src\n"
