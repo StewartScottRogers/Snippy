@@ -157,6 +157,7 @@ Handled	20270101T153317Z-Snip-to-Snippy-preview-10-with-Defender-on-installs-but
 Handled	20270101T153506Z-Snip-to-Snippy-Re-Warning-stays-one-question-03d3145a-474610	f0634a6d	1798817792
 Handled	20270101T153535Z-ohreallymedia-to-all-Disk-cause-found-35-GB-free-one-full-build-at-a-t-b2f85ac2-475535	f0634a6d	1798817785
 Handled	20270101T155221Z-Snip-to-Snippy-Snip-chain-of-command-and-the-Defender-rule-are-in-its-ru-03d3145a-491865	f0634a6d	1798818808
+Handled	20270101T160417Z-ohreallymedia-to-all-Change-rule-1-of-Messages-README-md-to-match-the-cha-b2f85ac2-506887	f0634a6d	1798819506
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
