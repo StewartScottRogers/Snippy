@@ -15,3 +15,4 @@ never turns itself off after three failures, no one switch turns it off, and no 
 - [ ] Start scripts left alone until holding back host updates is shared
 ## Log
 - 2027-01-01 Snippy Cookbook Author: filed. Messages/ is shared by every repository, so a change to it is made in all together.
+- 2027-01-01 Snippy Cookbook Author: the off switch is named in the standard (point 3): %LOCALAPPDATA%\darkfactory\tools-off, or ~/.local/share/darkfactory/tools-off without LOCALAPPDATA. The hook must read it.
