@@ -29,3 +29,13 @@ Everything the factory runs at once uses at most 64 GB of memory in total (ADR-0
 - Before a heavy command (a whole-book verify, a `dotnet` build or test, a container), check the machine's free memory. If the command would push the total past 64 GB, run it smaller: fewer parallel jobs (`dotnet build -m:1`), one case at a time, or a container with `--memory` set to the lane's share.
 - Never stop or slow another lane's processes to make room.
 - If the task cannot be done within the lane's share, park it: write the memory you measured in the Log and open a factory task proposing the change, such as fewer lanes or a smaller step.
+
+## Build output: clear it when the work is done
+
+When a lane or a task that built something is finished, its build output is cleared (Chief of Staff, 2027-01-02) with the publisher's script, from an ohreallymedia checkout beside this one:
+
+```
+pwsh -NoProfile -File ../ohreallymedia/tools/Clear-BuildOutput.ps1 -Root <this checkout's folder name>
+```
+
+It removes only ignored, untracked `bin`, `obj` and `TestResults` folders, and it looks under `C:\repos` only. Never run it while something is building there: the Snippy Cookbook Author runs it, when no lane or build is going.
