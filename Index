@@ -214,6 +214,7 @@ Handled	20270102T100714Z-Snip-to-Snippy-Re-archive-stage-2-the-scope-is-ADR-0014
 Handled	20270102T101055Z-ohreallymedia-to-Snippy-Stewart-approved-both-bsdtar-sources-b2f85ac2-1115752	f0634a6d	1798884692
 Handled	20270102T102749Z-ohreallymedia-to-all-Wind-down-finish-what-is-in-hand-push-report-clos-b2f85ac2-1129214	f0634a6d	1798885707
 Handled	20270102T103041Z-Snip-to-Snippy-Re-Wind-down-Stewart-finish-what-is-in-hand-push-rep-03d3145a-1134937	f0634a6d	1798885902
+Handled	20270102T155910Z-ohreallymedia-to-all-Message-rule-and-build-output-cleanup-b2f85ac2-22778	f0634a6d	1798905919
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
@@ -375,3 +376,4 @@ Outbox	20270102T101121Z-Snippy-to-Snip-Stewart-approved-both-bsdtar-sources-for-
 Outbox	20270102T102818Z-Snippy-to-Snip-Wind-down-Stewart-finish-what-is-in-hand-push-report-f0634a6d-1130161	Snippy	Snip		request			2027-01-02T10:28:18Z	Wind down (Stewart): finish what is in hand, push, report closed to me
 Outbox	20270102T103151Z-Snippy-to-ohreallymedia-Closed-Snippy-and-Snip-everything-pushed-f0634a6d-1137676	Snippy	ohreallymedia		info			2027-01-02T10:31:51Z	Closed: Snippy and Snip, everything pushed
 Outbox	20270102T160512Z-Snippy-to-Snip-Resume-your-parked-work-BL-1065-first-then-BL-1059-f0634a6d-34850	Snippy	Snip		request			2027-01-02T16:05:12Z	Resume your parked work: BL-1065 first, then BL-1059
+Outbox	20270102T160519Z-Snippy-to-ohreallymedia-Re-Message-rule-and-build-output-cleanup-f0634a6d-35091	Snippy	ohreallymedia		reply	20270102T155910Z-ohreallymedia-to-all-Message-rule-and-build-output-cleanup-b2f85ac2-22778	done	2027-01-02T16:05:19Z	Re: Message rule and build-output cleanup
