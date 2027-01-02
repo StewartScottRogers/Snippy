@@ -368,3 +368,4 @@ Outbox	20270102T100601Z-Snippy-to-ohreallymedia-diff-signed-off-and-archive-star
 Outbox	20270102T100809Z-Snippy-to-Snip-archive-options-decided-the-CI-download-is-passed-up-f0634a6d-1113078	Snippy	Snip		info			2027-01-02T10:08:09Z	archive: options decided; the CI download is passed up
 Outbox	20270102T100815Z-Snippy-to-ohreallymedia-For-Stewart-may-Snip-s-CI-download-bsdtar-to-com-f0634a6d-1113243	Snippy	ohreallymedia		request			2027-01-02T10:08:15Z	For Stewart: may Snip's CI download bsdtar to compare archive against? (ADR-0015)
 Outbox	20270102T101121Z-Snippy-to-Snip-Stewart-approved-both-bsdtar-sources-for-CI-f0634a6d-1116467	Snippy	Snip		info			2027-01-02T10:11:21Z	Stewart approved both bsdtar sources for CI
+Outbox	20270102T102818Z-Snippy-to-Snip-Wind-down-Stewart-finish-what-is-in-hand-push-report-f0634a6d-1130161	Snippy	Snip		request			2027-01-02T10:28:18Z	Wind down (Stewart): finish what is in hand, push, report closed to me
