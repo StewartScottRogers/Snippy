@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 Two links that name the same file by different paths, such as `a.conf` and `./a.conf`, differ, since the words differ.
 
-The recipe uses `ln`, which Windows lacks. To see what a link points to, use <<list-a-folder-as-a-tree>>.
+The recipe uses `ln`, which Windows lacks. To see what a link points to, use <<list-handle-symbolic-links>>.
 
 include::.generated/claims.adoc[]
 

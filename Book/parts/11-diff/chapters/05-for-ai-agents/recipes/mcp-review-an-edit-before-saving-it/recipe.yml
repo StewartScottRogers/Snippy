@@ -121,3 +121,17 @@ cases:
     expect:
       exit: 0
       stdout-matches: "\\Aexit 2, isError False\\n.*not found"
+
+  - id: outside-its-folder
+    claim: The server reads a file outside the folder it was started in.
+    program: outside.cs
+    args:
+    - -q
+    - ../app.conf
+    - app.conf
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: |
+        exit 1, isError False
+        Files ../app.conf and app.conf differ

@@ -7,7 +7,7 @@ include::.generated/attributes.adoc[]
 
 ==== Problem
 
-A diff of two files with many repeated lines shows blocks that look larger than the edit you made.
+A diff of two files with many repeated lines marks lines as changed that are in both.
 
 ==== Solution
 
@@ -19,11 +19,11 @@ include::.generated/solution.adoc[]
 
 `diff` can leave out lines that repeat often while it searches, which is fast but may not give the smallest answer. `-d`, or `--minimal`, searches all of them (<<gnu-diff>>).
 
-The two results differ in how they group the changes. Both turn the first file into the second; neither is wrong.
+Here every line of the first file is an `end`, and the second holds one. Without `-d` that shared line is marked as taken out and put back. Both answers turn the first file into the second.
 
 `--horizon-lines` is a finer control of the same thing: how many of the lines the files share at the start and end stay in the search. It rarely matters.
 
-On a large file `-d` takes longer. Use it for reading, when the ordinary output is confusing, and not by habit.
+On a large file `-d` can take longer. Use it for reading, when the ordinary output is confusing, and not by habit.
 
 If the noise is spacing or comments, see <<diff-ignore-spacing-and-case>> first.
 

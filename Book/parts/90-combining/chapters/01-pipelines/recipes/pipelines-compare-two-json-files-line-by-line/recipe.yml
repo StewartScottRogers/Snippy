@@ -82,3 +82,19 @@ cases:
     expect:
       exit: 0
       stdout: ''
+
+  - id: list-order-counts
+    claim: Sorting keys leaves a list in its order, so the same items in another order differ.
+    run: snip json -S . reversed.json | snip diff --strip-trailing-cr -q -L expected -L new list.json -
+    fixtures:
+      list.json: |
+        [
+          1,
+          2
+        ]
+      reversed.json: |
+        [2, 1]
+    expect:
+      exit: 1
+      stdout: |
+        Files expected and new differ

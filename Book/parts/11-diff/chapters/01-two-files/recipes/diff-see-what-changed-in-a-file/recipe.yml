@@ -234,3 +234,18 @@ cases:
       exit: 2
       stderr-contains: none.conf
       stdout: ''
+
+  - id: normal-by-name
+    claim: "--normal asks for the normal output by name."
+    run: "snip diff --normal old.conf new.conf"
+    expect:
+      exit: 1
+      stdout: "2c2\n< port=80\n---\n> port=8080\n6a7\n> proxy=none\n"
+
+  - id: two-formats-with-context
+    claim: --normal with -c is refused with exit code 2 too.
+    run: snip diff --normal -c old.conf new.conf
+    expect:
+      exit: 2
+      stderr-contains: conflicting output style options
+      stdout: ''

@@ -118,3 +118,16 @@ cases:
       exit: 2
       stderr-contains: conflicting
       stdout: ''
+
+  - id: a-moved-line-both-sides
+    claim: "A line that only moved is listed as taken out and as put in."
+    run: "snip diff --unchanged-line-format= --old-line-format=\"-%L\" --new-line-format=\"+%L\" prod.env shuffled.env"
+    fixtures:
+      shuffled.env: |
+        DB_POOL=20
+        TRACE=off
+        TIMEOUT=30
+        DB_HOST=db1
+    expect:
+      exit: 1
+      stdout: "-DB_HOST=db1\n+DB_HOST=db1\n"

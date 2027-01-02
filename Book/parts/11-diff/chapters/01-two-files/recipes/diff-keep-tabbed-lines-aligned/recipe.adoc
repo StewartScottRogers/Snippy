@@ -23,7 +23,7 @@ A mark and a space take two columns, so a tabbed line no longer starts at a tab 
 
 With `-y` the two columns are lined up by tabs; `-t` makes the output hold spaces only, which pastes better. `-W` sets its width.
 
-`--suppress-blank-empty` stops the unified format (`-u`) and the context format writing a space on an empty line, which some editors remove and then the patch does not apply.
+`--suppress-blank-empty` stops the unified format (`-u`) and the context format (`-c`) writing spaces on an empty line, which some editors remove from a saved file.
 
 None of these changes what counts as different. For that, see <<diff-ignore-spacing-and-case>>.
 

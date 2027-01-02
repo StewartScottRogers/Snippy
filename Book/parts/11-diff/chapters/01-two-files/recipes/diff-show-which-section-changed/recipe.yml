@@ -173,3 +173,13 @@ cases:
         -keep=7
         +keep=30
          rotate=daily
+
+  - id: underscore-and-dollar
+    claim: A line that starts with an underscore or a dollar sign serves as a heading too.
+    run: snip diff -U 0 -p -L old -L new old.s new.s
+    fixtures:
+      old.s: "_start:\n mov\n nop\n ret\n$helper:\n add\n nop\n ret\n"
+      new.s: "_start:\n mov\n inc\n ret\n$helper:\n add\n inc\n ret\n"
+    expect:
+      exit: 1
+      stdout: "--- old\n+++ new\n@@ -3 +3 @@ _start:\n- nop\n+ inc\n@@ -7 +7 @@ $helper:\n- nop\n+ inc\n"

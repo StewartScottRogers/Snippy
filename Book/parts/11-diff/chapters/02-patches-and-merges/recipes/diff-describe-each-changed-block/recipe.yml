@@ -92,3 +92,13 @@ cases:
       exit: 2
       stderr-contains: not supported with directories
       stdout: ''
+
+  - id: old-takes-changed
+    claim: "A block of removed lines takes the changed format too, when no old format is given, and has no new lines."
+    run: "snip diff --unchanged-group-format= --changed-group-format=\"[%<|%>]\" had.txt has.txt"
+    fixtures:
+      had.txt: "a\nb\nc\n"
+      has.txt: "a\nc\n"
+    expect:
+      exit: 1
+      stdout: "[b\n|]"

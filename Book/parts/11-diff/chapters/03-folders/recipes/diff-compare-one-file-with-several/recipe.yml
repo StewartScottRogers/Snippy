@@ -90,3 +90,10 @@ cases:
       exit: 1
       stdout: |
         Files base.conf and staging/base.conf differ
+
+  - id: several-to-one
+    claim: "--to-file takes several files too, each compared in turn."
+    run: "snip diff -q --to-file=base.conf app2.conf staging"
+    expect:
+      exit: 1
+      stdout: "Files app2.conf and base.conf differ\nFiles staging/base.conf and base.conf differ\n"

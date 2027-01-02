@@ -16,17 +16,20 @@ references:
 - gnu-diff
 fixtures:
   old.txt: |
-    c
-    d
-    b
-    d
-    b
-    d
-    b
+    end
+    end
+    end
+    end
+    end
+    end
   new.txt: |
-    d
-    c
-    a
+    alpha
+    beta
+    gamma
+    end
+    delta
+    epsilon
+    zeta
   h-old.txt: |
     b
     b
@@ -40,58 +43,68 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: 'With -d the search goes on until it has the fewest changed lines: here the answer is longer to read than without it.'
+    claim: "With -d the line the two files share is kept, and 11 lines are marked as changed."
     run: snip diff -d old.txt new.txt
     expect:
       exit: 1
       stdout: |
-        1,5d0
-        < c
-        < d
-        < b
-        < d
-        < b
-        7c2,3
-        < b
+        0a1,3
+        > alpha
+        > beta
+        > gamma
+        2,6c5,7
+        < end
+        < end
+        < end
+        < end
+        < end
         ---
-        > c
-        > a
+        > delta
+        > epsilon
+        > zeta
 
   - id: quick-answer
-    claim: Without -d a quicker search is used, and the blocks fall differently.
+    claim: "Without -d the quicker search misses the shared line, and all 13 lines are marked."
     run: snip diff old.txt new.txt
     expect:
       exit: 1
       stdout: |
-        1,3d0
-        < c
-        < d
-        < b
-        5,7c2,3
-        < b
-        < d
-        < b
+        1,6c1,7
+        < end
+        < end
+        < end
+        < end
+        < end
+        < end
         ---
-        > c
-        > a
+        > alpha
+        > beta
+        > gamma
+        > end
+        > delta
+        > epsilon
+        > zeta
 
   - id: long-form
-    claim: --minimal is the long form of -d.
+    claim: "--minimal is the long form of -d."
     run: snip diff --minimal old.txt new.txt
     expect:
       exit: 1
       stdout: |
-        1,5d0
-        < c
-        < d
-        < b
-        < d
-        < b
-        7c2,3
-        < b
+        0a1,3
+        > alpha
+        > beta
+        > gamma
+        2,6c5,7
+        < end
+        < end
+        < end
+        < end
+        < end
         ---
-        > c
-        > a
+        > delta
+        > epsilon
+        > zeta
 
   - id: horizon
     claim: --horizon-lines keeps more of the common start and end of the files in the comparison, which can move a change.

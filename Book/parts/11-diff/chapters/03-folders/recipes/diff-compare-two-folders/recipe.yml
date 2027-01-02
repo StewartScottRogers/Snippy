@@ -7,6 +7,7 @@ protocols:
 - diff
 tier: diff
 snip-options:
+- -u
 - -r
 - --recursive
 - -q
@@ -179,3 +180,10 @@ cases:
       exit: 2
       stderr-contains: v3
       stdout: ''
+
+  - id: a-patch-of-the-folder
+    claim: With -r, -u and -N the output is one patch of the whole folder, holding the lines of added and removed files.
+    run: snip diff -r -u -N v1 v2
+    expect:
+      exit: 1
+      stdout-matches: "\\Adiff -r -u -N v1/added\\.txt v2/added\\.txt\\n--- v1/added\\.txt\\t[^\\n]+\\n\\+\\+\\+ v2/added\\.txt\\t[^\\n]+\\n@@ -0,0 \\+1 @@\\n\\+new\\ndiff -r -u -N v1/app\\.conf [\\s\\S]*\\n@@ -1 \\+0,0 @@\\n-old\\n\\Z"

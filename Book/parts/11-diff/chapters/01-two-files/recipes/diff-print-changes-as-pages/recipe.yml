@@ -36,14 +36,14 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: On Linux and macOS, -l sends the output through pr, which heads each page with the command line.
+    claim: On Linux and macOS, -l sends the output through pr, which heads the page with the time, the command line and a page number, and pads it to length.
     run: snip diff -l -L old -L new old.conf new.conf
     platforms:
     - linux
     - macos
     expect:
       exit: 1
-      stdout-matches: "diff -l -L old -L new old new.*\\n2c2\\n< port=80\\n---\\n> port=8080\\n"
+      stdout-matches: "\\d:\\d\\d .*diff -l -L old -L new old new +Page 1\\n[\\s\\S]*\\n2c2\\n< port=80\\n---\\n> port=8080\\n[\\s\\S]*\\n{20}"
 
   - id: long-form
     claim: --paginate is the long form of -l.

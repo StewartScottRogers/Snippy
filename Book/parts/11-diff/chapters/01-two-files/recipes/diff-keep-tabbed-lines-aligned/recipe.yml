@@ -7,6 +7,7 @@ protocols:
 - diff
 tier: diff
 snip-options:
+- -c
 - -t
 - --expand-tabs
 - -T
@@ -101,3 +102,17 @@ cases:
       exit: 2
       stderr-contains: invalid tabsize
       stdout: ''
+
+  - id: context-empty-lines
+    claim: "In the context format an empty line of context is written as two spaces."
+    run: "snip diff -c -L a -L b a.txt b.txt"
+    expect:
+      exit: 1
+      stdout: "*** a\n--- b\n***************\n*** 1,3 ****\n  id\tname\n  \n! 1\tAda\n--- 1,3 ----\n  id\tname\n  \n! 1\tBo\n"
+
+  - id: context-no-trailing-space
+    claim: "--suppress-blank-empty writes them with nothing there too."
+    run: "snip diff -c --suppress-blank-empty -L a -L b a.txt b.txt"
+    expect:
+      exit: 1
+      stdout: "*** a\n--- b\n***************\n*** 1,3 ****\n  id\tname\n\n! 1\tAda\n--- 1,3 ----\n  id\tname\n\n! 1\tBo\n"

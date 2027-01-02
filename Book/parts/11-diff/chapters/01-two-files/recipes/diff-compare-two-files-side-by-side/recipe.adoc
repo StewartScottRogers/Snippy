@@ -23,7 +23,7 @@ include::.generated/solution.adoc[]
 
 `--suppress-common-lines` keeps only the rows that differ. `--left-column` writes a common line once, on the left, marked `(`.
 
-Unlike the other formats, files that are the same are written out too. The exit code still says 0.
+Files that are the same are written out in full, where the normal and unified formats write nothing. The exit code still says 0.
 
 snip refuses a width over 1,000,000; no screen is that wide.
 

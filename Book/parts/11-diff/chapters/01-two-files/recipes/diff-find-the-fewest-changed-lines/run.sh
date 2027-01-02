@@ -4,18 +4,21 @@
 set -e
 case "$0" in *run.sh) cd "$(dirname "$0")" ;; esac
 cat > old.txt <<'EOF'
-c
-d
-b
-d
-b
-d
-b
+end
+end
+end
+end
+end
+end
 EOF
 cat > new.txt <<'EOF'
-d
-c
-a
+alpha
+beta
+gamma
+end
+delta
+epsilon
+zeta
 EOF
 cat > h-old.txt <<'EOF'
 b

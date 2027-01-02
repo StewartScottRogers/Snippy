@@ -7,6 +7,7 @@ protocols:
 - diff
 tier: diff
 snip-options:
+- -f
 - --strip-trailing-cr
 - --binary
 - -b
@@ -103,3 +104,19 @@ cases:
       exit: 1
       stdout: |
         Files unix.txt and short.txt differ
+
+  - id: brief-and-stripped
+    claim: With -q and --strip-trailing-cr together the two files are the same.
+    run: snip diff -q --strip-trailing-cr windows.txt unix.txt
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: forward-script-binary
+    claim: "On Windows, --binary does the same for -f -q."
+    run: "snip diff -f -q --binary unix.txt short.txt"
+    platforms:
+    - windows
+    expect:
+      exit: 1
+      stdout: "Files unix.txt and short.txt differ\n"

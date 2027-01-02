@@ -53,13 +53,21 @@ cases:
       stdout: |
         Files report.csv and changed.csv differ
 
-  - id: long-forms
-    claim: --brief and --report-identical-files are the long forms.
-    run: snip diff --brief --report-identical-files report.csv changed.csv
+  - id: long-brief
+    claim: --brief is the long form of -q.
+    run: snip diff --brief report.csv changed.csv
     expect:
       exit: 1
       stdout: |
         Files report.csv and changed.csv differ
+
+  - id: long-report
+    claim: --report-identical-files is the long form of -s.
+    run: snip diff --report-identical-files report.csv copy.csv
+    expect:
+      exit: 0
+      stdout: |
+        Files report.csv and copy.csv are identical
 
   - id: silence-means-same
     claim: Without -s, files that are the same give no output at all.

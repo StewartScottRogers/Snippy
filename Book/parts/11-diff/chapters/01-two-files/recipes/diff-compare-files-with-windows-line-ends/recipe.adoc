@@ -19,11 +19,11 @@ include::.generated/solution.adoc[]
 
 Windows ends a line with a carriage return and a line feed, Linux and macOS with a line feed. To `diff` the carriage return is part of the line (<<gnu-diff>>).
 
-`--strip-trailing-cr` removes it from both files before comparing. It works on the text only, so `-q` without it still reports the bytes.
+`--strip-trailing-cr` removes it from both files before comparing, with `-q` as well. `-q` without it still reports that the files differ.
 
 `-b` hides the difference too, but also hides other changes of space. Use it only when you mean both.
 
-`--binary` matters on Windows alone, and there where `-e` is used with `-q`: it compares the bytes. Elsewhere it changes nothing.
+`--binary` matters on Windows alone, beside `-q` with `-e` or `-f`: it makes them compare the bytes. On Linux and macOS they already do.
 
 To find which files in a folder have Windows line ends, use <<search-find-files-with-windows-line-endings>>.
 

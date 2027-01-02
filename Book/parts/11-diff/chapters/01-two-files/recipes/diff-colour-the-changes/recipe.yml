@@ -78,3 +78,24 @@ cases:
       exit: 2
       stderr-contains: invalid color
       stdout: ''
+
+  - id: last-one-wins
+    claim: "--color=never after --color=always turns colour off."
+    run: "snip diff --color=always --color=never old.txt new.txt"
+    expect:
+      exit: 1
+      stdout: "2c2\n< two\n---\n> 2\n"
+
+  - id: alone-is-auto
+    claim: "--color alone, given after --color=always, sets auto again, and into a pipe there are no codes."
+    run: "snip diff --color=always --color old.txt new.txt"
+    expect:
+      exit: 1
+      stdout: "2c2\n< two\n---\n> 2\n"
+
+  - id: heading-colours
+    claim: "In --palette, hd colours the file names and ln the @@ line."
+    run: "snip diff --color=always --palette=hd=32:ln=33 -u -L old -L new old.txt new.txt"
+    expect:
+      exit: 1
+      stdout: "\u001b[32m--- old\u001b[0m\n\u001b[32m+++ new\u001b[0m\n\u001b[33m@@ -1,3 +1,3 @@\u001b[0m\n one\n\u001b[31m-two\u001b[0m\n\u001b[32m+2\u001b[0m\n three\n"

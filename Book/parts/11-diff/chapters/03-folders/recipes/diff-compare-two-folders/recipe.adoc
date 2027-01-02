@@ -23,6 +23,8 @@ include::.generated/solution.adoc[]
 
 `-N`, or `--new-file`, compares a missing file with an empty one, which is what a patch needs for files added or removed. `-P`, or `--unidirectional-new-file`, does that only for files that were added.
 
+For a patch of the whole folder, give `-u` with `-r` and `-N`, and save the output to a file.
+
 `-s` also lists what is the same. Names are listed in character order, so capitals come first.
 
 To match files by content whatever their names, use <<duplicates-compare-two-folders>>.
