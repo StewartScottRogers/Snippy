@@ -364,3 +364,4 @@ Outbox	20270102T100427Z-Snippy-to-Snip-Stewart-snip-diff-is-complete-start-archi
 Outbox	20270102T100556Z-Snippy-to-Snip-archive-stage-2-the-scope-is-ADR-0014-build-it-f0634a6d-1110503	Snippy	Snip		request			2027-01-02T10:05:56Z	archive, stage 2: the scope is ADR-0014; build it
 Outbox	20270102T100601Z-Snippy-to-ohreallymedia-diff-signed-off-and-archive-started-recorded-sc-f0634a6d-1110629	Snippy	ohreallymedia		info			2027-01-02T10:06:01Z	diff signed off and archive started: recorded, scope sent to Snip
 Outbox	20270102T100809Z-Snippy-to-Snip-archive-options-decided-the-CI-download-is-passed-up-f0634a6d-1113078	Snippy	Snip		info			2027-01-02T10:08:09Z	archive: options decided; the CI download is passed up
+Outbox	20270102T100815Z-Snippy-to-ohreallymedia-For-Stewart-may-Snip-s-CI-download-bsdtar-to-com-f0634a6d-1113243	Snippy	ohreallymedia		request			2027-01-02T10:08:15Z	For Stewart: may Snip's CI download bsdtar to compare archive against? (ADR-0015)
