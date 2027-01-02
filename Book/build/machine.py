@@ -470,13 +470,6 @@ def getting_started_markdown(site, index):
 
 - The .NET 10 SDK: https://dotnet.microsoft.com/download
 
-## Windows: Microsoft Defender flags Snippy.Snip.Api (1 January 2027)
-
-Microsoft Defender flags `Snip.Csvkit.Sqlite.UnitLibrary.dll`, inside `Snippy.Snip.Api` (0.1.0-preview.6 included), as
-`Trojan:MSIL/FormBook.CD!MTB`. Snip's developers think it is a false positive; that is not proven. Until it is settled,
-do not use that library on Windows, and do not switch Defender off or add an exclusion. The `Snippy.Snip` tool at
-0.1.0-preview.6 scanned clean on x64 (Arm64 not checked); keep to that version.
-
 ## The packages
 
 {packages}

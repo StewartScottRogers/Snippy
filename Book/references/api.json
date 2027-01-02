@@ -1,6 +1,6 @@
 {
  "packages": {
-  "Snippy.Snip.Api": "0.1.0-preview.6"
+  "Snippy.Snip.Api": "0.1.0-preview.11"
  },
  "types": [
   {
@@ -14,7 +14,7 @@
     {
      "kind": "method",
      "name": "RunAsync",
-     "signature": "Task<SnipResult> RunAsync(IReadOnlyList<string> arguments, string standardInput = \"\", CancellationToken cancellationToken = default)"
+     "signature": "Task<SnipResult> RunAsync(IReadOnlyList<string> arguments, string? standardInput = null, CancellationToken cancellationToken = default)"
     },
     {
      "kind": "constructor",
