@@ -108,12 +108,12 @@ cases:
         red
 
   - id: long-numbers
-    claim: 'Two numbers of twenty digits that differ in the last one are taken for one number, and the exit code is 0.'
+    claim: 'Two numbers of twenty digits that differ in the last one stay two, and the exit code is 0.'
     run: 'snip json -c "map(.id) | unique" long.json'
     expect:
       exit: 0
       stdout: |
-        [10000000000000000001]
+        [10000000000000000001,10000000000000000002]
 
   - id: accented-capitals
     claim: 'ascii_downcase changes A to Z only, so Évry and évry stay two cities.'

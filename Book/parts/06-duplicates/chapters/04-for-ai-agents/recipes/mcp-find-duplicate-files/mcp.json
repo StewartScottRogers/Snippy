@@ -3,7 +3,7 @@
     "snip": {
       "command": "dnx",
       "args": [
-        "Snippy.Snip.Mcp@0.1.0-preview.6",
+        "Snippy.Snip.Mcp@0.1.0-preview.11",
         "--yes"
       ]
     }

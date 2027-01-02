@@ -80,13 +80,13 @@ cases:
       stdout: "exit 1, isError False\n"
 
   - id: empty-text-without-a-dash
-    claim: "Without -, empty text counts as none, and snip_search searches the files in the server's folder instead."
+    claim: "Without -, empty text is still what snip_search searches: exit code 1 and no output."
     program: raw.cs
     args: ["snip_search", "{\"arguments\": [\"teapot\"], \"standardInput\": \"\"}"]
     timeout: 180
     expect:
       exit: 0
-      stdout: "exit 0, isError False\nnotes.txt:one teapot, blue\n"
+      stdout: "exit 1, isError False\n"
 
   - id: no-text-for-jq
     claim: "With no file and no standardInput, snip_json has no input: it prints nothing and exits 0."

@@ -77,10 +77,10 @@ cases:
       stderr-contains: "missing"
 
   - id: no-folder
-    claim: "With no folder named, the call succeeds and returns nothing."
+    claim: "With no folder named, the call draws the server's folder."
     program: list.cs
     args: ["-T"]
     timeout: 180
     expect:
       exit: 0
-      stdout: ""
+      stdout: ".\n\u2514\u2500\u2500 project\n    \u251c\u2500\u2500 cache\n    \u2502   \u2514\u2500\u2500 page.txt\n    \u251c\u2500\u2500 readme.md\n    \u2514\u2500\u2500 src\n        \u251c\u2500\u2500 app.cs\n        \u2514\u2500\u2500 web\n            \u2514\u2500\u2500 page.html\n"

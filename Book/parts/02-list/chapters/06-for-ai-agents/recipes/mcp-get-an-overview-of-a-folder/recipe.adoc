@@ -27,7 +27,7 @@ Hidden files are left out until you add `-a`. With `--git-ignore`, the `.git` fo
 
 To choose what to read by size, ask for a long listing, `-l`, with `-B` for bytes. `--no-permissions`, `--no-user` and `--no-time` drop the other columns.
 
-A missing folder gives exit code 2. Always name the folder: with none, the call returns nothing and exit code 0, which an agent could read as an empty folder.
+A missing folder gives exit code 2. With no folder named, the call draws the server{apos}s folder, so name the one you mean.
 
 To find one file by its name, use <<mcp-find-files-by-name-or-age>> instead.
 

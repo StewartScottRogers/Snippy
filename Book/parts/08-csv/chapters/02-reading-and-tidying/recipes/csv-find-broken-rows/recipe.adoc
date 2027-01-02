@@ -37,7 +37,7 @@ To go on without the broken rows, add `--omit-error-rows` and send standard outp
 
 A row broken in two by a stray line break is a different fault from a missing value. `--join-short-rows` joins the halves with a line break inside the value, or with the string given to `--separator`.
 
-Add `--omit-error-rows` when you join. Without it the first half stays in the output beside the joined row. Do not add `--length-mismatch` or `-a` to a join. Snip 0.1.0-preview.6 has a fault there: on this file the command fails partway, with an internal error and exit code 1.
+Add `--omit-error-rows` when you join. Without it the first half stays in the output beside the joined row. Do not add `--length-mismatch` or `-a` to a join. `csvclean` has a fault there, which Snip keeps from csvkit 2.2.0: on this file the command fails partway, with an internal error and exit code 1.
 
 `--join-short-rows` and `--fill-short-rows` cannot be used together.
 

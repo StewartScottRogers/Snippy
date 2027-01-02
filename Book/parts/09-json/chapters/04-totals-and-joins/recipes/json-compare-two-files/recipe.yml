@@ -92,12 +92,12 @@ cases:
         false
 
   - id: long-numbers
-    claim: 'Two numbers of twenty digits that differ in the last one are called equal, with exit code 0.'
+    claim: 'Two numbers of twenty digits that differ in the last one are called different, with exit code 1.'
     run: 'snip json -s -e ".[0] == .[1]" long-1.json long-2.json'
     expect:
-      exit: 0
+      exit: 1
       stdout: |
-        true
+        false
 
   - id: two-empty-files
     claim: 'Two empty files are called equal, with exit code 0.'
