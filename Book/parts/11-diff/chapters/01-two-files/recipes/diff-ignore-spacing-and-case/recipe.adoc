@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-ignore-spacing-and-case]]
+=== Ignoring Differences in Spacing and Case
+
+==== Problem
+
+Two files say the same thing with different spacing or capitals, and you want only the changes that matter.
+
+==== Solution
+
+Ignore case with `-i` and changes in the amount of space with `-b`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-i`, or `--ignore-case`, treats capitals and small letters alike. `-b`, or `--ignore-space-change`, treats any run of spaces and tabs as the same, and ignores it at the end of a line (<<gnu-diff>>).
+
+`-w`, or `--ignore-all-space`, ignores white space altogether. Use it when spaces appear around signs such as `=`, where `-b` does not help.
+
+`-Z`, or `--ignore-trailing-space`, ignores only space at the end of lines. `-E`, or `--ignore-tab-expansion`, treats a tab and the spaces it fills as equal.
+
+Each option widens what counts as equal, so choose the narrowest that does the job. In code where indentation means something, `-w` can hide a real change.
+
+The options only affect which lines count as different. Lines that are shown are written as they stand in the files.
+
+For line ends from Windows, see <<diff-compare-files-with-windows-line-ends>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-ignore-comments-and-blank-lines>> for leaving lines out.
+* <<gnu-diff>>, whose options `snip diff` follows.

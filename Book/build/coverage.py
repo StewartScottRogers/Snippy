@@ -18,7 +18,7 @@ import verify
 
 CSV_TOOLS = ("csvclean csvcut csvformat csvgrep csvjoin csvjson csvlook csvpy csvsort csvsql csvstack csvstat "
              "in2csv sql2csv").split()
-COMMANDS = ["find", "list", "search", "view", "fuzzy", "duplicates", "disk", "json", *CSV_TOOLS]
+COMMANDS = ["find", "list", "search", "view", "fuzzy", "duplicates", "disk", "json", *CSV_TOOLS, "diff"]
 # "-x, --long", "-d DELIMITER, --delimiter DELIMITER" or "--long" at the start of a help line.
 SHORT_LINE = re.compile(r"(?m)^  -([A-Za-z0-9])  ")
 OPTION_LINE = re.compile(r"(?m)^ {0,10}(?:[-+]([A-Za-z0-9.@])(?:[ =]?[A-Z_<\[][^\s,]*)?,\s+)?(--[A-Za-z][A-Za-z0-9-]*)")
@@ -72,7 +72,13 @@ def main():
             failed.append(name)
             continue
         options = {}
-        for short, long in OPTION_LINE.findall(text):
+        if name == "diff":      # diff's help puts several spellings and options on one line
+            for line in text.splitlines():
+                longs = re.findall(r"(?<![\w-])--[a-z][a-z-]*", line)
+                short = re.match(r"  -([A-Za-z])[ ,]", line)
+                for long in longs:
+                    options.setdefault(long, short[1] if short and len(longs) == 1 else "")
+        for short, long in (OPTION_LINE.findall(text) if name != "diff" else []):
             options.setdefault(long, short)
         if not options:     # duplicates has short options only, as duff
             options = {f"-{o}": o for o in SHORT_LINE.findall(text)}

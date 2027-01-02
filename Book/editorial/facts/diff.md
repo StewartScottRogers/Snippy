@@ -1,5 +1,7 @@
 # `snip diff`: what to know before writing
 
+Preview.11 takes `-l` (not on Windows, no `pr`; the MCP server refuses it) and `--no-dereference`; of GNU diff's help only `--speed-large-files` is refused (`Original/Diff/SCOPE.md` at the tag). The notes below are from preview.9.
+
 From Snip's answers of 2026-12-31 about preview.9. Not yet measured here: try each against the released package before claiming it. Scope: `Original/Diff/SCOPE.md` in the Snip repository.
 
 - Not taken: `-l`, `--no-dereference`, `--speed-large-files`. `--help` and `--version` write Snip's own words.

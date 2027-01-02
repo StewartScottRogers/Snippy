@@ -1,0 +1,189 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-compare-two-folders
+title: Comparing Two Folders
+protocols:
+- diff
+tier: diff
+snip-options:
+- -u
+- -r
+- --recursive
+- -q
+- -N
+- --new-file
+- -P
+- --unidirectional-new-file
+- -s
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  v1/app.conf: |
+    port=80
+  v2/app.conf: |
+    port=8080
+  v1/same.txt: |
+    a
+  v2/same.txt: |
+    a
+  v1/gone.txt: |
+    old
+  v2/added.txt: |
+    new
+  v1/docs/note.md: |
+    first
+  v2/docs/note.md: |
+    second
+  copy/same.txt: |
+    a
+  again/same.txt: |
+    a
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'With -r and -q every file in both folders and below is compared: each that differs is named, and each that only one side has.'
+    run: snip diff -r -q v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v2: added.txt
+        Files v1/app.conf and v2/app.conf differ
+        Files v1/docs/note.md and v2/docs/note.md differ
+        Only in v1: gone.txt
+
+  - id: top-level-only
+    claim: Without -r the folders inside are only named as common.
+    run: snip diff -q v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v2: added.txt
+        Files v1/app.conf and v2/app.conf differ
+        Common subdirectories: v1/docs and v2/docs
+        Only in v1: gone.txt
+
+  - id: with-the-lines
+    claim: Without -q the changes in each file are written under a line naming the comparison.
+    run: snip diff -r v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v2: added.txt
+        diff -r v1/app.conf v2/app.conf
+        1c1
+        < port=80
+        ---
+        > port=8080
+        diff -r v1/docs/note.md v2/docs/note.md
+        1c1
+        < first
+        ---
+        > second
+        Only in v1: gone.txt
+
+  - id: identical-too
+    claim: -s also names the files that are the same.
+    run: snip diff -r -q -s v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v2: added.txt
+        Files v1/app.conf and v2/app.conf differ
+        Files v1/docs/note.md and v2/docs/note.md differ
+        Only in v1: gone.txt
+        Files v1/same.txt and v2/same.txt are identical
+
+  - id: missing-as-empty
+    claim: With -N a file on one side only is compared with an empty one, and so is said to differ.
+    run: snip diff -r -q -N v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Files v1/added.txt and v2/added.txt differ
+        Files v1/app.conf and v2/app.conf differ
+        Files v1/docs/note.md and v2/docs/note.md differ
+        Files v1/gone.txt and v2/gone.txt differ
+
+  - id: long-forms
+    claim: --recursive and --new-file are the long forms of -r and -N.
+    run: snip diff --recursive --brief --new-file v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Files v1/added.txt and v2/added.txt differ
+        Files v1/app.conf and v2/app.conf differ
+        Files v1/docs/note.md and v2/docs/note.md differ
+        Files v1/gone.txt and v2/gone.txt differ
+
+  - id: added-only
+    claim: -P treats only a missing first file as empty, so a file that was added is compared and one that was removed is still only listed.
+    run: snip diff -r -q -P v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Files v1/added.txt and v2/added.txt differ
+        Files v1/app.conf and v2/app.conf differ
+        Files v1/docs/note.md and v2/docs/note.md differ
+        Only in v1: gone.txt
+
+  - id: long-one-way
+    claim: --unidirectional-new-file is the long form of -P.
+    run: snip diff -r -q --unidirectional-new-file v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Files v1/added.txt and v2/added.txt differ
+        Files v1/app.conf and v2/app.conf differ
+        Files v1/docs/note.md and v2/docs/note.md differ
+        Only in v1: gone.txt
+
+  - id: same-folders
+    claim: Two folders with the same files give no output and exit code 0.
+    run: snip diff -r -q copy again
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: order-and-whole-folders
+    claim: Names are listed in character order, capitals first, and a folder only on one side is named once, whatever it holds.
+    run: snip diff -r -q left right
+    fixtures:
+      left/Zeta.txt: |
+        z
+      left/alpha.txt: |
+        a
+      left/extra/one.txt: |
+        1
+      left/extra/two.txt: |
+        2
+      left/both.txt: |
+        b
+      right/both.txt: |
+        b
+    expect:
+      exit: 1
+      stdout: |
+        Only in left: Zeta.txt
+        Only in left: alpha.txt
+        Only in left: extra
+
+  - id: a-missing-folder
+    claim: A folder that is not there gives exit code 2.
+    run: snip diff -r -q v1 v3
+    expect:
+      exit: 2
+      stderr-contains: v3
+      stdout: ''
+
+  - id: a-patch-of-the-folder
+    claim: With -r, -u and -N the output is one patch of the whole folder, holding the lines of added and removed files.
+    run: snip diff -r -u -N v1 v2
+    expect:
+      exit: 1
+      stdout-matches: "\\Adiff -r -u -N v1/added\\.txt v2/added\\.txt\\n--- v1/added\\.txt\\t[^\\n]+\\n\\+\\+\\+ v2/added\\.txt\\t[^\\n]+\\n@@ -0,0 \\+1 @@\\n\\+new\\ndiff -r -u -N v1/app\\.conf [\\s\\S]*\\n@@ -1 \\+0,0 @@\\n-old\\n\\Z"

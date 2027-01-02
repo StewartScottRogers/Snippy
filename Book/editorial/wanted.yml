@@ -39,9 +39,9 @@ jobs:
 - {id: 32, who: person, answer: "yes", recipes: [find-rename-files-in-bulk], job: "Change every .jpeg extension to .jpg across the whole folder."}
 - {id: 33, who: person, answer: "part", recipes: [find-print-each-result-your-way], gap: rename, job: "Strip the spaces and odd symbols out of all these file names so the upload will accept them."}
 - {id: 34, who: person, answer: "no", recipes: [], gap: move-copy, job: "Sort the jumble in my Downloads folder into subfolders by month."}
-- {id: 35, who: person, answer: "no", recipes: [], gap: diff, job: "What is different between the two versions of this configuration file?"}
-- {id: 36, who: person, answer: "part", recipes: [duplicates-compare-two-folders], gap: diff, job: "Which files exist in the backup folder but are missing from the original, and the other way round?"}
-- {id: 37, who: person, answer: "part", recipes: [duplicates-compare-two-folders, duplicates-compare-byte-by-byte], gap: diff, job: "Confirm that the copy on the external drive is byte-for-byte identical to the source."}
+- {id: 35, who: person, answer: "yes", recipes: [diff-see-what-changed-in-a-file], job: "What is different between the two versions of this configuration file?"}
+- {id: 36, who: person, answer: "yes", recipes: [diff-compare-two-folders, duplicates-compare-two-folders], job: "Which files exist in the backup folder but are missing from the original, and the other way round?"}
+- {id: 37, who: person, answer: "yes", recipes: [diff-compare-two-folders, diff-check-that-two-files-are-identical, duplicates-compare-byte-by-byte], job: "Confirm that the copy on the external drive is byte-for-byte identical to the source."}
 - {id: 38, who: person, answer: "no", recipes: [], gap: move-copy, job: "Copy only the files that are new or changed to the backup drive."}
 - {id: 39, who: person, answer: "no", recipes: [], gap: archive, job: "Zip up last year's reports into one archive."}
 - {id: 40, who: person, answer: "no", recipes: [], gap: archive, job: "Show me what is inside this archive without unpacking it."}
@@ -98,7 +98,7 @@ jobs:
 - {id: 91, who: person, answer: "no", recipes: [], gap: doc-render, job: "Turn these Markdown notes into a single document I can print."}
 - {id: 92, who: person, answer: "no", recipes: [], gap: git-history, job: "List the ten files in this project that have been edited most often."}
 - {id: 93, who: person, answer: "no", recipes: [], gap: watch, job: "Warn me when a new file lands in the incoming folder."}
-- {id: 94, who: person, answer: "part", recipes: [json-list-the-field-names, json-compare-two-files], gap: diff, job: "Find which settings in the production config are missing from the test config."}
+- {id: 94, who: person, answer: "part", recipes: [json-list-the-field-names, json-compare-two-files, pipelines-compare-two-json-files-line-by-line], gap: recipe, job: "Find which settings in the production config are missing from the test config."}
 - {id: 95, who: person, answer: "yes", recipes: [json-put-the-keys-in-order], job: "Reorder the keys in these two JSON files so that a comparison only shows real differences."}
 - {id: 96, who: person, answer: "no", recipes: [], gap: doc-text, job: "Which spreadsheets contain formulas that link to files that no longer exist?"}
 - {id: 97, who: person, answer: "yes", recipes: [view-a-file-with-line-numbers], job: "Number every line of this script so I can talk a colleague through it."}

@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-check-that-two-files-are-identical]]
+=== Checking That Two Files Are the Same
+
+==== Problem
+
+You copied or restored a file and want a yes or no: is it exactly the same as the source?
+
+==== Solution
+
+Compare them with `-q` and `-s`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-q`, or `--brief`, says only that files differ. `-s`, or `--report-identical-files`, says when they are the same; without it, silence means the same (<<gnu-diff>>).
+
+In a script, use the exit code and not the words: 0 same, 1 different, 2 trouble. A missing file is 2, so a failed copy is not taken for a changed one.
+
+Every byte counts, including the line end at the end of the last line. To leave some differences out, see <<diff-ignore-spacing-and-case>>.
+
+A file with a zero byte near its start is binary, and only whether it differs is said. `-a`, or `--text`, compares it as lines anyway.
+
+To compare every file in two folders, use <<diff-compare-two-folders>>. To find copies among many files, use <<duplicates-find-identical-files-under-a-folder>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-compare-two-folders>> for whole folders.
+* <<duplicates-compare-byte-by-byte>> for finding identical files.
+* <<gnu-diff>>, whose options `snip diff` follows.

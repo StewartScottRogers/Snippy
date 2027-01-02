@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: pipelines-compare-two-json-files-line-by-line
+title: Comparing Two JSON Files Line by Line
+protocols:
+- json
+- diff
+tier: combining
+snip-options:
+- -S
+- --strip-trailing-cr
+- -u
+- -L
+exit-codes:
+- 0
+- 1
+references:
+- jq
+- gnu-diff
+fixtures:
+  expected.json: |
+    {
+      "name": "shop",
+      "port": 80,
+      "tls": true
+    }
+  new.json: |
+    {"tls": true, "port": 8080, "name": "shop"}
+  same.json: |
+    {"tls": true, "port": 80, "name": "shop"}
+
+cases:
+  - id: solution
+    role: solution
+    claim: json -S writes the new file in sorted keys and one layout, and diff compares it with the expected file, naming only the line that changed.
+    run: snip json -S . new.json | snip diff --strip-trailing-cr -u -L expected -L new expected.json -
+    expect:
+      exit: 1
+      stdout: |
+        --- expected
+        +++ new
+        @@ -1,5 +1,5 @@
+         {
+           "name": "shop",
+        -  "port": 80,
+        +  "port": 8080,
+           "tls": true
+         }
+
+  - id: order-does-not-count
+    claim: A file with the same values in another order and layout gives no output and exit code 0.
+    run: snip json -S . same.json | snip diff --strip-trailing-cr -u expected.json -
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: without-sorting
+    claim: Without -S the keys keep the file's order, and lines differ that hold the same values.
+    run: snip json . same.json | snip diff --strip-trailing-cr -q -L expected -L new expected.json -
+    expect:
+      exit: 1
+      stdout: |
+        Files expected and new differ
+
+  - id: windows-line-ends
+    claim: On Windows json ends lines with a carriage return, so without --strip-trailing-cr even the same file differs.
+    run: snip json -S . same.json | snip diff -q -L expected -L new expected.json -
+    platforms:
+    - windows
+    expect:
+      exit: 1
+      stdout: |
+        Files expected and new differ
+
+  - id: elsewhere
+    claim: On Linux and macOS the option is not needed.
+    run: snip json -S . same.json | snip diff -q expected.json -
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: list-order-counts
+    claim: Sorting keys leaves a list in its order, so the same items in another order differ.
+    run: snip json -S . reversed.json | snip diff --strip-trailing-cr -q -L expected -L new list.json -
+    fixtures:
+      list.json: |
+        [
+          1,
+          2
+        ]
+      reversed.json: |
+        [2, 1]
+    expect:
+      exit: 1
+      stdout: |
+        Files expected and new differ

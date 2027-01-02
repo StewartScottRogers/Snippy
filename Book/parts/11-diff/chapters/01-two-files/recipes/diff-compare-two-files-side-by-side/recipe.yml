@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-compare-two-files-side-by-side
+title: Comparing Two Files Side by Side
+protocols:
+- diff
+tier: diff
+snip-options:
+- -y
+- --side-by-side
+- -W
+- --width
+- --left-column
+- --suppress-common-lines
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  old.conf: |
+    server=web01
+    port=80
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+  new.conf: |
+    server=web01
+    port=8080
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+    proxy=none
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'With -y the files stand in two columns: | marks a changed line, > one only in the second file and < one only in the first.'
+    run: snip diff -y -W 40 old.conf new.conf
+    expect:
+      exit: 1
+      stdout: "server=web01\t\tserver=web01\nport=80\t\t   |\tport=8080\nretries=3\t\tretries=3\ntimeout=30\t\ttimeout=30\nlog=info\t\tlog=info\nuser=deploy\t\tuser=deploy\n\t\t   >\tproxy=none\n"
+
+  - id: only-the-changes
+    claim: --suppress-common-lines leaves out the lines both files have.
+    run: snip diff -y -W 40 --suppress-common-lines old.conf new.conf
+    expect:
+      exit: 1
+      stdout: "port=80\t\t   |\tport=8080\n\t\t   >\tproxy=none\n"
+
+  - id: common-lines-once
+    claim: --left-column writes a common line in the first column only, marked (.
+    run: snip diff -y -W 40 --left-column old.conf new.conf
+    expect:
+      exit: 1
+      stdout: "server=web01\t   (\nport=80\t\t   |\tport=8080\nretries=3\t   (\ntimeout=30\t   (\nlog=info\t   (\nuser=deploy\t   (\n\t\t   >\tproxy=none\n"
+
+  - id: long-spellings
+    claim: --side-by-side and --width are the long forms of -y and -W.
+    run: snip diff --side-by-side --width=40 old.conf new.conf
+    expect:
+      exit: 1
+      stdout: "server=web01\t\tserver=web01\nport=80\t\t   |\tport=8080\nretries=3\t\tretries=3\ntimeout=30\t\ttimeout=30\nlog=info\t\tlog=info\nuser=deploy\t\tuser=deploy\n\t\t   >\tproxy=none\n"
+
+  - id: default-width
+    claim: Without -W the output is 130 columns wide.
+    run: snip diff -y --suppress-common-lines old.conf new.conf
+    expect:
+      exit: 1
+      stdout: "port=80\t\t\t\t\t\t\t      |\tport=8080\n\t\t\t\t\t\t\t      >\tproxy=none\n"
+
+  - id: removed-lines
+    claim: A line only in the first file is marked <.
+    run: snip diff -y -W 40 --suppress-common-lines new.conf old.conf
+    expect:
+      exit: 1
+      stdout: "port=8080\t   |\tport=80\nproxy=none\t   <\n"
+
+  - id: same-files
+    claim: Files that are the same are still written out in full, with exit code 0.
+    run: snip diff -y -W 40 old.conf old.conf
+    expect:
+      exit: 0
+      stdout: "server=web01\t\tserver=web01\nport=80\t\t\tport=80\nretries=3\t\tretries=3\ntimeout=30\t\ttimeout=30\nlog=info\t\tlog=info\nuser=deploy\t\tuser=deploy\n"
+
+  - id: long-lines
+    claim: A line too long for its column is cut.
+    run: snip diff -y -W 40 long-a.txt long-b.txt
+    fixtures:
+      long-a.txt: |
+        alpha bravo charlie delta echo
+      long-b.txt: |
+        alpha bravo charlie delta golf
+    expect:
+      exit: 1
+      stdout: "alpha bravo char   |\talpha bravo char\n"
+
+  - id: no-width
+    claim: A width that is not a number is refused with exit code 2.
+    run: snip diff -y -W wide old.conf new.conf
+    expect:
+      exit: 2
+      stderr-contains: invalid width
+      stdout: ''
+
+  - id: too-wide
+    claim: snip refuses a width over 1,000,000, with exit code 2.
+    run: snip diff -y -W 2000000 old.conf new.conf
+    expect:
+      exit: 2
+      stdout: ''
+      stderr-contains: a width over 1000000

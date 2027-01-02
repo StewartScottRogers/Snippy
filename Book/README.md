@@ -12,7 +12,7 @@ A cookbook in the Problem / Solution / Discussion form. Every recipe shows one t
 | `book.adoc` | The spine; includes the generated chapter order |
 | `front-matter/` | Foreword (the author's own hand) and preface |
 | `parts/<part>/chapters/<chapter>/recipes/<key>/` | One folder per recipe: `recipe.yml` (the executable specification), `recipe.adoc` (the prose), generated `run.sh` and `run.ps1`, `verified.yml`, fixtures |
-| `references/` | The bibliography by citation key, the ten commands (`protocols.yml`, ADR-0003), and the API reference data |
+| `references/` | The bibliography by citation key, the commands (`protocols.yml`, ADR-0003), and the API reference data |
 | `templates/` | Copy a template to start a recipe |
 | `images/` | The chihuahua (`chihuahua.svg`), its head as the mark and site icon (`mark.svg`), the cover (`cover.svg`), and the Gource film of the source growing with its cover cuts (`snippy-history*`, made by `build/film.py`); all rights reserved |
 | `site/` | The landing page template; `build/site.py` builds it into `out/site/` |

@@ -1,0 +1,143 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-write-an-edit-script
+title: Writing the Changes as an Edit Script
+protocols:
+- diff
+tier: diff
+snip-options:
+- -e
+- --ed
+- -f
+- --forward-ed
+- -n
+- --rcs
+- -s
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  old.conf: |
+    server=web01
+    port=80
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+  new.conf: |
+    server=web01
+    port=8080
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+    proxy=none
+  cut.conf: "server=web01\nport=80\nretries=3\ntimeout=30\nlog=info\nuser=admin"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -e the output is commands for the ed editor, from the last change to the first, so that line numbers stay right while it works.
+    run: snip diff -e old.conf new.conf
+    expect:
+      exit: 1
+      stdout: |
+        6a
+        proxy=none
+        .
+        2c
+        port=8080
+        .
+
+  - id: long-ed
+    claim: --ed is the long form of -e.
+    run: snip diff --ed old.conf new.conf
+    expect:
+      exit: 1
+      stdout: |
+        6a
+        proxy=none
+        .
+        2c
+        port=8080
+        .
+
+  - id: in-file-order
+    claim: -f writes a like script in the order of the file, which ed cannot run.
+    run: snip diff -f old.conf new.conf
+    expect:
+      exit: 1
+      stdout: |
+        c2
+        port=8080
+        .
+        a6
+        proxy=none
+        .
+
+  - id: long-forward
+    claim: --forward-ed is the long form of -f.
+    run: snip diff --forward-ed old.conf new.conf
+    expect:
+      exit: 1
+      stdout: |
+        c2
+        port=8080
+        .
+        a6
+        proxy=none
+        .
+
+  - id: rcs
+    claim: '-n writes the format of the Revision Control System: d deletes lines and a adds the number of lines given.'
+    run: snip diff -n old.conf new.conf
+    expect:
+      exit: 1
+      stdout: |
+        d2 1
+        a2 1
+        port=8080
+        a6 1
+        proxy=none
+
+  - id: long-rcs
+    claim: --rcs is the long form of -n.
+    run: snip diff --rcs old.conf new.conf
+    expect:
+      exit: 1
+      stdout: |
+        d2 1
+        a2 1
+        port=8080
+        a6 1
+        proxy=none
+
+  - id: no-last-line-end
+    claim: 'A file that does not end with a line end cannot be written as an ed script: the exit code is 2.'
+    run: snip diff -e old.conf cut.conf
+    expect:
+      exit: 2
+      stderr-contains: No newline at end of file
+      stdout: |
+        6c
+        user=admin
+        .
+
+  - id: rcs-keeps-it
+    claim: -n can write it, and keeps the missing line end.
+    run: snip diff -n old.conf cut.conf
+    expect:
+      exit: 1
+      stdout: "d6 1\na6 1\nuser=admin"
+
+  - id: same
+    claim: Files that are the same give no script, and -s says so.
+    run: snip diff -e -s old.conf old.conf
+    expect:
+      exit: 0
+      stdout: |
+        Files old.conf and old.conf are identical

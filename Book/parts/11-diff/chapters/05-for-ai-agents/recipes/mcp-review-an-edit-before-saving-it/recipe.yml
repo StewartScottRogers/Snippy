@@ -1,0 +1,137 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 2
+key: mcp-review-an-edit-before-saving-it
+title: Reviewing an Agent's Edit Before Saving It
+protocols:
+- diff
+tier: diff
+surface: mcp
+mcp-tools:
+- snip_diff
+snip-options:
+- -u
+- --label
+- -l
+- -q
+- -r
+exit-codes:
+- 0
+references:
+- snip-mcp-readme
+- gnu-diff
+fixtures:
+  app.conf: |
+    port=80
+    debug=false
+  proposed.conf: |
+    port=80
+    debug=true
+  same.conf: |
+    port=80
+    debug=false
+  v1/app.conf: |
+    port=80
+  v2/app.conf: |
+    port=81
+
+cases:
+  - id: solution
+    role: solution
+    claim: snip_diff compares the file with the text the agent holds, and returns the unified diff with exit 1 and isError unset.
+    program: review.cs
+    args:
+    - app.conf
+    - proposed.conf
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: |
+        exit 1, isError False
+        --- app.conf
+        +++ proposed
+        @@ -1,2 +1,2 @@
+         port=80
+        -debug=false
+        +debug=true
+
+  - id: no-change
+    claim: Text that is the same as the file gives exit 0 and no output.
+    program: review.cs
+    args:
+    - app.conf
+    - same.conf
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: |
+        exit 0, isError False
+
+  - id: a-missing-file
+    claim: A file that is not there gives exit 2, and isError is not set.
+    program: call.cs
+    args:
+    - app.conf
+    - gone.conf
+    timeout: 180
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n.*gone\\.conf"
+
+  - id: folders
+    claim: The same tool compares two folders.
+    program: call.cs
+    args:
+    - -r
+    - -q
+    - v1
+    - v2
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: |
+        exit 1, isError False
+        Files v1/app.conf and v2/app.conf differ
+
+  - id: pages-refused
+    claim: On Linux and macOS the server refuses -l, since it would start another program.
+    program: call.cs
+    args:
+    - -l
+    - app.conf
+    - proposed.conf
+    timeout: 180
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\nsnip diff: .*\\n\\Z"
+
+  - id: pages-on-windows
+    claim: On Windows -l fails because there is no pr.
+    program: call.cs
+    args:
+    - -l
+    - app.conf
+    - proposed.conf
+    timeout: 180
+    platforms:
+    - windows
+    expect:
+      exit: 0
+      stdout-matches: "\\Aexit 2, isError False\\n.*not found"
+
+  - id: outside-its-folder
+    claim: The server reads a file outside the folder it was started in.
+    program: outside.cs
+    args:
+    - -q
+    - ../app.conf
+    - app.conf
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: |
+        exit 1, isError False
+        Files ../app.conf and app.conf differ

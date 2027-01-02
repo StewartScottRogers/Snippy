@@ -1,0 +1,31 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-compare-symbolic-links]]
+=== Comparing Where Symbolic Links Point
+
+==== Problem
+
+Two symbolic links lead to files that read the same, and you need to know whether they point at the same place.
+
+==== Solution
+
+Compare the links themselves with `--no-dereference`; the `ln` lines make them, and this works on Linux and macOS:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`diff` follows a symbolic link and compares what it leads to. `--no-dereference` compares the target written in each link (<<gnu-diff>>), and `-s` says so when they are the same.
+
+Two links that name the same file by different paths, such as `a.conf` and `./a.conf`, differ, since the words differ.
+
+The recipe uses `ln`, which Windows lacks. To see what a link points to, use <<list-handle-symbolic-links>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-compare-two-folders>> for folders.
+* <<gnu-diff>>, whose options `snip diff` follows.

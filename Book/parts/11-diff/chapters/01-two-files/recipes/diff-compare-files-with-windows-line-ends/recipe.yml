@@ -1,0 +1,122 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-compare-files-with-windows-line-ends
+title: Comparing Files With Different Line Ends
+protocols:
+- diff
+tier: diff
+snip-options:
+- -f
+- --strip-trailing-cr
+- --binary
+- -b
+- -q
+- -e
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  windows.txt: "alpha\r\nbeta\r\n"
+  unix.txt: |
+    alpha
+    beta
+  short.txt: "alpha\nbeta"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --strip-trailing-cr a carriage return before a line end is dropped, so a Windows file and a Unix file with the same text compare as the same.
+    run: snip diff --strip-trailing-cr windows.txt unix.txt
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: every-line-differs
+    claim: Without it every line differs, although the text looks the same.
+    run: snip diff windows.txt unix.txt
+    expect:
+      exit: 1
+      stdout: |
+        1,2c1,2
+        < alpha
+        < beta
+        ---
+        > alpha
+        > beta
+
+  - id: bytes-still-differ
+    claim: -q compares bytes, and says that the two differ.
+    run: snip diff -q windows.txt unix.txt
+    expect:
+      exit: 1
+      stdout: |
+        Files windows.txt and unix.txt differ
+
+  - id: space-changes-too
+    claim: -b treats the two as the same too, since to it a carriage return at the end is white space.
+    run: snip diff -b windows.txt unix.txt
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: ed-script-needs-line-ends
+    claim: On Windows, -e -q reads the files as lines, so a missing last line end is reported as trouble with exit code 2.
+    run: snip diff -e -q unix.txt short.txt
+    platforms:
+    - windows
+    expect:
+      exit: 2
+      stdout: ''
+      stderr-contains: No newline at end of file
+
+  - id: binary-on-windows
+    claim: On Windows, --binary makes -e -q compare bytes, and it answers that the files differ, with exit code 1.
+    run: snip diff -e -q --binary unix.txt short.txt
+    platforms:
+    - windows
+    expect:
+      exit: 1
+      stdout: |
+        Files unix.txt and short.txt differ
+
+  - id: elsewhere
+    claim: On Linux and macOS, -e -q compares bytes with or without --binary.
+    run: snip diff -e -q unix.txt short.txt
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout: |
+        Files unix.txt and short.txt differ
+
+  - id: elsewhere-with-binary
+    claim: There --binary gives the same answer.
+    run: snip diff -e -q --binary unix.txt short.txt
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout: |
+        Files unix.txt and short.txt differ
+
+  - id: brief-and-stripped
+    claim: With -q and --strip-trailing-cr together the two files are the same.
+    run: snip diff -q --strip-trailing-cr windows.txt unix.txt
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: forward-script-binary
+    claim: "On Windows, --binary does the same for -f -q."
+    run: "snip diff -f -q --binary unix.txt short.txt"
+    platforms:
+    - windows
+    expect:
+      exit: 1
+      stdout: "Files unix.txt and short.txt differ\n"

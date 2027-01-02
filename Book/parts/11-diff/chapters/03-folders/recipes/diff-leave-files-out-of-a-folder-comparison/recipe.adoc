@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-leave-files-out-of-a-folder-comparison]]
+=== Leaving Files Out of a Folder Comparison
+
+==== Problem
+
+A folder comparison is full of backups, editor files and other files you do not care about.
+
+==== Solution
+
+Leave them out with `-x` and a pattern, once for each kind:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-x`, or `--exclude`, leaves out any name in either folder that matches the pattern, where `+*+` is any run of characters (<<gnu-diff>>). It matches the name, not the path. Quote the pattern.
+
+`-X`, or `--exclude-from`, reads the patterns from a file, which you can keep with the project.
+
+`-S`, or `--starting-file`, skips the names that sort before the one you give. It is a way to continue a comparison where it stopped.
+
+`--ignore-file-name-case` treats names that differ only in case as the same file, as some file systems do. `--no-ignore-file-name-case` is the default and undoes it.
+
+`-r` and `-q` are described in <<diff-compare-two-folders>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-compare-two-folders>> for the plain comparison.
+* <<gnu-diff>>, whose options `snip diff` follows.

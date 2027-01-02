@@ -1,0 +1,133 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-print-only-the-lines-you-want
+title: Printing Only the Lines You Want
+protocols:
+- diff
+tier: diff
+snip-options:
+- --unchanged-line-format
+- --old-line-format
+- --new-line-format
+- --line-format
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  prod.env: |
+    DB_HOST=db1
+    DB_POOL=20
+    TRACE=off
+    TIMEOUT=30
+  test.env: |
+    DB_HOST=db-test
+    DB_POOL=20
+    TIMEOUT=30
+  few.env: |
+    DB_HOST=db-test
+    DB_POOL=20
+    TIMEOUT=30
+    EXTRA=1
+
+cases:
+  - id: solution
+    role: solution
+    claim: With empty formats for the unchanged and the new lines, only the lines that are in the first file and not the second are printed.
+    run: snip diff --unchanged-line-format= --new-line-format= --old-line-format="%L" prod.env test.env
+    expect:
+      exit: 1
+      stdout: |
+        DB_HOST=db1
+        TRACE=off
+
+  - id: the-other-side
+    claim: The same with the old lines left out prints what is only in the second file.
+    run: snip diff --unchanged-line-format= --old-line-format= --new-line-format="%L" prod.env test.env
+    expect:
+      exit: 1
+      stdout: |
+        DB_HOST=db-test
+
+  - id: with-line-numbers
+    claim: '%dn is the line''s number, and here each line says which file it is from.'
+    run: snip diff --unchanged-line-format= --old-line-format="-%dn:%L" --new-line-format="+%dn:%L" prod.env test.env
+    expect:
+      exit: 1
+      stdout: |
+        -1:DB_HOST=db1
+        +1:DB_HOST=db-test
+        -3:TRACE=off
+
+  - id: the-common-lines
+    claim: Keeping only the unchanged format prints the lines both files have.
+    run: snip diff --old-line-format= --new-line-format= --unchanged-line-format="%L" prod.env test.env
+    expect:
+      exit: 1
+      stdout: |
+        DB_POOL=20
+        TIMEOUT=30
+
+  - id: every-line
+    claim: --line-format sets all three at once; %l is the line without its end.
+    run: snip diff --line-format="[%l] %L" prod.env test.env
+    expect:
+      exit: 1
+      stdout: |
+        [DB_HOST=db1] DB_HOST=db1
+        [DB_HOST=db-test] DB_HOST=db-test
+        [DB_POOL=20] DB_POOL=20
+        [TRACE=off] TRACE=off
+        [TIMEOUT=30] TIMEOUT=30
+
+  - id: nothing-only-old
+    claim: When nothing is only in the first file, nothing is printed, and the exit code is 1 while the files differ.
+    run: snip diff --unchanged-line-format= --new-line-format= --old-line-format="%L" test.env few.env
+    expect:
+      exit: 1
+      stdout: ''
+
+  - id: same-files
+    claim: Identical files give exit code 0.
+    run: snip diff --unchanged-line-format= --new-line-format= --old-line-format="%L" prod.env prod.env
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: a-moved-line
+    claim: A line that only moved is listed as taken out of the first file.
+    run: snip diff --unchanged-line-format= --new-line-format= --old-line-format="%L" prod.env moved.env
+    fixtures:
+      moved.env: |
+        DB_POOL=20
+        TRACE=off
+        TIMEOUT=30
+        DB_HOST=db1
+    expect:
+      exit: 1
+      stdout: |
+        DB_HOST=db1
+
+  - id: two-of-a-kind
+    claim: --line-format beside another line format that says something else is refused with exit code 2.
+    run: snip diff --line-format="%L" --old-line-format="x%L" prod.env test.env
+    expect:
+      exit: 2
+      stderr-contains: conflicting
+      stdout: ''
+
+  - id: a-moved-line-both-sides
+    claim: "A line that only moved is listed as taken out and as put in."
+    run: "snip diff --unchanged-line-format= --old-line-format=\"-%L\" --new-line-format=\"+%L\" prod.env shuffled.env"
+    fixtures:
+      shuffled.env: |
+        DB_POOL=20
+        TRACE=off
+        TIMEOUT=30
+        DB_HOST=db1
+    expect:
+      exit: 1
+      stdout: "-DB_HOST=db1\n+DB_HOST=db1\n"

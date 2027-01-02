@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-compare-two-files-side-by-side]]
+=== Comparing Two Files Side by Side
+
+==== Problem
+
+You want to read two versions of a file next to each other, and see which lines changed.
+
+==== Solution
+
+Ask for two columns with `-y`, in a width that fits your window:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-y`, or `--side-by-side`, writes the first file on the left and the second on the right (<<gnu-diff>>). `|` marks a changed line, `>` one that is only on the right and `<` one that is only on the left.
+
+`-W`, or `--width`, is the width of the whole output, 130 columns if you say nothing. Long lines are cut to fit their column, so widen it when ends matter.
+
+`--suppress-common-lines` keeps only the rows that differ. `--left-column` writes a common line once, on the left, marked `(`.
+
+Files that are the same are written out in full, where the normal and unified formats write nothing. The exit code still says 0.
+
+snip refuses a width over 1,000,000; no screen is that wide.
+
+The columns are for reading. A patch or a script wants <<diff-see-what-changed-in-a-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-see-what-changed-in-a-file>> for one column.
+* <<diff-keep-tabbed-lines-aligned>> when tabs spoil the columns.

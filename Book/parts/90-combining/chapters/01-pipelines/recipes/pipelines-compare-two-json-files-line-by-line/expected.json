@@ -1,0 +1,5 @@
+{
+  "name": "shop",
+  "port": 80,
+  "tls": true
+}

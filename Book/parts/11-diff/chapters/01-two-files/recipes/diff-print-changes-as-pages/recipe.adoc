@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-print-changes-as-pages]]
+=== Printing Changes as Headed Pages
+
+==== Problem
+
+You want a printed or archived copy of the changes, in pages with a heading that says what was compared.
+
+==== Solution
+
+Send the output through `pr` with `-l`; this works on Linux and macOS:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-l`, or `--paginate`, runs the program `/usr/bin/pr` and gives it the output (<<gnu-diff>>). `pr` adds the date, the command line as the heading and page numbers, and pads each page to full length.
+
+Windows comes with no `pr`, so the option fails there with exit code 2 and writes nothing.
+
+`-L` replaces the file names in the comparison, and the command line in the heading records it. Nothing is paged when there is no difference.
+
+For a saved file without page breaks, redirect the ordinary output to a file, which works on every system.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-see-what-changed-in-a-file>> for the formats.
+* <<gnu-diff>>, whose options `snip diff` follows.

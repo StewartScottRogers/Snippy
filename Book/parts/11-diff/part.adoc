@@ -1,0 +1,4 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0. See ../../LICENSE.txt.
+= Comparing Files and Folders
+
+`snip diff`, after GNU diff: what differs between two files or two folders.

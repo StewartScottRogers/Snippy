@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-keep-tabbed-lines-aligned]]
+=== Keeping Tabbed Lines Aligned
+
+==== Problem
+
+The marks that `diff` puts before each line push your tabbed columns out of line.
+
+==== Solution
+
+Put a tab before each line with `-T`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+A mark and a space take two columns, so a tabbed line no longer starts at a tab stop. `-T`, or `--initial-tab`, uses a tab instead (<<gnu-diff>>).
+
+`-t`, or `--expand-tabs`, turns each tab into spaces that fill to the next stop. `--tabsize` sets how far apart the stops are, 8 if you say nothing.
+
+With `-y` the two columns are lined up by tabs; `-t` makes the output hold spaces only, which pastes better. `-W` sets its width.
+
+`--suppress-blank-empty` stops the unified format (`-u`) and the context format (`-c`) writing spaces on an empty line, which some editors remove from a saved file.
+
+None of these changes what counts as different. For that, see <<diff-ignore-spacing-and-case>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-compare-two-files-side-by-side>> for two columns.
+* <<gnu-diff>>, whose options `snip diff` follows.

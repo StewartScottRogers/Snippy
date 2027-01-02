@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-see-what-changed-in-a-file]]
+=== Seeing What Changed Between Two Files
+
+==== Problem
+
+A file was edited and you want to see what changed, with enough of the file around each change to know where it is.
+
+==== Solution
+
+Ask for the unified format with `-u`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-u` writes the unified format (<<gnu-diff>>). A line starting with `-` is only in the first file, `+` only in the second. Each `@@` line says where the block is: line and count in the first file, then in the second.
+
+The two heading lines carry the file names and their times. `--label`, or `-L`, replaces a name and its time with text of yours. Give it once for each file.
+
+Three lines of context are shown. `-U 1` or `--unified=0` changes the number, and so does the old way, a number as an option: `-1`.
+
+`-c` is the context format: the old block and then the new one, with `!` for a changed line. `-C 1` and `--context=0` set the number of lines around it.
+
+With no format the output is the normal one, short commands such as `2c2` and `6a7`. `--normal` asks for it, and refuses to be mixed with `-u` or `-c`.
+
+The exit code is 0 for no differences, 1 for some, and 2 for trouble, such as a missing file. In a script, 1 is an answer and not a failure.
+
+To see only whether the files differ, use <<diff-check-that-two-files-are-identical>>. For two columns, see <<diff-compare-two-files-side-by-side>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-check-that-two-files-are-identical>> for a yes or no.
+* <<diff-show-which-section-changed>> for a heading on each block.
+* <<gnu-diff>>, whose options and output `snip diff` follows.

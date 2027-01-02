@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[mcp-review-an-edit-before-saving-it]]
+=== Reviewing an Agent's Edit Before Saving It
+
+==== Problem
+
+You want your agent to see exactly what its edit would change before it writes the file.
+
+==== Solution
+
+Call `snip_diff` with the file and `-`, and pass the new text as `standardInput`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip (<<snip-mcp-readme>>). `snip_diff` takes the arguments of `diff` as a list, one item each (<<gnu-diff>>).
+
+`-u` writes the unified format and `--label` names both sides, so that the answer has no times in it.
+
+`standardInput` is what the operand `-` reads. Nothing is written to disk, so the file is as it was until the agent writes it.
+
+Read `exitCode`: 0 means the edit changes nothing, 1 that it does, 2 that the comparison failed. None of these sets `isError`.
+
+On Linux and macOS the server refuses `-l`, which would start another program; on Windows `-l` fails for want of `pr`. It compares folders too, here with `-r` and `-q`; the server can read any file its account can.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<mcp-give-a-tool-text-to-read>> for other tools that read held text.
+* <<diff-see-what-changed-in-a-file>> for the format.

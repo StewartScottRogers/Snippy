@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-compare-one-file-with-several
+title: Comparing One File With Several
+protocols:
+- diff
+tier: diff
+snip-options:
+- --from-file
+- --to-file
+- -q
+- -s
+exit-codes:
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  base.conf: |
+    port=80
+  app1.conf: |
+    port=80
+  app2.conf: |
+    port=81
+  staging/base.conf: |
+    port=90
+
+cases:
+  - id: solution
+    role: solution
+    claim: With --from-file one file is compared with each of the others in turn, and each that differs is named.
+    run: snip diff -q --from-file=base.conf app1.conf app2.conf
+    expect:
+      exit: 1
+      stdout: |
+        Files base.conf and app2.conf differ
+
+  - id: say-the-same-too
+    claim: -s names those that match as well.
+    run: snip diff -q -s --from-file=base.conf app1.conf app2.conf
+    expect:
+      exit: 1
+      stdout: |
+        Files base.conf and app1.conf are identical
+        Files base.conf and app2.conf differ
+
+  - id: the-other-way-round
+    claim: --to-file compares each of the others with one file, which is then on the new side.
+    run: snip diff --to-file=base.conf app2.conf
+    expect:
+      exit: 1
+      stdout: |
+        1c1
+        < port=81
+        ---
+        > port=80
+
+  - id: changes-shown
+    claim: Without -q the changes are written for each file.
+    run: snip diff --from-file=base.conf app2.conf
+    expect:
+      exit: 1
+      stdout: |
+        1c1
+        < port=80
+        ---
+        > port=81
+
+  - id: a-folder
+    claim: A folder in the list stands for the file of that name inside it.
+    run: snip diff -q --from-file=base.conf staging
+    expect:
+      exit: 1
+      stdout: |
+        Files base.conf and staging/base.conf differ
+
+  - id: both-options
+    claim: Giving both options is refused with exit code 2.
+    run: snip diff --from-file=base.conf --to-file=app1.conf app2.conf
+    expect:
+      exit: 2
+      stderr-contains: both specified
+      stdout: ''
+
+  - id: folder-pair
+    claim: Without either option, a file and a folder compare the file of the same name in the folder.
+    run: snip diff -q base.conf staging
+    expect:
+      exit: 1
+      stdout: |
+        Files base.conf and staging/base.conf differ
+
+  - id: several-to-one
+    claim: "--to-file takes several files too, each compared in turn."
+    run: "snip diff -q --to-file=base.conf app2.conf staging"
+    expect:
+      exit: 1
+      stdout: "Files app2.conf and base.conf differ\nFiles staging/base.conf and base.conf differ\n"

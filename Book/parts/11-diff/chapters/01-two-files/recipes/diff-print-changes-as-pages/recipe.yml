@@ -1,0 +1,73 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-print-changes-as-pages
+title: Printing Changes as Headed Pages
+protocols:
+- diff
+tier: diff
+snip-options:
+- -l
+- --paginate
+- -L
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  old.conf: |
+    server=web01
+    port=80
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+  new.conf: |
+    server=web01
+    port=8080
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+    proxy=none
+
+cases:
+  - id: solution
+    role: solution
+    claim: On Linux and macOS, -l sends the output through pr, which heads the page with the time, the command line and a page number, and pads it to length.
+    run: snip diff -l -L old -L new old.conf new.conf
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout-matches: "\\d:\\d\\d .*diff -l -L old -L new old new +Page 1\\n[\\s\\S]*\\n2c2\\n< port=80\\n---\\n> port=8080\\n[\\s\\S]*\\n{20}"
+
+  - id: long-form
+    claim: --paginate is the long form of -l.
+    run: snip diff --paginate old.conf new.conf
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout-matches: "diff --paginate old\\.conf new\\.conf.*\\n2c2\\n"
+
+  - id: nothing-to-print
+    claim: 'Files that are the same start no pages: no output, exit code 0.'
+    run: snip diff -l old.conf old.conf
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: windows-has-no-pr
+    claim: On Windows there is no pr, and -l ends with exit code 2 saying it was not found.
+    run: snip diff -l old.conf new.conf
+    platforms:
+    - windows
+    expect:
+      exit: 2
+      stdout: ''
+      stderr-contains: not found

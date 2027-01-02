@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-ignore-comments-and-blank-lines]]
+=== Ignoring Changes to Comments and Blank Lines
+
+==== Problem
+
+A file changes in ways you do not care about, such as a date in a comment or an added empty line, and you want those left out.
+
+==== Solution
+
+Leave out empty lines with `-B` and lines that match a pattern with `-I`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-B`, or `--ignore-blank-lines`, ignores a change that only adds or removes empty lines. `-I`, or `--ignore-matching-lines`, ignores a change whose lines all match its pattern (<<gnu-diff>>).
+
+Ignoring works on whole blocks of changes. If a block holds one line that does not match, the whole block is shown, ignored lines included.
+
+The pattern is a basic regular expression, as `grep` reads it. `+^#+` means a line that begins with `+#+`; `+^ *#+` allows spaces first.
+
+A line of spaces is not empty. Add `-w` to have it treated as blank.
+
+An ignored change still exits 0. To see all of them again, run without the options.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-ignore-spacing-and-case>> for spaces and capitals.
+* <<gnu-diff>>, whose options `snip diff` follows.

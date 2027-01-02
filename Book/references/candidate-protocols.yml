@@ -7,18 +7,6 @@
 #   ease  how little work the port is
 # command is a proposed name, not a decided one. version is the latest release seen on the researched date.
 candidates:
-- name: "GNU diffutils (diff)"
-  command: "diff"
-  repository: "https://www.gnu.org/software/diffutils/"
-  version: "3.12"
-  licence: "GPL-3.0"
-  language: "C"
-  kind: "changes"
-  what: "Prints the lines that differ between two files or two folders."
-  why: "An everyday job that none of the ten commands does. The formats are old and settled. The licence is copyleft, so Snip would write its own version from the documents and the program's behaviour."
-  scores: {use: 10, need: 9, open: 5, ease: 6}
-  status: candidate
-  researched: 2026-12-26
 - name: "yq"
   command: "yaml"
   repository: "https://github.com/mikefarah/yq"
@@ -39,7 +27,7 @@ candidates:
   language: "Rust"
   kind: "bytes"
   what: "Shows a range of a file's bytes in hexadecimal and as characters."
-  why: "A small, well-bounded tool that fills a gap: none of the ten shows an exact byte range in hexadecimal."
+  why: "A small, well-bounded tool that fills a gap: no command of Snip shows an exact byte range in hexadecimal."
   scores: {use: 6, need: 8, open: 9, ease: 9}
   status: candidate
   researched: 2026-12-26
@@ -411,7 +399,7 @@ candidates:
   language: "Rust"
   kind: "check"
   what: "Finds spelling mistakes in source code and text, across a whole folder."
-  why: "A job none of the ten does, useful to people and agents before a commit. Only the report would be ported; correcting files would be left out. The word list and the rules for names in code make it a large job."
+  why: "A job no command of Snip does, useful to people and agents before a commit. Only the report would be ported; correcting files would be left out. The word list and the rules for names in code make it a large job."
   scores: {use: 7, need: 9, open: 9, ease: 3}
   status: candidate
   researched: 2026-12-28

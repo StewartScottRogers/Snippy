@@ -356,7 +356,7 @@ def write_book_pages(values, index, titles):
     ranked = [c for c in candidates if c["status"] == "candidate"]
     body.append(f'<details class="fold part" id="protocols-to-come"><summary><h2>Commands to Come</h2>'
                 f'<span class="count">{len(ranked)} candidates</span></summary>'
-                '<p><strong><code>snip diff</code> is being added. No other new commands are planned for now.</strong></p>'
+                '<p><strong>No new command is being added at present.</strong></p>'
                 '<p>Utilities Snip might port some time, ranked from the most appropriate to the least by '
                 'use (40%), need (30%), how freely the source may be followed (15%) and ease of porting (15%). '
                 'The scores are judgements and the command names are proposals.</p>')
@@ -518,7 +518,7 @@ def appendix_entries(index):
          "Every snip command, numbered, with the open-source utility it follows, its library and the recipes "
          "that use it."),
         ("protocols-to-come", "Commands to Come", f"{len(ranked)} candidates, ranked",
-         "The utilities Snip does not port yet, ranked. snip diff is being added."),
+         "The utilities Snip does not port yet, ranked."),
     ]
     items = [f'<li><a class="part" href="contents.html#{anchor}">Appendix. {html.escape(title)}</a>'
              f'<div class="meta">{html.escape(meta)}</div><p>{html.escape(about)}</p></li>'
@@ -758,14 +758,14 @@ The same recipe is documentation, a test and an AI's source.
 
 ## What it is
 
-[Snip]({SNIP}) is one cross-platform C# console, built on the .NET base class library, that brings together ports of ten open-source utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller. Each recipe shows one task done with `snip`, as a command, as a C# program, or as an AI agent driving the `snip-mcp` host. Snippy is the sibling of [Surly]({SURLY}): the same method, for local files and data instead of the network.
+[Snip]({SNIP}) is one cross-platform C# console, built on the .NET base class library, that brings together ports of ten open-source utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller, and an independent version of GNU diff. Each recipe shows one task done with `snip`, as a command, as a C# program, or as an AI agent driving the `snip-mcp` host. Snippy is the sibling of [Surly]({SURLY}): the same method, for local files and data instead of the network.
 
 - **Recipes that run.** A recipe is an executable specification. Every claim the text makes is a test case run against the released packages, and the book prints the result beside the claim.
 - **{stage['line'] if stage else 'In the works.'}** Recipes are written one command at a time, against the `Snippy.*` packages on nuget.org.
 
 ## Credits
 
-Snippy is about Snip, and Snip follows the ideas and behaviour of these programs. Our thanks to the people who made them: [fd](https://github.com/sharkdp/fd), the fd developers; [eza](https://github.com/eza-community/eza), the eza community, after Benjamin Sago's exa; [ripgrep](https://github.com/BurntSushi/ripgrep), Andrew Gallant; [bat](https://github.com/sharkdp/bat), the bat developers; [fzf](https://github.com/junegunn/fzf), Junegunn Choi; [duff](https://github.com/elmindreda/duff), Camilla Löwy; [gdu](https://github.com/dundee/gdu), Daniel Milde; [csvkit](https://github.com/wireservice/csvkit), Christopher Groskopf and contributors; [jq](https://github.com/jqlang/jq), Stephen Dolan and contributors; [Miller](https://github.com/johnkerl/miller), John Kerl.
+Snippy is about Snip, and Snip follows the ideas and behaviour of these programs. Our thanks to the people who made them: [fd](https://github.com/sharkdp/fd), the fd developers; [eza](https://github.com/eza-community/eza), the eza community, after Benjamin Sago's exa; [ripgrep](https://github.com/BurntSushi/ripgrep), Andrew Gallant; [bat](https://github.com/sharkdp/bat), the bat developers; [fzf](https://github.com/junegunn/fzf), Junegunn Choi; [duff](https://github.com/elmindreda/duff), Camilla Löwy; [gdu](https://github.com/dundee/gdu), Daniel Milde; [csvkit](https://github.com/wireservice/csvkit), Christopher Groskopf and contributors; [jq](https://github.com/jqlang/jq), Stephen Dolan and contributors; [Miller](https://github.com/johnkerl/miller), John Kerl; and [GNU diffutils](https://www.gnu.org/software/diffutils/), whose documented behaviour snip diff follows without its source.
 
 None of them wrote or endorses this book.
 

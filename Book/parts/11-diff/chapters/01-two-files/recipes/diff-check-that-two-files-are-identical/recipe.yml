@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 4
+key: diff-check-that-two-files-are-identical
+title: Checking That Two Files Are the Same
+protocols:
+- diff
+tier: diff
+snip-options:
+- -q
+- --brief
+- -s
+- --report-identical-files
+- -a
+- --text
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  report.csv: |
+    id,total
+    1,40
+  copy.csv: |
+    id,total
+    1,40
+  changed.csv: |
+    id,total
+    1,41
+  no-end.csv: "id,total\n1,40"
+fixture-bytes:
+  photo-a.bin: SERSAG9uZQo=
+  photo-b.bin: SERSAHR3bwo=
+  photo-c.bin: SERSAG9uZQo=
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -q and -s one line says whether the two files are the same; here they are, and the exit code is 0.
+    run: snip diff -q -s report.csv copy.csv
+    expect:
+      exit: 0
+      stdout: |
+        Files report.csv and copy.csv are identical
+
+  - id: different
+    claim: For files that differ -q says so, with exit code 1, and shows no lines.
+    run: snip diff -q report.csv changed.csv
+    expect:
+      exit: 1
+      stdout: |
+        Files report.csv and changed.csv differ
+
+  - id: long-brief
+    claim: --brief is the long form of -q.
+    run: snip diff --brief report.csv changed.csv
+    expect:
+      exit: 1
+      stdout: |
+        Files report.csv and changed.csv differ
+
+  - id: long-report
+    claim: --report-identical-files is the long form of -s.
+    run: snip diff --report-identical-files report.csv copy.csv
+    expect:
+      exit: 0
+      stdout: |
+        Files report.csv and copy.csv are identical
+
+  - id: silence-means-same
+    claim: Without -s, files that are the same give no output at all.
+    run: snip diff -q report.csv copy.csv
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: binary-files
+    claim: 'A file with a zero byte is binary: the answer is Binary files and differ, with exit code 1.'
+    run: snip diff photo-a.bin photo-b.bin
+    expect:
+      exit: 1
+      stdout: |
+        Binary files photo-a.bin and photo-b.bin differ
+
+  - id: same-binary
+    claim: Two binary files with the same bytes are reported identical with -s.
+    run: snip diff -s photo-a.bin photo-c.bin
+    expect:
+      exit: 0
+      stdout: |
+        Files photo-a.bin and photo-c.bin are identical
+
+  - id: as-text
+    claim: -a compares binary files line by line and shows what differs.
+    run: snip diff -a photo-a.bin photo-b.bin
+    expect:
+      exit: 1
+      stdout-matches: "\\A1c1\\n< HDR.one\\n---\\n> HDR.two\\n\\Z"
+
+  - id: long-text
+    claim: --text is the long form of -a.
+    run: snip diff --text photo-a.bin photo-b.bin
+    expect:
+      exit: 1
+      stdout-matches: "\\A1c1\\n< HDR.one\\n---\\n> HDR.two\\n\\Z"
+
+  - id: final-newline
+    claim: A file that lacks only the last line end is different.
+    run: snip diff -q report.csv no-end.csv
+    expect:
+      exit: 1
+      stdout: |
+        Files report.csv and no-end.csv differ
+
+  - id: a-missing-file
+    claim: A file that is not there gives exit code 2.
+    run: snip diff -q report.csv none.csv
+    expect:
+      exit: 2
+      stderr-contains: none.csv
+      stdout: ''

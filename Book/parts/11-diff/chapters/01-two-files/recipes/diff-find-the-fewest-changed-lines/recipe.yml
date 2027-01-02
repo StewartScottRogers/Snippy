@@ -1,0 +1,131 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-find-the-fewest-changed-lines
+title: Asking for the Smallest Set of Changes
+protocols:
+- diff
+tier: diff
+snip-options:
+- -d
+- --minimal
+- --horizon-lines
+exit-codes:
+- 1
+references:
+- gnu-diff
+fixtures:
+  old.txt: |
+    end
+    end
+    end
+    end
+    end
+    end
+  new.txt: |
+    alpha
+    beta
+    gamma
+    end
+    delta
+    epsilon
+    zeta
+  h-old.txt: |
+    b
+    b
+    c
+    b
+  h-new.txt: |
+    c
+    b
+    b
+
+cases:
+  - id: solution
+    role: solution
+    claim: "With -d the line the two files share is kept, and 11 lines are marked as changed."
+    run: snip diff -d old.txt new.txt
+    expect:
+      exit: 1
+      stdout: |
+        0a1,3
+        > alpha
+        > beta
+        > gamma
+        2,6c5,7
+        < end
+        < end
+        < end
+        < end
+        < end
+        ---
+        > delta
+        > epsilon
+        > zeta
+
+  - id: quick-answer
+    claim: "Without -d the quicker search misses the shared line, and all 13 lines are marked."
+    run: snip diff old.txt new.txt
+    expect:
+      exit: 1
+      stdout: |
+        1,6c1,7
+        < end
+        < end
+        < end
+        < end
+        < end
+        < end
+        ---
+        > alpha
+        > beta
+        > gamma
+        > end
+        > delta
+        > epsilon
+        > zeta
+
+  - id: long-form
+    claim: "--minimal is the long form of -d."
+    run: snip diff --minimal old.txt new.txt
+    expect:
+      exit: 1
+      stdout: |
+        0a1,3
+        > alpha
+        > beta
+        > gamma
+        2,6c5,7
+        < end
+        < end
+        < end
+        < end
+        < end
+        ---
+        > delta
+        > epsilon
+        > zeta
+
+  - id: horizon
+    claim: --horizon-lines keeps more of the common start and end of the files in the comparison, which can move a change.
+    run: snip diff --horizon-lines=20 h-old.txt h-new.txt
+    expect:
+      exit: 1
+      stdout: |
+        1,2d0
+        < b
+        < b
+        4a3
+        > b
+
+  - id: horizon-off
+    claim: Without it the same two files give another, equally correct, answer.
+    run: snip diff h-old.txt h-new.txt
+    expect:
+      exit: 1
+      stdout: |
+        1,2d0
+        < b
+        < b
+        3a2
+        > b

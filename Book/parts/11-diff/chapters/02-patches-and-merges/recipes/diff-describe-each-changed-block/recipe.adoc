@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-describe-each-changed-block]]
+=== Describing Each Changed Block
+
+==== Problem
+
+You want your own report of a comparison, block by block, such as how many lines changed and where.
+
+==== Solution
+
+Give a format for each kind of block of lines:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`diff` splits the files into blocks: unchanged, only in the first (old), only in the second (new) and changed. `--unchanged-group-format`, `--old-group-format`, `--new-group-format` and `--changed-group-format` say how each is written (<<gnu-diff>>).
+
+`%<` is the block's lines from the first file and `%>` those from the second. `%df` is the first line number, `%dn` the count of lines in the old block and `%dN` in the new one. Capital letters mean the second file, and `%c'\012'` is a line end.
+
+An empty format, as for the unchanged blocks, leaves those out. A kind left out is written as its lines, but old and new blocks take the changed format when only that is given.
+
+These formats compare two files, not two folders.
+
+For one line at a time use <<diff-print-only-the-lines-you-want>>, and for `+#ifdef+` lines <<diff-merge-two-versions-with-ifdef>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-print-only-the-lines-you-want>> for single lines.
+* <<gnu-diff>>, whose options `snip diff` follows.
