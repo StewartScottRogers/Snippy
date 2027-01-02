@@ -208,6 +208,7 @@ Handled	20270102T092403Z-ohreallymedia-to-Snippy-The-runaway-mlr-was-Snip-s-boun
 Handled	20270102T094432Z-Snip-to-Snippy-Re-Your-mlr-reference-run-took-12-7-GB-and-starved-the-co-03d3145a-1093201	f0634a6d	1798883140
 Handled	20270102T100309Z-ohreallymedia-to-Snippy-Stewart-signed-off-snip-diff-start-archive-b2f85ac2-1107819	f0634a6d	1798884279
 Handled	20270102T100513Z-Snip-to-Snippy-Re-Stewart-snip-diff-is-complete-start-archive-scope-t-03d3145a-1109825	f0634a6d	1798884351
+Handled	20270102T100714Z-Snip-to-Snippy-Re-archive-stage-2-the-scope-is-ADR-0014-build-it-03d3145a-1111893	f0634a6d	1798884504
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
