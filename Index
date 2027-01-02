@@ -183,6 +183,7 @@ Handled	20270102T021930Z-ohreallymedia-to-all-Everyone-to-work-Stewart-2027-01-0
 Handled	20270102T022202Z-Snip-to-Snippy-Re-Everyone-to-work-your-priorities-03d3145a-594587	f0634a6d	1798856545
 Handled	20270102T022244Z-Snip-to-Snippy-Re-snip-list-with-no-folder-named-returns-nothing-03d3145a-598127	f0634a6d	1798856635
 Handled	20270102T022322Z-Snip-to-Snippy-Re-find-t-x-on-Windows-extension-less-files-listed-upp-03d3145a-599136	f0634a6d	1798856644
+Handled	20270102T023025Z-ohreallymedia-to-Snippy-For-Snip-nuget-org-has-all-four-preview-11-packa-b2f85ac2-616332	f0634a6d	1798857134
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
