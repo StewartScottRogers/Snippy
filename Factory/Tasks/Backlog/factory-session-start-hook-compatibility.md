@@ -16,3 +16,4 @@ never turns itself off after three failures, no one switch turns it off, and no 
 ## Log
 - 2027-01-01 Snippy Cookbook Author: filed. Messages/ is shared by every repository, so a change to it is made in all together.
 - 2027-01-01 Snippy Cookbook Author: the off switch is named in the standard (point 3): %LOCALAPPDATA%\darkfactory\tools-off, or ~/.local/share/darkfactory/tools-off without LOCALAPPDATA. The hook must read it.
+- 2027-01-02 Snippy Cookbook Author: the kit and `session-sync` now exist (AgentJig.Claude `compat/`, `hooks/session-sync/`). They are Apache 2.0, and Stewart's answer of 2027-01-01 covers the ScOWL repositories only; asked the Chief of Staff to put the licence question for Snippy to Stewart. Do not copy them until the answer is in.
