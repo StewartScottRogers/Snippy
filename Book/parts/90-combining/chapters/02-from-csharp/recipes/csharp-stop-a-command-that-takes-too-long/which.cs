@@ -10,6 +10,7 @@ CancellationToken cancelled = new(canceled: true);
 [
     ("csv", ["csv", "csvcut", "-c", "item", "stock/a.csv"], ""),
     ("data", ["data", "--icsv", "--ocsv", "cat", "stock/a.csv"], ""),
+    ("diff", ["diff", "stock/a.csv", "stock/a.csv"], ""),
     ("disk", ["disk", "-o", "-", "stock"], ""),
     ("duplicates", ["duplicates", "-r", "stock"], ""),
     ("find", ["find", ".", "stock"], ""),

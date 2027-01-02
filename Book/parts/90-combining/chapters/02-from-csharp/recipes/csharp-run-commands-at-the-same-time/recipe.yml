@@ -17,7 +17,7 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: "Each search, started with Task.Run, hands back its own answer, in the order of the words."
+    claim: "Each search hands back its own answer, in the order of the words."
     program: together.cs
     args: [log.txt]
     timeout: 180
@@ -25,14 +25,13 @@ cases:
       exit: 0
       stdout: "error: 2\nwarn: 1\ninfo: 1\nfatal: 0\n"
 
-  - id: run-without-task-run
-    claim: "A call to RunAsync has finished its work by the time it returns."
+  - id: returns-before-the-work-is-done
+    claim: "A call to RunAsync comes back while its command is still running."
     program: inline.cs
-    args: [log.txt]
     timeout: 180
     expect:
       exit: 0
-      stdout: "True\n"
+      stdout: "returned while the command ran: True\nstopped\n"
 
   - id: a-missing-file
     claim: "When the searches fail, each says so with its message, and the program returns 2."

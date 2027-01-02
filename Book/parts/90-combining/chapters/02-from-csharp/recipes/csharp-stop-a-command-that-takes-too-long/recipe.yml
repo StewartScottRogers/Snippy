@@ -43,11 +43,11 @@ cases:
       stdout: "stopped: took too long\n"
 
   - id: which-commands-look
-    claim: "Given a token already cancelled, data, disk, find, fuzzy, json, view and search of files throw, while csv, duplicates, list and search of its input run anyway."
+    claim: "Given a token already cancelled, the call for every command throws."
     program: which.cs
     fixtures:
       "stock/a.csv": "item,price\nink,3\n"
     timeout: 180
     expect:
       exit: 0
-      stdout: "csv: ran, exit 0\ndata: stopped\ndisk: stopped\nduplicates: ran, exit 0\nfind: stopped\nfuzzy: stopped\njson: stopped\nlist: ran, exit 0\nsearch, files: stopped\nsearch, input: ran, exit 0\nview: stopped\n"
+      stdout: "csv: stopped\ndata: stopped\ndiff: stopped\ndisk: stopped\nduplicates: stopped\nfind: stopped\nfuzzy: stopped\njson: stopped\nlist: stopped\nsearch, files: stopped\nsearch, input: stopped\nview: stopped\n"

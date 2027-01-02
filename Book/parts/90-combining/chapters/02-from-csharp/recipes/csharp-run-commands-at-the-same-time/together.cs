@@ -7,9 +7,9 @@ SnipClient snip = SnipClients.CreateDefault();
 // Words after the file name are searched for in place of these.
 string[] words = args.Length > 1 ? args[1..] : ["error", "warn", "info", "fatal"];
 
-// RunAsync has done its work when it returns, so Task.Run gives each search a thread of the pool.
+// RunAsync does not wait for its command, so the searches run side by side.
 SnipResult[] results = await Task.WhenAll(
-    words.Select(word => Task.Run(() => snip.RunAsync(["search", "-c", word, args[0]]))));
+    words.Select(word => snip.RunAsync(["search", "-c", word, args[0]])));
 
 // Task.WhenAll returns the results in the order of the tasks, not the order they finished.
 foreach (var (word, result) in words.Zip(results))

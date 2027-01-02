@@ -4,7 +4,17 @@
 using Snip.Api;
 
 SnipClient snip = SnipClients.CreateDefault();
-Task<SnipResult> search = snip.RunAsync(["search", "-c", "error", args[0]]);
+using CancellationTokenSource timeLimit = new(TimeSpan.FromSeconds(5));
 
-// The task has ended before anything awaits it.
-Console.WriteLine(search.IsCompleted);
+// A filter that never ends: a call that waited for it would not come back before the time limit.
+Task<SnipResult> endless = snip.RunAsync(["json", "-n", "def forever: forever; forever"], cancellationToken: timeLimit.Token);
+Console.WriteLine($"returned while the command ran: {!endless.IsCompleted}");
+
+try
+{
+    await endless;
+}
+catch (OperationCanceledException)
+{
+    Console.WriteLine("stopped");
+}

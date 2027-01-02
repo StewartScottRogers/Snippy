@@ -15,7 +15,7 @@ foreach (string word in words)
 
 // Two hundred searches at once on the same client.
 SnipResult[] together = await Task.WhenAll(Enumerable.Range(0, 200)
-    .Select(number => Task.Run(() => snip.RunAsync(["search", "-c", words[number % 4], args[0]]))));
+    .Select(number => snip.RunAsync(["search", "-c", words[number % 4], args[0]])));
 
 int same = together.Where((result, number) => result == alone[number % 4]).Count();
 Console.WriteLine($"{same} of {together.Length} as one at a time");

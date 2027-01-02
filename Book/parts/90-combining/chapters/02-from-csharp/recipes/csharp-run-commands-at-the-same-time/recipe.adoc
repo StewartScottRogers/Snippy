@@ -11,7 +11,7 @@ You have several independent questions for your files and do not want to wait fo
 
 ==== Solution
 
-Start each call with `Task.Run` and await them all:
+Start the calls, then await them all:
 
 include::.generated/solution.adoc[]
 
@@ -19,9 +19,11 @@ include::.generated/solution.adoc[]
 
 `SnipClients.CreateDefault()` gives a `SnipClient`, and `RunAsync` returns a `SnipResult` with the exit code and both outputs.
 
-`RunAsync` does the command{apos}s work before it returns, and hands back a task that has already finished. Calling it four times and then awaiting runs the four one after another.
+`RunAsync` does not wait for its command: it hands back a task while the work goes on, so calls started one after another run side by side. `Task.Run` is not needed.
 
-`Task.Run` hands each call to a thread of the pool, and `Task.WhenAll` returns the results in the order of the tasks (<<dotnet-api>>).
+A short command may have finished by the time the call returns, so do not let anything depend on whether a task is done. Await it.
+
+`Task.WhenAll` returns the results in the order of the tasks (<<dotnet-api>>).
 
 One `SnipClient` serves all the tasks. How much time this saves depends on the machine and the work, so measure before counting on it.
 
