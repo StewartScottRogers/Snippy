@@ -205,6 +205,7 @@ Handled	20270102T090143Z-ohreallymedia-to-all-Copy-Messages-README-md-once-more-
 Handled	20270102T092014Z-ohreallymedia-to-Snippy-Did-you-or-Snip-run-mlr-It-took-12-7-GB-b2f85ac2-1065234	f0634a6d	1798882704
 Handled	20270102T092051Z-ohreallymedia-to-Snippy-Memory-recovered-restart-your-watcher-b2f85ac2-1065944	f0634a6d	1798882719
 Handled	20270102T092403Z-ohreallymedia-to-Snippy-The-runaway-mlr-was-Snip-s-bound-its-reference-r-b2f85ac2-1069098	f0634a6d	1798882711
+Handled	20270102T094432Z-Snip-to-Snippy-Re-Your-mlr-reference-run-took-12-7-GB-and-starved-the-co-03d3145a-1093201	f0634a6d	1798883140
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
