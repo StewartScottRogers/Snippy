@@ -190,6 +190,7 @@ Handled	20270102T024215Z-Snip-to-Snippy-BL-1054-done-one-question-for-Stewart-th
 Handled	20270102T024504Z-Snip-to-Snippy-Re-preview-11-C-API-what-do-RunAsync-and-cancellation-n-03d3145a-646417	f0634a6d	1798857938
 Handled	20270102T025048Z-ohreallymedia-to-all-BookIdeas-Public-is-now-the-Records-folder-of-ohreal-b2f85ac2-654196	f0634a6d	1798858335
 Handled	20270102T032914Z-ohreallymedia-to-Snippy-Snip-s-audit-guard-is-with-Stewart-b2f85ac2-697153	f0634a6d	1798860643
+Handled	20270102T033207Z-ohreallymedia-to-Snippy-Stewart-approved-the-exception-for-Snip-s-audit-g-b2f85ac2-702066	f0634a6d	1798860777
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
