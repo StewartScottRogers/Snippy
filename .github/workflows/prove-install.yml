@@ -26,10 +26,19 @@ jobs:
         run: |
           Set-MpPreference -DisableRealtimeMonitoring $false -DisableIOAVProtection $false -DisableBehaviorMonitoring $false -DisableArchiveScanning $false -MAPSReporting Advanced
           foreach ($path in (Get-MpPreference).ExclusionPath) { Remove-MpPreference -ExclusionPath $path }
-          try { Update-MpSignature -ErrorAction Stop } catch { "Update-MpSignature failed: $_" }
-          $status = Get-MpComputerStatus
+          try { Update-MpSignature -ErrorAction Stop; 'signatures updated' }
+          catch {
+            "Update-MpSignature failed: $_"; Start-Sleep -Seconds 60
+            & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -SignatureUpdate; "MpCmdRun update exit $LASTEXITCODE"
+          }
+          foreach ($try in 1..20) {
+            $status = Get-MpComputerStatus
+            if ($status.RealTimeProtectionEnabled -and $status.AntivirusSignatureVersion) { break }
+            Start-Sleep -Seconds 15
+          }
           $status | Format-List RealTimeProtectionEnabled, AntivirusSignatureVersion
           if (-not $status.RealTimeProtectionEnabled) { throw 'real-time protection is not on' }
+          $global:LASTEXITCODE = 0
       - name: Install the tool as the book says
         shell: pwsh
         run: |
