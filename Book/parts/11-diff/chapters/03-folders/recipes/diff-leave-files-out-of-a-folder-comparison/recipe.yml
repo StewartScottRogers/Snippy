@@ -1,0 +1,145 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-leave-files-out-of-a-folder-comparison
+title: Leaving Files Out of a Folder Comparison
+protocols:
+- diff
+tier: diff
+snip-options:
+- -x
+- --exclude
+- -X
+- --exclude-from
+- -S
+- --starting-file
+- --ignore-file-name-case
+- --no-ignore-file-name-case
+- -r
+- -q
+exit-codes:
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  v1/app.py: |
+    a=1
+  v2/app.py: |
+    a=2
+  v1/run.bak: |
+    x
+  v2/run.bak: |
+    y
+  v1/build.swp: |
+    x
+  v2/build.swp: |
+    y
+  v1/Readme.md: |
+    hi
+  v2/readme.md: |
+    ho
+  skip.txt: |
+    *.bak
+    *.swp
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -x the names that match a pattern are left out of the comparison on both sides.
+    run: snip diff -r -q -x "*.bak" -x "*.swp" v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v1: Readme.md
+        Files v1/app.py and v2/app.py differ
+        Only in v2: readme.md
+
+  - id: everything
+    claim: Without -x the backups and editor swap files are compared too.
+    run: snip diff -r -q v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v1: Readme.md
+        Files v1/app.py and v2/app.py differ
+        Files v1/build.swp and v2/build.swp differ
+        Only in v2: readme.md
+        Files v1/run.bak and v2/run.bak differ
+
+  - id: long-exclude
+    claim: --exclude is the long form of -x.
+    run: snip diff -r -q --exclude="*.bak" --exclude="*.swp" v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v1: Readme.md
+        Files v1/app.py and v2/app.py differ
+        Only in v2: readme.md
+
+  - id: patterns-from-a-file
+    claim: -X reads the patterns from a file, one to a line.
+    run: snip diff -r -q -X skip.txt v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v1: Readme.md
+        Files v1/app.py and v2/app.py differ
+        Only in v2: readme.md
+
+  - id: long-from
+    claim: --exclude-from is the long form of -X.
+    run: snip diff -r -q --exclude-from=skip.txt v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v1: Readme.md
+        Files v1/app.py and v2/app.py differ
+        Only in v2: readme.md
+
+  - id: start-at
+    claim: -S leaves out the names that come before the one given, in character order.
+    run: snip diff -r -q -S build.swp v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Files v1/build.swp and v2/build.swp differ
+        Only in v2: readme.md
+        Files v1/run.bak and v2/run.bak differ
+
+  - id: long-start
+    claim: --starting-file is the long form of -S.
+    run: snip diff -r -q --starting-file=build.swp v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Files v1/build.swp and v2/build.swp differ
+        Only in v2: readme.md
+        Files v1/run.bak and v2/run.bak differ
+
+  - id: names-case
+    claim: With --ignore-file-name-case, Readme.md and readme.md are compared as one file.
+    run: snip diff -r -q --ignore-file-name-case -x "*.bak" -x "*.swp" v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Files v1/app.py and v2/app.py differ
+        Files v1/Readme.md and v2/readme.md differ
+
+  - id: case-switched-back
+    claim: --no-ignore-file-name-case, given after it, turns that off again.
+    run: snip diff -r -q --ignore-file-name-case --no-ignore-file-name-case -x "*.bak" -x "*.swp" v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v1: Readme.md
+        Files v1/app.py and v2/app.py differ
+        Only in v2: readme.md
+
+  - id: no-file-of-patterns
+    claim: A file of patterns that is not there gives exit code 2.
+    run: snip diff -r -q -X none.txt v1 v2
+    expect:
+      exit: 2
+      stderr-contains: none.txt
+      stdout: ''

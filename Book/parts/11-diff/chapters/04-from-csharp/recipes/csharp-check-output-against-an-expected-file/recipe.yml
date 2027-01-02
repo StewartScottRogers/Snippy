@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 2
+key: csharp-check-output-against-an-expected-file
+title: Checking Program Output Against a File in C#
+protocols:
+- diff
+tier: diff
+surface: csharp
+api-types:
+- SnipClients
+- SnipClient
+- SnipResult
+snip-options:
+- -u
+- --label
+- --strip-trailing-cr
+exit-codes:
+- 0
+- 1
+- 2
+references:
+- snip-readme
+- gnu-diff
+fixtures:
+  expected.txt: |
+    apples 3
+    pears 5
+  right.txt: |
+    apples 3
+    pears 5
+  wrong.txt: |
+    apples 3
+    pears 6
+  windows.txt: "apples 3\r\npears 5\r\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: The text the program holds is compared with the file, and a difference comes back as a unified diff with exit code 1.
+    program: check.cs
+    args:
+    - wrong.txt
+    timeout: 180
+    expect:
+      exit: 1
+      stdout: |
+        --- expected
+        +++ actual
+        @@ -1,2 +1,2 @@
+         apples 3
+        -pears 5
+        +pears 6
+
+  - id: as-expected
+    claim: Text that matches gives no output and exit code 0.
+    program: check.cs
+    args:
+    - right.txt
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: no-expected-file
+    claim: When expected.txt is not there the exit code is 2 and the message is on standard error.
+    program: other.cs
+    args:
+    - right.txt
+    timeout: 180
+    expect:
+      exit: 2
+      stdout: ''
+      stderr-contains: missing.txt
+
+  - id: windows-ends
+    claim: Text with Windows line ends differs from the file on every line.
+    program: check.cs
+    args:
+    - windows.txt
+    timeout: 180
+    expect:
+      exit: 1
+      stdout-matches: "-apples 3\\n-pears 5\\n\\+apples 3\\r?\\n\\+pears 5"
+
+  - id: ends-ignored
+    claim: With --strip-trailing-cr the same text matches.
+    program: tolerant.cs
+    args:
+    - windows.txt
+    timeout: 180
+    expect:
+      exit: 0
+      stdout: ''

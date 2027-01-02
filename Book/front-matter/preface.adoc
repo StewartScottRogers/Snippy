@@ -2,7 +2,7 @@
 [preface]
 == Preface
 
-Every recipe in this book is one task done with `snip`, shown one way: as a command, as a C# program, or as an AI agent's call, with the files it works on and what it prints. Snip is one open-source console, written in C# on .NET 10, that brings together ports of ten well-known utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller. Its source is at https://github.com/StewartScottRogers/Snip.
+Every recipe in this book is one task done with `snip`, shown one way: as a command, as a C# program, or as an AI agent's call, with the files it works on and what it prints. Snip is one open-source console, written in C# on .NET 10, that brings together ports of ten well-known utilities: fd, eza, ripgrep, bat, fzf, duff, gdu, csvkit, jq and Miller, and an independent version of GNU diff. Its source is at https://github.com/StewartScottRogers/Snip.
 
 NOTE: This book is in beta. Recipes are written, run and checked one command at a time, and the program is still a preview.
 

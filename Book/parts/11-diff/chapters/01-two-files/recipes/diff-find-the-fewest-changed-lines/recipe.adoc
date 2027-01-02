@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-find-the-fewest-changed-lines]]
+=== Asking for the Smallest Set of Changes
+
+==== Problem
+
+A diff of two files with many repeated lines shows blocks that look larger than the edit you made.
+
+==== Solution
+
+Ask for the smallest set of changed lines with `-d`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`diff` can leave out lines that repeat often while it searches, which is fast but may not give the smallest answer. `-d`, or `--minimal`, searches all of them (<<gnu-diff>>).
+
+The two results differ in how they group the changes. Both turn the first file into the second; neither is wrong.
+
+`--horizon-lines` is a finer control of the same thing: how many of the lines the files share at the start and end stay in the search. It rarely matters.
+
+On a large file `-d` takes longer. Use it for reading, when the ordinary output is confusing, and not by habit.
+
+If the noise is spacing or comments, see <<diff-ignore-spacing-and-case>> first.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-see-what-changed-in-a-file>> for the formats.
+* <<gnu-diff>>, whose options `snip diff` follows.

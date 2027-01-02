@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-compare-files-with-windows-line-ends]]
+=== Comparing Files With Different Line Ends
+
+==== Problem
+
+A file saved on Windows and its twin from Linux or macOS show every line as changed.
+
+==== Solution
+
+Drop the carriage returns with `--strip-trailing-cr`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+Windows ends a line with a carriage return and a line feed, Linux and macOS with a line feed. To `diff` the carriage return is part of the line (<<gnu-diff>>).
+
+`--strip-trailing-cr` removes it from both files before comparing. It works on the text only, so `-q` without it still reports the bytes.
+
+`-b` hides the difference too, but also hides other changes of space. Use it only when you mean both.
+
+`--binary` matters on Windows alone, and there only where `-e` or `-f` are used with `-q`: it compares the bytes. Elsewhere it changes nothing.
+
+To find which files in a folder have Windows line ends, use <<search-find-files-with-windows-line-endings>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<search-find-files-with-windows-line-endings>> to find them.
+* <<diff-ignore-spacing-and-case>> for other space.
+* <<gnu-diff>>, whose options `snip diff` follows.

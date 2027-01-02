@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-write-an-edit-script]]
+=== Writing the Changes as an Edit Script
+
+==== Problem
+
+You want the changes as instructions a program can replay on the old file, and not as something to read.
+
+==== Solution
+
+Write an `ed` script with `-e`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-e`, or `--ed`, writes commands for the `ed` line editor: `a` adds, `c` changes, `d` deletes, and a lone dot ends the new text (<<gnu-diff>>). The last change comes first.
+
+`-f`, or `--forward-ed`, writes much the same in the order of the file. `ed` cannot run that form; it is for programs that expect it.
+
+`-n`, or `--rcs`, writes the format of the Revision Control System (RCS): `d2 1` removes one line from line 2, `a6 1` adds one line after line 6.
+
+`ed` works on whole lines, so a file without a final line end gets a message and exit code 2. `-n` has no such limit.
+
+For a patch to send to a person, the unified format of <<diff-see-what-changed-in-a-file>> is the usual one. `-s` is described in <<diff-check-that-two-files-are-identical>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-see-what-changed-in-a-file>> for a patch.
+* <<gnu-diff>>, whose options `snip diff` follows.

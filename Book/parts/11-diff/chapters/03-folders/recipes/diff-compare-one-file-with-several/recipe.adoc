@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-compare-one-file-with-several]]
+=== Comparing One File With Several
+
+==== Problem
+
+You want to check several copies of a file, such as the settings of several servers, against one original.
+
+==== Solution
+
+Name the original with `--from-file` and list the copies:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--from-file` compares that file with every other name, with it as the old side (<<gnu-diff>>). `--to-file` makes it the new side, which swaps the marks.
+
+The exit code is 1 if any one differs, so one command checks them all. `-q` keeps the answer short and `-s` also lists the matches.
+
+Two names with no option compare those two, and a folder beside a file means the file of the same name in it.
+
+Only one of the two options can be used.
+
+For two whole folders, see <<diff-compare-two-folders>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-compare-two-folders>> for folders.
+* <<gnu-diff>>, whose options `snip diff` follows.

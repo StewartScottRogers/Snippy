@@ -71,3 +71,12 @@ protocols:
       Total for each group: [data-total-a-field-for-each-group]
       Join two files: [data-join-two-files]
       See what is in a file: [data-summarise-every-field]
+  - name: diff (file comparison)
+    schemes: [diff]
+    standard: after GNU diff (diffutils), an independent reimplementation; in the snip program
+    summary: Compares two files or two folders line by line, in GNU diff's output formats.
+    cites: [gnu-diff]
+    start-here:
+      See what changed: [diff-see-what-changed-in-a-file]
+      Check that two files match: [diff-check-that-two-files-are-identical]
+      Compare two folders: [diff-compare-two-folders]

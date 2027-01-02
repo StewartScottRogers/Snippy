@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-show-which-section-changed]]
+=== Showing Which Part of a File Changed
+
+==== Problem
+
+A diff of a long file shows lines of code or settings with no hint of which function or section they belong to.
+
+==== Solution
+
+Add `-p` to name the C function above each block:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-p`, or `--show-c-function`, ends each `@@` line with the nearest line above that starts with a letter, a dollar sign or an underscore. In C that is usually the function (<<gnu-diff>>).
+
+`-F`, or `--show-function-line`, takes a pattern of your own. `^[[]` means a line that starts with `[`, the sections of a settings file.
+
+The search starts above the block, not inside it. When a section header is one of the context lines, the heading is the section before. A smaller `-U` avoids that.
+
+`-p` given alone selects the context format, so pair it with `-u` for the unified one. With `--normal` it does nothing.
+
+`-L` names the two files so that the headings hold no times. The headings are cut at forty characters.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-see-what-changed-in-a-file>> for the formats.
+* <<gnu-diff>>, whose options `snip diff` follows.

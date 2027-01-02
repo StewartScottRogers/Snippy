@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[pipelines-compare-two-json-files-line-by-line]]
+=== Comparing Two JSON Files Line by Line
+
+==== Problem
+
+Two JSON (JavaScript Object Notation) files are laid out differently and you want to see, line by line, which values changed.
+
+==== Solution
+
+Write the new file with sorted keys using `snip json`, and pipe it to `diff` as `-`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-S` sorts the keys and `snip json` lays the file out one value to a line (<<jq>>). The expected file must be written the same way.
+
+`-` is the operand for standard input, so no temporary file is needed (<<gnu-diff>>). `-u` and `-L` give a unified diff with your own names.
+
+`--strip-trailing-cr` drops the carriage return that ends lines from Windows, which `snip json` writes there.
+
+The order of a list still counts. For a yes or no without the lines, use <<json-compare-two-files>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<json-compare-two-files>> for a yes or no.
+* <<json-put-the-keys-in-order>> for the layout.

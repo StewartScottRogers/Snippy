@@ -1,0 +1,103 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-keep-tabbed-lines-aligned
+title: Keeping Tabbed Lines Aligned
+protocols:
+- diff
+tier: diff
+snip-options:
+- -t
+- --expand-tabs
+- -T
+- --initial-tab
+- --tabsize
+- --suppress-blank-empty
+- -y
+- -W
+- -u
+exit-codes:
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  a.txt: "id\tname\n\n1\tAda\n"
+  b.txt: "id\tname\n\n1\tBo\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -T a tab stands before each line in place of a space, so tabbed columns keep their places.
+    run: snip diff -T a.txt b.txt
+    expect:
+      exit: 1
+      stdout: "3c3\n<\t1\tAda\n---\n>\t1\tBo\n"
+
+  - id: as-it-is
+    claim: Without -T the < and a space push the first column off the tab stops.
+    run: snip diff a.txt b.txt
+    expect:
+      exit: 1
+      stdout: "3c3\n< 1\tAda\n---\n> 1\tBo\n"
+
+  - id: expanded
+    claim: -t writes tabs as spaces, by tab stops every 8 columns.
+    run: snip diff -t a.txt b.txt
+    expect:
+      exit: 1
+      stdout: |
+        3c3
+        < 1       Ada
+        ---
+        > 1       Bo
+
+  - id: narrow-stops
+    claim: --tabsize=4 sets the stops every 4 columns.
+    run: snip diff -t --tabsize=4 a.txt b.txt
+    expect:
+      exit: 1
+      stdout: |
+        3c3
+        < 1   Ada
+        ---
+        > 1   Bo
+
+  - id: long-forms
+    claim: --expand-tabs and --initial-tab are the long forms.
+    run: snip diff --expand-tabs --initial-tab a.txt b.txt
+    expect:
+      exit: 1
+      stdout: "3c3\n<\t1       Ada\n---\n>\t1       Bo\n"
+
+  - id: side-by-side
+    claim: In side by side output -t writes spaces in both columns.
+    run: snip diff -y -W 30 -t a.txt b.txt
+    expect:
+      exit: 1
+      stdout: |
+        id      name     id      name
+
+        1       Ada   |  1       Bo
+
+  - id: empty-context-lines
+    claim: In the unified format an empty line of context is written as a single space.
+    run: snip diff -u -L a -L b a.txt b.txt
+    expect:
+      exit: 1
+      stdout: "--- a\n+++ b\n@@ -1,3 +1,3 @@\n id\tname\n \n-1\tAda\n+1\tBo\n"
+
+  - id: no-trailing-space
+    claim: --suppress-blank-empty writes that empty line with nothing before it.
+    run: snip diff -u --suppress-blank-empty -L a -L b a.txt b.txt
+    expect:
+      exit: 1
+      stdout: "--- a\n+++ b\n@@ -1,3 +1,3 @@\n id\tname\n\n-1\tAda\n+1\tBo\n"
+
+  - id: bad-tabsize
+    claim: A tab size of 0 is refused with exit code 2.
+    run: snip diff -t --tabsize=0 a.txt b.txt
+    expect:
+      exit: 2
+      stderr-contains: invalid tabsize
+      stdout: ''

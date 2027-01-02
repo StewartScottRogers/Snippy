@@ -1,0 +1,130 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-ignore-spacing-and-case
+title: Ignoring Differences in Spacing and Case
+protocols:
+- diff
+tier: diff
+snip-options:
+- -i
+- --ignore-case
+- -b
+- --ignore-space-change
+- -w
+- --ignore-all-space
+- -Z
+- --ignore-trailing-space
+- -E
+- --ignore-tab-expansion
+exit-codes:
+- 0
+- 1
+references:
+- gnu-diff
+fixtures:
+  old.txt: "Name: Ada\ncity:  Paris\nnote: ok   \n\tindent\nlast\n"
+  new.txt: |
+    name: ada
+    city: Paris
+    note: ok
+            indent
+    last
+  tight.ini: |
+    a=1
+  loose.ini: |
+    a = 1
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -i and -b the two files are the same, though one has capitals, extra spaces and a tab, so there is no output and the exit code is 0.
+    run: snip diff -i -b old.txt new.txt
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: nothing-ignored
+    claim: With no option all four lines differ.
+    run: snip diff old.txt new.txt
+    expect:
+      exit: 1
+      stdout: "1,4c1,4\n< Name: Ada\n< city:  Paris\n< note: ok   \n< \tindent\n---\n> name: ada\n> city: Paris\n> note: ok\n>         indent\n"
+
+  - id: case-alone
+    claim: -i ignores the case of letters, and the other three lines still differ.
+    run: snip diff -i old.txt new.txt
+    expect:
+      exit: 1
+      stdout: "2,4c2,4\n< city:  Paris\n< note: ok   \n< \tindent\n---\n> city: Paris\n> note: ok\n>         indent\n"
+
+  - id: space-changes
+    claim: -b ignores how much space there is, so only the capitals remain.
+    run: snip diff -b old.txt new.txt
+    expect:
+      exit: 1
+      stdout: |
+        1c1
+        < Name: Ada
+        ---
+        > name: ada
+
+  - id: long-forms
+    claim: --ignore-case and --ignore-space-change are the long forms.
+    run: snip diff --ignore-case --ignore-space-change old.txt new.txt
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: trailing-only
+    claim: '-Z ignores space at the end of a line only: the trailing spaces no longer count, and the others do.'
+    run: snip diff -Z old.txt new.txt
+    expect:
+      exit: 1
+      stdout: "1,2c1,2\n< Name: Ada\n< city:  Paris\n---\n> name: ada\n> city: Paris\n4c4\n< \tindent\n---\n>         indent\n"
+
+  - id: long-trailing
+    claim: --ignore-trailing-space is the long form of -Z.
+    run: snip diff --ignore-trailing-space old.txt new.txt
+    expect:
+      exit: 1
+      stdout: "1,2c1,2\n< Name: Ada\n< city:  Paris\n---\n> name: ada\n> city: Paris\n4c4\n< \tindent\n---\n>         indent\n"
+
+  - id: tabs-or-spaces
+    claim: -E treats a tab as the spaces it fills, so the indented line is the same.
+    run: snip diff -E old.txt new.txt
+    expect:
+      exit: 1
+      stdout: "1,3c1,3\n< Name: Ada\n< city:  Paris\n< note: ok   \n---\n> name: ada\n> city: Paris\n> note: ok\n"
+
+  - id: long-tabs
+    claim: --ignore-tab-expansion is the long form of -E.
+    run: snip diff --ignore-tab-expansion old.txt new.txt
+    expect:
+      exit: 1
+      stdout: "1,3c1,3\n< Name: Ada\n< city:  Paris\n< note: ok   \n---\n> name: ada\n> city: Paris\n> note: ok\n"
+
+  - id: space-added
+    claim: '-b does not ignore space where there was none: a=1 and a = 1 differ.'
+    run: snip diff -b tight.ini loose.ini
+    expect:
+      exit: 1
+      stdout: |
+        1c1
+        < a=1
+        ---
+        > a = 1
+
+  - id: all-space
+    claim: -w ignores all white space, and the two are the same.
+    run: snip diff -w tight.ini loose.ini
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: long-all
+    claim: --ignore-all-space is the long form of -w.
+    run: snip diff --ignore-all-space tight.ini loose.ini
+    expect:
+      exit: 0
+      stdout: ''

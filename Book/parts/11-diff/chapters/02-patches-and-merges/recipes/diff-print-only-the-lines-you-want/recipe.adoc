@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-print-only-the-lines-you-want]]
+=== Printing Only the Lines You Want
+
+==== Problem
+
+You want only some of the lines of a comparison, such as the settings in one file that the other lacks, with no marks around them.
+
+==== Solution
+
+Give each kind of line a format, and an empty one to the kinds you do not want:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--old-line-format` is for lines only in the first file, `--new-line-format` for lines only in the second and `--unchanged-line-format` for lines in both (<<gnu-diff>>).
+
+In a format, `%L` is the line with its end, `%l` without, and `%dn` its number. Anything else is written as it stands. `--line-format` sets all three.
+
+The comparison is by whole lines and in order. A setting that moved to another place counts as removed and added, so sort both files first when order does not matter.
+
+A changed value shows on both sides: `DB_HOST` differs, so it is listed for each file. To list missing names only, compare files that hold names alone.
+
+The exit code still says whether the files differ, whatever was printed.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-describe-each-changed-block>> for whole blocks.
+* <<gnu-diff>>, whose options `snip diff` follows.

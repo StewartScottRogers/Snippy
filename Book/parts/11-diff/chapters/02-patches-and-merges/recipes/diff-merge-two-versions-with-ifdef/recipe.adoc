@@ -1,0 +1,33 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-merge-two-versions-with-ifdef]]
+=== Merging Two Versions With Conditional Compilation
+
+==== Problem
+
+You want to keep an old and a new version of a C file in one place, and choose between them when you compile.
+
+==== Solution
+
+Merge them with `-D` and a name for the symbol:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-D NAME`, or `--ifdef=NAME`, writes the two files as one (<<gnu-diff>>). The common lines appear once. A compiler with `NAME` defined sees the second file, and without it the first.
+
+The output is plain text, so the lines in it are only as correct as the two files were. Compile both ways before you trust it.
+
+It works on any language with a preprocessor like that of C. For others, write your own markers with <<diff-describe-each-changed-block>>.
+
+It compares two files. Given two folders it stops with exit code 2.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-describe-each-changed-block>> for your own markers.
+* <<gnu-diff>>, whose options `snip diff` follows.

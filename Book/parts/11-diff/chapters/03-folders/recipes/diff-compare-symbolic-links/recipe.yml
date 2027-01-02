@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-compare-symbolic-links
+title: Comparing Where Symbolic Links Point
+protocols:
+- diff
+tier: diff
+snip-options:
+- --no-dereference
+exit-codes:
+- 0
+- 1
+references:
+- gnu-diff
+fixtures:
+  settings-a.conf: |
+    x=1
+  settings-b.conf: |
+    x=1
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'On Linux and macOS, --no-dereference compares the words each link holds: two links to different targets differ even though the files read alike.'
+    run: ln -s settings-a.conf current-a && ln -s settings-b.conf current-b && snip diff --no-dereference current-a current-b
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout-matches: "\\ASymbolic links .current-a. -> .settings-a\\.conf. and .current-b. -> .settings-b\\.conf. differ\\n\\Z"
+
+  - id: followed
+    claim: Without it the links are followed, the two files are the same and the exit code is 0.
+    run: ln -s settings-a.conf near-a && ln -s settings-b.conf near-b && snip diff -s near-a near-b
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 0
+      stdout: |
+        Files near-a and near-b are identical
+
+  - id: same-target
+    claim: Two links that hold the same words are identical.
+    run: ln -s settings-a.conf one && ln -s settings-a.conf two && snip diff -s --no-dereference one two
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 0
+      stdout: |
+        Files one and two are identical
+
+  - id: link-and-file
+    claim: A link beside a file that is not a link is said to be a different kind of thing.
+    run: ln -s settings-a.conf lone && snip diff --no-dereference lone settings-a.conf
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout-matches: "\\AFile lone is a symbolic link while file settings-a\\.conf is a regular file\\n\\Z"
+
+  - id: plain-files
+    claim: On two ordinary files the option changes nothing.
+    run: snip diff -s --no-dereference settings-a.conf settings-b.conf
+    expect:
+      exit: 0
+      stdout: |
+        Files settings-a.conf and settings-b.conf are identical

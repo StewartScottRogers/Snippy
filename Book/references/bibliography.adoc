@@ -16,6 +16,7 @@ Every off-site source the recipes lean on, under a stable key. A recipe cites th
 * [[[csvkit]]] _csvkit_, a suite of utilities for working with CSV. https://github.com/wireservice/csvkit
 * [[[jq]]] _jq_, a command-line JSON processor. https://github.com/jqlang/jq
 * [[[miller]]] _Miller_, like awk, sed, cut, join and sort for name-indexed data. https://github.com/johnkerl/miller
+* [[[gnu-diff]]] _Comparing and Merging Files_, the GNU diffutils manual. https://www.gnu.org/software/diffutils/manual/
 * [[[dotnet-api]]] _.NET API browser_, Microsoft. https://learn.microsoft.com/dotnet/api/
 * [[[snip-mcp-readme]]] _Snippy.Snip.Mcp_ README, version 0.1.0-preview.6. https://github.com/StewartScottRogers/Snip/blob/v0.1.0-preview.6/Hosts/Mcp/Snip.Mcp/README.md
 * [[[dotnet-file-apps]]] _File-based apps_, Microsoft. https://learn.microsoft.com/dotnet/core/sdk/file-based-apps

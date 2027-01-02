@@ -3800,3 +3800,227 @@ recipes:
   task: The documentation mentions names from your code, and you want the ones the code no longer has.
   batch: wanted-2
   status: accepted
+- key: diff-check-that-two-files-are-identical
+  title: Checking That Two Files Are the Same
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: 'You copied or restored a file and want a yes or no: is it exactly the same as the source?'
+  batch: diff
+  status: drafted
+- key: diff-colour-the-changes
+  title: Colouring the Changes
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: A diff is a long run of text, and you want the taken-out and put-in lines to stand out on the screen.
+  batch: diff
+  status: drafted
+- key: diff-compare-files-with-windows-line-ends
+  title: Comparing Files With Different Line Ends
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: A file saved on Windows and its twin from Linux or macOS show every line as changed.
+  batch: diff
+  status: drafted
+- key: diff-compare-two-files-side-by-side
+  title: Comparing Two Files Side by Side
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: You want to read two versions of a file next to each other, and see which lines changed.
+  batch: diff
+  status: drafted
+- key: diff-find-the-fewest-changed-lines
+  title: Asking for the Smallest Set of Changes
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: A diff of two files with many repeated lines shows blocks that look larger than the edit you made.
+  batch: diff
+  status: drafted
+- key: diff-ignore-comments-and-blank-lines
+  title: Ignoring Changes to Comments and Blank Lines
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: A file changes in ways you do not care about, such as a date in a comment or an added empty line, and you want those
+    left out.
+  batch: diff
+  status: drafted
+- key: diff-ignore-spacing-and-case
+  title: Ignoring Differences in Spacing and Case
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: Two files say the same thing with different spacing or capitals, and you want only the changes that matter.
+  batch: diff
+  status: drafted
+- key: diff-keep-tabbed-lines-aligned
+  title: Keeping Tabbed Lines Aligned
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: The marks that `diff` puts before each line push your tabbed columns out of line.
+  batch: diff
+  status: drafted
+- key: diff-print-changes-as-pages
+  title: Printing Changes as Headed Pages
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: You want a printed or archived copy of the changes, in pages with a heading that says what was compared.
+  batch: diff
+  status: drafted
+- key: diff-see-what-changed-in-a-file
+  title: Seeing What Changed Between Two Files
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: A file was edited and you want to see what changed, with enough of the file around each change to know where it is.
+  batch: diff
+  status: drafted
+- key: diff-show-which-section-changed
+  title: Showing Which Part of a File Changed
+  part: 11-diff
+  chapter: 01-two-files
+  surface: console
+  protocols:
+  - diff
+  task: A diff of a long file shows lines of code or settings with no hint of which function or section they belong to.
+  batch: diff
+  status: drafted
+- key: diff-describe-each-changed-block
+  title: Describing Each Changed Block
+  part: 11-diff
+  chapter: 02-patches-and-merges
+  surface: console
+  protocols:
+  - diff
+  task: You want your own report of a comparison, block by block, such as how many lines changed and where.
+  batch: diff
+  status: drafted
+- key: diff-merge-two-versions-with-ifdef
+  title: Merging Two Versions With Conditional Compilation
+  part: 11-diff
+  chapter: 02-patches-and-merges
+  surface: console
+  protocols:
+  - diff
+  task: You want to keep an old and a new version of a C file in one place, and choose between them when you compile.
+  batch: diff
+  status: drafted
+- key: diff-print-only-the-lines-you-want
+  title: Printing Only the Lines You Want
+  part: 11-diff
+  chapter: 02-patches-and-merges
+  surface: console
+  protocols:
+  - diff
+  task: You want only some of the lines of a comparison, such as the settings in one file that the other lacks, with no marks
+    around them.
+  batch: diff
+  status: drafted
+- key: diff-write-an-edit-script
+  title: Writing the Changes as an Edit Script
+  part: 11-diff
+  chapter: 02-patches-and-merges
+  surface: console
+  protocols:
+  - diff
+  task: You want the changes as instructions a program can replay on the old file, and not as something to read.
+  batch: diff
+  status: drafted
+- key: diff-compare-one-file-with-several
+  title: Comparing One File With Several
+  part: 11-diff
+  chapter: 03-folders
+  surface: console
+  protocols:
+  - diff
+  task: You want to check several copies of a file, such as the settings of several servers, against one original.
+  batch: diff
+  status: drafted
+- key: diff-compare-symbolic-links
+  title: Comparing Where Symbolic Links Point
+  part: 11-diff
+  chapter: 03-folders
+  surface: console
+  protocols:
+  - diff
+  task: Two symbolic links lead to files that read the same, and you need to know whether they point at the same place.
+  batch: diff
+  status: drafted
+- key: diff-compare-two-folders
+  title: Comparing Two Folders
+  part: 11-diff
+  chapter: 03-folders
+  surface: console
+  protocols:
+  - diff
+  task: You want to know which files changed, appeared or disappeared between two copies of a folder.
+  batch: diff
+  status: drafted
+- key: diff-leave-files-out-of-a-folder-comparison
+  title: Leaving Files Out of a Folder Comparison
+  part: 11-diff
+  chapter: 03-folders
+  surface: console
+  protocols:
+  - diff
+  task: A folder comparison is full of logs, build products and other files you do not care about.
+  batch: diff
+  status: drafted
+- key: csharp-check-output-against-an-expected-file
+  title: Checking Program Output Against a File in C#
+  part: 11-diff
+  chapter: 04-from-csharp
+  surface: csharp
+  protocols:
+  - diff
+  task: Your program, or its test, produces text and you want to check it against a file that holds what it should be.
+  batch: diff
+  status: drafted
+- key: mcp-review-an-edit-before-saving-it
+  title: Reviewing an Agent's Edit Before Saving It
+  part: 11-diff
+  chapter: 05-for-ai-agents
+  surface: mcp
+  protocols:
+  - diff
+  task: You want your agent to see exactly what its edit would change before it writes the file.
+  batch: diff
+  status: drafted
+- key: pipelines-compare-two-json-files-line-by-line
+  title: Comparing Two JSON Files Line by Line
+  part: 90-combining
+  chapter: 01-pipelines
+  surface: console
+  protocols:
+  - json
+  - diff
+  task: Two JSON (JavaScript Object Notation) files are laid out differently and you want to see, line by line, which values
+    changed.
+  batch: diff
+  status: drafted

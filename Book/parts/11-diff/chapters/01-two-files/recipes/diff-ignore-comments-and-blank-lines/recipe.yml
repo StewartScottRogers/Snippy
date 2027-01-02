@@ -1,0 +1,123 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-ignore-comments-and-blank-lines
+title: Ignoring Changes to Comments and Blank Lines
+protocols:
+- diff
+tier: diff
+snip-options:
+- -B
+- --ignore-blank-lines
+- -I
+- --ignore-matching-lines
+- -w
+exit-codes:
+- 0
+- 1
+references:
+- gnu-diff
+fixtures:
+  old.ini: |
+    # built 2027-01-01
+    key=a
+    key2=b
+  new.ini: |
+    # built 2027-01-02
+    key=a
+
+    key2=b
+  spaced.ini: "# built 2027-01-01\nkey=a\n  \nkey2=b\n"
+  mixed-old.ini: |
+    # v1
+    key=a
+  mixed-new.ini: |
+    # v2
+    key=z
+  indented.ini: "  # built 2027-01-02\nkey=a\nkey2=b\n"
+
+cases:
+  - id: solution
+    role: solution
+    claim: 'With -B and -I for lines that start with #, the new date and the new empty line are not changes: no output, exit code 0.'
+    run: snip diff -B -I "^#" old.ini new.ini
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: without
+    claim: With neither option both are shown.
+    run: snip diff old.ini new.ini
+    expect:
+      exit: 1
+      stdout: "1c1\n< # built 2027-01-01\n---\n> # built 2027-01-02\n2a3\n> \n"
+
+  - id: blank-only
+    claim: -B alone ignores the empty line and still shows the comment.
+    run: snip diff -B old.ini new.ini
+    expect:
+      exit: 1
+      stdout: |
+        1c1
+        < # built 2027-01-01
+        ---
+        > # built 2027-01-02
+
+  - id: matching-only
+    claim: -I alone ignores the comment and still shows the empty line.
+    run: snip diff -I "^#" old.ini new.ini
+    expect:
+      exit: 1
+      stdout: "2a3\n> \n"
+
+  - id: long-forms
+    claim: --ignore-blank-lines and --ignore-matching-lines are the long forms.
+    run: snip diff --ignore-blank-lines --ignore-matching-lines="^#" old.ini new.ini
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: mixed-block
+    claim: A block that holds an ignored line and a real change is shown whole.
+    run: snip diff -I "^#" mixed-old.ini mixed-new.ini
+    expect:
+      exit: 1
+      stdout: |
+        1,2c1,2
+        < # v1
+        < key=a
+        ---
+        > # v2
+        > key=z
+
+  - id: spaces-are-not-blank
+    claim: A line holding only spaces is not a blank line to -B.
+    run: snip diff -B -I "^#" old.ini spaced.ini
+    expect:
+      exit: 1
+      stdout: "2a3\n>   \n"
+
+  - id: spaces-with-w
+    claim: With -w as well, the line of spaces is ignored.
+    run: snip diff -B -w -I "^#" old.ini spaced.ini
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: pattern-is-anchored
+    claim: The pattern ^# does not match an indented comment.
+    run: snip diff -I "^#" old.ini indented.ini
+    expect:
+      exit: 1
+      stdout: |
+        1c1
+        < # built 2027-01-01
+        ---
+        >   # built 2027-01-02
+
+  - id: indented-comments
+    claim: The pattern ^ *# matches a comment with spaces before it.
+    run: snip diff -I "^ *#" old.ini indented.ini
+    expect:
+      exit: 0
+      stdout: ''

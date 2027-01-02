@@ -1,0 +1,94 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-describe-each-changed-block
+title: Describing Each Changed Block
+protocols:
+- diff
+tier: diff
+snip-options:
+- --changed-group-format
+- --unchanged-group-format
+- --old-group-format
+- --new-group-format
+exit-codes:
+- 1
+- 2
+references:
+- gnu-diff
+fixtures:
+  old.conf: |
+    server=web01
+    port=80
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+  new.conf: |
+    server=web01
+    port=8080
+    retries=3
+    timeout=30
+    log=info
+    user=deploy
+    proxy=none
+  one/a: |
+    x
+  two/a: |
+    y
+
+cases:
+  - id: solution
+    role: solution
+    claim: With a format for each kind of block, each change is written as a sentence with its line numbers.
+    run: "snip diff --unchanged-group-format= --old-group-format=\"%dn removed at %df%c'\\012'\" --new-group-format=\"%dN added at %dF%c'\\012'\" --changed-group-format=\"%dn changed at %df%c'\\012'\" old.conf new.conf"
+    expect:
+      exit: 1
+      stdout: |
+        1 changed at 2
+        1 added at 7
+
+  - id: the-lines-themselves
+    claim: '%< and %> are the block''s lines from the first and second file; a block of added lines takes the changed format too, and has no old lines.'
+    run: "snip diff --unchanged-group-format= --changed-group-format=\"was:%c'\\012'%<now:%c'\\012'%>\" old.conf new.conf"
+    expect:
+      exit: 1
+      stdout: |
+        was:
+        port=80
+        now:
+        port=8080
+        was:
+        now:
+        proxy=none
+
+  - id: added-block
+    claim: --new-group-format is used for lines only in the second file.
+    run: 'snip diff --unchanged-group-format= --changed-group-format= --new-group-format="added: %>" old.conf new.conf'
+    expect:
+      exit: 1
+      stdout: |
+        added: proxy=none
+
+  - id: removed-block
+    claim: --old-group-format is used for lines only in the first file.
+    run: 'snip diff --unchanged-group-format= --changed-group-format= --old-group-format="removed: %<" new.conf old.conf'
+    expect:
+      exit: 1
+      stdout: |
+        removed: proxy=none
+
+  - id: the-common-blocks
+    claim: Without --unchanged-group-format the common lines are written too.
+    run: snip diff --changed-group-format="<changed>" --new-group-format="<new>" old.conf new.conf
+    expect:
+      exit: 1
+      stdout: "server=web01\n<changed>retries=3\ntimeout=30\nlog=info\nuser=deploy\n<new>"
+
+  - id: unknown-for-folders
+    claim: Two folders are refused with exit code 2.
+    run: snip diff --unchanged-group-format= one two
+    expect:
+      exit: 2
+      stderr-contains: not supported with directories
+      stdout: ''

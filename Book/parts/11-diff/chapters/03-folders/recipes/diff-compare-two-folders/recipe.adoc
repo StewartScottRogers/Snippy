@@ -1,0 +1,36 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-compare-two-folders]]
+=== Comparing Two Folders
+
+==== Problem
+
+You want to know which files changed, appeared or disappeared between two copies of a folder.
+
+==== Solution
+
+Compare them with `-r` and `-q`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`-r`, or `--recursive`, goes into the folders inside. `-q` names the files that differ without showing their lines; leave it out to read the changes (<<gnu-diff>>).
+
+`Only in` names a file or folder that one side lacks. A folder that is missing on one side is named once, not file by file.
+
+`-N`, or `--new-file`, compares a missing file with an empty one, which is what a patch needs for files added or removed. `-P`, or `--unidirectional-new-file`, does that only for files that were added.
+
+`-s` also lists what is the same. Names are listed in character order, so capitals come first.
+
+To match files by content whatever their names, use <<duplicates-compare-two-folders>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-leave-files-out-of-a-folder-comparison>> to skip some.
+* <<duplicates-compare-two-folders>> for the same content.
+* <<gnu-diff>>, whose options `snip diff` follows.

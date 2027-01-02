@@ -1,0 +1,35 @@
+// Copyright (c) 2026 Stewart Rogers. Prose CC BY-ND 4.0; example code Apache 2.0.
+// Metadata lives in recipe.yml. The blocks included from .generated/ are written by the build.
+include::.generated/attributes.adoc[]
+
+[[diff-colour-the-changes]]
+=== Colouring the Changes
+
+==== Problem
+
+A diff is a long run of text, and you want the taken-out and put-in lines to stand out on the screen.
+
+==== Solution
+
+Ask for colour with `--color=always`:
+
+include::.generated/solution.adoc[]
+
+==== Discussion
+
+`--color` takes `never`, `always` or `auto`, and alone means `auto`: colour only when the output goes to a terminal (<<gnu-diff>>). `always` keeps colour through a pipe, such as to a pager.
+
+The codes are American National Standards Institute (ANSI) escape sequences. The block below shows them as the program wrote them.
+
+`--palette` changes the colours: `de` is a line taken out, `ad` a line put in, `ln` the line numbers and `hd` the headings. Each takes the numbers of a terminal colour.
+
+Colour is for eyes. Do not save coloured output as a patch.
+
+`-u` and `-L` are described in <<diff-see-what-changed-in-a-file>>.
+
+include::.generated/claims.adoc[]
+
+==== See Also
+
+* <<diff-see-what-changed-in-a-file>> for the formats.
+* <<gnu-diff>>, whose options `snip diff` follows.

@@ -10,7 +10,7 @@
 [![Status](https://img.shields.io/badge/status-beta-6B5E4D?style=for-the-badge)](https://snippy.ohreallymedia.com/contents.html)
 
 [![Platforms](https://img.shields.io/badge/runs_on-Linux_·_macOS_·_Windows-1C1A17)](https://github.com/StewartScottRogers/Snip)
-[![Commands](https://img.shields.io/badge/commands-10-1C1A17)](https://snippy.ohreallymedia.com/contents.html#protocols)
+[![Commands](https://img.shields.io/badge/commands-11-1C1A17)](https://snippy.ohreallymedia.com/contents.html#protocols)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
 [![NuGet](https://img.shields.io/badge/nuget-Snippy.*_(preview)-004880)](https://www.nuget.org/packages?q=Snippy.&prerel=true)
 [![For AI agents](https://img.shields.io/badge/for_AI_agents-llms.txt-6B5E4D)](https://snippy.ohreallymedia.com/llms.txt)
@@ -25,22 +25,22 @@
 
 ## Beta
 
-Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [348 recipes](https://snippy.ohreallymedia.com/contents.html) are written, and the program is still a preview:
+Recipes are written, run and checked one command at a time, against the preview packages on nuget.org. [396 recipes](https://snippy.ohreallymedia.com/contents.html) are written, and the program is still a preview:
 
 | Command | Recipes | Command | Recipes |
 |---|---|---|---|
-| `snip find` | 28 | `snip disk` | 19 |
-| `snip list` | 27 | `snip csv` | 38 |
-| `snip search` | 35 | `snip json` | 55 |
-| `snip view` | 20 | `snip data` | 64 |
-| `snip fuzzy` | 18 | Several commands, or `snip` as a whole | 31 |
-| `snip duplicates` | 13 | | |
+| `snip find` | 33 | `snip disk` | 19 |
+| `snip list` | 34 | `snip csv` | 41 |
+| `snip search` | 38 | `snip json` | 55 |
+| `snip view` | 20 | `snip data` | 65 |
+| `snip fuzzy` | 18 | `snip diff` | 21 |
+| `snip duplicates` | 13 | Several commands, or `snip` as a whole | 39 |
 
 The program is being built in the open at **[StewartScottRogers/Snip](https://github.com/StewartScottRogers/Snip)**.
 
 ## What you get
 
-**One program:** [Snip](https://github.com/StewartScottRogers/Snip), a cross-platform C# console on .NET 10, built on the .NET base class library, with ports of ten open-source utilities behind one command:
+**One program:** [Snip](https://github.com/StewartScottRogers/Snip), a cross-platform C# console on .NET 10, built on the .NET base class library, with ports of ten open-source utilities and an independent version of GNU diff behind one command:
 
 | Command | Follows | Package |
 |---|---|---|
@@ -54,6 +54,7 @@ The program is being built in the open at **[StewartScottRogers/Snip](https://gi
 | `snip csv` | [csvkit](https://github.com/wireservice/csvkit) | `Snippy.Csvkit` |
 | `snip json` | [jq](https://github.com/jqlang/jq) | `Snippy.Jq` |
 | `snip data` | [Miller](https://github.com/johnkerl/miller) | `Snippy.Miller` |
+| `snip diff` | [GNU diffutils](https://www.gnu.org/software/diffutils/), reimplemented independently | in `Snippy.Snip` |
 
 **One cookbook** that shows it at work. A recipe shows its task one of three ways:
 

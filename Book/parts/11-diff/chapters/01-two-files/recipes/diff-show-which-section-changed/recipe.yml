@@ -1,0 +1,175 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
+# The recipe's executable specification. Edit this, never the generated files.
+schema: 3
+key: diff-show-which-section-changed
+title: Showing Which Part of a File Changed
+protocols:
+- diff
+tier: diff
+snip-options:
+- -p
+- --show-c-function
+- -F
+- --show-function-line
+- -u
+- -U
+- -L
+- --normal
+exit-codes:
+- 1
+references:
+- gnu-diff
+fixtures:
+  before.c: |
+    #include <stdio.h>
+
+    int total(const int *items, int count)
+    {
+        int sum = 0;
+        int i;
+
+        for (i = 0; i < count; i++)
+        {
+            sum += items[i];
+        }
+
+        return sum;
+    }
+  after.c: |
+    #include <stdio.h>
+
+    int total(const int *items, int count)
+    {
+        int sum = 0;
+        int i;
+
+        for (i = 0; i < count; i++)
+        {
+            sum += items[i] * 2;
+        }
+
+        return sum;
+    }
+  old.ini: |
+    [server]
+    host=app01
+    port=80
+    workers=2
+    root=/srv
+
+    [logging]
+    level=info
+    file=app.log
+    keep=7
+    rotate=daily
+  new.ini: |
+    [server]
+    host=app01
+    port=80
+    workers=2
+    root=/srv
+
+    [logging]
+    level=info
+    file=app.log
+    keep=30
+    rotate=daily
+
+cases:
+  - id: solution
+    role: solution
+    claim: With -p each block's @@ line ends with the last line above it that begins a function.
+    run: snip diff -u -p -L old -L new before.c after.c
+    expect:
+      exit: 1
+      stdout: "--- old\n+++ new\n@@ -7,7 +7,7 @@ int total(const int *items, int count)\n \n     for (i = 0; i < count; i++)\n     {\n-        sum += items[i];\n+        sum += items[i] * 2;\n     }\n \n     return sum;\n"
+
+  - id: long-spelling
+    claim: --show-c-function is the long form of -p.
+    run: snip diff -u --show-c-function -L old -L new before.c after.c
+    expect:
+      exit: 1
+      stdout: "--- old\n+++ new\n@@ -7,7 +7,7 @@ int total(const int *items, int count)\n \n     for (i = 0; i < count; i++)\n     {\n-        sum += items[i];\n+        sum += items[i] * 2;\n     }\n \n     return sum;\n"
+
+  - id: without-p
+    claim: Without -p the @@ line carries no function name.
+    run: snip diff -u -L old -L new before.c after.c
+    expect:
+      exit: 1
+      stdout: "--- old\n+++ new\n@@ -7,7 +7,7 @@\n \n     for (i = 0; i < count; i++)\n     {\n-        sum += items[i];\n+        sum += items[i] * 2;\n     }\n \n     return sum;\n"
+
+  - id: p-alone
+    claim: -p with no format gives the context format, with the function on the line of stars.
+    run: snip diff -p -L old -L new before.c after.c
+    expect:
+      exit: 1
+      stdout: "*** old\n--- new\n*************** int total(const int *items, int count)\n*** 7,13 ****\n  \n      for (i = 0; i < count; i++)\n      {\n!         sum += items[i];\n      }\n  \n      return sum;\n--- 7,13 ----\n  \n      for (i = 0; i < count; i++)\n      {\n!         sum += items[i] * 2;\n      }\n  \n      return sum;\n"
+
+  - id: p-with-normal
+    claim: With --normal, -p adds nothing.
+    run: snip diff --normal -p before.c after.c
+    expect:
+      exit: 1
+      stdout: |
+        10c10
+        <         sum += items[i];
+        ---
+        >         sum += items[i] * 2;
+
+  - id: your-own-heading
+    claim: '-F takes a pattern: here each block is headed by the section it is in.'
+    run: snip diff -U 1 -F "^[[]" -L old -L new old.ini new.ini
+    expect:
+      exit: 1
+      stdout: |
+        --- old
+        +++ new
+        @@ -9,3 +9,3 @@ [logging]
+         file=app.log
+        -keep=7
+        +keep=30
+         rotate=daily
+
+  - id: long-pattern
+    claim: --show-function-line is the long form of -F.
+    run: snip diff -U 1 --show-function-line="^[[]" -L old -L new old.ini new.ini
+    expect:
+      exit: 1
+      stdout: |
+        --- old
+        +++ new
+        @@ -9,3 +9,3 @@ [logging]
+         file=app.log
+        -keep=7
+        +keep=30
+         rotate=daily
+
+  - id: heading-in-view
+    claim: 'Only lines before the block are searched: with three lines of context the block starts at the [logging] line itself, and is headed [server].'
+    run: snip diff -u -F "^[[]" -L old -L new old.ini new.ini
+    expect:
+      exit: 1
+      stdout: |
+        --- old
+        +++ new
+        @@ -7,5 +7,5 @@ [server]
+         [logging]
+         level=info
+         file=app.log
+        -keep=7
+        +keep=30
+         rotate=daily
+
+  - id: no-line-matches
+    claim: When no line above the block matches, the @@ line has no heading.
+    run: snip diff -U 1 -F "^none" -L old -L new old.ini new.ini
+    expect:
+      exit: 1
+      stdout: |
+        --- old
+        +++ new
+        @@ -9,3 +9,3 @@
+         file=app.log
+        -keep=7
+        +keep=30
+         rotate=daily
