@@ -22,3 +22,15 @@ All cases pass on Windows against Snippy.Snip 0.1.0-preview.6. Each new option h
 3. Machine (12), fixed: the `-a` case now asserts the length report as well as the empty column; the `-l` case no longer pins the report heading.
 
 Snippy Lane Reviewer
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+No findings.
+
+That the join fault is csvkit's rests on the comparison in the editorial log (Snip BL-1053), not on a case.
+
+Snippy Lane Reviewer

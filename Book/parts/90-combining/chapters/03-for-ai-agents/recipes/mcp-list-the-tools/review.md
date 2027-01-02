@@ -9,3 +9,16 @@ Verdict: accept with minor findings, fixed by the reviewer (2026-12-29).
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container, not as root). macOS not run.
 
 Accepted by the author on 2026-12-29.
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept with minor findings, fixed by the reviewer
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+1. The server has eleven tools, but `help.cs` asked only ten for help: `snip_diff` was missing. Added to the program, and the claim now says nine answer `--help`. The new line has not yet been run (items 4, 5).
+2. A comment in `schema.cs` said ten tools.
+
+One case changed.
+
+Snippy Lane Reviewer

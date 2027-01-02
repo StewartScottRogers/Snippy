@@ -21,3 +21,15 @@ Second pass (2026-12-29), every sentence checked against a case or a citation:
 - Still cited, not cased: that no tool at all writes or starts a program.
 
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept with minor findings, fixed by the reviewer
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+1. Case `the-settings-file-starts-the-server` still expected ten tools; the server has eleven, and the case failed on Linux and macOS (run 53237785954). The prose names no count and stands.
+
+One case changed.
+
+Snippy Lane Reviewer

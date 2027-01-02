@@ -117,4 +117,4 @@ cases:
     timeout: 180
     expect:
       exit: 0
-      stdout: "10 tools, snip_search among them\n"
+      stdout: "11 tools, snip_search among them\n"

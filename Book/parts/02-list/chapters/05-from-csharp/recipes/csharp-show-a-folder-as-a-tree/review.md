@@ -26,3 +26,15 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2027-01-01.
 No findings in the change, which is one acronym spelled out. Read only: the recipe does not build on this computer (Windows Defender blocks a library of the pinned package), so no case was run.
 
 Snippy Lane Reviewer
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept with minor findings, fixed by the reviewer
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+1. The no-path sentence left out that text passed in is read as names (case `names-from-input`). It now says "neither a path nor text on standard input".
+
+No case changed.
+
+Snippy Lane Reviewer

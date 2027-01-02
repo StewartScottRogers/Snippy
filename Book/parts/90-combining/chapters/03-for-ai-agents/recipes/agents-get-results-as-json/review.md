@@ -13,3 +13,15 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2026-12-29. Verif
 4. Reader, fixed: split a long paragraph, and pointed See Also at `search-read-results-as-json`.
 
 Accepted by the author on 2026-12-29.
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+No findings.
+
+`diff` writing text only agrees with case `the-list-of-formats`.
+
+Snippy Lane Reviewer

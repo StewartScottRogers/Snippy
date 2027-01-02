@@ -87,12 +87,12 @@ cases:
 
 
   - id: help-from-every-tool
-    claim: "Every tool returns usage text: eight for --help, snip_csv for a command followed by --help, and snip_duplicates for -h."
+    claim: "Every tool returns usage text: nine for --help, snip_csv for a command followed by --help, and snip_duplicates for -h."
     program: help.cs
     timeout: 180
     expect:
       exit: 0
-      stdout: "snip_csv csvsql --help: exit 0, usage True\nsnip_data --help: exit 0, usage True\nsnip_disk --help: exit 0, usage True\nsnip_duplicates -h: exit 0, usage True\nsnip_find --help: exit 0, usage True\nsnip_fuzzy --help: exit 0, usage True\nsnip_json --help: exit 0, usage True\nsnip_list --help: exit 0, usage True\nsnip_search --help: exit 0, usage True\nsnip_view --help: exit 0, usage True\n"
+      stdout: "snip_csv csvsql --help: exit 0, usage True\nsnip_data --help: exit 0, usage True\nsnip_diff --help: exit 0, usage True\nsnip_disk --help: exit 0, usage True\nsnip_duplicates -h: exit 0, usage True\nsnip_find --help: exit 0, usage True\nsnip_fuzzy --help: exit 0, usage True\nsnip_json --help: exit 0, usage True\nsnip_list --help: exit 0, usage True\nsnip_search --help: exit 0, usage True\nsnip_view --help: exit 0, usage True\n"
 
   - id: help-that-is-refused
     claim: "snip_csv refuses --help alone, with exit code 2."

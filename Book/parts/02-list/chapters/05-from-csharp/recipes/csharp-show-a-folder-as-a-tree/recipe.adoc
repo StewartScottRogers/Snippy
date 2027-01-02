@@ -25,7 +25,7 @@ The branches are not ASCII (American Standard Code for Information Interchange) 
 
 Files whose names begin with a dot are hidden and left out. Add `-a` to draw them (<<eza>>).
 
-Name the folder. With no path, `list` draws your program{apos}s working folder, which may not be the one you mean.
+Name the folder. With neither a path nor text on standard input, `list` draws your program{apos}s working folder, which may not be the one you mean.
 
 The tree is for reading. To work with the names in code, use `find` instead.
 

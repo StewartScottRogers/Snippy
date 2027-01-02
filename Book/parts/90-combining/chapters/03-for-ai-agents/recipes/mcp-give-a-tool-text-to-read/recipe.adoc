@@ -29,7 +29,7 @@ Give `snip_search` and `snip_view` the path `-`, which means standard input. `--
 
 Name a file as well and `snip_json` reads the file and ignores the text.
 
-Pass `-` to `snip_search`, to say what to search. Empty text is still text, even without it: nothing matches, and the exit code is 1.
+Empty text is still text, even without the `-`: `snip_search` matches nothing in it, and the exit code is 1.
 
 A call with no text and no file gives `snip_json` nothing to read, which is not an error. An agent that expects output should check that it got some.
 

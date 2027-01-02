@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 A `CancellationTokenSource` made with a time span cancels its token when the time is up. `RunAsync` then throws `OperationCanceledException`, so catch it: there is no `ExitCode` to read, and the output is lost.
 
-Given a token already cancelled, the call for every command throws, so one check covers them all.
+Given a token already cancelled, the call for every command throws, so one `catch` covers them all.
 
 A limit that expires while a command is working is another matter. How soon the work stops differs from command to command, and it was tried here only with `json`, as in the Solution.
 

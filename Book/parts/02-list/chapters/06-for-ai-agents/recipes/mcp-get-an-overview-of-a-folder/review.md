@@ -8,3 +8,15 @@ Reviewed by an AI that did not write it, against REVIEW.md, on 2027-01-01. 7 of 
 No findings in the recipe. For the program: `snip_list` with no folder named returns nothing with exit code 0 (case `no-folder`); the recipe says so, and it should be reported to Snip.
 
 Snippy Lane Reviewer
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+No findings.
+
+The no-folder sentence agrees with case `no-folder`.
+
+Snippy Lane Reviewer
