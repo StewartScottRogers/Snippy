@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Stewart Rogers. Apache License 2.0.
+# At each re-pin: install the pinned Snip as the book tells a reader to, on a Windows runner with Microsoft Defender
+# on, run every recipe, and fail on any detection. It turns protection on in the runner, which is discarded
+# afterwards, and touches no other computer. It also writes references/api.json for the new pin.
+# Runs on a push to any branch named prove-run/..., or by hand.
+name: Prove the install
+on:
+  workflow_dispatch:
+  push:
+    branches: ["prove-run/**"]
+permissions:
+  contents: read
+jobs:
+  windows-defender:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml
+      - name: Turn Defender on in this runner
+        shell: pwsh
+        run: |
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableIOAVProtection $false -DisableBehaviorMonitoring $false -DisableArchiveScanning $false -MAPSReporting Advanced
+          foreach ($path in (Get-MpPreference).ExclusionPath) { Remove-MpPreference -ExclusionPath $path }
+          try { Update-MpSignature -ErrorAction Stop } catch { "Update-MpSignature failed: $_" }
+          $status = Get-MpComputerStatus
+          $status | Format-List RealTimeProtectionEnabled, AntivirusSignatureVersion
+          if (-not $status.RealTimeProtectionEnabled) { throw 'real-time protection is not on' }
+      - name: Install the tool as the book says
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Book/build/packages.yml -Pattern '^Snippy\.Snip: "(.+)"').Matches[0].Groups[1].Value
+          dotnet tool install --global Snippy.Snip --version $version
+          if ($LASTEXITCODE) { throw 'install failed' }
+          & "$env:USERPROFILE\.dotnet\tools\snip.exe" --version
+          if ($LASTEXITCODE) { throw 'snip --version failed' }
+      - name: Install the pins for verify
+        run: python Book/build/fetch_pins.py --mcp --out programs/pins --github-env
+      - name: Verify every recipe
+        shell: bash
+        run: python Book/build/verify.py -j 4 --retry-broken 1 | tee verify.log; exit "${PIPESTATUS[0]}"
+      - name: API listing for the new pin
+        if: always()
+        run: python Book/build/api_extract.py
+      - name: Detections
+        if: always()
+        shell: pwsh
+        run: |
+          Start-Sleep -Seconds 60
+          Get-MpComputerStatus | Format-List RealTimeProtectionEnabled, AntivirusSignatureVersion
+          $found = @(Get-MpThreatDetection)
+          $found | ForEach-Object { "$($_.InitialDetectionTime) $($_.Resources -join '; ')" }
+          "detections: $($found.Count)"
+          if ($found.Count) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: prove-install
+          path: |
+            verify.log
+            Book/references/api.json
