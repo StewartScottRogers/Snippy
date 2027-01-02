@@ -127,18 +127,18 @@ candidates:
   scores: {use: 8, need: 9, open: 5, ease: 1}
   status: candidate
   researched: 2026-12-26
-- name: "ouch (list)"
+- name: "bsdtar (libarchive, read side)"
   command: "archive"
-  repository: "https://github.com/ouch-org/ouch"
-  version: "0.8.3"
-  licence: "MIT"
-  language: "Rust"
+  repository: "https://github.com/libarchive/libarchive"
+  version: "3.8.12"
+  licence: "BSD-2-Clause"
+  language: "C"
   kind: "archives"
-  what: "Lists the files inside a zip, tar or other archive without unpacking it."
-  why: "Only the list subcommand would be ported; compressing and unpacking write files. Snip already reads zip and tar inside snip disk. ouch is less widely used than tar or unzip."
-  scores: {use: 5, need: 9, open: 9, ease: 5}
+  what: "Lists the files inside a zip or tar archive and writes one of them to standard output, without unpacking."
+  why: "Started by the author on 2027-01-02 (ADR-0014). Replaces ouch, which only lists. bsdtar is on Windows and macOS already."
+  scores: {use: 9, need: 9, open: 9, ease: 5}
   status: candidate
-  researched: 2026-12-26
+  researched: 2027-01-02
 - name: "mdq"
   command: "markdown"
   repository: "https://github.com/yshavit/mdq"

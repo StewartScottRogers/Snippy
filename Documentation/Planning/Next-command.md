@@ -1,5 +1,7 @@
 # Which command after `diff`
 
+Settled: Stewart started `archive` on 2027-01-02 (ADR-0014). What follows is the recommendation as it was made.
+
 A recommendation, 2027-01-01, by the Snippy Cookbook Author. Starting a command and naming it are Stewart's (ADR-0012). Nothing here is started.
 
 ## Recommendation
