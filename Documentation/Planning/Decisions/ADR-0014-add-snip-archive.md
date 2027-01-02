@@ -29,6 +29,11 @@ libarchive is under the two-clause BSD licence (its `COPYING`, read 2027-01-02; 
 
 Snip checks this list against the `bsdtar` 3.8 manual and reports any read-side option it misses, to be added here or left out with a reason.
 
+Added 2027-01-02, from Snip's reading of the manual:
+
+- Taken: `-n` (a folder named does not bring its contents), `--ignore-zeros` (joined tar files), `-B` and `-b` (accepted and ignored), and `--exclude-vcs` if measurement shows that it filters a listing.
+- Refused by name: `--options`, `-P`, `-S`, `-C`, `-w`, `--use-compress-program`. They serve unpacking, open the terminal or start a program.
+
 ## Left out, and why
 
 | What | Why |
