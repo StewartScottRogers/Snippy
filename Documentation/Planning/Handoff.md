@@ -8,13 +8,13 @@ C: is extended and the factory is on (Chief of Staff, 2027-01-02). `master` is p
 
 ## Where things stand
 - The line (`Line.md`): `archive`, stage 2, not built (scope: ADR-0014). `diff` is complete.
-- Snip is told to resume: BL-1065 first (bounds on the audit's reference runs; no other audit run before it), then BL-1059. Owed to the Chief of Staff: a second reply when BL-1065 is in.
+- Snip resumed: BL-1065 (bounds on the audit's reference runs) is in, the full audit is starting, and BL-1059 follows. Snip will send the findings when the scorecard is in; deciding them is the Cookbook Author's, Stewart's matters staying Stewart's.
 - The book is on Snip v0.1.0-preview.11: 396 recipes, proven on three systems and, on Windows x64, with Defender on.
-- Snip's first full audit is parked, no findings filed (`Audit/Parked/20270102-011624/` on its audit branch). Its findings will be the Cookbook Author's to decide.
+- Snip's first full audit was parked at the wind-down (`Audit/Parked/20270102-011624/` on its audit branch); it is running again.
 - Fixed in Snip, not released: the doubled `diff -l` refusal over MCP.
 
 ## Parked
-- `Factory/Tasks/Backlog/factory-session-start-hook-compatibility.md`: waits on Stewart's answer to a licence question, sent up on 2027-01-02.
+- `Factory/Tasks/Backlog/factory-session-start-hook-compatibility.md`: waits on Stewart's answer to a licence question, which the Chief of Staff passed on 2027-01-02. Do not copy the files before it.
 - Wanted job 94 (settings missing from one config file): answered in part.
 - Job-skill notes: looking for evidence of what real readers ask is proposed, not started.
 
