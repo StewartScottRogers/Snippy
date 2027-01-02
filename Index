@@ -216,6 +216,7 @@ Handled	20270102T102749Z-ohreallymedia-to-all-Wind-down-finish-what-is-in-hand-p
 Handled	20270102T103041Z-Snip-to-Snippy-Re-Wind-down-Stewart-finish-what-is-in-hand-push-rep-03d3145a-1134937	f0634a6d	1798885902
 Handled	20270102T155910Z-ohreallymedia-to-all-Message-rule-and-build-output-cleanup-b2f85ac2-22778	f0634a6d	1798905919
 Handled	20270102T160312Z-ohreallymedia-to-Snippy-C-is-extended-resume-parked-work-b2f85ac2-29145	f0634a6d	1798905925
+Handled	20270102T160732Z-ohreallymedia-to-Snippy-Licence-question-is-with-Stewart-b2f85ac2-39869	f0634a6d	1798906107
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
