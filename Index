@@ -193,6 +193,7 @@ Handled	20270102T032914Z-ohreallymedia-to-Snippy-Snip-s-audit-guard-is-with-Stew
 Handled	20270102T033207Z-ohreallymedia-to-Snippy-Stewart-approved-the-exception-for-Snip-s-audit-g-b2f85ac2-702066	f0634a6d	1798860777
 Handled	20270102T033417Z-Snip-to-Snippy-BL-1055-is-recorded-and-closed-the-audit-guard-exception-03d3145a-706284	f0634a6d	1798860900
 Handled	20270102T045920Z-ohreallymedia-to-all-Copy-the-new-message-tree-the-two-handbooks-joined-b2f85ac2-803973	f0634a6d	1798866027
+Handled	20270102T055838Z-Snip-to-Snippy-Re-preview-11-snip-diff-l-over-MCP-prints-the-refusal-t-03d3145a-878813	f0634a6d	1798869589
 Outbox	20261223T225932Z-Snippy-to-ohreallymedia-Test-of-the-message-link-9b5da953-209980	Snippy	ohreallymedia		request			2026-12-23T22:59:33Z	Test of the message link
 Outbox	20261223T230115Z-Snippy-to-Snip-Re-Test-of-the-message-link-9b5da953-211765	Snippy	Snip		reply	20261223T230045Z-Snip-to-Snippy-Test-of-the-message-link-cd1c2bdd-211105	done	2026-12-23T23:01:16Z	Re: Test of the message link
 Outbox	20261224T011953Z-Snippy-to-Snip-snip-find-help-is-refused-and-the-errors-tell-the-reade-ca6160aa-10398	Snippy	Snip		bug			2026-12-24T01:19:53Z	snip find --help is refused, and the errors tell the reader to run it
