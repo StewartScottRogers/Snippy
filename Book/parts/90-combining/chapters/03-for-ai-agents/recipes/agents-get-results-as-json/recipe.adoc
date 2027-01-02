@@ -25,7 +25,7 @@ For a comma-separated values (CSV) file, `csvjson` with `--stream` writes a row 
 
 `-c` makes `json` put a JSON value on one line, and `-o` with a hyphen makes `disk` write a scan to standard output.
 
-`list` and `view` write text only. `--ai-help` with the word `output` gives this list to an agent that has nothing else to go on (<<snip-readme>>).
+`list`, `view` and `diff` write text only. `--ai-help` with the word `output` gives this list to an agent that has nothing else to go on (<<snip-readme>>).
 
 include::.generated/claims.adoc[]
 

@@ -131,8 +131,15 @@ cases:
         ["database","port"]
 
   - id: long-numbers
-    claim: 'A search for a number of twenty digits finds another that differs in the last one, and exits 0.'
+    claim: 'A search for a number of twenty digits passes over one that differs in the last digit, prints nothing and exits 0.'
     run: snip json -c --argjson value 10000000000000000001 -f where-is-value.jq orders.json
+    expect:
+      exit: 0
+      stdout: ''
+
+  - id: long-numbers-found
+    claim: 'A search for the number of twenty digits that the file holds prints its path.'
+    run: snip json -c --argjson value 10000000000000000002 -f where-is-value.jq orders.json
     expect:
       exit: 0
       stdout: |

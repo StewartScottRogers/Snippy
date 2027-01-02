@@ -47,12 +47,12 @@ cases:
       stderr-contains: "\"missing\""
 
   - id: no-path
-    claim: "In this preview, list with no path succeeds and prints nothing."
+    claim: "With no path, list draws the working folder."
     program: nopath.cs
     timeout: 180
     expect:
       exit: 0
-      stdout: "exit 0, 0 characters\n"
+      stdout: "exit 0, 55 characters\n"
 
   - id: hidden-too
     claim: "-a draws the hidden files as well."

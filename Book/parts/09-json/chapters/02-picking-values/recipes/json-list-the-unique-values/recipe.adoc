@@ -29,7 +29,7 @@ To keep the cities in the order they first appear, use the filter in `file-order
 
 `unique_by(.city)` gives whole records, the first for each city. `-c` prints each on one line. Everyone without a city counts as one more group.
 
-The number 7 and the text `"7"` are different values. Very long numbers are a trap: they are compared with about 17 digits, so two that differ only at the end become one, with no warning. Store such numbers as text.
+The number 7 and the text `"7"` are different values. Very long numbers are compared exactly, so two that differ only at the end stay two.
 
 If each record holds a list, `map(.tags[])` gathers the items of them all. To count how often each value appears, see <<data-count-distinct-values>>.
 

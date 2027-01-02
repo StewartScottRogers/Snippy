@@ -30,6 +30,15 @@ def main():
             if pinned != source:
                 path.write_text(pinned, encoding="utf-8", newline="")   # keep the file's line endings
                 changed += 1
+    # The mcp.json files the book prints start the host with dnx <package>@<version>.
+    started = re.compile(rf'"{re.escape(name)}@[^"]+"')
+    for _, _, recipe, _ in recipes():
+        for path in recipe.glob("mcp.json"):
+            source = path.read_bytes().decode("utf-8")
+            pinned = started.sub(f'"{name}@{version}"', source)
+            if pinned != source:
+                path.write_bytes(pinned.encode("utf-8"))
+                changed += 1
     print(f"{name} pinned at {version}; {changed} program(s) rewritten. Now run api_extract.py (the C# libraries only) and verify.py.")
 
 

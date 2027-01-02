@@ -17,3 +17,15 @@ Second pass (2026-12-29), every sentence checked against a case or a citation:
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.
 
 Accepted by the author on 2026-12-29.
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+No findings.
+
+The side-by-side claim rests on `inline.cs`, whose command never ends, so it does not depend on how fast a short one is. "A short command may have finished" is advice with no case, worded as a possibility. This replaces finding 1 of 2026-12-29.
+
+Snippy Lane Reviewer

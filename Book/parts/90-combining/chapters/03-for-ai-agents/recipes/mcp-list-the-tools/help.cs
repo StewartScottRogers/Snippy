@@ -13,7 +13,8 @@ await using McpClient snip = await McpClient.CreateAsync(new StdioClientTranspor
 
 (string Tool, string[] Arguments)[] requests =
 [
-    ("snip_csv", ["csvsql", "--help"]), ("snip_data", ["--help"]), ("snip_disk", ["--help"]),
+    ("snip_csv", ["csvsql", "--help"]), ("snip_data", ["--help"]), ("snip_diff", ["--help"]),
+    ("snip_disk", ["--help"]),
     ("snip_duplicates", ["-h"]), ("snip_find", ["--help"]), ("snip_fuzzy", ["--help"]),
     ("snip_json", ["--help"]), ("snip_list", ["--help"]), ("snip_search", ["--help"]), ("snip_view", ["--help"]),
 ];

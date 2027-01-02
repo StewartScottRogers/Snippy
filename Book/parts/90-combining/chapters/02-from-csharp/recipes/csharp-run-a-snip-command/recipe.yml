@@ -90,13 +90,13 @@ cases:
       stdout: "1:TODO; $HOME \"quoted\"\n"
 
   - id: empty-text-without-a-hyphen
-    claim: "Without the path -, empty text counts as none and the files of the working folder are searched."
+    claim: "Without the path -, empty text is still the input: nothing matches, and the exit code is 1."
     program: bare.cs
     args: [""]
     timeout: 180
     expect:
-      exit: 0
-      stdout-matches: "TODO send the invoice"
+      exit: 1
+      stdout: ""
 
   - id: separators-on-windows
     claim: "On Windows the paths printed use a backslash."

@@ -76,8 +76,8 @@ cases:
       stderr-contains: "unexpected argument '--json'"
 
   - id: the-list-of-formats
-    claim: "--ai-help output says that snip has no option of its own for this, names the options of the commands, and says that list and view write text only."
+    claim: "--ai-help output says that snip has no option of its own for this, names the options of the commands, and says that list, view and diff write text only."
     run: "snip --ai-help output"
     expect:
       exit: 0
-      stdout-matches: "Snip has no option of its own.*`snip list` and `snip view` write text only"
+      stdout-matches: "Snip has no option of its own.*`snip list`, `snip view` and `snip diff` write text only"

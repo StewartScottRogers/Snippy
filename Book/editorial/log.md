@@ -171,3 +171,17 @@ One line per decision by the author, newest last. This is the record of human au
 | 2027-01-01 | Snip on a GitHub Windows runner with Defender on: preview.10 installs, but Defender removes the SQLite library and snip csv crashes (only csvsql run) | Keep the warning | The book stays on preview.6; at the next re-pin, prove the Windows install with Defender on |
 | 2027-01-01 | Snip on a GitHub Windows runner with Defender on: the preview.6 tool installs and snip csv csvsql runs three times, the library stays and nothing is reported (signatures 1.469.72.0) | Warning stands as worded | One run on one day; only csvsql was run |
 | 2027-01-01 | Snip: `snip_list` with no folder lists the working folder from preview.7 (BL-1019); `find -t x` on Windows matches fd, so it stays | At the re-pin | Then rewrite the "Always name the folder" sentence of mcp-get-an-overview-of-a-folder and add a case; the find recipe stands |
+| 2027-01-01 | Snip 0.1.0-preview.11 installed and every recipe run on a GitHub Windows runner, x64, with Defender on (signatures 1.469.79.0): nothing detected. The Defender warning is removed from the front page, preface and getting-started page | Remove | Arm64 not run; later definitions not covered |
+| 2027-01-01 | Review: csharp-show-a-folder-as-a-tree at preview.11 | Accept | Fixed: the no-path sentence now excludes text on standard input. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: mcp-get-an-overview-of-a-folder at preview.11 | Accept | No findings. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: json-find-a-value-anywhere at preview.11 | Accept | Case added: the long number that is there is found. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: json-list-the-unique-values at preview.11 | Accept | No findings. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: json-compare-two-files at preview.11 | Accept | No findings. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csharp-run-a-snip-command at preview.11 | Accept | No findings. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csharp-run-commands-at-the-same-time at preview.11 | Accept | No findings. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csharp-stop-a-command-that-takes-too-long at preview.11 | Accept | Fixed: "one check" is now "one `catch`". Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: agents-get-results-as-json at preview.11 | Accept | No findings. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: mcp-give-a-tool-text-to-read at preview.11 | Accept | Fixed: a repeated instruction cut. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: mcp-list-the-tools at preview.11 | Accept | Fixed: `snip_diff` added to the help case; a comment said ten tools. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: csv-find-broken-rows at preview.11 | Accept | No findings. Read and lint only; GitHub runs verify. Snippy Lane Reviewer |
+| 2027-01-01 | Review: mcp-search-files-from-an-agent at preview.11 | Accept | Fixed: case `the-settings-file-starts-the-server` still expected ten tools, and failed on Linux and macOS (run 53237785954). Snippy Lane Reviewer |

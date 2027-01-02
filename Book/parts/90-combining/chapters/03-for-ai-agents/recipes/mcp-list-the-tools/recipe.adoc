@@ -21,7 +21,7 @@ The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip 
 
 `ListToolsAsync` returns a tool for each Snip command. Each has a name, a description and an input schema written in JavaScript Object Notation (JSON).
 
-The ten schemas name the same two properties. `arguments` holds the words you would type after the command, one in each item. `standardInput` holds text for the command to read.
+The eleven schemas name the same two properties. `arguments` holds the words you would type after the command, one in each item. `standardInput` holds text for the command to read.
 
 Neither property is required. With neither, `snip_find` lists everything it finds in the server{apos}s folder.
 

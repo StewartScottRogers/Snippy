@@ -25,7 +25,7 @@ Check `ExitCode`, because a failed command does not throw. A `search` with no ma
 
 The second argument of `RunAsync` is the text the command reads as standard input. Use it for data you already hold, so that you need no temporary file.
 
-Give `search` the path `-` with that text. Without it, an empty string counts as no input, and `search` reads the files in your working folder instead.
+Give `search` the path `-` with that text, to say what to search. An empty string is still text, even without it: nothing matches, and the exit code is 1.
 
 `-n` asks the search for line numbers and `--sort path` keeps the files in order. A relative path is looked for from your program{apos}s working folder.
 

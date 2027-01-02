@@ -29,7 +29,7 @@ A field that is `null` is not the same as a field that is missing. If a field ma
 
 Two empty files are equal, because neither holds anything. A script should ask `length == 2 and .[0] == .[1]`, which insists on two documents.
 
-Very long numbers are a trap. They are compared with about 17 digits, so two that differ only at the end are called equal. Neither filter here can tell them apart; the comparison line by line, below, can.
+Very long numbers are compared exactly: two that differ only at the end are called different.
 
 For a comparison line by line, write both files in one layout first: see <<json-put-the-keys-in-order>>.
 

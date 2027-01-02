@@ -14,3 +14,15 @@ Second pass (2026-12-29), every sentence checked against a case or a citation:
 - Published. Cases added, prose unchanged: nothing printed unasked; one string is one argument; empty text without `-`; the path separator on each system.
 
 Every case run on 2026-12-29: Windows (verify; the Solution also with PowerShell 7 and Windows PowerShell) and Linux (.NET SDK container). macOS not run.
+
+## Review of the preview.11 changes, 2027-01-01
+
+Verdict: accept
+
+Reviewed by an AI that did not write the change, against REVIEW.md. Read and `lint.py` only: nothing was built or run on this computer.
+
+No findings.
+
+The empty-text sentences agree with both empty-text cases.
+
+Snippy Lane Reviewer

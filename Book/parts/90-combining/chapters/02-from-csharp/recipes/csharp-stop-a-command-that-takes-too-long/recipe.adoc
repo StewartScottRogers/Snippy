@@ -21,11 +21,9 @@ include::.generated/solution.adoc[]
 
 A `CancellationTokenSource` made with a time span cancels its token when the time is up. `RunAsync` then throws `OperationCanceledException`, so catch it: there is no `ExitCode` to read, and the output is lost.
 
-Not every command looks at the token. Given one already cancelled, `data`, `disk`, `find`, `fuzzy`, `json`, `view`, and `search` of files, throw.
+Given a token already cancelled, the call for every command throws, so one `catch` covers them all.
 
-`csv`, `duplicates`, `list`, and `search` of its standard input, run anyway. Do not count on a time limit to stop those.
-
-That shows which commands look. How soon one notices a limit that expires while it works was tried only with `json`, as in the Solution.
+A limit that expires while a command is working is another matter. How soon the work stops differs from command to command, and it was tried here only with `json`, as in the Solution.
 
 `-n` runs the filter with no input (<<jq>>). Here the filter is the thing that may not end.
 

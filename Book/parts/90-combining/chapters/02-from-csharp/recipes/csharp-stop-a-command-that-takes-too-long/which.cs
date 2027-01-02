@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Stewart Rogers. Apache License 2.0. See Book/LICENSE-CODE.txt.
-#:package Snippy.Snip.Api@0.1.0-preview.6
+#:package Snippy.Snip.Api@0.1.0-preview.11
 
 using Snip.Api;
 
@@ -10,6 +10,7 @@ CancellationToken cancelled = new(canceled: true);
 [
     ("csv", ["csv", "csvcut", "-c", "item", "stock/a.csv"], ""),
     ("data", ["data", "--icsv", "--ocsv", "cat", "stock/a.csv"], ""),
+    ("diff", ["diff", "stock/a.csv", "stock/a.csv"], ""),
     ("disk", ["disk", "-o", "-", "stock"], ""),
     ("duplicates", ["duplicates", "-r", "stock"], ""),
     ("find", ["find", ".", "stock"], ""),

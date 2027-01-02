@@ -17,12 +17,12 @@ fixtures:
 cases:
   - id: solution
     role: solution
-    claim: "The server offers ten tools, one for each Snip command, and each names the properties arguments, an array of strings, and standardInput, a string."
+    claim: "The server offers eleven tools, one for each Snip command, and each names the properties arguments, an array of strings, and standardInput, a string."
     program: tools.cs
     timeout: 180
     expect:
       exit: 0
-      stdout: "snip_csv: arguments (array of string), standardInput (string)\nsnip_data: arguments (array of string), standardInput (string)\nsnip_disk: arguments (array of string), standardInput (string)\nsnip_duplicates: arguments (array of string), standardInput (string)\nsnip_find: arguments (array of string), standardInput (string)\nsnip_fuzzy: arguments (array of string), standardInput (string)\nsnip_json: arguments (array of string), standardInput (string)\nsnip_list: arguments (array of string), standardInput (string)\nsnip_search: arguments (array of string), standardInput (string)\nsnip_view: arguments (array of string), standardInput (string)\n"
+      stdout: "snip_csv: arguments (array of string), standardInput (string)\nsnip_data: arguments (array of string), standardInput (string)\nsnip_diff: arguments (array of string), standardInput (string)\nsnip_disk: arguments (array of string), standardInput (string)\nsnip_duplicates: arguments (array of string), standardInput (string)\nsnip_find: arguments (array of string), standardInput (string)\nsnip_fuzzy: arguments (array of string), standardInput (string)\nsnip_json: arguments (array of string), standardInput (string)\nsnip_list: arguments (array of string), standardInput (string)\nsnip_search: arguments (array of string), standardInput (string)\nsnip_view: arguments (array of string), standardInput (string)\n"
 
   - id: what-the-schemas-share
     claim: "No tool requires a property, every one refuses a property its schema does not name, and every description says the tool only reads."
@@ -30,7 +30,7 @@ cases:
     timeout: 180
     expect:
       exit: 0
-      stdout: "10 tools\n0 require a property\n10 refuse other properties\n10 say they only read\n"
+      stdout: "11 tools\n0 require a property\n11 refuse other properties\n11 say they only read\n"
 
   - id: no-properties-at-all
     claim: "A call with no properties runs the command with no arguments: snip_find lists what is in the server's folder."
@@ -78,21 +78,21 @@ cases:
       stdout-matches: "Unknown tool: snip_grep\\n\\Z"
 
   - id: the-settings-file-starts-the-server
-    claim: "The command and arguments in mcp.json start the server, which offers its ten tools."
+    claim: "The command and arguments in mcp.json start the server, which offers its eleven tools."
     program: config.cs
     timeout: 180
     expect:
       exit: 0
-      stdout: "10 tools\n"
+      stdout: "11 tools\n"
 
 
   - id: help-from-every-tool
-    claim: "Every tool returns usage text: eight for --help, snip_csv for a command followed by --help, and snip_duplicates for -h."
+    claim: "Every tool returns usage text: nine for --help, snip_csv for a command followed by --help, and snip_duplicates for -h."
     program: help.cs
     timeout: 180
     expect:
       exit: 0
-      stdout: "snip_csv csvsql --help: exit 0, usage True\nsnip_data --help: exit 0, usage True\nsnip_disk --help: exit 0, usage True\nsnip_duplicates -h: exit 0, usage True\nsnip_find --help: exit 0, usage True\nsnip_fuzzy --help: exit 0, usage True\nsnip_json --help: exit 0, usage True\nsnip_list --help: exit 0, usage True\nsnip_search --help: exit 0, usage True\nsnip_view --help: exit 0, usage True\n"
+      stdout: "snip_csv csvsql --help: exit 0, usage True\nsnip_data --help: exit 0, usage True\nsnip_diff --help: exit 0, usage True\nsnip_disk --help: exit 0, usage True\nsnip_duplicates -h: exit 0, usage True\nsnip_find --help: exit 0, usage True\nsnip_fuzzy --help: exit 0, usage True\nsnip_json --help: exit 0, usage True\nsnip_list --help: exit 0, usage True\nsnip_search --help: exit 0, usage True\nsnip_view --help: exit 0, usage True\n"
 
   - id: help-that-is-refused
     claim: "snip_csv refuses --help alone, with exit code 2."
