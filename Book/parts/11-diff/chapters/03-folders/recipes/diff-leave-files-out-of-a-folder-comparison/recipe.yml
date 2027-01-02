@@ -77,6 +77,18 @@ cases:
         Files v1/app.py and v2/app.py differ
         Only in v2: readme.md
 
+  - id: names-not-paths
+    claim: A pattern that holds a folder name matches no file's name, so nothing is left out.
+    run: snip diff -r -q -x "v1/*" v1 v2
+    expect:
+      exit: 1
+      stdout: |
+        Only in v1: Readme.md
+        Files v1/app.py and v2/app.py differ
+        Files v1/build.swp and v2/build.swp differ
+        Only in v2: readme.md
+        Files v1/run.bak and v2/run.bak differ
+
   - id: patterns-from-a-file
     claim: -X reads the patterns from a file, one to a line.
     run: snip diff -r -q -X skip.txt v1 v2

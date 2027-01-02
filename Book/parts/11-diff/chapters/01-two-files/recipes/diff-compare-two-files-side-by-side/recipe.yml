@@ -87,6 +87,18 @@ cases:
       exit: 0
       stdout: "server=web01\t\tserver=web01\nport=80\t\t\tport=80\nretries=3\t\tretries=3\ntimeout=30\t\ttimeout=30\nlog=info\t\tlog=info\nuser=deploy\t\tuser=deploy\n"
 
+  - id: long-lines
+    claim: A line too long for its column is cut.
+    run: snip diff -y -W 40 long-a.txt long-b.txt
+    fixtures:
+      long-a.txt: |
+        alpha bravo charlie delta echo
+      long-b.txt: |
+        alpha bravo charlie delta golf
+    expect:
+      exit: 1
+      stdout: "alpha bravo char   |\talpha bravo char\n"
+
   - id: no-width
     claim: A width that is not a number is refused with exit code 2.
     run: snip diff -y -W wide old.conf new.conf

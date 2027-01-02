@@ -23,7 +23,7 @@ Windows ends a line with a carriage return and a line feed, Linux and macOS with
 
 `-b` hides the difference too, but also hides other changes of space. Use it only when you mean both.
 
-`--binary` matters on Windows alone, and there only where `-e` or `-f` are used with `-q`: it compares the bytes. Elsewhere it changes nothing.
+`--binary` matters on Windows alone, and there where `-e` is used with `-q`: it compares the bytes. Elsewhere it changes nothing.
 
 To find which files in a folder have Windows line ends, use <<search-find-files-with-windows-line-endings>>.
 

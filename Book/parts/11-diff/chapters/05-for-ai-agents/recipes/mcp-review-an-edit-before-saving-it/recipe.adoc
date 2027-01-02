@@ -25,7 +25,7 @@ The program starts `snip-mcp`, the Model Context Protocol (MCP) server for Snip 
 
 Read `exitCode`: 0 means the edit changes nothing, 1 that it does, 2 that the comparison failed. None of these sets `isError`.
 
-The server refuses `-l`, which would start another program. It compares folders too, here with `-r` and `-q`; the server can read any file its account can.
+On Linux and macOS the server refuses `-l`, which would start another program; on Windows `-l` fails for want of `pr`. It compares folders too, here with `-r` and `-q`; the server can read any file its account can.
 
 include::.generated/claims.adoc[]
 

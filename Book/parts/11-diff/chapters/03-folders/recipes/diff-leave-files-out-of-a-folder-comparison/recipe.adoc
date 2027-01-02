@@ -17,7 +17,7 @@ include::.generated/solution.adoc[]
 
 ==== Discussion
 
-`-x`, or `--exclude`, leaves out any name in either folder that matches the pattern, where `*` is any run of characters (<<gnu-diff>>). It matches the name, not the path. Quote the pattern.
+`-x`, or `--exclude`, leaves out any name in either folder that matches the pattern, where `+*+` is any run of characters (<<gnu-diff>>). It matches the name, not the path. Quote the pattern.
 
 `-X`, or `--exclude-from`, reads the patterns from a file, which you can keep with the project.
 

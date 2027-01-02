@@ -149,6 +149,29 @@ cases:
       exit: 0
       stdout: ''
 
+  - id: order-and-whole-folders
+    claim: Names are listed in character order, capitals first, and a folder only on one side is named once, whatever it holds.
+    run: snip diff -r -q left right
+    fixtures:
+      left/Zeta.txt: |
+        z
+      left/alpha.txt: |
+        a
+      left/extra/one.txt: |
+        1
+      left/extra/two.txt: |
+        2
+      left/both.txt: |
+        b
+      right/both.txt: |
+        b
+    expect:
+      exit: 1
+      stdout: |
+        Only in left: Zeta.txt
+        Only in left: alpha.txt
+        Only in left: extra
+
   - id: a-missing-folder
     claim: A folder that is not there gives exit code 2.
     run: snip diff -r -q v1 v3

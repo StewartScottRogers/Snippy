@@ -25,7 +25,7 @@ An empty format, as for the unchanged blocks, leaves those out. A kind left out 
 
 These formats compare two files, not two folders.
 
-For one line at a time use <<diff-print-only-the-lines-you-want>>, and for `#ifdef` lines <<diff-merge-two-versions-with-ifdef>>.
+For one line at a time use <<diff-print-only-the-lines-you-want>>, and for `+#ifdef+` lines <<diff-merge-two-versions-with-ifdef>>.
 
 include::.generated/claims.adoc[]
 

@@ -21,7 +21,7 @@ include::.generated/solution.adoc[]
 
 Ignoring works on whole blocks of changes. If a block holds one line that does not match, the whole block is shown, ignored lines included.
 
-The pattern is a basic regular expression, as `grep` reads it. `^#` means a line that begins with `#`; `^ *#` allows spaces first.
+The pattern is a basic regular expression, as `grep` reads it. `+^#+` means a line that begins with `+#+`; `+^ *#+` allows spaces first.
 
 A line of spaces is not empty. Add `-w` to have it treated as blank.
 

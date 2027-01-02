@@ -53,6 +53,16 @@ cases:
       stdout: |
         Files one and two are identical
 
+  - id: other-spelling
+    claim: Two links that spell the path to one file differently are said to differ.
+    run: ln -s settings-a.conf plain && ln -s ./settings-a.conf dotted && snip diff --no-dereference plain dotted
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout-matches: "\\ASymbolic links .plain. -> .settings-a\\.conf. and .dotted. -> .\\./settings-a\\.conf. differ\\n\\Z"
+
   - id: link-and-file
     claim: A link beside a file that is not a link is said to be a different kind of thing.
     run: ln -s settings-a.conf lone && snip diff --no-dereference lone settings-a.conf

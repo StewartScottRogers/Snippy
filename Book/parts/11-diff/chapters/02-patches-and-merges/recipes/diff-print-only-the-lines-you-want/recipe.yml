@@ -97,6 +97,20 @@ cases:
       exit: 0
       stdout: ''
 
+  - id: a-moved-line
+    claim: A line that only moved is listed as taken out of the first file.
+    run: snip diff --unchanged-line-format= --new-line-format= --old-line-format="%L" prod.env moved.env
+    fixtures:
+      moved.env: |
+        DB_POOL=20
+        TRACE=off
+        TIMEOUT=30
+        DB_HOST=db1
+    expect:
+      exit: 1
+      stdout: |
+        DB_HOST=db1
+
   - id: two-of-a-kind
     claim: --line-format beside another line format that says something else is refused with exit code 2.
     run: snip diff --line-format="%L" --old-line-format="x%L" prod.env test.env

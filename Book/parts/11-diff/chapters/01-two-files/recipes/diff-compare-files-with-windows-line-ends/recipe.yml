@@ -92,3 +92,14 @@ cases:
       exit: 1
       stdout: |
         Files unix.txt and short.txt differ
+
+  - id: elsewhere-with-binary
+    claim: There --binary gives the same answer.
+    run: snip diff -e -q --binary unix.txt short.txt
+    platforms:
+    - linux
+    - macos
+    expect:
+      exit: 1
+      stdout: |
+        Files unix.txt and short.txt differ

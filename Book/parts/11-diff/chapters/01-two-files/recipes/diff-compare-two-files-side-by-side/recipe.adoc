@@ -25,7 +25,7 @@ include::.generated/solution.adoc[]
 
 Unlike the other formats, files that are the same are written out too. The exit code still says 0.
 
-snip refuses a width over 1,000,000, which GNU diff does not; no screen is that wide.
+snip refuses a width over 1,000,000; no screen is that wide.
 
 The columns are for reading. A patch or a script wants <<diff-see-what-changed-in-a-file>>.
 

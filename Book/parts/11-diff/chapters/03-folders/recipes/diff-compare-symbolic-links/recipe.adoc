@@ -21,8 +21,6 @@ include::.generated/solution.adoc[]
 
 Two links that name the same file by different paths, such as `a.conf` and `./a.conf`, differ, since the words differ.
 
-In a folder comparison with `-r` the option keeps links from being followed, which also stops a link to a parent folder from looping.
-
 The recipe uses `ln`, which Windows lacks. To see what a link points to, use <<list-a-folder-as-a-tree>>.
 
 include::.generated/claims.adoc[]
